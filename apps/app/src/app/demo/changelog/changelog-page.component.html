@@ -22,7 +22,7 @@
                     placeholder="Search changes"
                     dir="auto"
                     aria-label="Search changelog"
-                    [value]="selected.q"
+                    [attr.value]="selected.q"
                     (input)="change('q', query.value, $event)"
                     (compositionend)="change('q', query.value, $event)"
                 />
@@ -38,9 +38,12 @@
                     [attr.aria-label]="'Filter by ' + group.key"
                     (change)="change(group.key, picker.value)"
                 >
-                    <option value="" [selected]="!value">{{ group.all }}</option>
+                    <option value="">{{ group.all }}</option>
                     @for (item of group.options; track item.name) {
-                        <option [value]="item.name" [selected]="value === item.name">
+                        <option
+                            [value]="item.name"
+                            [attr.selected]="value === item.name ? '' : null"
+                        >
                             {{ item.title }}
                         </option>
                     }

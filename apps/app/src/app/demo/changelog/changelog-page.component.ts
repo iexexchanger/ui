@@ -1,5 +1,14 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    type ElementRef,
+    afterRenderEffect,
+    computed,
+    inject,
+    viewChild,
+    viewChildren,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UiIconComponent } from '@ui/utils';
@@ -83,8 +92,8 @@ function searchableText(entry: ChangelogEntry): string {
 const CHANGE_INDEX = CHANGELOG.map((entry) => ({ entry, text: searchableText(entry) }));
 
 /**
- * Displays entries in editorial order. The URL holds the query and filters so shared links,
- * reloads, and browser history restore the same results.
+ * Показывает изменения в редакционном порядке и связывает фильтры с адресом страницы.
+ * Сервер и браузер используют один набор параметров при открытии ссылки и перезагрузке.
  */
 @Component({
     selector: 'iex-changelog-page',
@@ -151,6 +160,32 @@ export class ChangelogPageComponent {
             )
             .map(({ entry }) => entry);
     });
+
+    private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('query');
+    private readonly pickers = viewChildren<ElementRef<HTMLSelectElement>>('picker');
+
+    /**
+     * Сохраняет текст и выбор пользователя до воспроизведения ранних событий.
+     * После ручного ввода браузер перестаёт синхронизировать текущее значение с HTML.
+     * При изменениях URL восстанавливаем только изменённые поля, сохраняя позицию курсора.
+     */
+    constructor() {
+        let previous = this.filters();
+        afterRenderEffect(() => {
+            const filters = this.filters();
+            const search = this.search().nativeElement;
+            if (previous.q !== filters.q && search.value !== filters.q) {
+                search.value = filters.q;
+            }
+            for (const [index, picker] of this.pickers().entries()) {
+                const key = this.groups[index].key;
+                if (previous[key] !== filters[key]) {
+                    picker.nativeElement.value = filters[key];
+                }
+            }
+            previous = filters;
+        });
+    }
 
     /**
      * Writes only changed parameters and clears the fragment because the new results may no

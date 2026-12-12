@@ -115,7 +115,7 @@
 >
     @if (hasSidebar()) {
         <aside class="site-sidebar">
-            @defer (on immediate) {
+            @defer (on immediate; hydrate on immediate) {
                 <iex-demo-sidebar />
             } @error {
                 <a routerLink="/components" class="text-sm underline">Browse components</a>

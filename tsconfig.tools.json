@@ -2,6 +2,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "allowJs": true,
+    "allowImportingTsExtensions": true,
     "checkJs": true,
     "noEmit": true,
     "types": [
@@ -9,6 +10,8 @@
     ]
   },
   "include": [
-    "tools/*.mjs"
+    "tools/*.mjs",
+    "apps/docs/*.mjs",
+    "apps/docs/jsdom.d.ts"
   ]
 }

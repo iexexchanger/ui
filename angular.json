@@ -145,6 +145,107 @@
           "defaultConfiguration": "development"
         }
       }
+    },
+    "docs": {
+      "projectType": "application",
+      "root": "apps/docs",
+      "sourceRoot": "apps/docs/src",
+      "prefix": "iex",
+      "i18n": {
+        "sourceLocale": "ru",
+        "locales": {
+          "en": {
+            "translation": "apps/app/src/locale/messages.en.json",
+            "subPath": ""
+          }
+        }
+      },
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/apps/docs",
+            "index": "apps/app/src/index.html",
+            "browser": "apps/docs/src/main.ts",
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "tsConfig": "apps/docs/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "apps/app/public"
+              }
+            ],
+            "styles": [
+              "node_modules/@angular/cdk/overlay-prebuilt.css",
+              "packages/ui/styles/index.scss",
+              "apps/app/src/styles.css"
+            ],
+            "localize": [
+              "en"
+            ],
+            "i18nMissingTranslation": "error",
+            "server": "apps/docs/src/main.server.ts",
+            "ssr": {
+              "entry": "apps/docs/src/server.ts",
+              "platform": "neutral"
+            },
+            "outputMode": "server",
+            "security": {
+              "allowedHosts": [
+                "ui.iexexchanger.com",
+                "localhost",
+                "127.0.0.1"
+              ]
+            }
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "850kB",
+                  "maximumError": "900kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all",
+              "optimization": {
+                "scripts": true,
+                "styles": {
+                  "minify": true,
+                  "inlineCritical": false
+                },
+                "fonts": false
+              }
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "docs:build:production"
+            },
+            "development": {
+              "buildTarget": "docs:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
     }
   }
 }

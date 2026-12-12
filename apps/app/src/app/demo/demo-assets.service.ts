@@ -8,6 +8,7 @@ import type {
     DemoPartReference,
 } from '../component-reference.types';
 import { findComponent } from './catalog';
+import { READ_REFERENCE } from './reference-reader';
 
 /**
  * Narrows the value to a JSON object before validating individual required fields.
@@ -78,26 +79,31 @@ function parseReference(text: string, name: string): DemoComponentReference {
 }
 
 /**
- * Loads API data for the active component and fetches example source on demand. The catalog
- * bounds the cache of successful responses and shared files. Subscribers share pending requests
- * until the last reader leaves. Failed requests remain eligible for retry.
+ * Открывает справку выбранного компонента, а исходники запрашивает по требованию.
+ * Повторные подписки разделяют активный запрос. Неуспешные ответы не попадают в кеш.
+ * При гидратации использует ту же версию данных, по которой построена страница.
  */
 @Injectable({ providedIn: 'root' })
 export class DemoAssetsService {
+    private readonly readReference = inject(READ_REFERENCE, { optional: true });
     private readonly http = inject(HttpClient);
     private readonly document = inject(DOCUMENT);
     private readonly references = new Map<string, Observable<DemoComponentReference>>();
     private readonly sources = new Map<string, Observable<string>>();
 
     /**
-     * Loads and validates the selected component's API reference.
-     * @param name Public component family name in the catalog.
-     * @returns Shared API stream. Unknown names and invalid files emit errors to subscribers.
+     * Проверяет серверную и загруженную по HTTP справку по одной схеме.
+     * @param name Публичное имя семейства из каталога.
+     * @returns Поток описания API или ошибка для неизвестного имени и некорректного JSON.
      */
     reference(name: string): Observable<DemoComponentReference> {
         const entry = findComponent(name);
         if (!entry) {
             return throwError(() => new Error('Unknown component'));
+        }
+        const snapshot = this.readReference?.(entry.referenceAsset);
+        if (snapshot != null) {
+            return defer(() => of(parseReference(snapshot, name)));
         }
         return this.load(
             entry.referenceAsset,

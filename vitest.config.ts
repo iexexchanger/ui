@@ -46,6 +46,7 @@ const unitExcludes = [
     'tests/e2e/**',
     'tests/ssr/**',
     'tests/showcase/**',
+    'tests/docs/**',
 ];
 
 export default defineConfig({
