@@ -1,0 +1,151 @@
+import { realpathSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
+import type * as TypeScript from 'typescript';
+import type { InstallOperation } from './registry.js';
+import { formatRelativeImport, relativePosix } from './fs.js';
+
+const require = createRequire(import.meta.url);
+type TypeScriptApi = typeof TypeScript;
+
+/**
+ * Stores only the module literal's value and offsets in the original text so the registry check
+ * can release the AST.
+ */
+interface ModuleReference {
+    readonly start: number;
+    readonly end: number;
+    readonly specifier: string;
+}
+
+/** Caches references by exact source text for one registry validation run. */
+export type ModuleReferenceCache = Map<string, readonly ModuleReference[]>;
+
+/**
+ * Visit only module references. Comments, templateUrl values, and unrelated strings can look like
+ * imports. Return matches in source order so the installer can rewrite the file in one pass.
+ */
+function collectModuleReferences(sourcePath: string, sourceText: string): ModuleReference[] {
+    const ts = require('typescript') as TypeScriptApi;
+    const source = ts.createSourceFile(sourcePath, sourceText, ts.ScriptTarget.Latest, true);
+    const references: ModuleReference[] = [];
+
+    /**
+     * Extracts module paths from supported declarations and calls. External package literals stay
+     * unchanged.
+     */
+    const visit = (node: TypeScript.Node): void => {
+        let literal: TypeScript.Node | undefined;
+        if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
+            literal = node.moduleSpecifier;
+        } else if (
+            ts.isCallExpression(node)
+            && (node.expression.kind === ts.SyntaxKind.ImportKeyword
+                || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+        ) {
+            literal = node.arguments[0];
+        } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
+            literal = node.argument.literal;
+        } else if (ts.isExternalModuleReference(node)) {
+            literal = node.expression;
+        }
+
+        if (
+            literal && ts.isStringLiteralLike(literal)
+            && (literal.text.startsWith('.') || literal.text.startsWith('@ui/'))
+        ) {
+            references.push({
+                start: literal.getStart(source),
+                end: literal.getEnd(),
+                specifier: literal.text,
+            });
+        }
+        ts.forEachChild(node, visit);
+    };
+
+    visit(source);
+    return references;
+}
+
+/** Resolve references only within the planned files and their dependencies. */
+function resolveInstalledTarget(
+    specifier: string,
+    sourcePath: string,
+    rootDir: string,
+    targets: ReadonlyMap<string, string>,
+): string {
+    const base = specifier.startsWith('@ui/')
+        ? resolve(rootDir, 'packages/ui', specifier.slice('@ui/'.length))
+        : resolve(dirname(sourcePath), specifier);
+    const candidates = [base, `${base}.ts`, resolve(base, 'index.ts'), resolve(base, 'public-api.ts')];
+    const target = candidates.map((candidate) => targets.get(candidate)).find((candidate) => candidate !== undefined);
+    if (!target) {
+        throw new Error(`Unresolved registry import ${specifier} in ${sourcePath}.`);
+    }
+
+    return target;
+}
+
+/**
+ * Rewrites module paths using the syntax tree. Load the compiler only for TypeScript files.
+ * Resolve @ui and source paths from the same canonical checkout root, even through symlinks.
+ * @param operations Files and destinations for one dependency tree.
+ * @param rootDir Library checkout root.
+ * @param referenceCache Source parse cache shared across the catalog. Resolve destinations
+ *   separately for each dependency tree.
+ * @param knownTargets Dependency targets already planned in this transaction. Blocks can reuse
+ *   these without parsing their dependencies again.
+ */
+export function rewriteInstalledImports(
+    operations: readonly InstallOperation[],
+    rootDir: string,
+    referenceCache?: ModuleReferenceCache,
+    knownTargets: ReadonlyMap<string, string> = new Map(),
+): InstallOperation[] {
+    if (!operations.some((operation) => operation.sourcePath.endsWith('.ts'))) {
+        return [...operations];
+    }
+
+    const registryRoot = realpathSync(rootDir);
+    const targets = new Map(knownTargets);
+    for (const operation of operations) {
+        targets.set(operation.sourcePath, operation.targetPath);
+    }
+
+    return operations.map((operation) => {
+        if (!operation.sourcePath.endsWith('.ts')) {
+            return operation;
+        }
+
+        const bytes = operation.contents;
+        const sourceText = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('utf8');
+        let references = referenceCache?.get(sourceText);
+        if (!references) {
+            references = collectModuleReferences(operation.sourcePath, sourceText);
+            referenceCache?.set(sourceText, references);
+        }
+
+        const chunks: string[] = [];
+        let cursor = 0;
+        for (const { start, end, specifier } of references) {
+            const target = resolveInstalledTarget(specifier, operation.sourcePath, registryRoot, targets);
+            const relativePath = relativePosix(dirname(operation.targetPath), target).replace(/(?:\/index)?\.ts$/, '');
+            const installedSpecifier = formatRelativeImport(relativePath);
+            if (installedSpecifier === specifier) {
+                continue;
+            }
+
+            // Serialize the entire literal so quotes and line breaks in directory names produce
+            // valid TypeScript.
+            chunks.push(sourceText.slice(cursor, start), JSON.stringify(installedSpecifier));
+            cursor = end;
+        }
+
+        if (chunks.length === 0) {
+            return operation;
+        }
+
+        chunks.push(sourceText.slice(cursor));
+        return { ...operation, contents: Buffer.from(chunks.join('')) };
+    });
+}

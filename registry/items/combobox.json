@@ -1,0 +1,176 @@
+{
+  "name": "combobox",
+  "type": "registry:ui",
+  "title": "Combobox",
+  "description": "Filter options as you type and select one or more values.",
+  "files": [
+    {
+      "path": "packages/ui/components/combobox/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/combobox/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/combobox/README.md",
+      "type": "registry:ui",
+      "target": "components/combobox/README.md"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-chip.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-chip.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-chips-input.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-chips-input.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-chips.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-chips.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-clear.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-clear.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-empty.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-empty.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-input.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-input.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-keyboard.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-keyboard.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-label.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-label.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-list.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-list.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-position.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-position.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-trigger.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-trigger.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox-value.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox-value.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox.component.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox.component.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox.tokens.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox.tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox.types.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox.types.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/combobox.utils.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/combobox.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/index.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/index.ts"
+    },
+    {
+      "path": "packages/ui/components/combobox/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/combobox/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "button",
+    "form",
+    "input",
+    "input-group",
+    "input-primitive",
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/combobox",
+    "selectors": [
+      "ui-combobox",
+      "ui-combobox-chip",
+      "ui-combobox-chips",
+      "ui-combobox-chips-input",
+      "ui-combobox-clear",
+      "ui-combobox-content",
+      "ui-combobox-empty",
+      "ui-combobox-group",
+      "ui-combobox-input",
+      "ui-combobox-item",
+      "ui-combobox-label",
+      "ui-combobox-list",
+      "ui-combobox-separator",
+      "ui-combobox-trigger",
+      "ui-combobox-value"
+    ],
+    "aliases": [
+      "автодополнение",
+      "поиск по списку",
+      "autocomplete",
+      "multi select"
+    ],
+    "alternatives": [
+      "select",
+      "command"
+    ],
+    "framework": "angular",
+    "contentHash": "6f21ac3f4905786e2773df231bf4050481f9bba5ca7026a4671cc9ca250f7652"
+  }
+}

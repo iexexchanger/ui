@@ -1,0 +1,326 @@
+<div class="ui-cascade-select">
+    <div class="relative">
+        <button
+            #trigger
+            type="button"
+            class="inline-flex h-[var(--select-container-height,var(--input-container-height,3.25rem))] w-full items-center gap-2 rounded-[var(--input-border-radius,var(--field-container-radius,var(--radius-xl)))] border border-input bg-input-background px-[var(--ui-input-padding-x,0.75rem)] text-left text-base text-foreground transition-colors hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+            aria-haspopup="dialog"
+            [disabled]="disabled()"
+            [attr.aria-expanded]="isOpen()"
+            [attr.aria-controls]="useMobileDrawer() ? panelId + '-content' : panelId"
+            [attr.aria-label]="triggerAriaLabel()"
+            (click)="toggle($event)"
+            (keydown)="handleTriggerKeydown($event)"
+        >
+            <span
+                class="min-w-0 flex-1 truncate"
+                [class.text-muted-foreground]="!selectedOption()"
+                [class.pe-8]="showClearButton()"
+            >
+                {{ selectedLabel() }}
+            </span>
+            <span
+                class="pointer-events-none inline-flex shrink-0 items-center justify-center text-muted-foreground"
+                aria-hidden="true"
+            >
+                <ui-icon
+                    [icon]="chevronDownIcon"
+                    class="inline-flex [&>svg]:size-[var(--ui-input-icon-size,0.75rem)]! transition-transform duration-200 motion-reduce:transition-none"
+                    [class.rotate-180]="isOpen()"
+                />
+            </span>
+        </button>
+
+        <!-- Reserve space for the clear button, accounting for trigger padding, chevron, gap, and border. -->
+        @if (showClearButton()) {
+            <button
+                type="button"
+                class="absolute end-[calc(var(--ui-input-padding-x,0.75rem)+var(--ui-input-icon-size,0.75rem)+0.5rem+1px)] top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label="Очистить"
+                i18n-aria-label="@@uiCascadeSelect.clearAria"
+                (click)="clearSelection($event)"
+            >
+                <ui-icon [icon]="closeIcon" class="ui-cascade-icon text-xs" />
+            </button>
+        }
+
+    </div>
+
+    @if (useMobileDrawer()) {
+        <!-- The drawer height already accounts for the on-screen keyboard. -->
+        <ui-drawer
+            [id]="panelId"
+            [open]="isOpen()"
+            direction="bottom"
+            variant="default"
+            (openChange)="handleDrawerOpenChange($event)"
+        >
+            <ui-drawer-content
+                class="ui-cascade-mobile-drawer pb-0"
+                panelMaxHeight="min(65dvh, 100%)"
+                [showHandle]="true"
+                [aria-label]="currentTitle()"
+                [finalFocus]="drawerFinalFocus"
+            >
+                <ng-container [ngTemplateOutlet]="panelContent" />
+            </ui-drawer-content>
+        </ui-drawer>
+    }
+
+    <ng-template #panelTemplate>
+        <ng-container [ngTemplateOutlet]="panelContent" />
+    </ng-template>
+
+    <ng-template #panelContent>
+        <div
+            #panel
+            [id]="panelId"
+            class="ui-cascade-panel z-50 overflow-hidden bg-popover text-popover-foreground"
+            [class.ui-anchored-overlay]="!useMobileDrawer()"
+            [class.ui-cascade-panel--drawer]="useMobileDrawer()"
+            [class.rounded-lg]="!useMobileDrawer()"
+            [class.border]="!useMobileDrawer()"
+            [class.border-border]="!useMobileDrawer()"
+            [class.shadow-xs]="!useMobileDrawer()"
+            [attr.role]="useMobileDrawer() ? null : 'dialog'"
+            tabindex="-1"
+            [attr.aria-labelledby]="titleId"
+            [attr.data-state]="isOpen() ? 'open' : 'closed'"
+            [attr.data-side]="layer.placedSide()"
+            [attr.dir]="layer.direction()"
+            (click)="stopEvent($event)"
+            (keydown)="handlePanelKeydown($event)"
+        >
+            <div class="border-b border-border p-2.5">
+                <div class="flex items-center gap-1.5">
+                    @if (isChildLevel()) {
+                        <button
+                            type="button"
+                            class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                            [attr.aria-label]="backLabel()"
+                            (click)="backToParents($event)"
+                        >
+                            <ui-icon
+                                [icon]="chevronLeftIcon"
+                                class="ui-cascade-icon text-xs"
+                            />
+                        </button>
+                    }
+
+                    <div class="min-w-0 flex-1">
+                        <div
+                            [id]="titleId"
+                            class="truncate text-sm font-medium text-popover-foreground"
+                        >
+                            {{ currentTitle() }}
+                        </div>
+                    </div>
+
+                    <button
+                        type="button"
+                        class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label="Закрыть"
+                        i18n-aria-label="@@uiCascadeSelect.closeAria"
+                        (click)="close($event)"
+                    >
+                        <ui-icon [icon]="closeIcon" class="ui-cascade-icon text-sm" />
+                    </button>
+                </div>
+
+                @if (searchable()) {
+                    <div [class]="searchFieldClass()">
+                        <span
+                            class="pointer-events-none absolute inset-y-0 start-[var(--ui-input-padding-x)] z-[1] flex w-[var(--ui-input-icon-size)] items-center justify-center text-muted-foreground"
+                        >
+                            <ui-icon
+                                [icon]="searchIcon"
+                                class="inline-flex [&>svg]:size-[var(--ui-input-icon-size)]!"
+                            />
+                        </span>
+
+                        <input
+                            #searchInput
+                            uiInput
+                            [uiSize]="searchSize()"
+                            type="text"
+                            class="ps-[calc(var(--ui-input-padding-x)+var(--ui-input-icon-size)+0.5rem)] pe-[calc(var(--ui-input-action-size)+2*var(--ui-input-action-gap))]"
+                            [value]="search()"
+                            (input)="updateSearch($event)"
+                            [attr.placeholder]="searchPlaceholder()"
+                            [attr.aria-label]="searchPlaceholder()"
+                        />
+
+                        @if (search()) {
+                            <button
+                                type="button"
+                                class="absolute inset-y-0 end-[var(--ui-input-action-gap)] my-auto inline-flex size-[var(--ui-input-action-size)] [&_svg]:size-[var(--ui-input-icon-size)]! items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                aria-label="Очистить поиск"
+                                i18n-aria-label="@@uiCascadeSelect.clearSearchAria"
+                                (click)="clearSearch($event)"
+                            >
+                                <ui-icon
+                                    [icon]="closeIcon"
+                                    class="ui-cascade-icon text-xs"
+                                />
+                            </button>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="ui-cascade-stage">
+                @if (!isChildLevel()) {
+                    <div
+                        class="ui-cascade-view ui-cascade-select-scroll p-1.5"
+                        animate.enter="ui-cascade-parent-enter"
+                        animate.leave="ui-cascade-parent-leave"
+                    >
+                        @if (visibleParents().length === 0) {
+                            <div class="p-5 text-center text-sm text-muted-foreground">
+                                {{ emptyText() }}
+                            </div>
+                        } @else {
+                            <div
+                                #parentList
+                                class="space-y-1"
+                                role="listbox"
+                                aria-label="Первый уровень"
+                                i18n-aria-label="@@uiCascadeSelect.parentLevelAria"
+                            >
+                                @for (item of visibleParents(); track item.value) {
+                                    <button
+                                        type="button"
+                                        class="group flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent/30 hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                                        role="option"
+                                        [disabled]="disabled() || item.disabled"
+                                        [tabindex]="
+                                            tabbableOptionValue() === item.value ? 0 : -1
+                                        "
+                                        (focus)="focusedOptionValue.set(item.value)"
+                                        [attr.aria-selected]="isSelectedParent(item)"
+                                        [class]="{
+                                            'bg-accent/30': isSelectedParent(item),
+                                            'text-accent-foreground':
+                                                isSelectedParent(item),
+                                        }"
+                                        (click)="chooseParent(item, $event)"
+                                    >
+                                        <span
+                                            class="inline-flex size-4 shrink-0 items-center justify-center text-primary"
+                                        >
+                                            @if (isSelectedParent(item)) {
+                                                <ui-icon
+                                                    [icon]="checkIcon"
+                                                    class="ui-cascade-icon text-xs"
+                                                    animate.enter="ui-cascade-check-enter"
+                                                />
+                                            }
+                                        </span>
+
+                                        <span class="min-w-0 flex-1 truncate font-medium">
+                                            {{ item.label }}
+                                        </span>
+
+                                        @if (isSelectedParent(item)) {
+                                            <span
+                                                class="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary"
+                                                i18n="@@uiCascadeSelect.selectedParentBadge"
+                                            >
+                                                выбрано
+                                            </span>
+                                        } @else {
+                                            <span
+                                                class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground group-hover:bg-background/70"
+                                            >
+                                                {{ item.children.length }}
+                                            </span>
+                                        }
+
+                                        <ui-icon
+                                            [icon]="chevronRightIcon"
+                                            class="ui-cascade-icon shrink-0 text-xs text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5"
+                                        />
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                } @else {
+                    @if (activeParent(); as parent) {
+                        <div
+                            class="ui-cascade-view ui-cascade-select-scroll p-1.5"
+                            animate.enter="ui-cascade-child-enter"
+                            animate.leave="ui-cascade-child-leave"
+                        >
+                            @if (visibleChildren().length === 0) {
+                                <div class="p-5 text-center text-sm text-muted-foreground">
+                                    {{ emptyChildrenText() }}
+                                </div>
+                            } @else {
+                                <div
+                                    #childList
+                                    class="space-y-1"
+                                    role="listbox"
+                                    aria-label="Второй уровень"
+                                    i18n-aria-label="@@uiCascadeSelect.childLevelAria"
+                                >
+                                    @for (child of visibleChildren(); track child.value) {
+                                        <button
+                                            type="button"
+                                            class="group flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors hover:bg-accent/30 hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                                            role="option"
+                                            [disabled]="
+                                                disabled() ||
+                                                parent.disabled ||
+                                                child.disabled
+                                            "
+                                            [tabindex]="
+                                                tabbableOptionValue() === child.value
+                                                    ? 0
+                                                    : -1
+                                            "
+                                            (focus)="focusedOptionValue.set(child.value)"
+                                            [attr.aria-selected]="isSelectedChild(child)"
+                                            [class]="{
+                                                'bg-accent/30': isSelectedChild(child),
+                                                'text-accent-foreground':
+                                                    isSelectedChild(child),
+                                            }"
+                                            (click)="selectChild(parent, child, $event)"
+                                        >
+                                            <span
+                                                class="inline-flex size-4 shrink-0 items-center justify-center text-primary"
+                                            >
+                                                @if (isSelectedChild(child)) {
+                                                    <ui-icon
+                                                        [icon]="checkIcon"
+                                                        class="ui-cascade-icon text-xs text-primary"
+                                                        animate.enter="ui-cascade-check-enter"
+                                                    />
+                                                }
+                                            </span>
+
+                                            <span
+                                                class="min-w-0 flex-1 truncate font-medium"
+                                            >
+                                                {{ child.label }}
+                                            </span>
+
+                                            @if (child.code) {
+                                                <span
+                                                    class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+                                                >
+                                                    {{ child.code }}
+                                                </span>
+                                            }
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </ng-template>
+</div>

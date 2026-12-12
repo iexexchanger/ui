@@ -1,0 +1,57 @@
+{
+  "name": "image-cropper",
+  "type": "registry:ui",
+  "title": "Image Cropper",
+  "description": "Select and crop a region of an image.",
+  "files": [
+    {
+      "path": "packages/ui/components/image-cropper/image-cropper.component.ts",
+      "type": "registry:ui",
+      "target": "components/image-cropper/image-cropper.component.ts"
+    },
+    {
+      "path": "packages/ui/components/image-cropper/image-cropper.geometry.ts",
+      "type": "registry:ui",
+      "target": "components/image-cropper/image-cropper.geometry.ts"
+    },
+    {
+      "path": "packages/ui/components/image-cropper/image-cropper.types.ts",
+      "type": "registry:ui",
+      "target": "components/image-cropper/image-cropper.types.ts"
+    },
+    {
+      "path": "packages/ui/components/image-cropper/index.ts",
+      "type": "registry:ui",
+      "target": "components/image-cropper/index.ts"
+    },
+    {
+      "path": "packages/ui/components/image-cropper/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/image-cropper/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/image-cropper",
+    "selectors": [
+      "ui-image-cropper"
+    ],
+    "aliases": [
+      "обрезка",
+      "кадрирование",
+      "crop image"
+    ],
+    "alternatives": [
+      "file-picker",
+      "aspect-ratio"
+    ],
+    "framework": "angular",
+    "contentHash": "c40e3fd690d81f743f54b2191a6ec53e8390dddbaf6f3574e7ad6fd5bbcb71d2"
+  }
+}

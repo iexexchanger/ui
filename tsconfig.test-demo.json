@@ -1,0 +1,31 @@
+{
+    "extends": "./tsconfig.json",
+    "compilerOptions": {
+        "noEmit": false,
+        "outDir": "./dist/test-demo",
+        "rootDir": "./apps/app/src/app",
+        "types": [
+            "node",
+            "@angular/localize"
+        ],
+        "paths": {
+            "@demo/*": [
+                "./apps/app/src/app/demo/*"
+            ],
+            "@ui/*": [
+                "./dist/test-ui/*"
+            ],
+            "@iexexchanger/iex-ui-schema": [
+                "./packages/schema/src/index.ts"
+            ]
+        }
+    },
+    "include": [
+        "apps/app/src/app/demo/code-block.component.ts",
+        "apps/app/src/app/demo/component-preview.component.ts",
+        "apps/app/src/app/demo/ui-sdk-page.component.ts",
+        "apps/app/src/app/demo/examples/file-picker-examples.component.ts",
+        "apps/app/src/app/demo/examples/responsive-overlay-examples.component.ts",
+        "apps/app/src/app/demo/previews/preview-loading.ts"
+    ]
+}

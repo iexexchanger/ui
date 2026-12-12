@@ -1,0 +1,91 @@
+{
+  "name": "collapsible",
+  "type": "registry:ui",
+  "title": "Collapsible",
+  "description": "Let users expand or collapse a single section.",
+  "files": [
+    {
+      "path": "packages/ui/components/collapsible/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/collapsible/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/collapsible/README.md",
+      "type": "registry:ui",
+      "target": "components/collapsible/README.md"
+    },
+    {
+      "path": "packages/ui/components/collapsible/collapsible-activation.ts",
+      "type": "registry:ui",
+      "target": "components/collapsible/collapsible-activation.ts"
+    },
+    {
+      "path": "packages/ui/components/collapsible/collapsible-content.component.scss",
+      "type": "registry:ui",
+      "target": "components/collapsible/collapsible-content.component.scss"
+    },
+    {
+      "path": "packages/ui/components/collapsible/collapsible-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/collapsible/collapsible-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/collapsible/collapsible-motion.ts",
+      "type": "registry:ui",
+      "target": "components/collapsible/collapsible-motion.ts"
+    },
+    {
+      "path": "packages/ui/components/collapsible/collapsible-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/collapsible/collapsible-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/collapsible/collapsible.component.ts",
+      "type": "registry:ui",
+      "target": "components/collapsible/collapsible.component.ts"
+    },
+    {
+      "path": "packages/ui/components/collapsible/collapsible.types.ts",
+      "type": "registry:ui",
+      "target": "components/collapsible/collapsible.types.ts"
+    },
+    {
+      "path": "packages/ui/components/collapsible/index.ts",
+      "type": "registry:ui",
+      "target": "components/collapsible/index.ts"
+    },
+    {
+      "path": "packages/ui/components/collapsible/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/collapsible/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "button",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/collapsible",
+    "selectors": [
+      "[uiCollapsibleContent]",
+      "[uiCollapsibleTrigger]",
+      "[uiCollapsible]",
+      "ui-collapsible",
+      "ui-collapsible-content"
+    ],
+    "aliases": [
+      "свернуть",
+      "раскрытие",
+      "disclosure"
+    ],
+    "alternatives": [
+      "accordion"
+    ],
+    "framework": "angular",
+    "contentHash": "367b2dc5bd29adb190e971164775e63d313ed12f074e237e6aaa26bd6f13cae7"
+  }
+}

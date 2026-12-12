@@ -1,0 +1,10 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiSkeletonComponent } from '@ui/components/skeleton';
+@Component({
+    selector: 'iex-skeleton-preview',
+    imports: [UiSkeletonComponent],
+    templateUrl: './skeleton-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SkeletonPreviewComponent {}

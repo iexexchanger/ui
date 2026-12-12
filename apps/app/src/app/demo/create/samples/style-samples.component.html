@@ -1,0 +1,201 @@
+<div class="sample-board">
+    <article uiCard>
+        <header>
+            <h3>Typography</h3>
+            <p>{{ typePair() }}</p>
+        </header>
+        <div class="type-display" dir="ltr">
+            Aa
+            <span>Bb</span>
+        </div>
+        <div class="type-lines" dir="ltr">
+            <p>ABCDEFGHIJKLMNOPQRSTUVWXYZ</p>
+            <p>abcdefghijklmnopqrstuvwxyz</p>
+            <p>0123456789 !? &amp; &#64; % #</p>
+        </div>
+    </article>
+
+    <article uiCard>
+        <header>
+            <h3>New project</h3>
+            <p>Try the setup in this preview.</p>
+        </header>
+        <form (submit)="submitProject($event)">
+            @if (created()) {
+                <p role="status" class="summary">
+                    <iex-sample-icon name="folder" [library]="design().iconLibrary" />
+                    <strong>{{ project().trim() }}</strong>
+                    <span>{{ visibility() }}</span>
+                </p>
+            } @else {
+                <label class="field">
+                    Project name
+                    <input
+                        #name
+                        uiInput
+                        class="shadow-none"
+                        aria-label="Project name"
+                        dir="auto"
+                        placeholder="Website redesign"
+                        autocomplete="off"
+                        maxlength="60"
+                        pattern=".*\S.*"
+                        required
+                        [value]="project()"
+                        (input)="project.set(name.value)"
+                    />
+                </label>
+                <div class="field">
+                    Visibility
+                    <iex-sample-select
+                        label="Visibility"
+                        [base]="design().base"
+                        [options]="visibilityOptions"
+                        [(value)]="visibility"
+                    />
+                </div>
+            }
+            <button uiButton type="submit">
+                {{ created() ? 'Create another' : 'Create project' }}
+            </button>
+        </form>
+    </article>
+
+    <article uiCard>
+        <iex-sample-analytics [design]="design()" />
+    </article>
+
+    <article uiCard>
+        <header>
+            <h3>Color palette</h3>
+            <p>Choose a swatch to see its token.</p>
+        </header>
+        <div class="swatches">
+            @for (group of swatches; track group.name) {
+                <div role="group" [attr.aria-label]="group.name">
+                    @for (token of group.tokens; track token) {
+                        <button
+                            uiButton
+                            variant="ghost"
+                            type="button"
+                            [attr.aria-label]="token"
+                            [attr.aria-pressed]="currentToken() === token"
+                            [style.background]="'var(' + token + ')'"
+                            (click)="currentToken.set(token)"
+                        ></button>
+                    }
+                </div>
+            }
+        </div>
+        <output>
+            <code dir="ltr">var({{ currentToken() }})</code>
+        </output>
+    </article>
+
+    <article uiCard>
+        <header>
+            <h3>Icons</h3>
+            <p>{{ libraryNames[design().iconLibrary] }}</p>
+        </header>
+        <div class="icons" role="group" aria-label="Icon samples">
+            @for (icon of icons; track icon) {
+                <button
+                    uiButton
+                    type="button"
+                    variant="ghost"
+                    [attr.aria-pressed]="currentIcon() === icon"
+                    [attr.aria-label]="icon"
+                    (click)="currentIcon.set(icon)"
+                >
+                    <iex-sample-icon [name]="icon" [library]="design().iconLibrary" />
+                </button>
+            }
+        </div>
+        <output>
+            <code dir="ltr">{{ currentIcon() }}</code>
+        </output>
+    </article>
+
+    <article uiCard>
+        <header>
+            <h3>Feedback</h3>
+            <p>How does the design feel?</p>
+        </header>
+        <form (submit)="$event.preventDefault(); reviewing.set(!reviewing())">
+            <ui-rating ariaLabel="Rate this design" [(value)]="rating" [readonly]="reviewing()" />
+            @if (reviewing()) {
+                <p role="status" class="summary">
+                    {{ feedback().trim() || rating() + ' out of 5' }}
+                </p>
+            } @else {
+                <textarea
+                    #notes
+                    uiTextarea
+                    class="shadow-none"
+                    rows="3"
+                    maxlength="180"
+                    dir="auto"
+                    placeholder="What would you improve?"
+                    aria-label="Feedback"
+                    [value]="feedback()"
+                    (input)="feedback.set(notes.value)"
+                ></textarea>
+            }
+            <button uiButton type="submit" variant="outline" class="shadow-none">
+                {{ reviewing() ? 'Edit feedback' : 'Preview feedback' }}
+            </button>
+        </form>
+    </article>
+
+    <article uiCard class="buttons">
+        <header>
+            <h3>Buttons</h3>
+            <p>Choose a style to try it on the badge.</p>
+        </header>
+        <div role="group" class="variants" aria-label="Button variants">
+            @for (option of variants; track option.value) {
+                <button
+                    uiButton
+                    type="button"
+                    [variant]="option.value"
+                    [attr.aria-pressed]="variant() === option.value"
+                    (click)="variant.set(option.value)"
+                >
+                    {{ option.label }}
+                </button>
+            }
+        </div>
+    </article>
+
+    <article uiCard>
+        <header>
+            <h3>Badge</h3>
+            <p>Customize the label and icon.</p>
+        </header>
+        <div class="badge-preview" aria-live="polite">
+            <ui-badge [variant]="variant()" class="max-w-full">
+                @if (showIcon()) {
+                    <iex-sample-icon name="star" [library]="design().iconLibrary" />
+                }
+                <bdi class="truncate">{{ badgeText().trim() || 'Preview' }}</bdi>
+            </ui-badge>
+        </div>
+        <label class="field">
+            Badge text
+            <input
+                #badge
+                uiInput
+                class="shadow-none"
+                dir="auto"
+                maxlength="24"
+                autocomplete="off"
+                [value]="badgeText()"
+                (input)="badgeText.set(badge.value)"
+            />
+        </label>
+        <label class="flex items-center justify-between gap-2 text-[13px]">
+            Show icon
+            <ui-switch [(checked)]="showIcon" aria-label="Show icon" />
+        </label>
+    </article>
+</div>

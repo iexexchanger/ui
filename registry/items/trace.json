@@ -1,0 +1,101 @@
+{
+  "name": "trace",
+  "type": "registry:ui",
+  "title": "Trace",
+  "description": "Display the stages of a task and the status of each stage.",
+  "files": [
+    {
+      "path": "packages/ui/components/trace/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/trace/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/trace/README.md",
+      "type": "registry:ui",
+      "target": "components/trace/README.md"
+    },
+    {
+      "path": "packages/ui/components/trace/index.ts",
+      "type": "registry:ui",
+      "target": "components/trace/index.ts"
+    },
+    {
+      "path": "packages/ui/components/trace/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/trace/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/trace/trace-details.component.ts",
+      "type": "registry:ui",
+      "target": "components/trace/trace-details.component.ts"
+    },
+    {
+      "path": "packages/ui/components/trace/trace-parts.ts",
+      "type": "registry:ui",
+      "target": "components/trace/trace-parts.ts"
+    },
+    {
+      "path": "packages/ui/components/trace/trace-step.component.ts",
+      "type": "registry:ui",
+      "target": "components/trace/trace-step.component.ts"
+    },
+    {
+      "path": "packages/ui/components/trace/trace-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/trace/trace-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/trace/trace.component.ts",
+      "type": "registry:ui",
+      "target": "components/trace/trace.component.ts"
+    },
+    {
+      "path": "packages/ui/components/trace/trace.types.ts",
+      "type": "registry:ui",
+      "target": "components/trace/trace.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/trace",
+    "selectors": [
+      "[uiTraceActions]",
+      "[uiTraceDescription]",
+      "[uiTraceDetails]",
+      "[uiTraceIcon]",
+      "[uiTraceLine]",
+      "[uiTraceMeta]",
+      "[uiTraceTitle]",
+      "button[uiTraceTrigger]",
+      "li[uiTraceStep]",
+      "ol[uiTrace]",
+      "ui-trace",
+      "ui-trace-actions",
+      "ui-trace-description",
+      "ui-trace-details",
+      "ui-trace-icon",
+      "ui-trace-line",
+      "ui-trace-meta",
+      "ui-trace-step",
+      "ui-trace-title",
+      "ul[uiTrace]"
+    ],
+    "aliases": [
+      "трассировка",
+      "шаги выполнения",
+      "execution trace"
+    ],
+    "alternatives": [
+      "stepper"
+    ],
+    "framework": "angular",
+    "contentHash": "0982f0ad7fb8cf9745626d124e06d796b17c72fc3efe4cf6ed8e67aba959d16b"
+  }
+}

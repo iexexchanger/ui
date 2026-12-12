@@ -1,0 +1,187 @@
+{
+  "name": "field",
+  "keys": [],
+  "example": "<div [class.dark]=\"dark()\" class=\"min-w-0 rounded-xl bg-background text-foreground\">\n            <div class=\"grid min-w-0 gap-8 md:grid-cols-2\">\n                <section class=\"space-y-4\" data-example=\"field-signal-form\">\n                    <h3 class=\"text-sm font-medium\">Signal Forms: profile</h3>\n                    <form novalidate (submit)=\"saveProfile($event)\">\n                        <fieldset uiFieldSet>\n                            <legend uiFieldLegend>Profile</legend>\n                            <ui-field-description>\n                                Contact details for notifications and documents.\n                            </ui-field-description>\n                            <ui-field-group>\n                                <ui-form-item>\n                                    <ui-field [invalid]=\"nameError()\">\n                                        <label uiFieldLabel for=\"field-profile-name\">Name</label>\n                                        <input\n                                            uiInput\n                                            uiFormControl\n                                            id=\"field-profile-name\"\n                                            [formField]=\"profile.name\"\n                                            autocomplete=\"name\"\n                                            [describedBy]=\"\n                                                nameError()\n                                                    ? 'field-name-hint field-name-error'\n                                                    : 'field-name-hint'\n                                            \"\n                                        />\n                                        <ui-field-description id=\"field-name-hint\">\n                                            At least three characters.\n                                        </ui-field-description>\n                                        @if (nameError()) {\n                                            <ui-field-error\n                                                id=\"field-name-error\"\n                                                [errors]=\"profile.name().errors()\"\n                                            />\n                                        }\n                                    </ui-field>\n                                </ui-form-item>\n                                <ui-form-item>\n                                    <ui-field [invalid]=\"emailError()\">\n                                        <label uiFieldLabel for=\"field-profile-email\">Email</label>\n                                        <input\n                                            uiInput\n                                            uiFormControl\n                                            id=\"field-profile-email\"\n                                            type=\"email\"\n                                            [formField]=\"profile.email\"\n                                            autocomplete=\"email\"\n                                            [describedBy]=\"\n                                                emailError() ? 'field-email-error' : null\n                                            \"\n                                        />\n                                        @if (emailError()) {\n                                            <ui-field-error\n                                                id=\"field-email-error\"\n                                                [errors]=\"profile.email().errors()\"\n                                            />\n                                        }\n                                    </ui-field>\n                                </ui-form-item>\n                                <ui-form-item>\n                                    <ui-field orientation=\"horizontal\" [invalid]=\"consentError()\">\n                                        <ui-checkbox\n                                            uiFormControl\n                                            id=\"field-profile-consent\"\n                                            [formField]=\"profile.consent\"\n                                            [describedBy]=\"\n                                                consentError() ? 'field-consent-error' : null\n                                            \"\n                                        />\n                                        <ui-field-content>\n                                            <label uiFieldLabel for=\"field-profile-consent\">\n                                                I accept the terms\n                                            </label>\n                                            @if (consentError()) {\n                                                <ui-field-error\n                                                    id=\"field-consent-error\"\n                                                    [errors]=\"profile.consent().errors()\"\n                                                />\n                                            }\n                                        </ui-field-content>\n                                    </ui-field>\n                                </ui-form-item>\n                                <ui-field orientation=\"horizontal\">\n                                    <label uiFieldLabel for=\"field-profile-news\">\n                                        Receive newsletters\n                                    </label>\n                                    <ui-switch id=\"field-profile-news\" [formField]=\"profile.news\" />\n                                </ui-field>\n                                <ui-field orientation=\"horizontal\" class=\"flex-wrap\">\n                                    <button\n                                        uiButton\n                                        type=\"submit\"\n                                        [disabled]=\"profile().submitting()\"\n                                    >\n                                        Save profile\n                                    </button>\n                                    <button uiButton variant=\"outline\" (click)=\"resetProfile()\">\n                                        Reset profile\n                                    </button>\n                                </ui-field>\n                            </ui-field-group>\n                        </fieldset>\n                    </form>\n                </section>\n\n                <section class=\"space-y-4\" data-example=\"field-inputs\">\n                    <h3 class=\"text-sm font-medium\">Input and Textarea</h3>\n                    <ui-field-group>\n                        <ui-field>\n                            <label uiFieldLabel for=\"field-username\">Username</label>\n                            <input\n                                uiInput\n                                id=\"field-username\"\n                                value=\"iex-user\"\n                                aria-describedby=\"field-username-hint\"\n                            />\n                            <ui-field-description id=\"field-username-hint\">\n                                A unique username for your account.\n                            </ui-field-description>\n                        </ui-field>\n                        <ui-field>\n                            <label uiFieldLabel for=\"field-password\">Password</label>\n                            <ui-field-description id=\"field-password-hint\">\n                                Use at least eight characters.\n                            </ui-field-description>\n                            <input\n                                uiInput\n                                id=\"field-password\"\n                                type=\"password\"\n                                autocomplete=\"new-password\"\n                                aria-describedby=\"field-password-hint\"\n                            />\n                        </ui-field>\n                        <ui-field>\n                            <label uiFieldLabel for=\"field-feedback\">Feedback</label>\n                            <textarea\n                                uiTextarea\n                                id=\"field-feedback\"\n                                rows=\"3\"\n                                aria-describedby=\"field-feedback-hint\"\n                            ></textarea>\n                            <ui-field-description id=\"field-feedback-hint\">\n                                Tell us what we can improve.\n                            </ui-field-description>\n                        </ui-field>\n                    </ui-field-group>\n                </section>\n\n                <section class=\"space-y-4\" data-example=\"field-select-range\">\n                    <h3 class=\"text-sm font-medium\">Select and range</h3>\n                    <ui-field-group>\n                        <ui-field>\n                            <label uiFieldLabel for=\"field-department\">Department</label>\n                            <ui-select defaultValue=\"support\">\n                                <ui-select-trigger\n                                    id=\"field-department\"\n                                    aria-describedby=\"field-department-hint\"\n                                >\n                                    <ui-select-value placeholder=\"Choose a department\" />\n                                </ui-select-trigger>\n                                <ui-select-content>\n                                    <ui-select-item value=\"support\">Support</ui-select-item>\n                                    <ui-select-item value=\"development\">Development</ui-select-item>\n                                    <ui-select-item value=\"finance\">Finance</ui-select-item>\n                                </ui-select-content>\n                            </ui-select>\n                            <ui-field-description id=\"field-department-hint\">\n                                Your primary workspace.\n                            </ui-field-description>\n                        </ui-field>\n                        <ui-field>\n                            <ui-field-title id=\"field-budget-title\">Budget</ui-field-title>\n                            <ui-field-description id=\"field-budget-hint\">\n                                Choose a value from 0 to 100.\n                            </ui-field-description>\n                            <input\n                                #budgetInput\n                                type=\"range\"\n                                min=\"0\"\n                                max=\"100\"\n                                [value]=\"budget()\"\n                                (input)=\"updateBudget(budgetInput)\"\n                                aria-labelledby=\"field-budget-title\"\n                                aria-describedby=\"field-budget-hint\"\n                                class=\"w-full accent-primary\"\n                            />\n                            <output class=\"text-sm tabular-nums\">{{ budget() }}</output>\n                        </ui-field>\n                    </ui-field-group>\n                </section>\n\n                <section class=\"space-y-4\" data-example=\"field-fieldset\">\n                    <fieldset uiFieldSet>\n                        <legend uiFieldLegend>Delivery address</legend>\n                        <ui-field-description>\n                            Enter the address for your order.\n                        </ui-field-description>\n                        <ui-field-group>\n                            <ui-field>\n                                <label uiFieldLabel for=\"field-street\">Street and building</label>\n                                <input uiInput id=\"field-street\" autocomplete=\"street-address\" />\n                            </ui-field>\n                            <div class=\"grid min-w-0 gap-4 sm:grid-cols-2\">\n                                <ui-field>\n                                    <label uiFieldLabel for=\"field-city\">City</label>\n                                    <input uiInput id=\"field-city\" autocomplete=\"address-level2\" />\n                                </ui-field>\n                                <ui-field>\n                                    <label uiFieldLabel for=\"field-postal\">Postal code</label>\n                                    <input uiInput id=\"field-postal\" autocomplete=\"postal-code\" />\n                                </ui-field>\n                            </div>\n                        </ui-field-group>\n                    </fieldset>\n                </section>\n\n                <section class=\"space-y-4\" data-example=\"field-choice-cards\">\n                    <fieldset uiFieldSet>\n                        <legend id=\"field-plan-title\" uiFieldLegend>Payment method</legend>\n                        <ui-field-description id=\"field-plan-hint\">\n                            Choose your preferred billing cycle.\n                        </ui-field-description>\n                        <ui-radio-group\n                            defaultValue=\"monthly\"\n                            aria-labelledby=\"field-plan-title\"\n                            aria-describedby=\"field-plan-hint\"\n                        >\n                            @for (plan of plans; track plan.value) {\n                                <label\n                                    uiFieldLabel\n                                    [for]=\"'field-plan-' + plan.value\"\n                                    class=\"cursor-pointer\"\n                                >\n                                    <ui-field orientation=\"horizontal\">\n                                        <ui-field-content>\n                                            <ui-field-title [id]=\"'field-plan-title-' + plan.value\">\n                                                {{ plan.title }}\n                                            </ui-field-title>\n                                            <ui-field-description\n                                                [id]=\"'field-plan-description-' + plan.value\"\n                                            >\n                                                {{ plan.description }}\n                                            </ui-field-description>\n                                        </ui-field-content>\n                                        <ui-radio-group-item\n                                            [id]=\"'field-plan-' + plan.value\"\n                                            [value]=\"plan.value\"\n                                            [aria-labelledby]=\"'field-plan-title-' + plan.value\"\n                                            [aria-describedby]=\"\n                                                'field-plan-description-' + plan.value\n                                            \"\n                                        />\n                                    </ui-field>\n                                </label>\n                            }\n                        </ui-radio-group>\n                    </fieldset>\n                </section>\n\n                <section class=\"space-y-4\" data-example=\"field-group-separator\">\n                    <h3 class=\"text-sm font-medium\">Groups and separators</h3>\n                    <ui-field-group>\n                        <fieldset uiFieldSet>\n                            <legend uiFieldLegend variant=\"label\">Replies</legend>\n                            <ui-field-description>\n                                Notify me when the result is ready.\n                            </ui-field-description>\n                            <ui-field orientation=\"horizontal\">\n                                <ui-checkbox id=\"field-response-push\" defaultChecked />\n                                <label uiFieldLabel for=\"field-response-push\">\n                                    Push notifications\n                                </label>\n                            </ui-field>\n                        </fieldset>\n                        <ui-field-separator />\n                        <fieldset uiFieldSet>\n                            <legend uiFieldLegend variant=\"label\">Tasks</legend>\n                            <ui-field-description>\n                                Choose how you want to receive updates.\n                            </ui-field-description>\n                            <ui-field orientation=\"horizontal\">\n                                <ui-checkbox id=\"field-task-email\" />\n                                <label uiFieldLabel for=\"field-task-email\">\n                                    Email notifications\n                                </label>\n                            </ui-field>\n                        </fieldset>\n                        <ui-field-separator>\n                            @if (separatorLabel()) {\n                                Additional options\n                            }\n                        </ui-field-separator>\n                        <button\n                            uiButton\n                            variant=\"outline\"\n                            (click)=\"separatorLabel.set(!separatorLabel())\"\n                        >\n                            Separator label\n                        </button>\n                    </ui-field-group>\n                </section>\n\n                <section class=\"space-y-4 md:col-span-2\" data-example=\"field-responsive\">\n                    <h3 class=\"text-sm font-medium\">Responsive layout</h3>\n                    <div class=\"max-w-3xl rounded-lg border p-4\">\n                        <ui-field-group>\n                            <ui-field orientation=\"responsive\">\n                                <ui-field-content>\n                                    <label uiFieldLabel for=\"field-responsive-name\">\n                                        Full name\n                                    </label>\n                                    <ui-field-description id=\"field-responsive-hint\">\n                                        The label moves above the input in a narrow container.\n                                    </ui-field-description>\n                                </ui-field-content>\n                                <input\n                                    uiInput\n                                    id=\"field-responsive-name\"\n                                    value=\"Ivan Petrov\"\n                                    aria-describedby=\"field-responsive-hint\"\n                                    class=\"@md/field-group:max-w-xs\"\n                                />\n                            </ui-field>\n                        </ui-field-group>\n                    </div>\n                </section>\n\n                <section class=\"space-y-4\" data-example=\"field-errors\">\n                    <h3 class=\"text-sm font-medium\">Errors and FormControl</h3>\n                    <ui-field [invalid]=\"amount.invalid && amount.touched\">\n                        <label uiFieldLabel for=\"field-amount\">Amount</label>\n                        <input\n                            uiInput\n                            id=\"field-amount\"\n                            type=\"number\"\n                            [formControl]=\"amount\"\n                            [invalid]=\"amount.invalid && amount.touched\"\n                            [attr.aria-describedby]=\"\n                                amount.invalid && amount.touched ? 'field-amount-error' : null\n                            \"\n                        />\n                        @if (amount.invalid && amount.touched) {\n                            <ui-field-error id=\"field-amount-error\">\n                                The amount must be at least 10.\n                            </ui-field-error>\n                        }\n                    </ui-field>\n                    <button uiButton variant=\"outline\" (click)=\"amount.markAsTouched()\">\n                        Validate amount\n                    </button>\n                    <ui-field data-invalid>\n                        <ui-field-title>Message list</ui-field-title>\n                        <ui-field-error [errors]=\"sampleErrors\" />\n                    </ui-field>\n                    <ui-field-error [errors]=\"['Fallback message']\">\n                        @if (customError()) {\n                            Custom error message\n                        }\n                    </ui-field-error>\n                    <button uiButton variant=\"outline\" (click)=\"customError.set(!customError())\">\n                        Edit message\n                    </button>\n                </section>\n\n                <section class=\"space-y-4\" dir=\"rtl\" data-example=\"field-rtl\">\n                    <fieldset uiFieldSet>\n                        <legend uiFieldLegend>الملف الشخصي</legend>\n                        <ui-field-description>معلومات الاتصال الخاصة بك.</ui-field-description>\n                        <ui-field-group>\n                            <ui-field>\n                                <label uiFieldLabel for=\"field-rtl-name\">الاسم الكامل</label>\n                                <input\n                                    uiInput\n                                    id=\"field-rtl-name\"\n                                    aria-describedby=\"field-rtl-hint\"\n                                />\n                                <ui-field-description id=\"field-rtl-hint\">\n                                    أدخل الاسم كما يظهر في مستنداتك.\n                                </ui-field-description>\n                            </ui-field>\n                            <ui-field orientation=\"horizontal\">\n                                <label uiFieldLabel for=\"field-rtl-switch\">تفعيل الإشعارات</label>\n                                <ui-switch id=\"field-rtl-switch\" defaultChecked />\n                            </ui-field>\n                        </ui-field-group>\n                    </fieldset>\n                </section>\n            </div>\n            <div class=\"mt-8 flex flex-wrap items-center gap-3\">\n                <button\n                    uiButton\n                    variant=\"outline\"\n                    [attr.aria-pressed]=\"dark()\"\n                    (click)=\"dark.set(!dark())\"\n                >\n                    Dark Field theme\n                </button>\n                <p class=\"min-w-0 text-sm text-muted-foreground\" role=\"status\">{{ status() }}</p>\n            </div>\n        </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiFieldComponent",
+      "selector": "ui-field",
+      "members": [
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiFieldOrientation",
+          "defaultValue": "\"vertical\""
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "dataInvalid",
+          "binding": "data-invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "dataDisabled",
+          "binding": "data-disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFieldContentComponent",
+      "selector": "ui-field-content",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFieldGroupComponent",
+      "selector": "ui-field-group",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFieldSetDirective",
+      "selector": "fieldset[uiFieldSet]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFieldLegendDirective",
+      "selector": "legend[uiFieldLegend]",
+      "members": [
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiFieldLegendVariant",
+          "defaultValue": "\"legend\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFieldLabelDirective",
+      "selector": "label[uiFieldLabel]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFieldTitleComponent",
+      "selector": "ui-field-title",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFieldDescriptionComponent",
+      "selector": "ui-field-description",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFieldSeparatorComponent",
+      "selector": "ui-field-separator",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFieldErrorComponent",
+      "selector": "ui-field-error",
+      "members": [
+        {
+          "name": "errors",
+          "binding": "errors",
+          "kind": "input",
+          "valueType": "readonly UiFieldErrorLike[] | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "name": "progress",
+  "type": "registry:ui",
+  "title": "Progress",
+  "description": "Show how much of a task is complete.",
+  "files": [
+    {
+      "path": "packages/ui/components/progress/index.ts",
+      "type": "registry:ui",
+      "target": "components/progress/index.ts"
+    },
+    {
+      "path": "packages/ui/components/progress/progress.component.html",
+      "type": "registry:ui",
+      "target": "components/progress/progress.component.html"
+    },
+    {
+      "path": "packages/ui/components/progress/progress.component.scss",
+      "type": "registry:ui",
+      "target": "components/progress/progress.component.scss"
+    },
+    {
+      "path": "packages/ui/components/progress/progress.component.ts",
+      "type": "registry:ui",
+      "target": "components/progress/progress.component.ts"
+    },
+    {
+      "path": "packages/ui/components/progress/progress.types.ts",
+      "type": "registry:ui",
+      "target": "components/progress/progress.types.ts"
+    },
+    {
+      "path": "packages/ui/components/progress/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/progress/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/progress",
+    "selectors": [
+      "ui-progress"
+    ],
+    "aliases": [
+      "прогресс",
+      "индикатор прогресса",
+      "progress bar"
+    ],
+    "alternatives": [
+      "spinner",
+      "skeleton"
+    ],
+    "framework": "angular",
+    "contentHash": "04b4567e879f02876d28c2515490aa5ce88c36bc556639e0eeebb477046437b3"
+  }
+}

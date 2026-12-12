@@ -1,0 +1,97 @@
+{
+  "name": "message",
+  "type": "registry:ui",
+  "title": "Message",
+  "description": "Show a message with its author and related actions.",
+  "files": [
+    {
+      "path": "packages/ui/components/message/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/message/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/message/README.md",
+      "type": "registry:ui",
+      "target": "components/message/README.md"
+    },
+    {
+      "path": "packages/ui/components/message/index.ts",
+      "type": "registry:ui",
+      "target": "components/message/index.ts"
+    },
+    {
+      "path": "packages/ui/components/message/message-avatar.component.ts",
+      "type": "registry:ui",
+      "target": "components/message/message-avatar.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message/message-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/message/message-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message/message-footer.component.ts",
+      "type": "registry:ui",
+      "target": "components/message/message-footer.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message/message-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/message/message-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message/message-header.component.ts",
+      "type": "registry:ui",
+      "target": "components/message/message-header.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message/message.component.ts",
+      "type": "registry:ui",
+      "target": "components/message/message.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message/message.types.ts",
+      "type": "registry:ui",
+      "target": "components/message/message.types.ts"
+    },
+    {
+      "path": "packages/ui/components/message/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/message/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/message",
+    "selectors": [
+      "[uiMessageAvatar]",
+      "[uiMessageContent]",
+      "[uiMessageFooter]",
+      "[uiMessageGroup]",
+      "[uiMessageHeader]",
+      "[uiMessage]",
+      "ui-message",
+      "ui-message-avatar",
+      "ui-message-content",
+      "ui-message-footer",
+      "ui-message-group",
+      "ui-message-header"
+    ],
+    "aliases": [
+      "сообщение",
+      "чат",
+      "chat message"
+    ],
+    "alternatives": [
+      "bubble",
+      "message-scroller"
+    ],
+    "framework": "angular",
+    "contentHash": "3472a82acb74a65ff21eae8d4f8953c67c535e669c51a3fc7813d244a6dfc4cb"
+  }
+}

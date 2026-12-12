@@ -1,0 +1,61 @@
+{
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "Divide adjacent sections with a horizontal or vertical line.",
+  "files": [
+    {
+      "path": "packages/ui/components/separator/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/separator/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/separator/README.md",
+      "type": "registry:ui",
+      "target": "components/separator/README.md"
+    },
+    {
+      "path": "packages/ui/components/separator/index.ts",
+      "type": "registry:ui",
+      "target": "components/separator/index.ts"
+    },
+    {
+      "path": "packages/ui/components/separator/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/separator/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/separator/separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/separator/separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/separator/separator.types.ts",
+      "type": "registry:ui",
+      "target": "components/separator/separator.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/separator",
+    "selectors": [
+      "[uiSeparator]",
+      "ui-separator"
+    ],
+    "aliases": [
+      "разделитель",
+      "линия",
+      "divider"
+    ],
+    "alternatives": [
+      "typography"
+    ],
+    "framework": "angular",
+    "contentHash": "b66388dff577581d9aa2bc60030f95efbd560dcb1c5eb8c4bd00a800b1b50fd0"
+  }
+}

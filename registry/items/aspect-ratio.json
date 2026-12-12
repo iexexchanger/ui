@@ -1,0 +1,43 @@
+{
+  "name": "aspect-ratio",
+  "type": "registry:ui",
+  "title": "Aspect Ratio",
+  "description": "Reserve space for content at a fixed width-to-height ratio.",
+  "files": [
+    {
+      "path": "packages/ui/components/aspect-ratio/aspect-ratio.component.ts",
+      "type": "registry:ui",
+      "target": "components/aspect-ratio/aspect-ratio.component.ts"
+    },
+    {
+      "path": "packages/ui/components/aspect-ratio/index.ts",
+      "type": "registry:ui",
+      "target": "components/aspect-ratio/index.ts"
+    },
+    {
+      "path": "packages/ui/components/aspect-ratio/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/aspect-ratio/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "entrypoint": "@ui/components/aspect-ratio",
+    "selectors": [
+      "ui-aspect-ratio"
+    ],
+    "aliases": [
+      "пропорции",
+      "соотношение сторон",
+      "ratio"
+    ],
+    "alternatives": [
+      "image-cropper"
+    ],
+    "framework": "angular",
+    "contentHash": "f7755d277c30e12d0bf7ae6413bb8077f4dde1267ad70d547745edf87f393f86"
+  }
+}

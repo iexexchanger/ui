@@ -1,0 +1,48 @@
+<div class="grid w-full min-w-0 gap-5">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+        <div class="grid gap-1">
+            <h3 class="text-base font-semibold tracking-tight">Weekly visits</h3>
+            <p class="text-sm text-muted-foreground">{{ total }} total visits</p>
+        </div>
+        <div class="flex gap-0.5 rounded-lg bg-muted p-0.5" role="group" aria-label="Chart type">
+            @for (option of variants; track option.value) {
+                <button
+                    type="button"
+                    class="rounded-md px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs"
+                    [attr.aria-pressed]="variant() === option.value"
+                    (click)="variant.set(option.value)"
+                >
+                    {{ option.label }}
+                </button>
+            }
+        </div>
+    </header>
+    <ui-chart
+        label="Weekly visits"
+        [variant]="variant()"
+        [data]="visits"
+        [config]="{ value: { label: 'Visits', color: 'var(--foreground)' } }"
+        [cartesian]="axes"
+        [tooltip]="{ indicator: 'line' }"
+        [showCaption]="false"
+        [showCursor]="false"
+        [showTableToggle]="false"
+        [showTable]="showTable()"
+        [(activeIndex)]="dayIndex"
+    />
+    <footer class="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-sm">
+        @if (currentDay(); as selected) {
+            <span class="font-medium tabular-nums">
+                {{ selected.day }} · {{ selected.value }} visits
+            </span>
+        }
+        <button
+            type="button"
+            class="rounded-md border px-2.5 py-1.5 text-xs font-medium hover:bg-muted aria-expanded:bg-muted"
+            [attr.aria-expanded]="showTable()"
+            (click)="showTable.set(!showTable())"
+        >
+            Data table
+        </button>
+    </footer>
+</div>

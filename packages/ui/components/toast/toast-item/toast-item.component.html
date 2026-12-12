@@ -1,0 +1,52 @@
+<div data-ui-toast-surface
+    [attr.tabindex]="overflowing() ? 0 : null"
+    [attr.role]="overflowing() ? 'region' : null"
+    [attr.aria-label]="overflowing() ? fullTextLabel() : null"
+    [attr.data-ui-toast-swipe-ignore]="overflowing() ? '' : null">
+    <div #content data-ui-toast-content [class]="currentToast().classNames?.content"
+        [attr.data-has-icon]="icon() !== null"
+        [attr.data-behind]="!front() && !expanded()">
+        @if (icon(); as toastIcon) {
+            <ui-icon data-ui-toast-icon [class]="currentToast().classNames?.icon" [icon]="toastIcon" [attr.data-loading]="currentToast().type === 'loading'"
+                [style.color]="palette().icon" aria-hidden="true" />
+        }
+        <div data-ui-toast-text>
+            @if (currentToast().template; as template) {
+                <ng-container [ngTemplateOutlet]="template" [ngTemplateOutletContext]="templateContext()" />
+            } @else {
+                @if (currentToast().title; as title) {
+                    <h2 [class]="currentToast().classNames?.title" [id]="titleId()">{{ title }}</h2>
+                }
+                @if (currentToast().description; as description) {
+                    <p [class]="currentToast().classNames?.description" [id]="descriptionId()">{{ description }}</p>
+                }
+            }
+        </div>
+        @if (currentToast().cancel || currentToast().action) {
+            <div data-ui-toast-actions>
+                @if (currentToast().cancel; as cancel) {
+                    <button type="button" data-ui-toast-action [class]="currentToast().classNames?.cancelButton" (click)="runAction(cancel, 'cancel', $event)">
+                        {{ cancel.label }}
+                    </button>
+                }
+                @if (currentToast().action; as action) {
+                    <button type="button" data-ui-toast-action [class]="currentToast().classNames?.actionButton" (click)="runAction(action, 'action', $event)">
+                        {{ action.label }}
+                    </button>
+                }
+            </div>
+        }
+        @if (currentToast().closeButton && currentToast().dismissible !== false) {
+            <button type="button" data-ui-toast-close [class]="currentToast().classNames?.closeButton" [attr.aria-label]="closeLabel()" (click)="dismiss($event)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m18 6-12 12M6 6l12 12" />
+                </svg>
+            </button>
+        }
+    </div>
+    @if (showProgress()) {
+        <div data-ui-toast-progress aria-hidden="true" [style.background]="palette().progress"
+            [style.transform]="'scaleX(' + progressRatio() + ')'" ></div>
+    }
+</div>

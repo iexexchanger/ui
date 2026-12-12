@@ -1,0 +1,101 @@
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.preferences {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.preference {
+    display: grid;
+    grid-template-columns: 2rem 1fr;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.preference > :first-child {
+    justify-self: center;
+}
+
+@container (width < 21rem) {
+    .preference {
+        gap: 0.375rem;
+    }
+
+    .preferences {
+        gap: 0.5rem;
+    }
+
+    .preferences label {
+        font-size: 0.8125rem;
+    }
+}
+
+@container (width < 17rem) {
+    .preferences {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (forced-colors: none) {
+    input[uiSlider] {
+        --direction: to right;
+        --track: linear-gradient(
+            var(--direction),
+            currentColor var(--fill),
+            var(--muted) var(--fill)
+        );
+        --thumb: 1rem;
+        --height: 0.375rem;
+        appearance: none;
+        background: transparent;
+        color: var(--card-foreground);
+    }
+
+    input[uiSlider]:dir(rtl) {
+        --direction: to left;
+    }
+
+    input[uiSlider]::-webkit-slider-runnable-track {
+        height: var(--height);
+        border-radius: 999px;
+        background: var(--track);
+    }
+
+    input[uiSlider]::-moz-range-track {
+        height: var(--height);
+        border-radius: 999px;
+        background: var(--track);
+    }
+
+    input[uiSlider]::-webkit-slider-thumb {
+        appearance: none;
+        width: var(--thumb);
+        height: var(--thumb);
+        margin-top: calc((var(--height) - var(--thumb)) / 2);
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        background: var(--card);
+    }
+
+    input[uiSlider]::-moz-range-thumb {
+        box-sizing: border-box;
+        width: var(--thumb);
+        height: var(--thumb);
+        border: 2px solid currentColor;
+        border-radius: 50%;
+        background: var(--card);
+    }
+}
+
+@media (forced-colors: active) {
+    input[uiSlider]:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+}

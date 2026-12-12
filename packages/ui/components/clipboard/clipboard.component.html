@@ -1,0 +1,28 @@
+<button
+    type="button"
+    [class]="buttonClass()"
+    [disabled]="isButtonDisabled()"
+    [attr.aria-label]="resolvedAriaLabel()"
+    [attr.title]="resolvedTitle()"
+    (click)="copy()"
+>
+    <span class="ui-clipboard__icon-wrap" aria-hidden="true">
+        <svg [uiControlGlyph]="currentIcon()" class="ui-clipboard__icon" />
+    </span>
+</button>
+
+@if (showText()) {
+    <span [class]="textClass()">
+        @if (state() === 'success') {
+            {{ copiedLabel() }}
+        } @else if (state() === 'error') {
+            {{ errorLabel() }}
+        } @else {
+            {{ visibleText() }}
+        }
+    </span>
+}
+
+<span class="sr-only" aria-live="polite">
+    {{ liveText() }}
+</span>

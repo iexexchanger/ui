@@ -1,0 +1,88 @@
+{
+  "name": "bubble",
+  "keys": [],
+  "example": "<div class=\"grid gap-4 sm:grid-cols-2\">\n                @for (variant of bubbleVariants; track variant) {\n                    <section class=\"grid gap-2\">\n                        <h3 class=\"text-sm font-medium\">{{ variant }}</h3>\n                        <ui-bubble [variant]=\"variant\">\n                            <ui-bubble-content>\n                                Make every message part of your interface.\n                            </ui-bubble-content>\n                        </ui-bubble>\n                    </section>\n                }\n                <section class=\"grid gap-2\" dir=\"rtl\">\n                    <h3 class=\"text-sm font-medium\">Right-to-left alignment</h3>\n                    <ui-bubble variant=\"secondary\" align=\"end\">\n                        <ui-bubble-content>\n                            Logical alignment follows the text direction.\n                        </ui-bubble-content>\n                    </ui-bubble>\n                </section>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiBubbleContentComponent",
+      "selector": "ui-bubble-content, [uiBubbleContent]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiBubbleGroupComponent",
+      "selector": "ui-bubble-group, [uiBubbleGroup]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiBubbleReactionsComponent",
+      "selector": "ui-bubble-reactions, [uiBubbleReactions]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "side",
+          "binding": "side",
+          "kind": "input",
+          "valueType": "UiBubbleReactionsSide",
+          "defaultValue": "\"bottom\""
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiBubbleAlign",
+          "defaultValue": "\"end\""
+        }
+      ]
+    },
+    {
+      "name": "UiBubbleComponent",
+      "selector": "ui-bubble, [uiBubble]",
+      "members": [
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiBubbleVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiBubbleAlign",
+          "defaultValue": "\"start\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

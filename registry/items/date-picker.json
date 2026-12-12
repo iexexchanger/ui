@@ -1,0 +1,90 @@
+{
+  "name": "date-picker",
+  "type": "registry:ui",
+  "title": "Date Picker",
+  "description": "Choose a date from a calendar attached to a field.",
+  "files": [
+    {
+      "path": "packages/ui/components/date-picker/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/date-picker/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/date-picker/README.md",
+      "type": "registry:ui",
+      "target": "components/date-picker/README.md"
+    },
+    {
+      "path": "packages/ui/components/date-picker/date-picker-time.ts",
+      "type": "registry:ui",
+      "target": "components/date-picker/date-picker-time.ts"
+    },
+    {
+      "path": "packages/ui/components/date-picker/date-picker.component.html",
+      "type": "registry:ui",
+      "target": "components/date-picker/date-picker.component.html"
+    },
+    {
+      "path": "packages/ui/components/date-picker/date-picker.component.ts",
+      "type": "registry:ui",
+      "target": "components/date-picker/date-picker.component.ts"
+    },
+    {
+      "path": "packages/ui/components/date-picker/date-picker.types.ts",
+      "type": "registry:ui",
+      "target": "components/date-picker/date-picker.types.ts"
+    },
+    {
+      "path": "packages/ui/components/date-picker/date-picker.utils.ts",
+      "type": "registry:ui",
+      "target": "components/date-picker/date-picker.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/date-picker/index.ts",
+      "type": "registry:ui",
+      "target": "components/date-picker/index.ts"
+    },
+    {
+      "path": "packages/ui/components/date-picker/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/date-picker/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize",
+    "@internationalized/date",
+    "@lucide/icons",
+    "chrono-node"
+  ],
+  "registryDependencies": [
+    "button",
+    "calendar",
+    "calendar-primitive",
+    "form",
+    "input",
+    "input-group",
+    "input-primitive",
+    "popover",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/date-picker",
+    "selectors": [
+      "ui-date-picker"
+    ],
+    "aliases": [
+      "выбор даты",
+      "поле даты",
+      "date input"
+    ],
+    "alternatives": [
+      "calendar",
+      "range-calendar"
+    ],
+    "framework": "angular",
+    "contentHash": "cde98c4411476a346fdcf639791e2a770b71f6a1ce44732cdef914ccb42f4633"
+  }
+}

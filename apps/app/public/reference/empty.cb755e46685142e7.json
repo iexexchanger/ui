@@ -1,0 +1,93 @@
+{
+  "name": "empty",
+  "keys": [],
+  "example": "<div [class.dark]=\"dark()\" class=\"min-w-0 rounded-xl bg-background text-foreground\">\n            <div class=\"mb-6 flex flex-wrap items-center gap-3\">\n                <button\n                    uiButton\n                    variant=\"outline\"\n                    size=\"sm\"\n                    [attr.aria-pressed]=\"dark()\"\n                    (click)=\"dark.set(!dark())\"\n                >\n                    Dark Empty theme\n                </button>\n                <p role=\"status\" class=\"text-sm text-muted-foreground\">{{ status() }}</p>\n            </div>\n            <div class=\"grid min-w-0 gap-6 lg:grid-cols-2\">\n                <section data-example=\"empty-projects\" class=\"min-w-0\">\n                    <ui-empty>\n                        <ui-empty-header>\n                            <ui-empty-media variant=\"icon\">\n                                <ui-icon [icon]=\"folder\" />\n                            </ui-empty-media>\n                            <ui-empty-title>No projects yet</ui-empty-title>\n                            <ui-empty-description>\n                                Create your first project or import an existing one to get started.\n                            </ui-empty-description>\n                        </ui-empty-header>\n                        <ui-empty-content>\n                            <div class=\"flex flex-wrap justify-center gap-2\">\n                                <button uiButton (click)=\"record('New project created')\">\n                                    <ui-icon [icon]=\"plus\" />\n                                    Create project\n                                </button>\n                                <button\n                                    uiButton\n                                    variant=\"outline\"\n                                    (click)=\"record('Project import selected')\"\n                                >\n                                    Import\n                                </button>\n                            </div>\n                            <a uiButton variant=\"link\" href=\"foundations\">Learn more</a>\n                        </ui-empty-content>\n                    </ui-empty>\n                </section>\n                <section data-example=\"empty-outline\" class=\"min-w-0\">\n                    <ui-empty class=\"h-full border\">\n                        <ui-empty-header>\n                            <ui-empty-media variant=\"icon\">\n                                <ui-icon [icon]=\"cloud\" />\n                            </ui-empty-media>\n                            <ui-empty-title>Your cloud storage is empty</ui-empty-title>\n                            <ui-empty-description>\n                                Upload files to access them across your devices.\n                            </ui-empty-description>\n                        </ui-empty-header>\n                        <ui-empty-content>\n                            <button\n                                uiButton\n                                variant=\"outline\"\n                                (click)=\"record('File upload selected')\"\n                            >\n                                Upload files\n                            </button>\n                        </ui-empty-content>\n                    </ui-empty>\n                </section>\n                <section data-example=\"empty-background\" class=\"min-w-0\">\n                    <ui-empty class=\"h-full bg-muted/50\">\n                        <ui-empty-header>\n                            <ui-empty-media variant=\"icon\">\n                                <ui-icon [icon]=\"bell\" />\n                            </ui-empty-media>\n                            <ui-empty-title>No new notifications</ui-empty-title>\n                            <ui-empty-description>\n                                Updates will appear here when they are available.\n                            </ui-empty-description>\n                        </ui-empty-header>\n                        <ui-empty-content>\n                            <button\n                                uiButton\n                                variant=\"outline\"\n                                (click)=\"record('Notifications updated')\"\n                            >\n                                Refresh\n                            </button>\n                        </ui-empty-content>\n                    </ui-empty>\n                </section>\n                <section data-example=\"empty-search\" class=\"min-w-0\">\n                    <ui-empty class=\"border\">\n                        <ui-empty-header>\n                            <ui-empty-title>404 — page not found</ui-empty-title>\n                            <ui-empty-description>\n                                Try finding a page by its title.\n                            </ui-empty-description>\n                        </ui-empty-header>\n                        <ui-empty-content>\n                            <ui-input-group class=\"w-full\">\n                                <input\n                                    uiInputGroupInput\n                                    aria-label=\"Search pages\"\n                                    placeholder=\"Page title…\"\n                                />\n                                <ui-input-group-addon>\n                                    <ui-icon [icon]=\"search\" />\n                                </ui-input-group-addon>\n                            </ui-input-group>\n                            <ui-empty-description>\n                                Need help?\n                                <a href=\"forms\">Open form examples</a>\n                            </ui-empty-description>\n                        </ui-empty-content>\n                    </ui-empty>\n                </section>\n                <section data-example=\"empty-avatar\" class=\"min-w-0\">\n                    <ui-empty class=\"border\">\n                        <ui-empty-header>\n                            <ui-empty-media>\n                                <ui-avatar size=\"lg\">\n                                    <ui-avatar-fallback>AK</ui-avatar-fallback>\n                                </ui-avatar>\n                            </ui-empty-media>\n                            <ui-empty-title>User is offline</ui-empty-title>\n                            <ui-empty-description>\n                                Alexander will return later. You can go back to the member list.\n                            </ui-empty-description>\n                        </ui-empty-header>\n                        <ui-empty-content>\n                            <a uiButton variant=\"outline\" href=\"foundations#avatar-examples\">\n                                Members\n                            </a>\n                        </ui-empty-content>\n                    </ui-empty>\n                </section>\n                <section data-example=\"empty-avatar-group\" class=\"min-w-0\" dir=\"rtl\">\n                    <ui-empty class=\"border\">\n                        <ui-empty-header>\n                            <ui-empty-media>\n                                <ui-avatar-group>\n                                    <ui-avatar>\n                                        <ui-avatar-fallback>A</ui-avatar-fallback>\n                                    </ui-avatar>\n                                    <ui-avatar>\n                                        <ui-avatar-fallback>B</ui-avatar-fallback>\n                                    </ui-avatar>\n                                    <ui-avatar>\n                                        <ui-avatar-fallback>C</ui-avatar-fallback>\n                                    </ui-avatar>\n                                </ui-avatar-group>\n                            </ui-empty-media>\n                            <ui-empty-title>Your team is ready</ui-empty-title>\n                            <ui-empty-description>\n                                Avatar group with right-to-left direction.\n                            </ui-empty-description>\n                        </ui-empty-header>\n                        <ui-empty-content>\n                            <button uiButton variant=\"outline\" (click)=\"record('Members invited')\">\n                                Invite members\n                            </button>\n                        </ui-empty-content>\n                    </ui-empty>\n                </section>\n            </div>\n        </div>",
+  "preview": "<ui-empty>\n    <ui-empty-header>\n        <ui-empty-title>No projects yet</ui-empty-title>\n        <ui-empty-description>Create your first project to get started.</ui-empty-description>\n    </ui-empty-header>\n    <ui-empty-content><button uiButton>Create project</button></ui-empty-content>\n</ui-empty>",
+  "parts": [
+    {
+      "name": "UiEmptyComponent",
+      "selector": "ui-empty",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiEmptyHeaderComponent",
+      "selector": "ui-empty-header",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiEmptyMediaComponent",
+      "selector": "ui-empty-media",
+      "members": [
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiEmptyMediaVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiEmptyTitleComponent",
+      "selector": "ui-empty-title",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiEmptyDescriptionComponent",
+      "selector": "ui-empty-description",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiEmptyContentComponent",
+      "selector": "ui-empty-content",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

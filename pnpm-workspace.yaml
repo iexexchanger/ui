@@ -1,0 +1,21 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Report missing dependencies without installing them during development commands.
+verifyDepsBeforeRun: error
+
+# Allow native builds only for dependencies required by the Angular toolchain.
+permissions:
+  '@parcel/watcher':
+    build: true
+  '@ui-sdk/core':
+    skills: false
+  esbuild:
+    build: true
+  fsevents:
+    build: true
+  lmdb:
+    build: true
+  msgpackr-extract:
+    build: true

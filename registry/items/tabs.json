@@ -1,0 +1,101 @@
+{
+  "name": "tabs",
+  "type": "registry:ui",
+  "title": "Tabs",
+  "description": "Switch between related panels of content.",
+  "files": [
+    {
+      "path": "packages/ui/components/tabs/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/tabs/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/tabs/README.md",
+      "type": "registry:ui",
+      "target": "components/tabs/README.md"
+    },
+    {
+      "path": "packages/ui/components/tabs/index.ts",
+      "type": "registry:ui",
+      "target": "components/tabs/index.ts"
+    },
+    {
+      "path": "packages/ui/components/tabs/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/tabs/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/tabs/tabs-content.component.scss",
+      "type": "registry:ui",
+      "target": "components/tabs/tabs-content.component.scss"
+    },
+    {
+      "path": "packages/ui/components/tabs/tabs-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/tabs/tabs-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/tabs/tabs-list.component.ts",
+      "type": "registry:ui",
+      "target": "components/tabs/tabs-list.component.ts"
+    },
+    {
+      "path": "packages/ui/components/tabs/tabs-trigger.component.ts",
+      "type": "registry:ui",
+      "target": "components/tabs/tabs-trigger.component.ts"
+    },
+    {
+      "path": "packages/ui/components/tabs/tabs.component.ts",
+      "type": "registry:ui",
+      "target": "components/tabs/tabs.component.ts"
+    },
+    {
+      "path": "packages/ui/components/tabs/tabs.tokens.ts",
+      "type": "registry:ui",
+      "target": "components/tabs/tabs.tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/tabs/tabs.types.ts",
+      "type": "registry:ui",
+      "target": "components/tabs/tabs.types.ts"
+    },
+    {
+      "path": "packages/ui/components/tabs/tabs.variants.ts",
+      "type": "registry:ui",
+      "target": "components/tabs/tabs.variants.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/tabs",
+    "selectors": [
+      "[uiTabsContent]",
+      "[uiTabsList]",
+      "[uiTabs]",
+      "a[uiTabsTrigger]",
+      "button[uiTabsTrigger]",
+      "ui-tabs",
+      "ui-tabs-content",
+      "ui-tabs-list",
+      "ui-tabs-trigger"
+    ],
+    "aliases": [
+      "вкладки",
+      "табы",
+      "tab list"
+    ],
+    "alternatives": [
+      "accordion",
+      "segmented-control"
+    ],
+    "framework": "angular",
+    "contentHash": "b7fb834a7259590d3b097e2501984c7404109bbfd6ae53fc8fd2ea3c1aef2215"
+  }
+}

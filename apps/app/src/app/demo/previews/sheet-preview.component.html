@@ -1,0 +1,18 @@
+<div class="flex w-full min-w-0 items-center justify-center">
+    <ui-sheet>
+        <button uiButton uiSheetTrigger variant="outline">Edit profile</button>
+        <ui-sheet-content>
+            <ui-sheet-header>
+                <ui-sheet-title>Edit profile</ui-sheet-title>
+                <ui-sheet-description>Make changes to your profile here.</ui-sheet-description>
+            </ui-sheet-header>
+            <div class="grid gap-2 px-6">
+                <label uiLabel for="preview-sheet-name">Name</label>
+                <input id="preview-sheet-name" uiInput value="Anna Demina" />
+            </div>
+            <ui-sheet-footer>
+                <button uiButton uiSheetClose>Save changes</button>
+            </ui-sheet-footer>
+        </ui-sheet-content>
+    </ui-sheet>
+</div>

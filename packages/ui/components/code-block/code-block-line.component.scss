@@ -1,0 +1,17 @@
+[data-token='comment'] {
+    color: var(--muted-foreground);
+}
+[data-token='keyword'],
+[data-token='tag'],
+[data-token='function'],
+[data-token='property'] {
+    // Maintain sufficient accent contrast on highlighted lines and diff backgrounds.
+    color: color-mix(in oklch, var(--primary) 80%, var(--foreground));
+}
+[data-token='string'] {
+    color: var(--success-foreground, var(--foreground));
+}
+[data-token='number'],
+[data-token='operator'] {
+    color: var(--foreground);
+}

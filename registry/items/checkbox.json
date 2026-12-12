@@ -1,0 +1,73 @@
+{
+  "name": "checkbox",
+  "type": "registry:ui",
+  "title": "Checkbox",
+  "description": "Toggle a choice or show a partially selected group.",
+  "files": [
+    {
+      "path": "packages/ui/components/checkbox/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/checkbox/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/checkbox/README.md",
+      "type": "registry:ui",
+      "target": "components/checkbox/README.md"
+    },
+    {
+      "path": "packages/ui/components/checkbox/checkbox.component.html",
+      "type": "registry:ui",
+      "target": "components/checkbox/checkbox.component.html"
+    },
+    {
+      "path": "packages/ui/components/checkbox/checkbox.component.scss",
+      "type": "registry:ui",
+      "target": "components/checkbox/checkbox.component.scss"
+    },
+    {
+      "path": "packages/ui/components/checkbox/checkbox.component.ts",
+      "type": "registry:ui",
+      "target": "components/checkbox/checkbox.component.ts"
+    },
+    {
+      "path": "packages/ui/components/checkbox/checkbox.types.ts",
+      "type": "registry:ui",
+      "target": "components/checkbox/checkbox.types.ts"
+    },
+    {
+      "path": "packages/ui/components/checkbox/index.ts",
+      "type": "registry:ui",
+      "target": "components/checkbox/index.ts"
+    },
+    {
+      "path": "packages/ui/components/checkbox/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/checkbox/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms"
+  ],
+  "registryDependencies": [
+    "form",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/checkbox",
+    "selectors": [
+      "ui-checkbox"
+    ],
+    "aliases": [
+      "флажок",
+      "галочка",
+      "check"
+    ],
+    "alternatives": [
+      "switch",
+      "toggle"
+    ],
+    "framework": "angular",
+    "contentHash": "d56044aa8c56eee199dcf7b559db8eadfc65e84176de6fecce26d51e42ddb406"
+  }
+}

@@ -1,0 +1,324 @@
+/*
+ * Frequently updated gesture variables do not inherit, avoiding style recalculation across the
+ * drawer on each move.
+ */
+@property --drawer-swipe-movement-x {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --drawer-swipe-movement-y {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --drawer-snap-point-offset {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --drawer-swipe-progress {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+}
+@property --drawer-swipe-strength {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 1;
+}
+
+/*
+ * Change mask depth only on the selected scroll region. Noninheriting properties spare
+ * individual cards from style updates on scroll.
+ */
+@property --ui-drawer-scroll-fade-top {
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --ui-drawer-scroll-fade-bottom {
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes ui-drawer-scroll-fade-top {
+    from {
+        --ui-drawer-scroll-fade-top: 0px;
+    }
+    to {
+        --ui-drawer-scroll-fade-top: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
+    }
+}
+@keyframes ui-drawer-scroll-fade-bottom {
+    from {
+        --ui-drawer-scroll-fade-bottom: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
+    }
+    to {
+        --ui-drawer-scroll-fade-bottom: 0px;
+    }
+}
+
+/*
+ * The component layer lets caller-supplied `h-*`, `w-*`, `p-*`, and Tailwind variants take
+ * precedence.
+ */
+@layer components {
+    /*
+     * The optional mask signals that the list continues past the visible edge. Native scroll
+     * progress reveals the top mask after scrolling starts and hides the bottom mask at the
+     * end. Without overflow the timeline stays inactive and both depths stay zero. Header and
+     * footer remain unmasked.
+     */
+    .ui-drawer-scroll-fade {
+        mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            #000 var(--ui-drawer-scroll-fade-top),
+            #000 calc(100% - var(--ui-drawer-scroll-fade-bottom)),
+            transparent 100%
+        );
+        mask-repeat: no-repeat;
+
+        @supports (animation-timeline: scroll()) {
+            animation:
+                ui-drawer-scroll-fade-top 1ms ease-in-out,
+                ui-drawer-scroll-fade-bottom 1ms ease-in-out;
+            animation-timeline: scroll(self y), scroll(self y);
+            animation-range:
+                0 var(--ui-drawer-scroll-fade-reveal, 6rem),
+                calc(100% - var(--ui-drawer-scroll-fade-reveal, 6rem)) 100%;
+            animation-fill-mode: both;
+        }
+
+        /* Older browsers use a static mask without extra JavaScript. */
+        @supports not (animation-timeline: scroll()) {
+            --ui-drawer-scroll-fade-top: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
+            --ui-drawer-scroll-fade-bottom: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
+        }
+    }
+
+    .ui-drawer-viewport[hidden] {
+        display: none;
+    }
+    .ui-drawer-body[data-scroll-mode='viewport'] {
+        overflow-y: auto;
+    }
+
+    .ui-drawer-viewport {
+        position: fixed;
+        inset: 0;
+        /*
+         * Cover the entire viewport, including the system scrollbar gutter. With
+         * `scrollbar-gutter: stable`, `inset: 0` alone leaves a strip even when a modal drawer
+         * locks the document. Keep page width stable to prevent content shifts.
+         */
+        width: 100vw;
+        z-index: 50;
+        contain: layout;
+        overflow: clip;
+        pointer-events: none;
+        user-select: none;
+    }
+    .ui-drawer-viewport[data-modal='true'] {
+        pointer-events: auto;
+    }
+    .ui-drawer-popup {
+        --drawer-inset: 0.5rem;
+        --drawer-bleed-background: transparent;
+        --drawer-content-height: var(--drawer-height, auto);
+        --drawer-stacked-shadow: 0 -20px 25px -5px rgb(0 0 0 / 0.1), 0 -8px 10px -6px rgb(0 0 0 / 0.1);
+        --bleed: 3rem;
+        --peek: 1rem;
+        --nested-drawers: 0;
+        --stack-step: 0.05;
+        --stack-height: var(--drawer-frontmost-height, var(--drawer-height, 0px));
+        --stack-progress: clamp(0, var(--drawer-swipe-progress), 1);
+        --stack-peek-offset: max(0px, calc((var(--nested-drawers) - var(--stack-progress)) * var(--peek)));
+        --stack-scale-base: max(0, calc(1 - var(--nested-drawers) * var(--stack-step)));
+        --stack-scale: clamp(0, calc(var(--stack-scale-base) + var(--stack-step) * var(--stack-progress)), 1);
+        --stack-shrink: calc(1 - var(--stack-scale));
+        flex-direction: column;
+        height: var(--drawer-content-height, auto);
+        max-height: var(--drawer-content-max-height, none);
+        width: var(--drawer-content-width, auto);
+        margin: var(--drawer-inset, 0px);
+        border: 1px solid var(--popover);
+        border-radius: min(var(--radius-4xl, 1.5rem), 24px);
+        box-shadow:
+            0 20px 25px -5px rgb(0 0 0 / 0.1),
+            0 8px 10px -6px rgb(0 0 0 / 0.1);
+        transform: translate3d(var(--translate-x, 0px), var(--translate-y, 0px), 0) scale(var(--stack-scale));
+        transition:
+            transform 450ms cubic-bezier(0.22, 1, 0.36, 1),
+            height 450ms cubic-bezier(0.22, 1, 0.36, 1),
+            opacity 450ms cubic-bezier(0.22, 1, 0.36, 1),
+            filter 450ms cubic-bezier(0.22, 1, 0.36, 1);
+        interpolate-size: allow-keywords;
+        will-change: transform;
+    }
+    /*
+     * The default drawer sits flush against the chosen edge. Only exposed corners are rounded,
+     * and the extended background fills the gap during overdrag. The `inset` variant retains an
+     * 8 px gap and rounded corners on every side.
+     */
+    .ui-drawer-popup[data-variant='default'] {
+        --drawer-inset: 0px;
+        --drawer-bleed-background: var(--popover);
+    }
+    .ui-drawer-popup[data-variant='default'][data-swipe-direction='down'] {
+        border-bottom-width: 0;
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .ui-drawer-popup[data-variant='default'][data-swipe-direction='up'] {
+        border-top-width: 0;
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+    .ui-drawer-popup[data-variant='default'][data-swipe-direction='left'] {
+        border-left-width: 0;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+    .ui-drawer-popup[data-variant='default'][data-swipe-direction='right'] {
+        border-right-width: 0;
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    /*
+     * Extend the default drawer background to the screen edge while keeping content clear of
+     * cutouts and the home indicator. Body padding leaves the drawer itself in place.
+     */
+    .ui-drawer-popup[data-variant='default'] > .ui-drawer-body {
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-right: env(safe-area-inset-right, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        padding-left: env(safe-area-inset-left, 0px);
+    }
+    .dark .ui-drawer-popup {
+        border-color: var(--border);
+    }
+    .ui-drawer-popup[data-swipe-axis='y'] {
+        --drawer-content-max-height: calc(var(--drawer-viewport-height, 100dvh) - 6rem);
+        inset-inline: 0;
+    }
+    .ui-drawer-popup[data-swipe-axis='y'][data-snap-points] {
+        --drawer-content-height: var(--drawer-viewport-height, 100dvh);
+    }
+    .ui-drawer-popup[data-swipe-axis='x'] {
+        --drawer-content-width: 75%;
+        inset-block: 0;
+        flex-direction: row;
+    }
+    .ui-drawer-popup[data-swipe-direction='down'] {
+        --closed-transform: translate3d(0, calc(100% + var(--drawer-inset, 0px) + 2px), 0);
+        --translate-y: calc(
+            var(--drawer-snap-point-offset) +
+                var(--drawer-swipe-movement-y) - var(--stack-peek-offset) - var(--stack-shrink) *
+                var(--stack-height)
+        );
+        bottom: 0;
+        transform-origin: bottom;
+    }
+    .ui-drawer-popup[data-swipe-direction='up'] {
+        --closed-transform: translate3d(0, calc(-100% - var(--drawer-inset, 0px) - 2px), 0);
+        --translate-y: calc(
+            var(--drawer-snap-point-offset) + var(--drawer-swipe-movement-y) + var(--stack-peek-offset) +
+                var(--stack-shrink) * var(--stack-height)
+        );
+        top: 0;
+        transform-origin: top;
+    }
+    .ui-drawer-popup[data-swipe-direction='left'] {
+        --closed-transform: translate3d(calc(-100% - var(--drawer-inset, 0px) - 2px), 0, 0);
+        --translate-x: calc(
+            var(--drawer-swipe-movement-x) + var(--stack-peek-offset) + var(--stack-shrink) * 100%
+        );
+        left: 0;
+        transform-origin: left;
+    }
+    .ui-drawer-popup[data-swipe-direction='right'] {
+        --closed-transform: translate3d(calc(100% + var(--drawer-inset, 0px) + 2px), 0, 0);
+        --translate-x: calc(
+            var(--drawer-swipe-movement-x) - var(--stack-peek-offset) - var(--stack-shrink) * 100%
+        );
+        right: 0;
+        transform-origin: right;
+    }
+    /* Extend the background to cover the gap when dragging slightly past the open position. */
+    .ui-drawer-popup::after {
+        content: '';
+        position: absolute;
+        background: var(--drawer-bleed-background, var(--popover));
+        pointer-events: none;
+    }
+    .ui-drawer-popup[data-swipe-axis='y']::after {
+        inset-inline: 0;
+        height: var(--bleed);
+    }
+    .ui-drawer-popup[data-swipe-axis='x']::after {
+        inset-block: 0;
+        width: var(--bleed);
+    }
+    .ui-drawer-popup[data-swipe-direction='down']::after {
+        top: 100%;
+    }
+    .ui-drawer-popup[data-swipe-direction='up']::after {
+        bottom: 100%;
+    }
+    .ui-drawer-popup[data-swipe-direction='left']::after {
+        right: 100%;
+    }
+    .ui-drawer-popup[data-swipe-direction='right']::after {
+        left: 100%;
+    }
+    .ui-drawer-popup[data-nested-drawer-open] {
+        overflow: hidden;
+        filter: brightness(0.95);
+    }
+    .ui-drawer-popup[data-swipe-direction='down'][data-nested-drawer-open] {
+        box-shadow: var(--drawer-stacked-shadow);
+    }
+    .ui-drawer-popup[data-swipe-axis='y'][data-nested-drawer-open] {
+        height: var(--stack-height);
+    }
+    .ui-drawer-popup:is([data-swiping], [data-nested-drawer-swiping]) {
+        transition-duration: 0s;
+    }
+    .ui-drawer-popup:is([data-starting-style], [data-ending-style]) {
+        transform: var(--closed-transform);
+    }
+    .ui-drawer-popup[data-ending-style] {
+        opacity: 0.9999;
+        transition-duration: calc(var(--drawer-swipe-strength) * 400ms);
+    }
+    .ui-drawer-body {
+        overflow: hidden;
+        overscroll-behavior: contain;
+        border-radius: inherit;
+        transition: opacity 300ms cubic-bezier(0.45, 1.005, 0, 1.005);
+        user-select: text;
+    }
+    .ui-drawer-popup[data-nested-drawer-open] > .ui-drawer-body {
+        opacity: 0;
+    }
+    .ui-drawer-popup[data-nested-drawer-swiping] > .ui-drawer-body {
+        opacity: 1;
+    }
+    .ui-drawer-popup[data-swiping] > .ui-drawer-body {
+        user-select: none;
+    }
+    @media (min-width: 640px) {
+        .ui-drawer-popup[data-swipe-axis='x'] {
+            --drawer-content-width: 24rem;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .ui-drawer-popup,
+        .ui-drawer-body {
+            transition: none;
+        }
+    }
+}

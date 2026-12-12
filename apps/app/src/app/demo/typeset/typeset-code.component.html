@@ -1,0 +1,40 @@
+<iex-typeset-snippet
+    heading="1. Create typeset.css"
+    label="Copy typeset.css"
+    [source]="stylesheet"
+    [collapsed]="true"
+>
+    <p>
+        Save the base styles next to your global stylesheet. These rules apply only to
+        <code>.typeset</code>
+        content.
+    </p>
+</iex-typeset-snippet>
+<iex-typeset-snippet heading="2. Add your preset" label="Copy preset" [source]="source().global">
+    <p>
+        Merge the imports at the top of
+        <code>src/styles.css</code>
+        and the preset below them.
+    </p>
+    @if (source().hasImports) {
+        <p>Skip the Google Fonts imports if you already host these fonts locally.</p>
+    }
+</iex-typeset-snippet>
+<iex-typeset-snippet
+    heading="3. Wrap your content"
+    label="Copy Angular template"
+    [source]="source().template"
+>
+    <p>
+        Use this in an Angular wrapper component or replace
+        <code>ng-content</code>
+        with your article.
+    </p>
+    <p>
+        Add
+        <code>not-typeset</code>
+        to skip a section. Elements with
+        <code>data-slot</code>
+        keep their component styles.
+    </p>
+</iex-typeset-snippet>

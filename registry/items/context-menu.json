@@ -1,0 +1,53 @@
+{
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "Context Menu",
+  "description": "Open a menu of actions for the selected item.",
+  "files": [
+    {
+      "path": "packages/ui/components/context-menu/context-menu-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/context-menu/context-menu-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/context-menu/context-menu.component.ts",
+      "type": "registry:ui",
+      "target": "components/context-menu/context-menu.component.ts"
+    },
+    {
+      "path": "packages/ui/components/context-menu/index.ts",
+      "type": "registry:ui",
+      "target": "components/context-menu/index.ts"
+    },
+    {
+      "path": "packages/ui/components/context-menu/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/context-menu/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "dropdown-menu",
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/context-menu",
+    "selectors": [
+      "[uiContextMenuTrigger]",
+      "ui-context-menu"
+    ],
+    "aliases": [
+      "контекстное меню",
+      "right click"
+    ],
+    "alternatives": [
+      "dropdown-menu",
+      "menubar"
+    ],
+    "framework": "angular",
+    "contentHash": "f547f26bdc69f5337721a0158cd6c8f1ffb52bf35f4503fb1f247629b6ec30b3"
+  }
+}

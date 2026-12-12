@@ -1,0 +1,65 @@
+{
+  "name": "token-input",
+  "type": "registry:ui",
+  "title": "Token Input",
+  "description": "Turn typed values into a collection of editable tags.",
+  "files": [
+    {
+      "path": "packages/ui/components/token-input/index.ts",
+      "type": "registry:ui",
+      "target": "components/token-input/index.ts"
+    },
+    {
+      "path": "packages/ui/components/token-input/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/token-input/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/token-input/token-input.component.ts",
+      "type": "registry:ui",
+      "target": "components/token-input/token-input.component.ts"
+    },
+    {
+      "path": "packages/ui/components/token-input/token-input.types.ts",
+      "type": "registry:ui",
+      "target": "components/token-input/token-input.types.ts"
+    },
+    {
+      "path": "packages/ui/components/token-input/token-input.utils.ts",
+      "type": "registry:ui",
+      "target": "components/token-input/token-input.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/token-input/token-input.variants.ts",
+      "type": "registry:ui",
+      "target": "components/token-input/token-input.variants.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "form",
+    "input-primitive",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/token-input",
+    "selectors": [
+      "ui-token-input"
+    ],
+    "aliases": [
+      "теги",
+      "метки",
+      "tags",
+      "chips"
+    ],
+    "alternatives": [
+      "combobox"
+    ],
+    "framework": "angular",
+    "contentHash": "2db82297b8a5be5cf3e323df07ad0f4d1a037c3801d38ef8bcb2f58fcfce8e53"
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "name": "button",
+  "type": "registry:ui",
+  "title": "Button",
+  "description": "Trigger an action or style a link using size, variant, and state options.",
+  "files": [
+    {
+      "path": "packages/ui/components/button/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/button/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/button/README.md",
+      "type": "registry:ui",
+      "target": "components/button/README.md"
+    },
+    {
+      "path": "packages/ui/components/button/button.component.ts",
+      "type": "registry:ui",
+      "target": "components/button/button.component.ts"
+    },
+    {
+      "path": "packages/ui/components/button/button.types.ts",
+      "type": "registry:ui",
+      "target": "components/button/button.types.ts"
+    },
+    {
+      "path": "packages/ui/components/button/button.variants.ts",
+      "type": "registry:ui",
+      "target": "components/button/button.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/button/index.ts",
+      "type": "registry:ui",
+      "target": "components/button/index.ts"
+    },
+    {
+      "path": "packages/ui/components/button/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/button/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/button",
+    "selectors": [
+      "a[uiButton]",
+      "button[uiButton]",
+      "div[uiButton]",
+      "span[uiButton]"
+    ],
+    "aliases": [
+      "кнопка",
+      "действие",
+      "action"
+    ],
+    "alternatives": [
+      "button-group",
+      "toggle"
+    ],
+    "framework": "angular",
+    "contentHash": "91436f1f785150d7d3799b0a6df51b3d017405d3e2fd32d655635382655709d5"
+  }
+}

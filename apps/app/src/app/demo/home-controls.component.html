@@ -1,0 +1,136 @@
+<article uiCard class="home-card h-full justify-between gap-5">
+    <header class="flex items-center gap-2">
+        <h3 class="gallery-title me-auto">Controls</h3>
+        <ui-dialog>
+            <button uiButton uiDialogTrigger variant="outline">
+                <svg [uiControlGlyph]="icons.pen" />
+                Edit
+            </button>
+            <ui-dialog-content>
+                <ui-dialog-title>Make it your own</ui-dialog-title>
+                <ui-dialog-description>
+                    Try editing the fields in this local demo.
+                </ui-dialog-description>
+                <input uiInput placeholder="Your name" aria-label="Your name in this example" />
+                <textarea
+                    uiTextarea
+                    placeholder="Message"
+                    aria-label="Message text in this example"
+                    rows="2"
+                ></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <a routerLink="/components/dialog" class="text-sm underline underline-offset-4">
+                        Explore Dialog
+                    </a>
+                    <button uiButton uiDialogClose>Done</button>
+                </div>
+            </ui-dialog-content>
+        </ui-dialog>
+        <button
+            uiButton
+            size="icon"
+            aria-label="Favorite"
+            [variant]="favorite() ? 'default' : 'outline'"
+            [attr.aria-pressed]="favorite()"
+            (click)="favorite.set(!favorite())"
+        >
+            <svg [uiControlGlyph]="icons.star" />
+        </button>
+    </header>
+
+    <div class="grid min-w-0 gap-3">
+        <ui-select>
+            <ui-select-trigger aria-label="Choose a plan">
+                <ui-select-value placeholder="Choose a plan" />
+            </ui-select-trigger>
+            <ui-select-content [alignItemWithTrigger]="false" align="start">
+                <ui-select-item value="personal">Personal</ui-select-item>
+                <ui-select-item value="team">Team</ui-select-item>
+                <ui-select-item value="business">Business</ui-select-item>
+            </ui-select-content>
+        </ui-select>
+
+        <ui-combobox [items]="categories" autoHighlight>
+            <ui-combobox-input
+                placeholder="Search categories"
+                aria-label="Search example categories"
+                showClear
+                [showTrigger]="false"
+            >
+                <ui-input-group-addon align="inline-start">
+                    <svg
+                        [uiControlGlyph]="icons.search"
+                        class="mx-0.5 size-[var(--ui-input-svg-size,1rem)]"
+                    />
+                </ui-input-group-addon>
+            </ui-combobox-input>
+            <ui-combobox-content>
+                <ui-combobox-list>
+                    <ui-combobox-empty>No categories found</ui-combobox-empty>
+                    @for (category of categories; track category.value) {
+                        <ui-combobox-item [value]="category.value" [label]="category.label">
+                            {{ category.label }}
+                        </ui-combobox-item>
+                    }
+                </ui-combobox-list>
+            </ui-combobox-content>
+        </ui-combobox>
+    </div>
+
+    <div class="grid gap-5">
+        <div class="preferences">
+            <div class="preference">
+                <ui-switch id="home-notifications" [(checked)]="notifications" />
+                <label uiLabel for="home-notifications">Notifications</label>
+            </div>
+            <div class="preference">
+                <ui-checkbox id="home-subscription" [defaultChecked]="true" />
+                <label uiLabel for="home-subscription">Subscription</label>
+            </div>
+        </div>
+        <ui-radio-group
+            class="preferences"
+            orientation="horizontal"
+            aria-label="Billing cycle"
+            defaultValue="monthly"
+        >
+            <div class="preference">
+                <ui-radio-group-item id="home-monthly" value="monthly" />
+                <label uiLabel for="home-monthly">Monthly</label>
+            </div>
+            <div class="preference">
+                <ui-radio-group-item id="home-yearly" value="yearly" />
+                <label uiLabel for="home-yearly">Yearly</label>
+            </div>
+        </ui-radio-group>
+    </div>
+
+    <div class="grid gap-1 border-t border-border pt-4">
+        <div class="flex items-center justify-between gap-2">
+            <label uiLabel for="home-seats" id="home-seats-label">Seats</label>
+            <ui-number-field
+                id="home-seats"
+                class="w-32 [&_input]:px-1 [&_input]:text-center"
+                min="0"
+                [max]="maxSeats"
+                inputMode="numeric"
+                incrementLabel="Add"
+                decrementLabel="Remove a seat"
+                [(value)]="seats"
+                (touch)="seats.set(seatCount())"
+            />
+        </div>
+        <input
+            #slider
+            type="range"
+            uiSlider
+            uiSize="xs"
+            min="0"
+            [max]="maxSeats"
+            [value]="seatCount()"
+            [style.--fill]="(seatCount() / maxSeats) * 100 + '%'"
+            (input)="seats.set(slider.valueAsNumber)"
+            aria-labelledby="home-seats-label"
+        />
+    </div>
+</article>

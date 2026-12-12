@@ -1,0 +1,76 @@
+@let current = mode();
+<header>
+    <div class="flex flex-wrap items-center justify-between gap-1">
+        <h3>Quick note</h3>
+        @if (current === 'new' && notes().length) {
+            <button uiButton type="button" size="xs" variant="ghost" (click)="open('saved')">
+                Saved ({{ notes().length }})
+            </button>
+        }
+    </div>
+    <p><bdi>Saved only in this preview.</bdi></p>
+</header>
+@if (current === 'saved') {
+    <ul aria-label="Saved notes" aria-live="polite">
+        @for (note of notes(); track note.id) {
+            <li>
+                <p dir="auto">{{ note.text }}</p>
+                <div class="flex items-center gap-1">
+                    <button
+                        uiButton
+                        type="button"
+                        size="xs"
+                        variant="outline"
+                        class="shadow-none"
+                        [attr.aria-label]="'Edit note ' + note.id"
+                        (click)="open(note)"
+                    >
+                        Edit
+                    </button>
+                    <button
+                        uiButton
+                        type="button"
+                        size="xs"
+                        variant="ghost"
+                        [attr.aria-label]="'Delete note ' + note.id"
+                        (click)="remove(note.id)"
+                    >
+                        Delete
+                    </button>
+                </div>
+            </li>
+        }
+    </ul>
+    <button #target uiButton type="button" (click)="open('new')">
+        {{ draft() ? 'Resume draft' : 'New note' }}
+    </button>
+} @else {
+    @let text = current === 'new' ? draft : revision;
+    <textarea
+        #target
+        uiTextarea
+        class="resize-none shadow-none"
+        dir="auto"
+        aria-label="Quick note"
+        placeholder="Write a reminder…"
+        [maxLength]="limit"
+        [value]="text()"
+        (input)="text.set(target.value)"
+    ></textarea>
+    <footer>
+        @if (current !== 'new') {
+            <button uiButton type="button" size="sm" variant="ghost" (click)="open('saved')">
+                Cancel
+            </button>
+        }
+        <bdi dir="ltr">{{ text().length }} / {{ limit }}</bdi>
+        <button uiButton type="button" [disabled]="!text().trim()" (click)="save()">
+            @if (current === 'new') {
+                <iex-sample-icon name="bookmark" [library]="design().iconLibrary" />
+                Save note
+            } @else {
+                Update note
+            }
+        </button>
+    </footer>
+}

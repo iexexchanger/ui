@@ -1,0 +1,35 @@
+{
+  "name": "styles",
+  "type": "registry:style",
+  "title": "Styles",
+  "description": "Shared iEX UI styles and SCSS utilities that work without the Angular runtime.",
+  "files": [
+    {
+      "path": "packages/ui/styles/animations.scss",
+      "type": "registry:style",
+      "target": "styles/animations.scss"
+    },
+    {
+      "path": "packages/ui/styles/foundation.css",
+      "type": "registry:style",
+      "target": "styles/foundation.css"
+    },
+    {
+      "path": "packages/ui/styles/index.scss",
+      "type": "registry:style",
+      "target": "styles/index.scss"
+    },
+    {
+      "path": "packages/ui/styles/tokens.json",
+      "type": "registry:style",
+      "target": "styles/tokens.json"
+    }
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "meta": {
+    "rootAlias": "@ui/styles",
+    "layer": "styles",
+    "contentHash": "795528deab64142ac39b359b6b8dc9a8d45adf8d1947655102ea230dc7fc9e77"
+  }
+}

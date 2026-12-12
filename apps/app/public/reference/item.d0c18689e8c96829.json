@@ -1,0 +1,166 @@
+{
+  "name": "item",
+  "keys": [],
+  "example": "<ui-item-group>\n                <ui-item>\n                    <ui-item-media>\n                        <span\n                            class=\"grid size-9 place-items-center rounded-md bg-primary text-primary-foreground\"\n                        >\n                            A\n                        </span>\n                    </ui-item-media>\n                    <ui-item-content>\n                        <ui-item-header>\n                            <ui-item-title>Admin order</ui-item-title>\n                            <ui-item-description>Created 2 minutes ago</ui-item-description>\n                        </ui-item-header>\n                        <ui-item-footer>\n                            <ui-badge variant=\"outline\">Pending</ui-badge>\n                        </ui-item-footer>\n                    </ui-item-content>\n                    <ui-item-actions>\n                        <button uiButton size=\"sm\" variant=\"outline\">Open</button>\n                    </ui-item-actions>\n                </ui-item>\n                <ui-item-separator />\n                <button uiItem>\n                    <ui-item-content>\n                        <ui-item-title>Clickable item</ui-item-title>\n                        <ui-item-description>Button host variant</ui-item-description>\n                    </ui-item-content>\n                </button>\n            </ui-item-group>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiItemComponent",
+      "selector": "ui-item, a[uiItem], button[uiItem], div[uiItem], li[uiItem]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "type",
+          "binding": "type",
+          "kind": "input",
+          "valueType": "\"button\" | \"submit\" | \"reset\"",
+          "defaultValue": "\"button\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiItemVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiItemSize",
+          "defaultValue": "\"default\""
+        }
+      ]
+    },
+    {
+      "name": "UiItemGroupComponent",
+      "selector": "ui-item-group",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiItemSeparatorComponent",
+      "selector": "ui-item-separator",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiItemHeaderComponent",
+      "selector": "ui-item-header",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiItemFooterComponent",
+      "selector": "ui-item-footer",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiItemContentComponent",
+      "selector": "ui-item-content",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiItemActionsComponent",
+      "selector": "ui-item-actions",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiItemMediaComponent",
+      "selector": "ui-item-media",
+      "members": [
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiItemMediaVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiItemTitleComponent",
+      "selector": "ui-item-title",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiItemDescriptionComponent",
+      "selector": "ui-item-description",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "cli": {
+    "analytics": false
+  },
+  "newProjectRoot": "apps",
+  "projects": {
+    "app": {
+      "projectType": "application",
+      "root": "apps/app",
+      "sourceRoot": "apps/app/src",
+      "prefix": "iex",
+      "i18n": {
+        "sourceLocale": "ru",
+        "locales": {
+          "en": {
+            "translation": "apps/app/src/locale/messages.en.json",
+            "subPath": ""
+          }
+        }
+      },
+      "architect": {
+        "extract-i18n": {
+          "builder": "@angular/build:extract-i18n",
+          "options": {
+            "buildTarget": "app:build"
+          }
+        },
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/apps/app",
+            "index": "apps/app/src/index.html",
+            "browser": "apps/app/src/main.ts",
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "tsConfig": "apps/app/tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              {
+                "glob": "**/*",
+                "input": "apps/app/public"
+              }
+            ],
+            "styles": [
+              "node_modules/@angular/cdk/overlay-prebuilt.css",
+              "packages/ui/styles/index.scss",
+              "apps/app/src/styles.css"
+            ],
+            "localize": [
+              "en"
+            ],
+            "i18nMissingTranslation": "error"
+          },
+          "configurations": {
+            "production": {
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "850kB",
+                  "maximumError": "900kB"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "8kB",
+                  "maximumError": "8kB"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "production": {
+              "buildTarget": "app:build:production"
+            },
+            "development": {
+              "buildTarget": "app:build:development"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    },
+    "verification": {
+      "projectType": "application",
+      "root": "apps/verification",
+      "sourceRoot": "apps/verification/src",
+      "prefix": "iex",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "outputPath": "dist/apps/verification",
+            "index": "apps/verification/src/index.html",
+            "browser": "apps/verification/src/main.ts",
+            "server": "apps/verification/src/main.server.ts",
+            "ssr": {
+              "entry": "apps/verification/src/server.ts"
+            },
+            "outputMode": "server",
+            "polyfills": [
+              "@angular/localize/init"
+            ],
+            "tsConfig": "apps/verification/tsconfig.app.json",
+            "styles": [
+              "node_modules/@angular/cdk/overlay-prebuilt.css",
+              "packages/ui/styles/index.scss",
+              "apps/verification/src/styles.css"
+            ],
+            "localize": false
+          },
+          "configurations": {
+            "production": {
+              "outputHashing": "all"
+            },
+            "development": {
+              "optimization": false,
+              "extractLicenses": false,
+              "sourceMap": true
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "serve": {
+          "builder": "@angular/build:dev-server",
+          "configurations": {
+            "development": {
+              "buildTarget": "verification:build:development"
+            },
+            "production": {
+              "buildTarget": "verification:build:production"
+            }
+          },
+          "defaultConfiguration": "development"
+        }
+      }
+    }
+  }
+}

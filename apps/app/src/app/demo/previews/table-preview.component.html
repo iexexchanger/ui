@@ -1,0 +1,63 @@
+<div class="w-full min-w-0">
+    <ui-table-container
+        class="@container/invoices rounded-xl border px-px"
+        [aria-label]="labels().region"
+        [attr.dir]="arabic() ? 'rtl' : null"
+    >
+        <table uiTable density="comfortable" class="min-w-72 whitespace-nowrap">
+            <caption uiTableCaption class="sr-only p-0">{{ labels().caption }}</caption>
+            <thead uiTableHeader class="bg-muted/50">
+                <tr uiTableRow>
+                    <th uiTableHead scope="col">{{ labels().invoice }}</th>
+                    <th uiTableHead scope="col">{{ labels().status }}</th>
+                    <th uiTableHead scope="col" class="hidden @md/invoices:table-cell">
+                        {{ labels().method }}
+                    </th>
+                    <th uiTableHead scope="col" align="numeric">{{ labels().amount }}</th>
+                </tr>
+            </thead>
+            <tbody uiTableBody>
+                @for (invoice of invoices; track invoice.id) {
+                    <tr uiTableRow>
+                        <th uiTableHead scope="row" class="py-2 @md/invoices:py-3">
+                            <bdi dir="ltr">{{ invoice.id }}</bdi>
+                            <span
+                                class="block text-xs font-normal text-muted-foreground @md/invoices:hidden"
+                            >
+                                {{ labels()[invoice.method] }}
+                            </span>
+                        </th>
+                        <td uiTableCell>
+                            <span class="flex items-center gap-1.5">
+                                <ui-icon
+                                    [icon]="statusIcons[invoice.status]"
+                                    aria-hidden="true"
+                                    class="hidden text-muted-foreground @xs/invoices:inline-flex"
+                                />
+                                {{ labels()[invoice.status] }}
+                            </span>
+                        </td>
+                        <td
+                            uiTableCell
+                            class="hidden text-muted-foreground @md/invoices:table-cell"
+                        >
+                            {{ labels()[invoice.method] }}
+                        </td>
+                        <td uiTableCell align="numeric" class="font-medium">
+                            <bdi dir="ltr">{{ dollars.format(invoice.amount) }}</bdi>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot uiTableFooter>
+                <tr uiTableRow>
+                    <td uiTableCell colspan="2">{{ labels().total }}</td>
+                    <td uiTableCell class="hidden @md/invoices:table-cell"></td>
+                    <td uiTableCell align="numeric" class="font-semibold">
+                        <bdi dir="ltr">{{ dollars.format(total) }}</bdi>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+    </ui-table-container>
+</div>

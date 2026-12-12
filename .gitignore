@@ -1,0 +1,27 @@
+# Dependencies and build outputs
+node_modules/
+/pnpm-lock.yaml
+dist/
+coverage/
+.angular/
+.pnpm-store/
+*.tsbuildinfo
+*.tgz
+
+# Test artifacts
+playwright-report/
+test-results/
+*.log
+
+# Machine-specific files
+.DS_Store
+.idea/
+.vscode/
+*.local
+.env
+.env.*
+.npmrc
+*.key
+*.pem
+*.p12
+*.pfx

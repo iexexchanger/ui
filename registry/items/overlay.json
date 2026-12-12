@@ -1,0 +1,60 @@
+{
+  "name": "overlay",
+  "type": "registry:lib",
+  "title": "Overlay",
+  "description": "Shared positioning and scroll locking for overlays.",
+  "files": [
+    {
+      "path": "packages/ui/core/overlay/anchored-overlay.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/anchored-overlay.ts"
+    },
+    {
+      "path": "packages/ui/core/overlay/body-scroll-lock.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/body-scroll-lock.ts"
+    },
+    {
+      "path": "packages/ui/core/overlay/connected-position.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/connected-position.ts"
+    },
+    {
+      "path": "packages/ui/core/overlay/connected-viewport.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/connected-viewport.ts"
+    },
+    {
+      "path": "packages/ui/core/overlay/index.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/index.ts"
+    },
+    {
+      "path": "packages/ui/core/overlay/layer.directive.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/layer.directive.ts"
+    },
+    {
+      "path": "packages/ui/core/overlay/pointer-transit.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/pointer-transit.ts"
+    },
+    {
+      "path": "packages/ui/core/overlay/portal-context.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/portal-context.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/common",
+    "@angular/core",
+    "rxjs"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "rootAlias": "@ui/core/overlay",
+    "layer": "core",
+    "contentHash": "7479c7b6f60c79e4d3c61cf2088a825039040e3af7e63f49ab8bc6801716de5b"
+  }
+}

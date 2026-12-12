@@ -1,0 +1,252 @@
+<div
+    class="ui-calendar-root"
+    role="group"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-invalid]="isInvalid() ? 'true' : null"
+    [attr.aria-readonly]="readonly() ? 'true' : null"
+    [attr.id]="controlId()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-required]="isRequired() ? 'true' : null"
+    (pointerleave)="clearPreview()"
+>
+    <div class="ui-calendar-months">
+        @for (month of months(); track month.key; let index = $index) {
+            <div
+                class="ui-calendar-month"
+                [class.ui-calendar-month--week-numbers]="hasWeekNumbers()"
+                data-slot="calendar-month"
+            >
+                <div class="ui-calendar-caption">
+                    @if (!hideNavigation() && index === 0) {
+                        <button
+                            uiButton
+                            type="button"
+                            [variant]="buttonVariant()"
+                            size="icon-sm"
+                            class="ui-calendar-previous"
+                            [attr.aria-label]="resolvedLabels().previousMonth"
+                            [disabled]="!canNavigatePrev()"
+                            (click)="navigate(-1)"
+                        >
+                            <svg [uiControlGlyph]="previousIcon" />
+                        </button>
+                    }
+                    @if (index === 0 && resolvedCaption() !== 'label') {
+                        <div class="ui-calendar-dropdowns">
+                            @if (resolvedCaption() === 'dropdown-years') {
+                                <span>{{ monthOptions()[month.date.month - 1]?.label }}</span>
+                            }
+                            @if (resolvedCaption() !== 'dropdown-years') {
+                                <ui-select
+                                    density="compact"
+                                    class="w-auto min-w-0"
+                                    [value]="'' + month.date.month"
+                                    [disabled]="isDisabled() || disableNavigation()"
+                                    (valueChange)="changeMonth($event)"
+                                >
+                                    <ui-select-trigger
+                                        size="xs"
+                                        [aria-label]="resolvedLabels().chooseMonth"
+                                        buttonClass="h-7 gap-1 border-0 bg-transparent px-1 shadow-none dark:bg-transparent"
+                                    >
+                                        <ui-select-value />
+                                    </ui-select-trigger>
+                                    <ui-select-content [alignItemWithTrigger]="false" class="min-w-32">
+                                        @for (option of monthOptions(); track option.value) {
+                                            <ui-select-item
+                                                [value]="'' + option.value"
+                                                [disabled]="option.disabled"
+                                            >
+                                                {{ option.label }}
+                                            </ui-select-item>
+                                        }
+                                    </ui-select-content>
+                                </ui-select>
+                            }
+                            @if (resolvedCaption() !== 'dropdown-months') {
+                                <ui-select
+                                    density="compact"
+                                    class="w-auto min-w-0"
+                                    [value]="selectedYearKey()"
+                                    [disabled]="isDisabled() || disableNavigation()"
+                                    (valueChange)="changeYear($event)"
+                                >
+                                    <ui-select-trigger
+                                        size="xs"
+                                        [aria-label]="resolvedLabels().chooseYear"
+                                        buttonClass="h-7 gap-1 border-0 bg-transparent px-1 shadow-none dark:bg-transparent"
+                                    >
+                                        <ui-select-value />
+                                    </ui-select-trigger>
+                                    <ui-select-content
+                                        [alignItemWithTrigger]="false"
+                                        class="max-h-64 min-w-24"
+                                    >
+                                        @for (option of yearOptions(); track option.value) {
+                                            <ui-select-item [value]="option.value">
+                                                {{ option.label }}
+                                            </ui-select-item>
+                                        }
+                                    </ui-select-content>
+                                </ui-select>
+                            }
+                            @if (resolvedCaption() === 'dropdown-months') {
+                                <span>{{ month.date.year }}</span>
+                            }
+                        </div>
+                        <span class="sr-only" aria-live="polite">{{ month.label }}</span>
+                    } @else {
+                        <span class="ui-calendar-caption-label" aria-live="polite" aria-atomic="true">
+                            {{ month.label }}
+                        </span>
+                    }
+                    @if (!hideNavigation() && index === monthCount() - 1) {
+                        <button
+                            uiButton
+                            type="button"
+                            [variant]="buttonVariant()"
+                            size="icon-sm"
+                            class="ui-calendar-next"
+                            [attr.aria-label]="resolvedLabels().nextMonth"
+                            [disabled]="!canNavigateNext()"
+                            (click)="navigate(1)"
+                        >
+                            <svg [uiControlGlyph]="nextIcon" />
+                        </button>
+                    }
+                </div>
+                <div
+                    role="grid"
+                    [attr.aria-label]="month.label"
+                    [attr.aria-multiselectable]="mode() !== 'single' ? 'true' : null"
+                >
+                    <div class="ui-calendar-weekdays" role="row">
+                        @if (hasWeekNumbers()) {
+                            <div role="columnheader" [attr.aria-label]="resolvedLabels().weekNumber">
+                                <span class="sr-only">{{ resolvedLabels().weekNumber }}</span>
+                            </div>
+                        }
+                        @for (day of weekdayLabels(); track day.key) {
+                            <div
+                                role="columnheader"
+                                [attr.aria-label]="day.fullLabel"
+                                [attr.title]="day.fullLabel"
+                            >
+                                <span aria-hidden="true">{{ day.label }}</span>
+                                <span class="sr-only">{{ day.fullLabel }}</span>
+                            </div>
+                        }
+                    </div>
+                    @for (week of month.weeks; track week.key) {
+                        <div class="ui-calendar-week" role="row">
+                            @if (hasWeekNumbers()) {
+                                <div role="rowheader" class="ui-calendar-week-number">
+                                    {{ week.weekNumber }}
+                                </div>
+                            }
+                            @for (cell of week.cells; track cell.key) {
+                                <div
+                                    class="ui-calendar-cell"
+                                    role="presentation"
+                                    [attr.data-range-start]="cell.rangeStart && !cell.rangeEnd ? '' : null"
+                                    [attr.data-range-end]="cell.rangeEnd && !cell.rangeStart ? '' : null"
+                                    [attr.data-range-middle]="cell.inRange ? '' : null"
+                                    [attr.data-preview]="cell.preview ? '' : null"
+                                >
+                                    @if (cell.visible) {
+                                        <button
+                                            type="button"
+                                            role="gridcell"
+                                            class="ui-calendar-day"
+                                            data-slot="calendar-day-button"
+                                            [disabled]="cell.disabled || isDisabled()"
+                                            [attr.tabindex]="isDateTabStop(cell) ? '0' : '-1'"
+                                            [attr.aria-label]="dayAriaLabel(cell)"
+                                            [attr.aria-selected]="cell.selected ? 'true' : 'false'"
+                                            [attr.aria-current]="cell.today ? 'date' : null"
+                                            [attr.data-date]="cell.key"
+                                            [attr.data-today]="cell.today ? '' : null"
+                                            [attr.data-outside]="cell.outside ? '' : null"
+                                            [attr.data-outside-month]="cell.outside ? '' : null"
+                                            [attr.data-selected-single]="
+                                                cell.selected &&
+                                                !cell.rangeStart &&
+                                                !cell.rangeEnd &&
+                                                !cell.inRange
+                                                    ? ''
+                                                    : null
+                                            "
+                                            [attr.data-range-start]="cell.rangeStart ? '' : null"
+                                            [attr.data-range-end]="cell.rangeEnd ? '' : null"
+                                            [attr.data-range-middle]="cell.inRange ? '' : null"
+                                            [attr.data-booked]="cell.booked ? '' : null"
+                                            (click)="selectDate(cell.date)"
+                                            (focus)="onDateFocus(cell.date)"
+                                            (pointerenter)="onDateHover($event, cell.date)"
+                                            (keydown)="onDateKeydown($event, cell.date)"
+                                        >
+                                            @if (dayTemplate(); as customDay) {
+                                                <ng-container
+                                                    [ngTemplateOutlet]="customDay.template"
+                                                    [ngTemplateOutletContext]="{
+                                                        $implicit: cell.date,
+                                                        cell: cell,
+                                                    }"
+                                                />
+                                            } @else {
+                                                {{ cell.dayLabel }}
+                                            }
+                                            @if (cell.booked && showBookedIndicator()) {
+                                                <span class="ui-calendar-booked" aria-hidden="true"></span>
+                                            }
+                                        </button>
+                                    } @else {
+                                        <span
+                                            role="gridcell"
+                                            aria-hidden="true"
+                                            class="ui-calendar-empty"
+                                        ></span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+    @if (showPresets() && normalizedPresets().length > 0) {
+        <div class="ui-calendar-presets" data-slot="calendar-presets">
+            @for (preset of normalizedPresets(); track $index) {
+                <button
+                    uiButton
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    [disabled]="isDisabled() || readonly()"
+                    (click)="selectDate(preset.value)"
+                >
+                    {{ preset.label }}
+                </button>
+            }
+        </div>
+    }
+    <ng-content select="[uiCalendarFooter]" />
+    @if (isRequired()) {
+        <input
+            class="sr-only"
+            type="text"
+            tabindex="-1"
+            aria-hidden="true"
+            required
+            [attr.value]="hasCompleteSelection() ? 'selected' : ''"
+            [disabled]="isDisabled() || readonly()"
+            (invalid)="onNativeInvalid($event)"
+        />
+    }
+    @if (nativeName()) {
+        @for (date of formValues(); track $index) {
+            <input type="hidden" [name]="nativeName()" [value]="date" [disabled]="isDisabled()" />
+        }
+    }
+</div>

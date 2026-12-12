@@ -1,0 +1,13 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiCodeBlockComponent } from '@ui/components/code-block';
+@Component({
+    selector: 'iex-code-block-preview',
+    imports: [UiCodeBlockComponent],
+    templateUrl: './code-block-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CodeBlockPreviewComponent {
+    protected readonly code =
+        "import { UiCodeBlockComponent } from '@ui/components/code-block';\n\nconst ready = true;";
+}

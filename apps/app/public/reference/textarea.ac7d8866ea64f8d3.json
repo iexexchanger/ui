@@ -1,0 +1,56 @@
+{
+  "name": "textarea",
+  "keys": [],
+  "example": "<textarea\n                uiTextarea\n                autosize\n                [autosizeMinRows]=\"3\"\n                [autosizeMaxRows]=\"6\"\n                placeholder=\"Internal comment\"\n                aria-label=\"Internal comment\"\n            >\nManual verification finished.</textarea>",
+  "preview": "<textarea\n    uiTextarea\n    placeholder=\"Type your message here.\"\n    aria-label=\"Your message\"\n    class=\"w-full max-w-sm\"\n    rows=\"3\"\n></textarea>",
+  "parts": [
+    {
+      "name": "UiTextareaDirective",
+      "selector": "textarea[uiTextarea]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaInvalid",
+          "binding": "aria-invalid",
+          "kind": "input",
+          "valueType": "boolean | \"true\" | \"false\" | \"grammar\" | \"spelling\" | null | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "autosize",
+          "binding": "autosize",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "autosizeMinRows",
+          "binding": "autosizeMinRows",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "autosizeMaxRows",
+          "binding": "autosizeMaxRows",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        }
+      ]
+    }
+  ]
+}

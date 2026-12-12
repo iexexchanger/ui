@@ -1,0 +1,22 @@
+{
+  "name": "@iexexchanger/iex-ui-cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@iexexchanger/iex-ui-schema": "workspace:*",
+    "postcss": "^8.5.30",
+    "semver": "^7.7.4",
+    "typescript": "~6.0.3"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "name": "input-group",
+  "type": "registry:ui",
+  "title": "Input Group",
+  "description": "Align a field with prefixes, units, and inline actions.",
+  "files": [
+    {
+      "path": "packages/ui/components/input-group/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/input-group/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/input-group/README.md",
+      "type": "registry:ui",
+      "target": "components/input-group/README.md"
+    },
+    {
+      "path": "packages/ui/components/input-group/index.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/index.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/input-group-addon.component.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/input-group-addon.component.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/input-group-button.directive.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/input-group-button.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/input-group-input.directive.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/input-group-input.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/input-group-overlay-label.directive.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/input-group-overlay-label.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/input-group-text.component.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/input-group-text.component.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/input-group-textarea.directive.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/input-group-textarea.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/input-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/input-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/input-group.types.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/input-group.types.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/input-group.variants.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/input-group.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/input-group/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/input-group/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "button",
+    "input-primitive",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/input-group",
+    "selectors": [
+      "[uiInputGroupAddon]",
+      "[uiInputGroupText]",
+      "[uiInputGroup]",
+      "a[uiInputGroupButton]",
+      "button[uiInputGroupButton]",
+      "input[uiInputGroupInput]",
+      "label[uiInputGroupOverlayLabel]",
+      "textarea[uiInputGroupTextarea]",
+      "ui-input-group",
+      "ui-input-group-addon",
+      "ui-input-group-text"
+    ],
+    "aliases": [
+      "группа ввода",
+      "приставка",
+      "addon",
+      "prefix",
+      "suffix"
+    ],
+    "alternatives": [
+      "input",
+      "field"
+    ],
+    "framework": "angular",
+    "contentHash": "1afdded7c62340bf72f4b2a3ab71b03f45f7cfbf73882a1c0ddb3efe9cbec9c4"
+  }
+}

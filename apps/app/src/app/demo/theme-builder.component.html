@@ -1,0 +1,343 @@
+<article class="theme-studio">
+    <header class="docs-page-header">
+        <h1>Theme Builder</h1>
+    </header>
+    <p class="docs-lead">
+        Edit your light and dark palettes, check contrast and export both for Angular.
+    </p>
+
+    <div class="studio-tools">
+        <div role="group" aria-label="Presets" class="preset-list">
+            @for (preset of presets; track preset.name) {
+                <button
+                    type="button"
+                    [attr.aria-pressed]="activePreset() === preset.name"
+                    (click)="draft.applyPreset(preset.name)"
+                >
+                    <span
+                        aria-hidden="true"
+                        class="size-3 rounded-full"
+                        [style.background-color]="preset.theme[draft.mode()]['--primary']"
+                    ></span>
+                    {{ preset.title }}
+                </button>
+            }
+        </div>
+        <div class="tool-actions">
+            <div class="flex gap-1" role="group" aria-label="History">
+                <button
+                    uiButton
+                    size="icon-sm"
+                    variant="ghost"
+                    title="Undo"
+                    aria-label="Undo"
+                    [disabled]="!draft.canUndo()"
+                    (click)="draft.undo()"
+                >
+                    <ui-icon [icon]="icons.undo" aria-hidden="true" />
+                </button>
+                <button
+                    uiButton
+                    size="icon-sm"
+                    variant="ghost"
+                    title="Redo"
+                    aria-label="Redo"
+                    [disabled]="!draft.canRedo()"
+                    (click)="draft.redo()"
+                >
+                    <ui-icon [icon]="icons.redo" aria-hidden="true" />
+                </button>
+            </div>
+            <div class="option-group" role="group" aria-label="Editing mode">
+                @for (mode of palettes; track mode) {
+                    <button
+                        type="button"
+                        class="capitalize"
+                        [attr.aria-pressed]="draft.mode() === mode"
+                        [attr.aria-label]="(mode === 'light' ? 'Light' : 'Dark') + ' palette'"
+                        (click)="choosePalette(mode)"
+                    >
+                        <ui-icon [icon]="icons[mode]" aria-hidden="true" />
+                        {{ mode }}
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="workspace">
+        <div class="studio-panel preview-panel">
+            <div class="panel-header">
+                <h2>Live preview</h2>
+                <button
+                    uiButton
+                    size="sm"
+                    variant="outline"
+                    class="aria-pressed:bg-muted aria-pressed:border-foreground"
+                    [attr.aria-pressed]="rtl()"
+                    (click)="rtl.set(!rtl())"
+                >
+                    <ui-icon [icon]="icons.direction" aria-hidden="true" />
+                    RTL
+                </button>
+            </div>
+            <div class="demo-dot-grid preview-stage">
+                <section
+                    aria-label="Live preview"
+                    class="preview"
+                    [attr.dir]="rtl() ? 'rtl' : 'ltr'"
+                    [style]="draft.colors()"
+                    [style.color-scheme]="draft.mode()"
+                    [class.dark]="draft.mode() === 'dark'"
+                >
+                    <div class="sample-intro">
+                        <h3 class="text-xl font-semibold tracking-tight">Workspace</h3>
+                        <p class="mt-1 text-sm text-muted-foreground">
+                            Customize your public profile.
+                        </p>
+                    </div>
+                    <div class="sample-card">
+                        <label class="grid min-w-0 gap-2 text-sm font-medium">
+                            Display name
+                            <input
+                                #nameField
+                                uiInput
+                                [value]="displayName()"
+                                maxlength="40"
+                                (input)="displayName.set(nameField.value)"
+                            />
+                        </label>
+                        <button
+                            uiButton
+                            class="mt-4 min-h-9 w-full"
+                            [disabled]="!displayName().trim()"
+                            (click)="saved.set(displayName().trim())"
+                        >
+                            Save settings
+                        </button>
+                        @if (saved()) {
+                            <p class="mt-3 wrap-anywhere text-sm" role="status">
+                                Preview saved for {{ saved() }}.
+                            </p>
+                        }
+                    </div>
+                </section>
+            </div>
+        </div>
+        <section aria-labelledby="palette-title" class="studio-panel palette-panel">
+            <div class="panel-header">
+                <h2 id="palette-title">Color palette</h2>
+                <span class="detail">Hex</span>
+            </div>
+            <div class="panel-body color-list">
+                @for (field of fields; track field.token) {
+                    @let invalid = invalidHex()?.token === field.token;
+                    <div class="color-row">
+                        <input
+                            #picker
+                            uiColorPicker
+                            type="color"
+                            uiSize="sm"
+                            class="swatch"
+                            [value]="draft.colors()[field.token]"
+                            [attr.aria-label]="field.label + ' picker'"
+                            (input)="updateColor(field.token, picker.value)"
+                            (change)="draft.finishGesture()"
+                        />
+                        <label [for]="'hex' + field.token">{{ field.label }}</label>
+                        <input
+                            #hex
+                            uiInput
+                            uiSize="sm"
+                            type="text"
+                            dir="ltr"
+                            class="hex-field font-mono"
+                            spellcheck="false"
+                            autocomplete="off"
+                            [id]="'hex' + field.token"
+                            maxlength="7"
+                            pattern="#[0-9A-Fa-f]{6}"
+                            [attr.aria-label]="field.label + ' hex'"
+                            [attr.aria-describedby]="invalid ? 'color-error' : null"
+                            [invalid]="invalid"
+                            [value]="invalid ? invalidHex()?.text : draft.colors()[field.token]"
+                            (input)="updateColor(field.token, hex.value)"
+                            (blur)="draft.finishGesture()"
+                        />
+                        @if (invalid) {
+                            <p
+                                id="color-error"
+                                class="col-span-full text-sm text-destructive"
+                                role="alert"
+                            >
+                                Enter #RRGGBB. The preview keeps the last valid color.
+                            </p>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+        <section aria-labelledby="contrast-title" class="studio-panel contrast-panel">
+            <div class="panel-header">
+                <h2 id="contrast-title">Text contrast</h2>
+                <a
+                    class="inline-flex items-center gap-1 text-sm hover:underline underline-offset-4"
+                    href="https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"
+                >
+                    WCAG AA
+                    <ui-icon [icon]="icons.external" aria-hidden="true" />
+                </a>
+            </div>
+            <ul class="panel-body contrast-list">
+                @for (check of draft.contrast(); track check.label) {
+                    <li>
+                        <span
+                            class="sample-pair"
+                            aria-hidden="true"
+                            [style.background-color]="draft.colors()[check.background]"
+                            [style.color]="draft.colors()[check.foreground]"
+                        >
+                            Aa
+                        </span>
+                        <span>{{ check.label }}</span>
+                        <span class="detail font-mono">{{ check.ratio.toFixed(2) }}:1</span>
+                        @if (check.passes) {
+                            <span class="pass">
+                                <ui-icon [icon]="icons.check" aria-hidden="true" />
+                                Pass
+                            </span>
+                        } @else {
+                            <button
+                                uiButton
+                                size="xs"
+                                variant="outline"
+                                [attr.aria-label]="'Fix ' + check.label.toLowerCase() + ' contrast'"
+                                [title]="'Set ' + check.foreground + ' to ' + check.suggestion"
+                                (click)="draft.setToken(check.foreground, check.suggestion)"
+                            >
+                                Fix
+                            </button>
+                        }
+                    </li>
+                }
+            </ul>
+            <p class="panel-body detail pb-4">
+                Normal text needs a contrast ratio of at least 4.5:1.
+            </p>
+        </section>
+        <section class="studio-panel" aria-labelledby="shape-title">
+            <div class="panel-header">
+                <h2 id="shape-title">Shape and size</h2>
+            </div>
+            <div class="panel-body grid gap-3 py-4">
+                @for (field of dimensions; track field.token) {
+                    <div class="grid gap-1">
+                        <div class="flex items-center justify-between gap-2 text-sm">
+                            <label [for]="'slider' + field.token">{{ field.label }}</label>
+                            <output class="detail font-mono" [attr.for]="'slider' + field.token">
+                                {{ draft.colors()[field.token] }}
+                            </output>
+                        </div>
+                        <input
+                            #size
+                            uiSlider
+                            type="range"
+                            uiSize="sm"
+                            step="0.125"
+                            [id]="'slider' + field.token"
+                            [min]="field.min"
+                            [max]="field.max"
+                            [value]="draft.colors()[field.token].slice(0, -3)"
+                            [attr.aria-valuetext]="draft.colors()[field.token]"
+                            (input)="draft.setToken(field.token, size.value + 'rem', true)"
+                            (change)="draft.finishGesture()"
+                        />
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+
+    <div class="transfer">
+        <section aria-labelledby="export-title" class="studio-panel transfer-panel">
+            <div class="panel-header">
+                <h2 id="export-title">Export theme</h2>
+                <div class="option-group" role="group" aria-label="Theme format">
+                    @for (option of formats; track option) {
+                        <button
+                            type="button"
+                            [attr.aria-pressed]="format() === option"
+                            (click)="format.set(option)"
+                        >
+                            {{ option.toUpperCase() }}
+                        </button>
+                    }
+                </div>
+            </div>
+            <div class="transfer-content">
+                <p class="text-sm text-muted-foreground">
+                    Load CSS or SCSS after the foundation styles. Use JSON for the CLI.
+                </p>
+                <textarea
+                    readonly
+                    class="code-field"
+                    aria-label="Theme source"
+                    dir="ltr"
+                    rows="7"
+                    [value]="source()"
+                ></textarea>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a uiButton [href]="download()" [attr.download]="'iex-theme.' + format()">
+                        <ui-icon [icon]="icons.download" aria-hidden="true" />
+                        Download {{ format().toUpperCase() }}
+                    </a>
+                    <button uiButton variant="outline" (click)="copy()">
+                        <ui-icon [icon]="icons.copy" aria-hidden="true" />
+                        Copy
+                    </button>
+                    <span role="status" class="text-sm">{{ copyStatus() }}</span>
+                </div>
+            </div>
+        </section>
+        <section aria-labelledby="import-title" class="studio-panel transfer-panel">
+            <div class="panel-header">
+                <h2 id="import-title">Import theme</h2>
+                <span class="detail">64 KB max</span>
+            </div>
+            <div class="transfer-content">
+                <p class="text-sm text-muted-foreground">
+                    Open an iEX UI theme file or paste the CSS, SCSS or JSON export below.
+                </p>
+                <input
+                    #file
+                    uiInput
+                    type="file"
+                    aria-label="Open theme file"
+                    accept=".css,.scss,.json"
+                    (change)="openFile(file)"
+                />
+                <textarea
+                    #paste
+                    class="code-field"
+                    dir="ltr"
+                    aria-label="Paste theme"
+                    placeholder="Paste theme"
+                    spellcheck="false"
+                    rows="4"
+                    maxlength="65536"
+                    [value]="incoming()"
+                    (input)="editImport(paste.value)"
+                ></textarea>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button uiButton [disabled]="!incoming().trim()" (click)="applyImport()">
+                        Apply import
+                    </button>
+                    <span role="status" class="text-sm">{{ importStatus() }}</span>
+                    @if (importError()) {
+                        <p role="alert" class="text-sm text-destructive">{{ importError() }}</p>
+                    }
+                </div>
+            </div>
+        </section>
+    </div>
+</article>

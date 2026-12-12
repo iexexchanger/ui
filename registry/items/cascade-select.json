@@ -1,0 +1,74 @@
+{
+  "name": "cascade-select",
+  "type": "registry:ui",
+  "title": "Cascade Select",
+  "description": "Narrow a choice through a series of dependent lists.",
+  "files": [
+    {
+      "path": "packages/ui/components/cascade-select/cascade-select-search.ts",
+      "type": "registry:ui",
+      "target": "components/cascade-select/cascade-select-search.ts"
+    },
+    {
+      "path": "packages/ui/components/cascade-select/cascade-select.component.html",
+      "type": "registry:ui",
+      "target": "components/cascade-select/cascade-select.component.html"
+    },
+    {
+      "path": "packages/ui/components/cascade-select/cascade-select.component.scss",
+      "type": "registry:ui",
+      "target": "components/cascade-select/cascade-select.component.scss"
+    },
+    {
+      "path": "packages/ui/components/cascade-select/cascade-select.component.ts",
+      "type": "registry:ui",
+      "target": "components/cascade-select/cascade-select.component.ts"
+    },
+    {
+      "path": "packages/ui/components/cascade-select/cascade-select.types.ts",
+      "type": "registry:ui",
+      "target": "components/cascade-select/cascade-select.types.ts"
+    },
+    {
+      "path": "packages/ui/components/cascade-select/index.ts",
+      "type": "registry:ui",
+      "target": "components/cascade-select/index.ts"
+    },
+    {
+      "path": "packages/ui/components/cascade-select/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/cascade-select/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "drawer",
+    "input-primitive",
+    "overlay",
+    "utils",
+    "viewport"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/cascade-select",
+    "selectors": [
+      "ui-cascade-select"
+    ],
+    "aliases": [
+      "каскад",
+      "иерархия",
+      "cascader",
+      "tree select"
+    ],
+    "alternatives": [
+      "select",
+      "combobox"
+    ],
+    "framework": "angular",
+    "contentHash": "796e5808c897b016e05a0786b4369456fdfccd12d02f4c0cd28afde9397bd4a7"
+  }
+}

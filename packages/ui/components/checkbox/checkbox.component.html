@@ -1,0 +1,57 @@
+<input
+    #checkboxInput
+    type="checkbox"
+    data-slot="checkbox-input"
+    data-ui-form-managed-change
+    class="absolute -inset-x-3 -inset-y-2 z-10 m-0 h-[calc(100%+1rem)] w-[calc(100%+1.5rem)] cursor-pointer opacity-0 disabled:cursor-not-allowed"
+    [attr.id]="resolvedId()"
+    [attr.name]="nativeName() || null"
+    [attr.form]="form()"
+    [value]="submissionValue()"
+    [defaultChecked]="checkedState.initialChecked()"
+    [checked]="checked()"
+    [indeterminate]="resolvedIndeterminate()"
+    [disabled]="isDisabled()"
+    [required]="isRequired()"
+    [attr.aria-label]="ariaLabel()"
+    [attr.aria-labelledby]="ariaLabelledBy()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-checked]="resolvedIndeterminate() ? 'mixed' : checked()"
+    [attr.aria-invalid]="resolvedAriaInvalid()"
+    [attr.aria-readonly]="readonly() ? 'true' : null"
+    (click)="onNativeClick($event)"
+    (change)="onNativeChange($event)"
+    (blur)="markTouched()"
+/>
+
+@if (uncheckedValue() !== null) {
+    <input
+        type="hidden"
+        [attr.name]="nativeName() || null"
+        [attr.form]="form()"
+        [value]="uncheckedValue() ?? ''"
+        [disabled]="isDisabled() || checked()"
+    />
+}
+
+<!--
+    The mark fits within a 14 × 14 SVG with room around the border. One decorative SVG serves both
+    checked and mixed states. The native input is the only accessible control.
+-->
+<span class="ui-checkbox-indicator" data-slot="checkbox-indicator" aria-hidden="true">
+    @if (state() !== 'unchecked') {
+        <svg
+            data-slot="checkbox-mark"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            focusable="false"
+            aria-hidden="true"
+        >
+            <path [attr.d]="resolvedIndeterminate() ? 'M5 12h14' : 'M20 6 9 17l-5-5'" />
+        </svg>
+    }
+</span>

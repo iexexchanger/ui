@@ -1,0 +1,20 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+    UiAvatarComponent,
+    UiAvatarFallbackComponent,
+    UiAvatarImageComponent,
+    UiAvatarBadgeComponent,
+} from '@ui/components/avatar';
+@Component({
+    selector: 'iex-avatar-preview',
+    imports: [
+        UiAvatarComponent,
+        UiAvatarFallbackComponent,
+        UiAvatarImageComponent,
+        UiAvatarBadgeComponent,
+    ],
+    templateUrl: './avatar-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AvatarPreviewComponent {}

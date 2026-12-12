@@ -1,0 +1,442 @@
+{
+  "name": "drawer",
+  "keys": [
+    "Enter",
+    "Escape",
+    "Space",
+    "Tab"
+  ],
+  "example": "<section id=\"drawer-examples\" class=\"grid min-w-0 gap-6\">\n            <div class=\"space-y-3\">\n                <h3 class=\"font-medium\">Panel styling</h3>\n                <div class=\"flex flex-wrap gap-2\" role=\"group\" aria-label=\"Drawer variant\">\n                    <button\n                        uiButton\n                        [variant]=\"drawerVariant() === 'inset' ? 'default' : 'outline'\"\n                        [attr.aria-pressed]=\"drawerVariant() === 'inset'\"\n                        (click)=\"drawerVariant.set('inset')\"\n                    >\n                        With spacing\n                    </button>\n                    <button\n                        uiButton\n                        [variant]=\"drawerVariant() === 'default' ? 'default' : 'outline'\"\n                        [attr.aria-pressed]=\"drawerVariant() === 'default'\"\n                        (click)=\"drawerVariant.set('default')\"\n                    >\n                        Standard\n                    </button>\n                </div>\n                <p class=\"text-sm text-muted-foreground\">\n                    The variant applies to every example, including nested panels.\n                </p>\n            </div>\n            <div class=\"space-y-3\">\n                <h3 class=\"font-medium\">Responsive panel</h3>\n                <p class=\"text-sm text-muted-foreground\">\n                    Right on desktop, bottom with a handle on mobile.\n                </p>\n                <ui-drawer\n                    [variant]=\"drawerVariant()\"\n                    [(open)]=\"deliveryOpen\"\n                    [swipeDirection]=\"responsiveDirection()\"\n                    [showSwipeHandle]=\"isMobile()\"\n                >\n                    <button uiButton uiDrawerTrigger variant=\"secondary\">\n                        Choose a delivery time\n                    </button>\n                    <ui-drawer-content>\n                        <ui-drawer-header>\n                            <ui-drawer-title>Choose a delivery time</ui-drawer-title>\n                            <ui-drawer-description>\n                                Your order will be ready at the selected time.\n                            </ui-drawer-description>\n                        </ui-drawer-header>\n                        <div\n                            class=\"ui-drawer-scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain p-4\"\n                        >\n                            <fieldset class=\"grid gap-2\">\n                                <legend class=\"sr-only\">Delivery time</legend>\n                                @for (time of deliveryTimes; track time.id) {\n                                    <label\n                                        class=\"flex cursor-pointer items-center gap-4 rounded-xl border p-4 has-checked:border-primary has-checked:bg-primary/5\"\n                                    >\n                                        <span class=\"grid min-w-0 flex-1 gap-1\">\n                                            <span\n                                                class=\"flex flex-wrap items-center gap-2 font-medium\"\n                                            >\n                                                {{ time.label }}\n                                                @if (time.badge) {\n                                                    <span\n                                                        class=\"rounded-full bg-secondary px-2 py-0.5 text-xs font-medium\"\n                                                    >\n                                                        {{ time.badge }}\n                                                    </span>\n                                                }\n                                            </span>\n                                            <span class=\"text-sm text-muted-foreground\">\n                                                {{ time.description }}\n                                            </span>\n                                        </span>\n                                        <input\n                                            type=\"radio\"\n                                            class=\"size-4 shrink-0 accent-primary\"\n                                            [formField]=\"deliveryForm.time\"\n                                            [value]=\"time.id\"\n                                        />\n                                    </label>\n                                }\n                            </fieldset>\n                        </div>\n                        <ui-drawer-footer>\n                            <button uiButton class=\"h-[34px]\" (click)=\"confirmDelivery()\">\n                                Confirm time\n                            </button>\n                            <button uiButton uiDrawerClose variant=\"outline\">Cancel</button>\n                        </ui-drawer-footer>\n                    </ui-drawer-content>\n                </ui-drawer>\n            </div>\n            <div class=\"space-y-3\">\n                <h3 class=\"font-medium\">Opening sides</h3>\n                <p class=\"text-sm text-muted-foreground\">\n                    The handle is hidden by default. Text inside remains selectable.\n                </p>\n                <div class=\"flex flex-wrap gap-2\">\n                    @for (item of directions; track item.value) {\n                        <ui-drawer\n                            [variant]=\"drawerVariant()\"\n                            [swipeDirection]=\"item.value\"\n                            [showSwipeHandle]=\"sideSettings().showHandle\"\n                        >\n                            <button uiButton uiDrawerTrigger variant=\"outline\">\n                                {{ item.label }}\n                            </button>\n                            <ui-drawer-content>\n                                <ui-drawer-header>\n                                    <ui-drawer-title>Panel {{ item.description }}</ui-drawer-title>\n                                    <ui-drawer-description>\n                                        Space for your own content.\n                                    </ui-drawer-description>\n                                </ui-drawer-header>\n                                <div class=\"min-h-0 flex-1 overflow-y-auto p-4\">\n                                    <div\n                                        class=\"bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full\"\n                                    ></div>\n                                </div>\n                                <ui-drawer-footer>\n                                    <button uiButton uiDrawerClose variant=\"outline\">\n                                        Close panel\n                                    </button>\n                                </ui-drawer-footer>\n                            </ui-drawer-content>\n                        </ui-drawer>\n                    }\n                </div>\n                <label class=\"flex items-center gap-2 text-sm\">\n                    <input\n                        type=\"checkbox\"\n                        class=\"size-4 accent-primary\"\n                        [formField]=\"sideSettingsForm.showHandle\"\n                    />\n                    Show handles on side panels\n                </label>\n            </div>\n            <div class=\"space-y-3\">\n                <h3 class=\"font-medium\">Drag handle</h3>\n                <ui-drawer [variant]=\"drawerVariant()\" showSwipeHandle>\n                    <button uiButton uiDrawerTrigger variant=\"outline\">Panel with handle</button>\n                    <ui-drawer-content>\n                        <ui-drawer-header>\n                            <ui-drawer-title>Panel dragging</ui-drawer-title>\n                            <ui-drawer-description>\n                                Drag the handle down to close the panel.\n                            </ui-drawer-description>\n                        </ui-drawer-header>\n                        <div class=\"min-h-0 flex-1 overflow-y-auto p-4\">\n                            <div class=\"h-80 w-full rounded-2xl bg-muted\"></div>\n                        </div>\n                        <ui-drawer-footer>\n                            <button uiButton uiDrawerClose variant=\"outline\">\n                                Close panel with handle\n                            </button>\n                        </ui-drawer-footer>\n                    </ui-drawer-content>\n                </ui-drawer>\n            </div>\n            <div class=\"space-y-3\">\n                <h3 class=\"font-medium\">Nested panels</h3>\n                <p class=\"text-sm text-muted-foreground\">\n                    Four levels with a shared backdrop and sequential focus restoration.\n                </p>\n                <ui-drawer\n                    [variant]=\"drawerVariant()\"\n                    [swipeDirection]=\"responsiveDirection()\"\n                    [showSwipeHandle]=\"isMobile()\"\n                >\n                    <button uiButton uiDrawerTrigger variant=\"secondary\">Open parent panel</button>\n                    <ui-drawer-content>\n                        <ui-drawer-header>\n                            <ui-drawer-title>First level</ui-drawer-title>\n                            <ui-drawer-description>\n                                Open the next panel on the same side.\n                            </ui-drawer-description>\n                        </ui-drawer-header>\n                        <div class=\"min-h-0 flex-1 overflow-y-auto p-4\">\n                            <div\n                                class=\"bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full\"\n                            ></div>\n                        </div>\n                        <ui-drawer-footer>\n                            <ui-drawer\n                                [variant]=\"drawerVariant()\"\n                                [swipeDirection]=\"responsiveDirection()\"\n                                [showSwipeHandle]=\"isMobile()\"\n                            >\n                                <button uiButton uiDrawerTrigger variant=\"outline\">\n                                    Open second level\n                                </button>\n                                <ui-drawer-content>\n                                    <ui-drawer-header>\n                                        <ui-drawer-title>Second level</ui-drawer-title>\n                                        <ui-drawer-description>\n                                            The parent panel remains open behind this one.\n                                        </ui-drawer-description>\n                                    </ui-drawer-header>\n                                    <div class=\"min-h-0 flex-1 overflow-y-auto p-4\">\n                                        <div\n                                            class=\"bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full\"\n                                        ></div>\n                                    </div>\n                                    <ui-drawer-footer>\n                                        <ui-drawer\n                                            [variant]=\"drawerVariant()\"\n                                            [swipeDirection]=\"responsiveDirection()\"\n                                            [showSwipeHandle]=\"isMobile()\"\n                                        >\n                                            <button uiButton uiDrawerTrigger variant=\"outline\">\n                                                Open third level\n                                            </button>\n                                            <ui-drawer-content>\n                                                <ui-drawer-header>\n                                                    <ui-drawer-title>Third level</ui-drawer-title>\n                                                    <ui-drawer-description>\n                                                        Two open panels remain behind this one.\n                                                    </ui-drawer-description>\n                                                </ui-drawer-header>\n                                                <div class=\"min-h-0 flex-1 overflow-y-auto p-4\">\n                                                    <div\n                                                        class=\"bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full\"\n                                                    ></div>\n                                                </div>\n                                                <ui-drawer-footer>\n                                                    <ui-drawer\n                                                        [variant]=\"drawerVariant()\"\n                                                        [swipeDirection]=\"responsiveDirection()\"\n                                                        [showSwipeHandle]=\"isMobile()\"\n                                                    >\n                                                        <button\n                                                            uiButton\n                                                            uiDrawerTrigger\n                                                            variant=\"outline\"\n                                                        >\n                                                            Open fourth level\n                                                        </button>\n                                                        <ui-drawer-content>\n                                                            <ui-drawer-header>\n                                                                <ui-drawer-title>\n                                                                    Fourth level\n                                                                </ui-drawer-title>\n                                                                <ui-drawer-description>\n                                                                    The front panel controls\n                                                                    gestures and focus.\n                                                                </ui-drawer-description>\n                                                            </ui-drawer-header>\n                                                            <div\n                                                                class=\"min-h-0 flex-1 overflow-y-auto p-4\"\n                                                            >\n                                                                <div\n                                                                    class=\"bg-muted group-data-[swipe-axis=x]/drawer-popup:size-full group-data-[swipe-axis=y]/drawer-popup:aspect-video group-data-[swipe-axis=y]/drawer-popup:w-full\"\n                                                                ></div>\n                                                            </div>\n                                                            <ui-drawer-footer>\n                                                                <button\n                                                                    uiButton\n                                                                    uiDrawerClose\n                                                                    variant=\"outline\"\n                                                                >\n                                                                    Close fourth level\n                                                                </button>\n                                                            </ui-drawer-footer>\n                                                        </ui-drawer-content>\n                                                    </ui-drawer>\n                                                    <button\n                                                        uiButton\n                                                        uiDrawerClose\n                                                        variant=\"outline\"\n                                                    >\n                                                        Close third level\n                                                    </button>\n                                                </ui-drawer-footer>\n                                            </ui-drawer-content>\n                                        </ui-drawer>\n                                        <button uiButton uiDrawerClose variant=\"outline\">\n                                            Close second level\n                                        </button>\n                                    </ui-drawer-footer>\n                                </ui-drawer-content>\n                            </ui-drawer>\n                            <button uiButton uiDrawerClose variant=\"outline\">\n                                Close first level\n                            </button>\n                        </ui-drawer-footer>\n                    </ui-drawer-content>\n                </ui-drawer>\n            </div>\n            <div class=\"space-y-3\">\n                <h3 class=\"font-medium\">Non-modal panel</h3>\n                <p class=\"text-sm text-muted-foreground\">\n                    The page remains available. Clicking outside keeps the panel open.\n                </p>\n                <ui-drawer\n                    [variant]=\"drawerVariant()\"\n                    swipeDirection=\"right\"\n                    [modal]=\"false\"\n                    disablePointerDismissal\n                >\n                    <button uiButton uiDrawerTrigger variant=\"outline\">Open non-modal panel</button>\n                    <ui-drawer-content>\n                        <ui-drawer-header>\n                            <ui-drawer-title>Non-modal panel</ui-drawer-title>\n                            <ui-drawer-description>\n                                You can continue using the page.\n                            </ui-drawer-description>\n                        </ui-drawer-header>\n                        <div class=\"min-h-0 flex-1 overflow-y-auto p-4\">\n                            <div class=\"size-full bg-muted\"></div>\n                        </div>\n                        <ui-drawer-footer>\n                            <button uiButton uiDrawerClose variant=\"outline\">\n                                Close non-modal panel\n                            </button>\n                        </ui-drawer-footer>\n                    </ui-drawer-content>\n                </ui-drawer>\n            </div>\n            <div class=\"space-y-3\">\n                <h3 class=\"font-medium\">Snap points</h3>\n                <ui-drawer [variant]=\"drawerVariant()\" [snapPoints]=\"snapPoints\" showSwipeHandle>\n                    <button uiButton uiDrawerTrigger variant=\"outline\">\n                        Panel with snap points\n                    </button>\n                    <ui-drawer-content>\n                        <ui-drawer-header>\n                            <ui-drawer-title>Snap points</ui-drawer-title>\n                            <ui-drawer-description>\n                                Drag the handle to expand the panel or return it to its compact\n                                position.\n                            </ui-drawer-description>\n                        </ui-drawer-header>\n                        <div class=\"min-h-0 flex-1 overflow-y-auto p-4\">\n                            <div class=\"h-80 w-full rounded-2xl bg-muted\"></div>\n                        </div>\n                        <ui-drawer-footer>\n                            <button uiButton uiDrawerClose>Close snap points demo</button>\n                        </ui-drawer-footer>\n                    </ui-drawer-content>\n                </ui-drawer>\n            </div>\n            <div class=\"space-y-3\">\n                <h3 class=\"font-medium\">Dialog on desktop, Drawer on mobile</h3>\n                @if (isMobile()) {\n                    <ui-drawer [variant]=\"drawerVariant()\" [(open)]=\"profileOpen\">\n                        <button uiButton uiDrawerTrigger variant=\"outline\">Edit profile</button>\n                        <ui-drawer-content>\n                            <ui-drawer-header class=\"text-start\">\n                                <ui-drawer-title>Edit profile</ui-drawer-title>\n                                <ui-drawer-description>\n                                    Update the details and save your changes.\n                                </ui-drawer-description>\n                            </ui-drawer-header>\n                            <div class=\"min-h-0 overflow-y-auto p-4\">\n                                <ng-container [ngTemplateOutlet]=\"profileFormTemplate\" />\n                            </div>\n                        </ui-drawer-content>\n                    </ui-drawer>\n                } @else {\n                    <ui-dialog [(open)]=\"profileOpen\">\n                        <button uiButton uiDialogTrigger variant=\"outline\">Edit profile</button>\n                        <ui-dialog-content maxWidth=\"425px\">\n                            <ui-dialog-header>\n                                <ui-dialog-title>Edit profile</ui-dialog-title>\n                                <ui-dialog-description>\n                                    Update the details and save your changes.\n                                </ui-dialog-description>\n                            </ui-dialog-header>\n                            <ng-container [ngTemplateOutlet]=\"profileFormTemplate\" />\n                        </ui-dialog-content>\n                    </ui-dialog>\n                }\n            </div>\n        </section>\n        <ng-template #profileFormTemplate>\n            <form class=\"grid items-start gap-6\" (submit)=\"saveProfile($event)\">\n                <label class=\"grid gap-3\">\n                    Email\n                    <input\n                        uiInput\n                        class=\"h-9 min-w-0 rounded-md border bg-transparent px-3 text-base md:text-sm\"\n                        type=\"email\"\n                        autocomplete=\"email\"\n                        [formField]=\"profileForm.email\"\n                    />\n                </label>\n                <label class=\"grid gap-3\">\n                    Username\n                    <input\n                        uiInput\n                        class=\"h-9 min-w-0 rounded-md border bg-transparent px-3 text-base md:text-sm\"\n                        autocomplete=\"username\"\n                        [formField]=\"profileForm.username\"\n                    />\n                </label>\n                <button uiButton type=\"submit\">Save changes</button>\n            </form>\n        </ng-template>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiDrawerComponent",
+      "selector": "ui-drawer",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiDrawerVariant",
+          "defaultValue": "\"inset\""
+        },
+        {
+          "name": "direction",
+          "binding": "direction",
+          "kind": "input",
+          "valueType": "UiDrawerDirection",
+          "defaultValue": "\"bottom\""
+        },
+        {
+          "name": "swipeDirection",
+          "binding": "swipeDirection",
+          "kind": "input",
+          "valueType": "UiDrawerSwipeDirection | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "modal",
+          "binding": "modal",
+          "kind": "input",
+          "valueType": "UiDrawerModal",
+          "defaultValue": "true"
+        },
+        {
+          "name": "showSwipeHandle",
+          "binding": "showSwipeHandle",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disablePointerDismissal",
+          "binding": "disablePointerDismissal",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "snapPoints",
+          "binding": "snapPoints",
+          "kind": "input",
+          "valueType": "readonly UiDrawerSnapPoint[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "defaultSnapPoint",
+          "binding": "defaultSnapPoint",
+          "kind": "input",
+          "valueType": "UiDrawerSnapPoint | null | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "snapPoint",
+          "binding": "snapPoint",
+          "kind": "model",
+          "valueType": "UiDrawerSnapPoint | null | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "snapToSequentialPoints",
+          "binding": "snapToSequentialPoints",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "openChangeDetails",
+          "binding": "openChangeDetails",
+          "kind": "output",
+          "valueType": "UiDrawerChangeEvent<boolean>",
+          "defaultValue": "—"
+        },
+        {
+          "name": "snapPointChangeDetails",
+          "binding": "snapPointChangeDetails",
+          "kind": "output",
+          "valueType": "UiDrawerChangeEvent<UiDrawerSnapPoint | null>",
+          "defaultValue": "—"
+        },
+        {
+          "name": "openChangeComplete",
+          "binding": "openChangeComplete",
+          "kind": "output",
+          "valueType": "boolean",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerTriggerDirective",
+      "selector": "[uiDrawerTrigger]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerCloseDirective",
+      "selector": "[uiDrawerClose]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerScrollableComponent",
+      "selector": "ui-drawer-scrollable",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerPortalComponent",
+      "selector": "ui-drawer-portal",
+      "members": [
+        {
+          "name": "container",
+          "binding": "container",
+          "kind": "input",
+          "valueType": "HTMLElement | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "keepMounted",
+          "binding": "keepMounted",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerOverlayComponent",
+      "selector": "ui-drawer-overlay, [uiDrawerOverlay]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerSwipeHandleComponent",
+      "selector": "ui-drawer-swipe-handle, [uiDrawerSwipeHandle]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerContentComponent",
+      "selector": "ui-drawer-content",
+      "members": [
+        {
+          "name": "bodyTemplate",
+          "binding": "bodyTemplate",
+          "kind": "input",
+          "valueType": "TemplateRef<void> | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "overlayClass",
+          "binding": "overlayClass",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "showCloseButton",
+          "binding": "showCloseButton",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "showHandle",
+          "binding": "showHandle",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "closeOnOutsideClick",
+          "binding": "closeOnOutsideClick",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnEscape",
+          "binding": "closeOnEscape",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "lockBodyScroll",
+          "binding": "lockBodyScroll",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "scrollMode",
+          "binding": "scrollMode",
+          "kind": "input",
+          "valueType": "UiDrawerScrollMode",
+          "defaultValue": "\"content\""
+        },
+        {
+          "name": "stickyHeader",
+          "binding": "stickyHeader",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "stickyFooter",
+          "binding": "stickyFooter",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "swipeToClose",
+          "binding": "swipeToClose",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "swipeCloseThreshold",
+          "binding": "swipeCloseThreshold",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0.5"
+        },
+        {
+          "name": "panelMaxHeight",
+          "binding": "panelMaxHeight",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "panelWidth",
+          "binding": "panelWidth",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "panelHeight",
+          "binding": "panelHeight",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "initialFocus",
+          "binding": "initialFocus",
+          "kind": "input",
+          "valueType": "UiDrawerFocusTarget | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "finalFocus",
+          "binding": "finalFocus",
+          "kind": "input",
+          "valueType": "UiDrawerFocusTarget | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "keepMounted",
+          "binding": "keepMounted",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerHeaderComponent",
+      "selector": "ui-drawer-header",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerFooterComponent",
+      "selector": "ui-drawer-footer",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerTitleComponent",
+      "selector": "ui-drawer-title",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDrawerDescriptionComponent",
+      "selector": "ui-drawer-description",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

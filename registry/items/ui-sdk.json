@@ -1,0 +1,62 @@
+{
+  "name": "ui-sdk",
+  "type": "registry:lib",
+  "title": "Ui Sdk",
+  "description": "Optional ui-sdk integration for iEX UI.",
+  "files": [
+    {
+      "path": "packages/ui/integrations/ui-sdk/README.md",
+      "type": "registry:file",
+      "target": "integrations/ui-sdk/README.md"
+    },
+    {
+      "path": "packages/ui/integrations/ui-sdk/async-options.ts",
+      "type": "registry:file",
+      "target": "integrations/ui-sdk/async-options.ts"
+    },
+    {
+      "path": "packages/ui/integrations/ui-sdk/index.ts",
+      "type": "registry:file",
+      "target": "integrations/ui-sdk/index.ts"
+    },
+    {
+      "path": "packages/ui/integrations/ui-sdk/resize.ts",
+      "type": "registry:file",
+      "target": "integrations/ui-sdk/resize.ts"
+    },
+    {
+      "path": "packages/ui/integrations/ui-sdk/spatial.ts",
+      "type": "registry:file",
+      "target": "integrations/ui-sdk/spatial.ts"
+    },
+    {
+      "path": "packages/ui/integrations/ui-sdk/text.ts",
+      "type": "registry:file",
+      "target": "integrations/ui-sdk/text.ts"
+    },
+    {
+      "path": "packages/ui/integrations/ui-sdk/typeahead.ts",
+      "type": "registry:file",
+      "target": "integrations/ui-sdk/typeahead.ts"
+    },
+    {
+      "path": "packages/ui/integrations/ui-sdk/ui-sdk.providers.ts",
+      "type": "registry:file",
+      "target": "integrations/ui-sdk/ui-sdk.providers.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@ui-sdk/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "rootAlias": "@ui/integrations/ui-sdk",
+    "layer": "integration",
+    "framework": "angular",
+    "contentHash": "3baec9c0ce95450f28487d947a007f3210c9e790b9bb62078a86880657b73e02"
+  }
+}

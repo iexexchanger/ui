@@ -1,0 +1,157 @@
+{
+  "name": "questionnaire",
+  "type": "registry:ui",
+  "title": "Questionnaire",
+  "description": "Collect responses to a series of questions.",
+  "files": [
+    {
+      "path": "packages/ui/components/questionnaire/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/questionnaire/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/README.md",
+      "type": "registry:ui",
+      "target": "components/questionnaire/README.md"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/index.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/index.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-actions.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-actions.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-choice-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-choice-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-choice.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-choice.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-choices.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-choices.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-error.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-error.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-input.directive.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-input.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-item.directive.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-item.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-next.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-next.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-previous.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-previous.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-progress.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-progress.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-skip.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-skip.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-submit.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-submit.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire-title.directive.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire-title.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire.component.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire.component.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire.tokens.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire.tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/questionnaire/questionnaire.types.ts",
+      "type": "registry:ui",
+      "target": "components/questionnaire/questionnaire.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "button",
+    "input",
+    "input-primitive",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/questionnaire",
+    "selectors": [
+      "button[uiQuestionnaireNext]",
+      "button[uiQuestionnairePrevious]",
+      "button[uiQuestionnaireSkip]",
+      "button[uiQuestionnaireSubmit]",
+      "fieldset[uiQuestionnaireItem]",
+      "form[uiQuestionnaire]",
+      "input[uiQuestionnaireInput]",
+      "legend[uiQuestionnaireTitle]",
+      "ui-questionnaire",
+      "ui-questionnaire-actions",
+      "ui-questionnaire-choice",
+      "ui-questionnaire-choice-description",
+      "ui-questionnaire-choices",
+      "ui-questionnaire-description",
+      "ui-questionnaire-error",
+      "ui-questionnaire-progress"
+    ],
+    "aliases": [
+      "анкета",
+      "опрос",
+      "survey"
+    ],
+    "alternatives": [
+      "form",
+      "stepper"
+    ],
+    "framework": "angular",
+    "contentHash": "75099158d462e340d362adaf9156c12364d08457fd382eaeede2c4edb6ea00a6"
+  }
+}

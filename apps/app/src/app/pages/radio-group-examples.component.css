@@ -1,0 +1,110 @@
+:host {
+    display: block;
+    min-width: 0;
+    container: radio-examples / inline-size;
+}
+.samples {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 2rem;
+    padding: 0.75rem;
+    border-radius: var(--radius);
+    color: var(--foreground);
+    background: var(--background);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+section {
+    min-width: 0;
+}
+section:nth-child(n + 2),
+footer {
+    border-block-start: 1px solid var(--border);
+    padding-block-start: 1.375rem;
+}
+footer {
+    grid-column: 1/-1;
+}
+@container radio-examples (width >= 39rem) {
+    .samples {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    section:nth-child(2) {
+        border: 0;
+        padding: 0;
+    }
+}
+h3,
+legend {
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.45;
+}
+fieldset {
+    gap: 0;
+    min-width: 0;
+    width: 100%;
+}
+p,
+ui-field-description {
+    margin-block-start: 0.375rem;
+    color: var(--muted-foreground);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--foreground);
+}
+ui-radio-group {
+    margin-block-start: 0.875rem;
+    gap: 0;
+}
+ui-radio-group[data-orientation='horizontal'] {
+    column-gap: 1.5rem;
+}
+ui-radio-group.descriptions {
+    gap: 1rem;
+    padding-block: 0.375rem;
+}
+ui-radio-group.cards {
+    gap: 0.625rem;
+}
+ui-field-content ui-field-description {
+    margin-block-start: 0;
+}
+legend {
+    margin: 0;
+}
+label[uiLabel] {
+    min-height: 2.125rem;
+    gap: 0.75rem;
+    width: fit-content;
+    cursor: pointer;
+    line-height: 1.4;
+}
+label[uiLabel]:has(:disabled) {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+[data-readonly] label[uiLabel] {
+    cursor: default;
+}
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-start: 0.75rem;
+}
+section > button {
+    margin-block-start: 0.75rem;
+}
+p[role='status']:empty {
+    margin: 0;
+}
+p.error {
+    color: var(--destructive);
+}

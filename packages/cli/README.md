@@ -1,0 +1,61 @@
+# iEX UI CLI
+
+The CLI copies Angular source files from the iEX UI registry into your project. You can edit the files and review upstream changes against the version you installed.
+
+## Run the CLI
+
+Use Node.js 24 and pnpm 12.21.0. Run these commands from the repository root. The first command creates a local lockfile for a fresh checkout. Replace `../client-app` with your application directory.
+
+```bash
+pnpm install --lockfile-only --ignore-scripts
+pnpm install --frozen-lockfile
+pnpm run cli validate
+pnpm run cli search button
+pnpm run cli view button
+pnpm run cli init --cwd ../client-app --dry-run
+pnpm run cli init --cwd ../client-app
+pnpm run cli add @iex-ui/button dialog --cwd ../client-app --dry-run
+pnpm run cli add @iex-ui/button dialog --cwd ../client-app
+```
+
+Review each preview before running the command without `--dry-run`. The `add` command needs the configuration that `init` writes to your application. Subsequent CLI runs reuse the existing build. TypeScript loads on demand for setup and installation.
+
+Use either `button` or `@iex-ui/button` for a component in the checkout. Blocks use the same namespace, for example `pnpm run cli blocks view @iex-ui/search-toolbar`. The CLI keeps short names in the lockfile, so you can switch between the two forms without reinstalling anything.
+
+## Commands
+
+Run each command with `pnpm run cli` from the repository root.
+
+| Command | Purpose |
+| --- | --- |
+| `info` | Summarize the registry and current project. |
+| `validate` | Check the registry, configuration, source files, and indexes. |
+| `list` | List all registry items. |
+| `registry list` / `registry health` | Inspect the checkout or a [named source](../../docs/registry-sources.md). |
+| `registry fetch` | Verify an HTTPS source and save a separate snapshot. |
+| `search <query>` | Find items by name, description, or selector metadata. |
+| `view <item>` | Show an item’s description and files. |
+| `view-file <item> <path>` | Print a source file from the registry. |
+| `init` | Configure Angular, path aliases, Tailwind, foundation styles, and localization. |
+| `add <item...>` | Install items and their registry dependencies, skipping identical files. |
+| `status` / `diff` | Inspect installed files and compare versions. |
+| `update` | Apply changes relative to the recorded installation. |
+| `migrate <item...>` | Start tracking an existing installation whose files match the registry. |
+
+## Configuration and dependencies
+
+Before writing configuration, `init` checks the declared versions of Angular, its compiler and build packages, TypeScript, and RxJS against the repository manifest. The `validate` command checks each item’s imports against its own files and declared dependencies. A source file in an unrelated component cannot satisfy a missing dependency.
+
+Set `tailwind.cssVariables` to `true`. The CLI requires semantic CSS variables and rejects `false` before writing configuration, source files, or installation records.
+
+The `add` command adds missing npm dependencies to your application’s `package.json` using the versions in the repository’s `peerDependencies`. It writes the source files and manifest in a single transaction that rolls back on failure. Use `--dry-run` to inspect new and existing files without writing to disk.
+
+The CLI leaves package installation to you. In your application directory, run `pnpm install`, `npm install`, `yarn install`, or `bun install` according to your project’s package manager and lockfile.
+
+## Track existing files
+
+The `migrate` command records only files that already exist and match the registry. It creates no source files, leaves `package.json` untouched, and rejects `--force`.
+
+Both `status` and `diff` report `removed-upstream` when an item drops a file. The local copy stays in place. The report distinguishes unchanged, modified, and missing local files. A shared file still used by another installed item stays current.
+
+See the [installation guide](../../docs/installation-and-contracts.md) for Angular version requirements, conflict handling, and update rules.

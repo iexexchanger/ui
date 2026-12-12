@@ -1,0 +1,142 @@
+<ui-dialog #dialog="uiDialog" (openChange)="status.set(null)">
+    <button uiButton uiDialogTrigger class="h-9 w-full rounded-lg shadow-none">
+        Create Project
+        <svg [uiControlGlyph]="arrow" class="size-3.5 rtl:rotate-180" />
+    </button>
+    <ui-dialog-content
+        maxWidth="34rem"
+        viewportPadding="0.75rem"
+        class="gap-3 rounded-xl p-4 shadow-none sm:p-6"
+    >
+        <ui-dialog-title class="pe-8">Create Project</ui-dialog-title>
+        @if (dialog.isOpen()) {
+            @let current = result();
+            <fieldset class="segments" aria-label="Project type">
+                @for (option of targets; track option) {
+                    <label>
+                        <input
+                            type="radio"
+                            name="export-type"
+                            [checked]="target() === option"
+                            (change)="target.set(option)"
+                        />
+                        {{ option }}
+                    </label>
+                }
+            </fieldset>
+            @if (target() === 'Theme') {
+                <fieldset class="segments" aria-label="File format">
+                    @for (option of formats; track option.value) {
+                        <label>
+                            <input
+                                type="radio"
+                                name="export-format"
+                                [checked]="format() === option.value"
+                                (change)="format.set(option.value)"
+                            />
+                            {{ option.label }}
+                        </label>
+                    }
+                </fieldset>
+            }
+            @if (target() === 'Existing Project') {
+                <fieldset class="segments" aria-label="Apply">
+                    @for (option of operations; track option.value) {
+                        <label>
+                            <input
+                                type="radio"
+                                name="export-apply"
+                                [checked]="operation() === option.value"
+                                (change)="operation.set(option.value)"
+                            />
+                            {{ option.label }}
+                        </label>
+                    }
+                </fieldset>
+            }
+            @if (usesProject()) {
+                <div class="fields">
+                    <label class="name">
+                        Project name
+                        <input
+                            #folder
+                            type="text"
+                            autocapitalize="none"
+                            autocomplete="off"
+                            spellcheck="false"
+                            [attr.aria-invalid]="invalid()"
+                            [attr.aria-describedby]="invalid() ? 'export-project-error' : null"
+                            [value]="name()"
+                            (input)="name.set(folder.value)"
+                        />
+                    </label>
+                    @if (showSetup()) {
+                        <div>
+                            <span>Structure</span>
+                            <fieldset class="segments" aria-label="Structure">
+                                @for (option of layouts; track option.value) {
+                                    <label>
+                                        <input
+                                            type="radio"
+                                            name="export-layout"
+                                            [checked]="layout() === option.value"
+                                            (change)="layout.set(option.value)"
+                                        />
+                                        {{ option.label }}
+                                    </label>
+                                }
+                            </fieldset>
+                        </div>
+                    }
+                </div>
+                @if (invalid()) {
+                    <p id="export-project-error">
+                        Use a folder name like my-app, up to 64 lowercase letters, digits and
+                        hyphens.
+                    </p>
+                }
+                @if (showSetup()) {
+                    <div class="manager">
+                        <span>Package manager</span>
+                        <fieldset class="segments" aria-label="Package manager">
+                            @for (option of managers; track option) {
+                                <label>
+                                    <input
+                                        type="radio"
+                                        name="export-manager"
+                                        [checked]="manager() === option"
+                                        (change)="manager.set(option)"
+                                    />
+                                    {{ option }}
+                                </label>
+                            }
+                        </fieldset>
+                    </div>
+                }
+            }
+            <ui-dialog-description class="text-[13px] leading-5">
+                {{ current.hint }}
+            </ui-dialog-description>
+            <div class="source">
+                <textarea
+                    #area
+                    readonly
+                    spellcheck="false"
+                    dir="ltr"
+                    [attr.aria-label]="current.language"
+                    [value]="current.source"
+                    [rows]="target() === 'New Project' ? 4 : 8"
+                ></textarea>
+            </div>
+            <div class="actions">
+                <button uiButton variant="outline" [disabled]="invalid()" (click)="copy(area)">
+                    {{ copyLabel() }}
+                </button>
+                <button uiButton [disabled]="invalid() || busy()" (click)="download(area)">
+                    {{ downloadLabel() }}
+                </button>
+            </div>
+            <div role="status">{{ status()?.result === current ? status()?.text : '' }}</div>
+        }
+    </ui-dialog-content>
+</ui-dialog>

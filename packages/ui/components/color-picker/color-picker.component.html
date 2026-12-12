@@ -1,0 +1,187 @@
+<input #native type="hidden" [name]="fieldName()" [value]="hex()" [disabled]="isDisabled()" />
+<div
+    #area
+    class="area"
+    data-slot="color-picker-area"
+    role="slider"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [tabIndex]="isDisabled() ? -1 : 0"
+    [attr.aria-label]="text().area"
+    [attr.aria-valuenow]="saturation()"
+    [attr.aria-valuetext]="coordinates()"
+    [attr.aria-disabled]="isDisabled() || null"
+    [attr.aria-readonly]="readonly() || null"
+    [style.--hue]="color().h"
+    (pointerdown)="startDrag($event, area)"
+    (pointermove)="moveDrag($event)"
+    (pointerup)="stopDrag($event)"
+    (pointercancel)="stopDrag($event)"
+    (lostpointercapture)="stopDrag($event)"
+    (keydown)="moveMarker($event, area)"
+>
+    <span
+        class="marker"
+        aria-hidden="true"
+        [style.inset-inline-start.%]="color().s"
+        [style.top.%]="100 - color().v"
+        [style.background-color]="opaque()"
+    ></span>
+</div>
+<div class="controls">
+    <span class="preview checker" data-slot="color-picker-value" aria-hidden="true">
+        <span [style.background-color]="hex()"></span>
+    </span>
+    <div class="rails">
+        <input
+            #hueField
+            class="hue"
+            type="range"
+            data-slot="color-picker-hue"
+            min="0"
+            max="360"
+            step="1"
+            [value]="hue()"
+            [attr.value]="hue()"
+            [disabled]="isDisabled()"
+            [attr.aria-label]="text().hue"
+            [attr.aria-valuetext]="hue() + '°'"
+            [attr.aria-readonly]="readonly() || null"
+            (input)="slide(hueField, 'h')"
+        />
+        @if (alpha()) {
+            <input
+                #alphaField
+                class="opacity"
+                type="range"
+                data-slot="color-picker-alpha"
+                min="0"
+                max="100"
+                step="1"
+                [value]="opacity()"
+                [attr.value]="opacity()"
+                [disabled]="isDisabled()"
+                [style.--opaque]="opaque()"
+                [attr.aria-label]="text().alpha"
+                [attr.aria-valuetext]="opacity() + '%'"
+                [attr.aria-readonly]="readonly() || null"
+                (input)="slide(alphaField, 'a')"
+            />
+        }
+    </div>
+    @if (eyedropper.available()) {
+        <button
+            type="button"
+            class="eyedropper"
+            data-slot="color-picker-eyedropper"
+            [attr.aria-label]="text().eyedropper"
+            [title]="text().eyedropper"
+            [attr.aria-busy]="eyedropper.pending() || null"
+            [disabled]="blocked()"
+            (click)="eyedropper.pick()"
+        >
+            <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+            >
+                <path
+                    d="M13 7.5 17.5 3a2.5 2.5 0 0 1 3.5 3.5L16.5 11M10.5 5.5l8 8M12 7 3.5 15.5 3 21l5.5-.5L17 12"
+                />
+            </svg>
+        </button>
+    }
+</div>
+@if (eyedropper.failed()) {
+    <span role="status">{{ text().eyedropperError }}</span>
+}
+<div class="editor" [class.numeric]="format() !== 'hex'">
+    <select
+        #formatMenu
+        data-slot="color-picker-format"
+        [attr.aria-label]="text().format"
+        [value]="format()"
+        [disabled]="isDisabled()"
+        (change)="setFormat(formatMenu.value)"
+    >
+        <option value="hex">Hex</option>
+        <option value="rgb">RGB</option>
+        <option value="hsl">HSL</option>
+    </select>
+    @if (format() === 'hex') {
+        <input
+            #hexField
+            type="text"
+            data-slot="color-picker-hex"
+            dir="ltr"
+            [attr.aria-label]="text().hex"
+            [attr.aria-invalid]="invalidHex() || null"
+            [attr.aria-describedby]="invalidHex() ? errorId : null"
+            [value]="draft()?.text ?? hex()"
+            [attr.value]="hex()"
+            [readOnly]="readonly()"
+            [disabled]="isDisabled()"
+            autocomplete="off"
+            spellcheck="false"
+            (input)="edit(hexField)"
+            (keydown)="onFieldKey($event, hexField)"
+            (blur)="confirm(hexField)"
+        />
+    } @else {
+        <div class="channels">
+            @for (channel of channels(); track channel.key) {
+                <label>
+                    <input
+                        #field
+                        type="number"
+                        dir="ltr"
+                        data-slot="color-picker-channel"
+                        min="0"
+                        [max]="channel.max"
+                        step="1"
+                        inputmode="numeric"
+                        [attr.aria-label]="channel.label"
+                        [value]="draft()?.key === channel.key ? draft()?.text : channel.value"
+                        [attr.value]="channel.value"
+                        [disabled]="isDisabled()"
+                        [readOnly]="readonly()"
+                        (input)="edit(field, channel)"
+                        (keydown)="onFieldKey($event, field, channel)"
+                        (blur)="confirm(field, channel)"
+                    />
+                    <span aria-hidden="true">{{ channel.key.toUpperCase() }}</span>
+                </label>
+            }
+        </div>
+    }
+</div>
+@if (invalidHex()) {
+    <span role="status" [id]="errorId">{{ text().invalidHex }}</span>
+}
+@if (samples().length) {
+    <div
+        class="palette"
+        data-slot="color-picker-palette"
+        role="group"
+        [attr.aria-label]="text().palette"
+    >
+        @for (sample of samples(); track sample) {
+            <button
+                type="button"
+                data-slot="color-picker-swatch"
+                [attr.aria-pressed]="hex() === sample"
+                [attr.aria-label]="sample"
+                [disabled]="blocked()"
+                (click)="choose(sample)"
+            >
+                <span [style.background-color]="sample"></span>
+            </button>
+        }
+    </div>
+}

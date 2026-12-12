@@ -1,0 +1,69 @@
+<div class="w-full min-w-0">
+    <ui-context-menu #menu class="w-56 [&_button]:min-h-8 pointer-coarse:[&_button]:min-h-10">
+        <button
+            #target
+            uiContextMenuTrigger
+            type="button"
+            aria-keyshortcuts="Shift+F10 Shift+R"
+            class="block aspect-video w-full cursor-context-menu rounded-xl border border-dashed border-input px-5 text-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [-webkit-touch-callout:none]"
+            [style.font-weight]="bold() ? 700 : 400"
+            [style.text-align]="alignment()"
+            [class.italic]="italic()"
+            [class.underline]="underline()"
+            (click)="menu.openFrom(target, null)"
+            (keydown.shift.r)="reset($event, menu)"
+        >
+            <span class="pointer-coarse:hidden">Right click here</span>
+            <span class="hidden pointer-coarse:inline">Tap or hold</span>
+        </button>
+        <ui-dropdown-menu-group
+            aria-label="Text formatting"
+            (keydown.shift.r)="reset($event, menu)"
+        >
+            <ui-dropdown-menu-checkbox-item [(checked)]="bold">
+                <ui-icon [icon]="icons.bold" aria-hidden="true" />
+                Bold
+            </ui-dropdown-menu-checkbox-item>
+            <ui-dropdown-menu-checkbox-item [(checked)]="italic">
+                <ui-icon [icon]="icons.italic" aria-hidden="true" />
+                Italic
+            </ui-dropdown-menu-checkbox-item>
+            <ui-dropdown-menu-checkbox-item [(checked)]="underline">
+                <ui-icon [icon]="icons.underline" aria-hidden="true" />
+                Underline
+            </ui-dropdown-menu-checkbox-item>
+            <ui-dropdown-menu-separator />
+            <ui-dropdown-menu-sub>
+                <ui-dropdown-menu-sub-trigger>
+                    <ui-icon [icon]="icons.alignment" aria-hidden="true" />
+                    Text alignment
+                </ui-dropdown-menu-sub-trigger>
+                <ui-dropdown-menu-sub-content
+                    class="w-32 [&_button]:min-h-8 pointer-coarse:[&_button]:min-h-10"
+                >
+                    <ui-dropdown-menu-radio-group
+                        aria-label="Text alignment"
+                        [(value)]="alignment"
+                        (keydown.shift.r)="reset($event, menu)"
+                    >
+                        <ui-dropdown-menu-radio-item value="start">
+                            Start
+                        </ui-dropdown-menu-radio-item>
+                        <ui-dropdown-menu-radio-item value="center">
+                            Center
+                        </ui-dropdown-menu-radio-item>
+                        <ui-dropdown-menu-radio-item value="end">End</ui-dropdown-menu-radio-item>
+                    </ui-dropdown-menu-radio-group>
+                </ui-dropdown-menu-sub-content>
+            </ui-dropdown-menu-sub>
+            <ui-dropdown-menu-separator />
+            <ui-dropdown-menu-item [disabled]="!formatted()" (selected)="reset()">
+                <ui-icon [icon]="icons.reset" aria-hidden="true" />
+                Reset formatting
+                <ui-dropdown-menu-shortcut aria-hidden="true" dir="ltr">
+                    ⇧R
+                </ui-dropdown-menu-shortcut>
+            </ui-dropdown-menu-item>
+        </ui-dropdown-menu-group>
+    </ui-context-menu>
+</div>

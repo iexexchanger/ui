@@ -1,0 +1,42 @@
+{
+  "name": "native-select",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 gap-4 text-sm\">\n                <label class=\"grid min-w-0 gap-2\">\n                    Interface language\n                    <select uiNativeSelect [formField]=\"fields.language\">\n                        <optgroup label=\"Available\">\n                            <option value=\"en\">English</option>\n                            <option value=\"fr\">Français</option>\n                            <option value=\"ar\">العربية</option>\n                        </optgroup>\n                        <option value=\"es\" disabled>Español (coming soon)</option>\n                    </select>\n                </label>\n                <output class=\"text-muted-foreground\">Locale: {{ preferences().language }}</output>\n                <label class=\"grid min-w-0 gap-2\">\n                    Export formats\n                    <select uiNativeSelect multiple size=\"3\" uiSize=\"sm\" name=\"exportFormat\">\n                        <option value=\"csv\" selected>CSV</option>\n                        <option value=\"json\">JSON</option>\n                        <option value=\"pdf\">PDF</option>\n                    </select>\n                </label>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiNativeSelectDirective",
+      "selector": "select[uiNativeSelect]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "uiSize",
+          "binding": "uiSize",
+          "kind": "input",
+          "valueType": "UiInputSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaInvalid",
+          "binding": "aria-invalid",
+          "kind": "input",
+          "valueType": "UiInputAriaInvalid | null | undefined",
+          "defaultValue": "undefined"
+        }
+      ]
+    }
+  ]
+}

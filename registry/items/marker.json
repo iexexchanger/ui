@@ -1,0 +1,85 @@
+{
+  "name": "marker",
+  "type": "registry:ui",
+  "title": "Marker",
+  "description": "Mark a position or status with a small indicator.",
+  "files": [
+    {
+      "path": "packages/ui/components/marker/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/marker/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/marker/README.md",
+      "type": "registry:ui",
+      "target": "components/marker/README.md"
+    },
+    {
+      "path": "packages/ui/components/marker/index.ts",
+      "type": "registry:ui",
+      "target": "components/marker/index.ts"
+    },
+    {
+      "path": "packages/ui/components/marker/marker-content.component.scss",
+      "type": "registry:ui",
+      "target": "components/marker/marker-content.component.scss"
+    },
+    {
+      "path": "packages/ui/components/marker/marker-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/marker/marker-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/marker/marker-icon.component.ts",
+      "type": "registry:ui",
+      "target": "components/marker/marker-icon.component.ts"
+    },
+    {
+      "path": "packages/ui/components/marker/marker.component.ts",
+      "type": "registry:ui",
+      "target": "components/marker/marker.component.ts"
+    },
+    {
+      "path": "packages/ui/components/marker/marker.types.ts",
+      "type": "registry:ui",
+      "target": "components/marker/marker.types.ts"
+    },
+    {
+      "path": "packages/ui/components/marker/marker.variants.ts",
+      "type": "registry:ui",
+      "target": "components/marker/marker.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/marker/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/marker/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/marker",
+    "selectors": [
+      "[uiMarkerContent]",
+      "[uiMarkerIcon]",
+      "[uiMarker]",
+      "ui-marker",
+      "ui-marker-content",
+      "ui-marker-icon"
+    ],
+    "aliases": [
+      "маркер",
+      "точка",
+      "dot"
+    ],
+    "alternatives": [
+      "badge"
+    ],
+    "framework": "angular",
+    "contentHash": "ed77d18d69f6e3295d9ba1d213499139a38c7aaf2959ab64f7cd5293f15ba99f"
+  }
+}

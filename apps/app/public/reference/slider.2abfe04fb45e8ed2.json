@@ -1,0 +1,49 @@
+{
+  "name": "slider",
+  "keys": [],
+  "example": "<div class=\"flex w-full min-w-0 items-center gap-4 text-sm\">\n                <div class=\"grid min-w-0 flex-1 gap-2\">\n                    <label class=\"grid min-w-0 gap-1\">\n                        Volume\n                        <input\n                            uiSlider\n                            type=\"range\"\n                            min=\"0\"\n                            max=\"100\"\n                            step=\"1\"\n                            [formControl]=\"volume\"\n                        />\n                    </label>\n                    <output class=\"text-muted-foreground tabular-nums\">\n                        Saved: {{ saved() }}%\n                    </output>\n                    <label class=\"grid min-w-0 gap-1\">\n                        Balance\n                        <input\n                            uiSlider\n                            type=\"range\"\n                            min=\"-10\"\n                            max=\"10\"\n                            step=\"1\"\n                            value=\"0\"\n                            disabled\n                        />\n                    </label>\n                </div>\n                <label class=\"flex flex-col items-center gap-1\">\n                    Gain\n                    <input\n                        uiSlider\n                        type=\"range\"\n                        orientation=\"vertical\"\n                        min=\"0\"\n                        max=\"10\"\n                        value=\"6\"\n                    />\n                </label>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiSliderDirective",
+      "selector": "input[uiSlider][type=range]",
+      "members": [
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiSliderOrientation",
+          "defaultValue": "\"horizontal\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "uiSize",
+          "binding": "uiSize",
+          "kind": "input",
+          "valueType": "UiInputSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaInvalid",
+          "binding": "aria-invalid",
+          "kind": "input",
+          "valueType": "UiInputAriaInvalid | null | undefined",
+          "defaultValue": "undefined"
+        }
+      ]
+    }
+  ]
+}

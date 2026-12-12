@@ -1,0 +1,261 @@
+{
+  "name": "toast",
+  "keys": [
+    "Escape",
+    "Tab"
+  ],
+  "example": "<div class=\"example-stack\">\n                <div class=\"example-row\">\n                    <label class=\"text-sm\">\n                        Placement\n                        <select\n                            #position\n                            class=\"ml-2 rounded-md border border-border bg-background p-2\"\n                            aria-label=\"Notification placement\"\n                            (change)=\"setToastPosition(position.value)\"\n                        >\n                            <option value=\"bottom-right\">Bottom right</option>\n                            <option value=\"bottom-center\">Bottom center</option>\n                            <option value=\"bottom-left\">Bottom left</option>\n                            <option value=\"top-right\">Top right</option>\n                            <option value=\"top-center\">Top center</option>\n                            <option value=\"top-left\">Top left</option>\n                        </select>\n                    </label>\n                </div>\n                <div class=\"example-row text-sm\">\n                    <label>\n                        <input #rich type=\"checkbox\" (change)=\"toastRichColors.set(rich.checked)\" />\n                        Rich colors\n                    </label>\n                    <label>\n                        <input\n                            #expanded\n                            type=\"checkbox\"\n                            (change)=\"toastExpanded.set(expanded.checked)\"\n                        />\n                        Expanded stack\n                    </label>\n                    <label>\n                        <input\n                            #progress\n                            type=\"checkbox\"\n                            (change)=\"toastProgress.set(progress.checked)\"\n                        />\n                        Duration indicator\n                    </label>\n                    <label>\n                        <input\n                            #persistent\n                            type=\"checkbox\"\n                            (change)=\"toastPersistent.set(persistent.checked)\"\n                        />\n                        Keep notifications open\n                    </label>\n                </div>\n                <div class=\"example-row\">\n                    <button uiButton variant=\"outline\" (click)=\"showToast()\">\n                        Show notification\n                    </button>\n                    <button uiButton variant=\"outline\" (click)=\"showSuccessToast()\">Success</button>\n                    <button uiButton variant=\"outline\" (click)=\"showWarningToast()\">Warning</button>\n                    <button uiButton variant=\"outline\" (click)=\"showErrorToast()\">Error</button>\n                    <button uiButton variant=\"outline\" (click)=\"showInfoToast()\">\n                        Information\n                    </button>\n                </div>\n                <div class=\"example-row\">\n                    <button uiButton variant=\"outline\" (click)=\"showToastStack()\">\n                        Stack of three\n                    </button>\n                    <button uiButton variant=\"outline\" (click)=\"showToastSequence()\">\n                        Quick sequence\n                    </button>\n                    <button uiButton variant=\"outline\" (click)=\"showLongToast()\">Long text</button>\n                    <button uiButton variant=\"outline\" (click)=\"showPromiseToast()\">\n                        Updating\n                    </button>\n                    <button uiButton variant=\"ghost\" (click)=\"clearToasts()\">\n                        Clear notifications\n                    </button>\n                    <button\n                        uiButton\n                        variant=\"ghost\"\n                        [attr.aria-pressed]=\"theme.isDarkTheme()\"\n                        (click)=\"theme.toggleBetweenLightAndDark()\"\n                    >\n                        Dark theme\n                    </button>\n                </div>\n            </div>\n            <ui-toaster\n                [position]=\"toastPosition()\"\n                [richColors]=\"toastRichColors()\"\n                [expand]=\"toastExpanded()\"\n                [progressBar]=\"toastProgress()\"\n                [duration]=\"toastPersistent() ? persistentDuration : 5000\"\n            />",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiToastItemComponent",
+      "selector": "ui-toast-item",
+      "members": [
+        {
+          "name": "toast",
+          "binding": "toast",
+          "kind": "input",
+          "valueType": "UiToastRecord",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "position",
+          "binding": "position",
+          "kind": "input",
+          "valueType": "UiToastPosition",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "index",
+          "binding": "index",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "expanded",
+          "binding": "expanded",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "offset",
+          "binding": "offset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "frontHeight",
+          "binding": "frontHeight",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "progressBar",
+          "binding": "progressBar",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "liveClock",
+          "binding": "liveClock",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "maxHeight",
+          "binding": "maxHeight",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "collapsedOffset",
+          "binding": "collapsedOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "12"
+        },
+        {
+          "name": "limited",
+          "binding": "limited",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "closeLabel",
+          "binding": "closeLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Dismiss notification"
+        },
+        {
+          "name": "fullTextLabel",
+          "binding": "fullTextLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Full notification text"
+        },
+        {
+          "name": "heightChange",
+          "binding": "heightChange",
+          "kind": "output",
+          "valueType": "{ readonly id: UiToastId; readonly height: number; }",
+          "defaultValue": "—"
+        },
+        {
+          "name": "interactionChange",
+          "binding": "interactionChange",
+          "kind": "output",
+          "valueType": "boolean",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiToasterComponent",
+      "selector": "ui-toaster",
+      "members": [
+        {
+          "name": "toasterId",
+          "binding": "toasterId",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "hotkey",
+          "binding": "hotkey",
+          "kind": "input",
+          "valueType": "readonly string[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "mobileOffset",
+          "binding": "mobileOffset",
+          "kind": "input",
+          "valueType": "UiToastOffset | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "position",
+          "binding": "position",
+          "kind": "input",
+          "valueType": "UiToastPosition",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "duration",
+          "binding": "duration",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "visibleToasts",
+          "binding": "visibleToasts",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "expand",
+          "binding": "expand",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "closeButton",
+          "binding": "closeButton",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "richColors",
+          "binding": "richColors",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "offset",
+          "binding": "offset",
+          "kind": "input",
+          "valueType": "UiToastOffset",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "collapsedOffset",
+          "binding": "collapsedOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "zIndex",
+          "binding": "zIndex",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "progressBar",
+          "binding": "progressBar",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "showClearAllButton",
+          "binding": "showClearAllButton",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Notifications"
+        },
+        {
+          "name": "clearAllLabel",
+          "binding": "clearAllLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Clear all"
+        },
+        {
+          "name": "closeLabel",
+          "binding": "closeLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Dismiss notification"
+        },
+        {
+          "name": "fullTextLabel",
+          "binding": "fullTextLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Full notification text"
+        }
+      ]
+    }
+  ]
+}

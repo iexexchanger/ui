@@ -1,0 +1,10 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiInputDirective } from '@ui/components/input';
+@Component({
+    selector: 'iex-input-preview',
+    imports: [UiInputDirective],
+    templateUrl: './input-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InputPreviewComponent {}

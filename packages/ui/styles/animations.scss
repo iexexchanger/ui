@@ -1,0 +1,229 @@
+/**
+ * Define shared animations here so consumers can import them independently of Tailwind. Includes
+ * rotate-once, popover and fade transitions, and toast entry, exit, and stack movement.
+ */
+
+@theme {
+    --animate-rotate-once-a: rotate-once-a 400ms cubic-bezier(0.77, 0, 0.175, 1) 1;
+    --animate-rotate-once-b: rotate-once-b 400ms cubic-bezier(0.77, 0, 0.175, 1) 1;
+
+    @keyframes rotate-once-a {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    @keyframes rotate-once-b {
+        from {
+            transform: rotate(0deg);
+        }
+
+        to {
+            transform: rotate(360deg);
+        }
+    }
+}
+
+@keyframes ui-popover-enter {
+    from {
+        opacity: 0;
+        filter: blur(3px);
+        transform: translate3d(0, -8px, 0) scale(0.975);
+    }
+
+    to {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes ui-popover-leave {
+    from {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        filter: blur(2px);
+        transform: translate3d(0, -6px, 0) scale(0.985);
+    }
+}
+
+@keyframes ui-fade-enter {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes ui-fade-leave {
+    from {
+        opacity: 1;
+    }
+
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes ui-toast-enter {
+    0% {
+        opacity: 0;
+        filter: blur(8px);
+        transform: translate3d(0, var(--ui-toast-enter-y, 28px), 0) scale(0.94);
+    }
+
+    62% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(0, 0, 0) scale(1.012);
+    }
+
+    100% {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes ui-toast-leave {
+    from {
+        opacity: 1;
+        filter: blur(0);
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    to {
+        opacity: 0;
+        filter: blur(4px);
+        transform: translate3d(0, var(--ui-toast-leave-y, 18px), 0) scale(0.96);
+    }
+}
+
+@keyframes ui-scale-in {
+    from {
+        opacity: 0;
+        filter: blur(4px);
+        scale: 0.94;
+    }
+
+    to {
+        opacity: 1;
+        filter: blur(0);
+        scale: 1;
+    }
+}
+
+@keyframes ui-scale-out {
+    from {
+        opacity: 1;
+        filter: blur(0);
+        scale: 1;
+    }
+
+    to {
+        opacity: 0;
+        filter: blur(3px);
+        scale: 0.96;
+    }
+}
+
+.ui-popover-motion {
+    transform-origin: top right;
+    will-change: opacity, transform, filter;
+}
+
+.ui-animate-button {
+    transition:
+        transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 160ms ease,
+        background-color 180ms ease,
+        border-color 180ms ease,
+        color 180ms ease,
+        box-shadow 180ms ease;
+}
+
+.ui-animate-surface {
+    transition:
+        background-color 220ms ease,
+        border-color 220ms ease,
+        color 220ms ease,
+        box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+        filter 220ms ease;
+    will-change: filter, box-shadow;
+}
+
+[data-ui-toast-item].ui-animate-transform {
+    transition:
+        transform 700ms cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 440ms ease,
+        filter 440ms ease;
+    will-change: transform, opacity;
+}
+
+[data-ui-toast-item][data-dragging='true'].ui-animate-transform {
+    transition: none;
+}
+
+.ui-popover-enter {
+    animation: ui-popover-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ui-popover-leave {
+    animation: ui-popover-leave 120ms cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+.ui-fade-enter {
+    animation: ui-fade-enter 160ms ease-out both;
+}
+
+.ui-fade-leave {
+    animation: ui-fade-leave 120ms ease-in both;
+}
+
+.ui-animate-toast-enter {
+    animation: ui-toast-enter 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ui-animate-toast-leave {
+    animation: ui-toast-leave 360ms cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+.ui-animate-scale-in {
+    animation: ui-scale-in 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    transform-origin: center;
+}
+
+.ui-animate-scale-out {
+    animation: ui-scale-out 130ms cubic-bezier(0.7, 0, 0.84, 0) both;
+    transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-popover-enter,
+    .ui-popover-leave,
+    .ui-fade-enter,
+    .ui-fade-leave,
+    .ui-animate-toast-enter,
+    .ui-animate-toast-leave,
+    .ui-animate-scale-in,
+    .ui-animate-scale-out {
+        animation-duration: 1ms;
+    }
+
+    .ui-animate-button,
+    .ui-animate-surface,
+    [data-ui-toast-item].ui-animate-transform {
+        transition-duration: 1ms;
+    }
+}

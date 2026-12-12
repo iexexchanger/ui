@@ -1,0 +1,69 @@
+/*
+ * Limit the shimmer to this component's text. The highlight's width, color, angle, and duration
+ * can change without JavaScript recalculating the effect.
+ */
+:host(.shimmer) {
+    --ui-marker-shimmer-spread: var(--shimmer-spread, calc(3ch + 40px));
+    --ui-marker-shimmer-highlight: var(--shimmer-color, oklch(from currentColor l c h / calc(alpha * 0.2)));
+
+    background-image: linear-gradient(
+        calc(90deg + var(--shimmer-angle, 20deg)),
+        currentColor calc(50% - var(--ui-marker-shimmer-spread)),
+        color-mix(in oklch, var(--ui-marker-shimmer-highlight), currentColor 50%)
+            calc(50% - var(--ui-marker-shimmer-spread) * 0.5),
+        var(--ui-marker-shimmer-highlight) 50%,
+        color-mix(in oklch, var(--ui-marker-shimmer-highlight), currentColor 50%)
+            calc(50% + var(--ui-marker-shimmer-spread) * 0.5),
+        currentColor calc(50% + var(--ui-marker-shimmer-spread))
+    );
+    background-repeat: no-repeat;
+    background-size: calc(200% + var(--ui-marker-shimmer-spread) * 2) 100%;
+    background-position: 0 0;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ui-marker-shimmer var(--shimmer-duration, 2s) linear infinite;
+}
+
+:host-context(.dark) {
+    --ui-marker-shimmer-highlight: var(
+        --shimmer-color,
+        oklch(from currentColor max(0.8, calc(l + 0.4)) c h / calc(alpha + 0.4))
+    );
+}
+
+:host(.shimmer):dir(rtl),
+:host(.shimmer.shimmer-reverse) {
+    animation-direction: reverse;
+}
+
+:host(.shimmer.shimmer-once) {
+    animation-iteration-count: 1;
+}
+
+:host(.shimmer.shimmer-none) {
+    animation: none;
+    background-image: none;
+    -webkit-text-fill-color: currentColor;
+}
+
+@keyframes ui-marker-shimmer {
+    from {
+        background-position: 100% 0;
+    }
+    to {
+        background-position: 0 0;
+    }
+}
+
+/*
+ * Remove the highlight for reduced motion. A paused shimmer would leave part of the text
+ * translucent.
+ */
+@media (prefers-reduced-motion: reduce) {
+    :host(.shimmer) {
+        animation: none;
+        background-image: none;
+        -webkit-text-fill-color: currentColor;
+    }
+}

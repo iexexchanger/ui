@@ -1,0 +1,57 @@
+{
+  "name": "slider",
+  "type": "registry:ui",
+  "title": "Slider",
+  "description": "Adjust a numeric value by moving a handle along a scale.",
+  "files": [
+    {
+      "path": "packages/ui/components/slider/index.ts",
+      "type": "registry:ui",
+      "target": "components/slider/index.ts"
+    },
+    {
+      "path": "packages/ui/components/slider/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/slider/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/slider/slider.directive.ts",
+      "type": "registry:ui",
+      "target": "components/slider/slider.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/slider/slider.types.ts",
+      "type": "registry:ui",
+      "target": "components/slider/slider.types.ts"
+    },
+    {
+      "path": "packages/ui/components/slider/slider.variants.ts",
+      "type": "registry:ui",
+      "target": "components/slider/slider.variants.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "input-primitive",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/slider",
+    "selectors": [
+      "input[uiSlider][type=range]"
+    ],
+    "aliases": [
+      "ползунок",
+      "шкала",
+      "range input"
+    ],
+    "alternatives": [
+      "number-field",
+      "rating"
+    ],
+    "framework": "angular",
+    "contentHash": "3516fbed22d220e1288a13801cf8f1293a62c87b55e708d2255f38160d5565ba"
+  }
+}

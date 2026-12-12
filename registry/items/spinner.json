@@ -1,0 +1,74 @@
+{
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "Indicate that work is in progress when its duration is unknown.",
+  "files": [
+    {
+      "path": "packages/ui/components/spinner/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/spinner/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/spinner/README.md",
+      "type": "registry:ui",
+      "target": "components/spinner/README.md"
+    },
+    {
+      "path": "packages/ui/components/spinner/index.ts",
+      "type": "registry:ui",
+      "target": "components/spinner/index.ts"
+    },
+    {
+      "path": "packages/ui/components/spinner/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/spinner/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/spinner/spinner.component.html",
+      "type": "registry:ui",
+      "target": "components/spinner/spinner.component.html"
+    },
+    {
+      "path": "packages/ui/components/spinner/spinner.component.scss",
+      "type": "registry:ui",
+      "target": "components/spinner/spinner.component.scss"
+    },
+    {
+      "path": "packages/ui/components/spinner/spinner.component.ts",
+      "type": "registry:ui",
+      "target": "components/spinner/spinner.component.ts"
+    },
+    {
+      "path": "packages/ui/components/spinner/spinner.types.ts",
+      "type": "registry:ui",
+      "target": "components/spinner/spinner.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/spinner",
+    "selectors": [
+      "ui-spinner"
+    ],
+    "aliases": [
+      "загрузка",
+      "спиннер",
+      "loading",
+      "loader"
+    ],
+    "alternatives": [
+      "progress",
+      "skeleton"
+    ],
+    "framework": "angular",
+    "contentHash": "e071eaf00b093c94982272ec382ef29866315425cb53d773a5fc03d5a4c09cf8"
+  }
+}

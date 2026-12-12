@@ -1,0 +1,45 @@
+{
+  "name": "file-picker",
+  "keys": [
+    "Enter",
+    "Space"
+  ],
+  "example": "<div class=\"w-full space-y-3\">\n                <input #fileInput type=\"file\" hidden multiple accept=\".txt\" />\n                <div\n                    [uiFilePicker]=\"fileInput\"\n                    (filesSelected)=\"addFiles($event)\"\n                    class=\"cursor-pointer rounded-lg border border-dashed border-input p-5 text-center focus-visible:outline-2 focus-visible:outline-ring data-dragging:border-primary data-dragging:bg-accent\"\n                >\n                    Choose .txt files, drop them here, or paste copied files.\n                </div>\n                @if (files().length) {\n                    <ul class=\"space-y-1\" aria-label=\"Selected files\">\n                        @for (file of files(); track file) {\n                            <li class=\"flex items-center justify-between gap-3\">\n                                <span class=\"min-w-0 break-all\">{{ file.name }}</span>\n                                <button\n                                    type=\"button\"\n                                    uiButton\n                                    size=\"sm\"\n                                    variant=\"outline\"\n                                    [attr.aria-label]=\"'Remove ' + file.name\"\n                                    (click)=\"removeFile(file)\"\n                                >\n                                    Remove\n                                </button>\n                            </li>\n                        }\n                    </ul>\n                }\n                <p role=\"status\" class=\"text-sm text-muted-foreground\">{{ message() }}</p>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiFilePickerDirective",
+      "selector": "[uiFilePicker]",
+      "members": [
+        {
+          "name": "fileInput",
+          "binding": "uiFilePicker",
+          "kind": "input",
+          "valueType": "HTMLInputElement",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "filesSelected",
+          "binding": "filesSelected",
+          "kind": "output",
+          "valueType": "readonly File[]",
+          "defaultValue": "—"
+        },
+        {
+          "name": "draggingChange",
+          "binding": "draggingChange",
+          "kind": "output",
+          "valueType": "boolean",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

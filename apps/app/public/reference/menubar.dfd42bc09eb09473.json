@@ -1,0 +1,126 @@
+{
+  "name": "menubar",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Escape",
+    "Home"
+  ],
+  "example": "<ui-menubar ariaLabel=\"Document editor\">\n                <ui-menubar-menu label=\"File\">\n                    <ui-dropdown-menu-item (selected)=\"action.set('New document')\">\n                        New document\n                    </ui-dropdown-menu-item>\n                    <ui-dropdown-menu-item (selected)=\"action.set('Save')\">\n                        Save\n                    </ui-dropdown-menu-item>\n                    <ui-dropdown-menu-separator />\n                    <ui-dropdown-menu-item disabled>Print</ui-dropdown-menu-item>\n                </ui-menubar-menu>\n                <ui-menubar-menu label=\"Edit\">\n                    <ui-dropdown-menu-item (selected)=\"action.set('Undo')\">\n                        Undo\n                    </ui-dropdown-menu-item>\n                    <ui-dropdown-menu-item (selected)=\"action.set('Redo')\">\n                        Redo\n                    </ui-dropdown-menu-item>\n                </ui-menubar-menu>\n                <ui-menubar-menu label=\"View\">\n                    <ui-dropdown-menu-checkbox-item [(checked)]=\"statusVisible\">\n                        Status bar\n                    </ui-dropdown-menu-checkbox-item>\n                </ui-menubar-menu>\n            </ui-menubar>\n            @if (statusVisible()) {\n                <p role=\"status\" class=\"mt-3 text-sm text-muted-foreground\">\n                    Selected action: {{ action() }}\n                </p>\n            }",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiMenubarMenuComponent",
+      "selector": "ui-menubar-menu",
+      "members": [
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiDropdownMenuAlign",
+          "defaultValue": "\"start\""
+        },
+        {
+          "name": "panelClass",
+          "binding": "panelClass",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"min-w-44\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "modal",
+          "binding": "modal",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "loop",
+          "binding": "loop",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        }
+      ]
+    },
+    {
+      "name": "UiMenubarComponent",
+      "selector": "ui-menubar",
+      "members": [
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "dir",
+          "binding": "dir",
+          "kind": "input",
+          "valueType": "\"ltr\" | \"rtl\" | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "loop",
+          "binding": "loop",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

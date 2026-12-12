@@ -1,0 +1,35 @@
+{
+  "name": "separator",
+  "keys": [],
+  "example": "<div class=\"grid min-w-0 items-start gap-8 py-2 sm:grid-cols-2\">\n            <section class=\"space-y-4\" aria-label=\"Horizontal separator\">\n                <div class=\"space-y-1\">\n                    <h3 class=\"text-sm font-medium\">Workspace settings</h3>\n                    <p class=\"text-sm text-muted-foreground\">\n                        Manage team access and notifications.\n                    </p>\n                </div>\n                <ui-separator />\n                <div class=\"flex items-center gap-4 text-sm\" data-example=\"separator-vertical\">\n                    <span>Overview</span>\n                    <ui-separator orientation=\"vertical\" decorative />\n                    <span>Team</span>\n                    <ui-separator orientation=\"vertical\" decorative />\n                    <span>Access</span>\n                </div>\n            </section>\n            <section class=\"space-y-4\" aria-label=\"List with separators\">\n                <h3 class=\"text-sm font-medium\">Recent documents</h3>\n                <div class=\"space-y-3 text-sm\">\n                    <p>Team handbook</p>\n                    <hr uiSeparator />\n                    <p>Interface design</p>\n                    <hr uiSeparator />\n                    <p>Next release plan</p>\n                </div>\n            </section>\n            <section class=\"space-y-4\" aria-label=\"Menu with descriptions\">\n                <h3 class=\"text-sm font-medium\">Separating menu sections</h3>\n                <div class=\"flex items-center gap-4 text-sm\" data-example=\"separator-menu\">\n                    <div class=\"min-w-0 space-y-1\">\n                        <p class=\"font-medium\">Settings</p>\n                        <p class=\"text-xs text-muted-foreground\">Project settings</p>\n                    </div>\n                    <ui-separator orientation=\"vertical\" decorative />\n                    <div class=\"min-w-0 space-y-1\">\n                        <p class=\"font-medium\">Account</p>\n                        <p class=\"text-xs text-muted-foreground\">Profile and access</p>\n                    </div>\n                </div>\n            </section>\n            <section class=\"space-y-3\" aria-label=\"Reverse direction\">\n                <h3 class=\"text-sm font-medium\">Reverse direction · RTL</h3>\n                <div dir=\"rtl\" class=\"flex items-center gap-4 text-sm\" data-example=\"separator-rtl\">\n                    <span>Overview</span>\n                    <ui-separator orientation=\"vertical\" decorative />\n                    <span>Team</span>\n                    <ui-separator orientation=\"vertical\" decorative />\n                    <span>Access</span>\n                </div>\n            </section>\n        </div>",
+  "preview": "<div class=\"w-full max-w-sm\">\n    <p class=\"text-sm font-medium\">iEX UI</p>\n    <p class=\"text-xs text-muted-foreground\">Composable components for Angular.</p>\n    <ui-separator class=\"my-4\" />\n    <div class=\"example-row text-sm\">\n        <span>Docs</span>\n        <ui-separator orientation=\"vertical\" class=\"h-4\" />\n        <span>Components</span>\n        <ui-separator orientation=\"vertical\" class=\"h-4\" />\n        <span>Examples</span>\n    </div>\n</div>",
+  "parts": [
+    {
+      "name": "UiSeparatorComponent",
+      "selector": "ui-separator, [uiSeparator]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiSeparatorOrientation",
+          "defaultValue": "\"horizontal\""
+        },
+        {
+          "name": "decorative",
+          "binding": "decorative",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "name": "form",
+  "keys": [],
+  "example": "<ui-form [submitted]=\"true\">\n                <ui-form-field\n                    name=\"support_email\"\n                    [invalid]=\"true\"\n                    [required]=\"true\"\n                    error=\"Email domain is not allowed.\"\n                >\n                    <ui-form-item>\n                        <label uiFormLabel for=\"support-email\">Support email</label>\n                        <ui-form-control>\n                            <input\n                                id=\"support-email\"\n                                uiInput\n                                uiFormControl\n                                value=\"operator@example.local\"\n                            />\n                        </ui-form-control>\n                        <ui-form-description>Visible in public support pages.</ui-form-description>\n                        <ui-form-message />\n                    </ui-form-item>\n                </ui-form-field>\n            </ui-form>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiFormFieldComponent",
+      "selector": "ui-form-field",
+      "members": [
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "required",
+          "binding": "required",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "touched",
+          "binding": "touched",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "dirty",
+          "binding": "dirty",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "pending",
+          "binding": "pending",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "submitted",
+          "binding": "submitted",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "error",
+          "binding": "error",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "errorRevision",
+          "binding": "errorRevision",
+          "kind": "input",
+          "valueType": "string | number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "autoDismissErrorOnInput",
+          "binding": "autoDismissErrorOnInput",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "errorDismissed",
+          "binding": "errorDismissed",
+          "kind": "output",
+          "valueType": "string",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiFormComponent",
+      "selector": "ui-form",
+      "members": [
+        {
+          "name": "submitted",
+          "binding": "submitted",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        }
+      ]
+    },
+    {
+      "name": "UiFormControlDirective",
+      "selector": "[uiFormControl]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "describedBy",
+          "binding": "describedBy",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaDescription",
+          "binding": "aria-describedby",
+          "kind": "input",
+          "valueType": "string | null | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "required",
+          "binding": "required",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "errorMessage",
+          "binding": "errorMessage",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        }
+      ]
+    },
+    {
+      "name": "UiFormItemComponent",
+      "selector": "ui-form-item",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFormLabelDirective",
+      "selector": "label[uiFormLabel]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiFormControlComponent",
+      "selector": "ui-form-control",
+      "members": []
+    },
+    {
+      "name": "UiFormDescriptionComponent",
+      "selector": "ui-form-description",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        }
+      ]
+    },
+    {
+      "name": "UiFormMessageComponent",
+      "selector": "ui-form-message",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        }
+      ]
+    }
+  ]
+}

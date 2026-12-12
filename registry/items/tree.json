@@ -1,0 +1,62 @@
+{
+  "name": "tree",
+  "type": "registry:ui",
+  "title": "Tree",
+  "description": "Explore and select items in an expandable hierarchy.",
+  "files": [
+    {
+      "path": "packages/ui/components/tree/index.ts",
+      "type": "registry:ui",
+      "target": "components/tree/index.ts"
+    },
+    {
+      "path": "packages/ui/components/tree/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/tree/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/tree/tree.component.ts",
+      "type": "registry:ui",
+      "target": "components/tree/tree.component.ts"
+    },
+    {
+      "path": "packages/ui/components/tree/tree.snapshot.ts",
+      "type": "registry:ui",
+      "target": "components/tree/tree.snapshot.ts"
+    },
+    {
+      "path": "packages/ui/components/tree/tree.types.ts",
+      "type": "registry:ui",
+      "target": "components/tree/tree.types.ts"
+    },
+    {
+      "path": "packages/ui/components/tree/tree.variants.ts",
+      "type": "registry:ui",
+      "target": "components/tree/tree.variants.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/tree",
+    "selectors": [
+      "ui-tree"
+    ],
+    "aliases": [
+      "дерево",
+      "иерархический список",
+      "tree view"
+    ],
+    "alternatives": [
+      "cascade-select",
+      "accordion"
+    ],
+    "framework": "angular",
+    "contentHash": "5f1e7a3df8ba0217b870d6c84fb218f33ad98abff683c1fa187a31f4305d7401"
+  }
+}

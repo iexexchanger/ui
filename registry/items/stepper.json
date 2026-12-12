@@ -1,0 +1,87 @@
+{
+  "name": "stepper",
+  "type": "registry:ui",
+  "title": "Stepper",
+  "description": "Show the steps in a process and highlight the current one.",
+  "files": [
+    {
+      "path": "packages/ui/components/stepper/index.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/index.ts"
+    },
+    {
+      "path": "packages/ui/components/stepper/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/stepper/stepper-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/stepper-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/stepper/stepper-indicator.component.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/stepper-indicator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/stepper/stepper-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/stepper-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/stepper/stepper-separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/stepper-separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/stepper/stepper-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/stepper-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/stepper/stepper-trigger.component.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/stepper-trigger.component.ts"
+    },
+    {
+      "path": "packages/ui/components/stepper/stepper.component.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/stepper.component.ts"
+    },
+    {
+      "path": "packages/ui/components/stepper/stepper.types.ts",
+      "type": "registry:ui",
+      "target": "components/stepper/stepper.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/stepper",
+    "selectors": [
+      "ui-stepper",
+      "ui-stepper-description",
+      "ui-stepper-indicator",
+      "ui-stepper-item",
+      "ui-stepper-separator",
+      "ui-stepper-title",
+      "ui-stepper-trigger"
+    ],
+    "aliases": [
+      "шаги",
+      "этапы",
+      "wizard"
+    ],
+    "alternatives": [
+      "tabs",
+      "questionnaire"
+    ],
+    "framework": "angular",
+    "contentHash": "754c902cc4d5cfc725de7a0884f0d59bd60255949c9672d24d1d9ca1b76113aa"
+  }
+}

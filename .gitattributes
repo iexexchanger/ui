@@ -1,0 +1,12 @@
+# Registry hashes depend on exact file contents. Leave binary files untouched.
+/packages/ui/** text=auto eol=lf
+/templates/blocks/** text=auto eol=lf
+/registry/** text=auto eol=lf
+
+# Keep examples, templates, and styles consistent across platforms. The registry and
+# documentation generators compare file contents without normalizing line endings.
+/apps/app/src/app/** text=auto eol=lf
+/apps/app/public/examples/*.txt text eol=lf
+/apps/app/public/reference/*.json text eol=lf
+/docs/components/*.md text eol=lf
+/tests/contracts/ui-public-api.json text eol=lf

@@ -1,0 +1,24 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+    UiEmptyComponent,
+    UiEmptyHeaderComponent,
+    UiEmptyTitleComponent,
+    UiEmptyDescriptionComponent,
+    UiEmptyContentComponent,
+} from '@ui/components/empty';
+import { UiButtonComponent } from '@ui/components/button';
+@Component({
+    selector: 'iex-empty-preview',
+    imports: [
+        UiEmptyComponent,
+        UiEmptyHeaderComponent,
+        UiEmptyTitleComponent,
+        UiEmptyDescriptionComponent,
+        UiEmptyContentComponent,
+        UiButtonComponent,
+    ],
+    templateUrl: './empty-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class EmptyPreviewComponent {}

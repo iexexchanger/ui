@@ -1,0 +1,158 @@
+{
+  "name": "token-input",
+  "keys": [
+    "Backspace",
+    "Enter",
+    "Escape"
+  ],
+  "example": "<form class=\"grid w-full min-w-0 gap-3 text-sm\">\n                <div class=\"flex items-center justify-between gap-2\">\n                    <label for=\"token-input-topics\" class=\"font-medium\">Topics</label>\n                    <output dir=\"ltr\" class=\"text-muted-foreground tabular-nums\">\n                        {{ topics().length }} / 5\n                    </output>\n                </div>\n                <ui-token-input\n                    id=\"token-input-topics\"\n                    name=\"topic\"\n                    [(value)]=\"topics\"\n                    maxTokens=\"5\"\n                    aria-describedby=\"token-input-help\"\n                    placeholder=\"Add a topic\"\n                    removeLabel=\"Remove\"\n                />\n                <p id=\"token-input-help\" dir=\"auto\" class=\"text-muted-foreground\">\n                    Press Enter or comma to add a topic. Backspace removes the last topic when the\n                    field is empty.\n                </p>\n                <button\n                    type=\"reset\"\n                    class=\"justify-self-start text-primary underline underline-offset-4\"\n                >\n                    Reset topics\n                </button>\n            </form>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiTokenInputComponent",
+      "selector": "ui-token-input",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "string[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "form",
+          "binding": "form",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "addOnBlur",
+          "binding": "addOnBlur",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaLabelledBy",
+          "binding": "aria-labelledby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaDescribedBy",
+          "binding": "aria-describedby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "placeholder",
+          "binding": "placeholder",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "removeLabel",
+          "binding": "removeLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Remove"
+        },
+        {
+          "name": "required",
+          "binding": "required",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "readonly",
+          "binding": "readonly",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "separators",
+          "binding": "separators",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\",\""
+        },
+        {
+          "name": "allowDuplicates",
+          "binding": "allowDuplicates",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "maxTokens",
+          "binding": "maxTokens",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "rejected",
+          "binding": "rejected",
+          "kind": "output",
+          "valueType": "UiTokenInputRejection",
+          "defaultValue": "—"
+        },
+        {
+          "name": "uiSize",
+          "binding": "uiSize",
+          "kind": "input",
+          "valueType": "UiInputSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

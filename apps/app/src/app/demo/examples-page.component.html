@@ -1,0 +1,170 @@
+<article class="example-page">
+    <header class="example-page__header">
+        <h1>Examples</h1>
+        <p>Try Angular components in forms, menus, charts and more.</p>
+    </header>
+    <iex-examples-nav />
+
+    <div class="examples-directory">
+        @for (group of groups; track group.path) {
+            <a class="example-link" [id]="group.path" [routerLink]="['/', group.path]">
+                <div class="illustration" aria-hidden="true">
+                    @switch (group.path) {
+                        @case ('foundations') {
+                            <div class="toolbar">
+                                <span class="action primary">
+                                    <svg class="demo-icon" viewBox="0 0 24 24">
+                                        <path d="M12 3v18M3 12h18" />
+                                    </svg>
+                                    Add
+                                </span>
+                                <span class="action">
+                                    <svg class="demo-icon" viewBox="0 0 24 24">
+                                        <path
+                                            d="m3 21 1-5L17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20zm12-16 4 4"
+                                        />
+                                    </svg>
+                                    Edit
+                                </span>
+                                <span class="action favorite">
+                                    <svg class="demo-icon" viewBox="0 0 24 24">
+                                        <path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" />
+                                    </svg>
+                                </span>
+                            </div>
+                        }
+                        @case ('forms') {
+                            <div class="form">
+                                <strong>Email address</strong>
+                                <div class="email">
+                                    <svg class="demo-icon" viewBox="0 0 24 24">
+                                        <rect x="2" y="4" width="20" height="16" rx="3" />
+                                        <path d="m3 6 9 7 9-7" />
+                                    </svg>
+                                    you&#64;example.com
+                                </div>
+                                <div class="remember">
+                                    <span class="check primary"></span>
+                                    Remember me
+                                </div>
+                            </div>
+                        }
+                        @case ('overlays') {
+                            <div class="menu">
+                                <div>
+                                    <svg class="demo-icon" viewBox="0 0 24 24">
+                                        <rect x="3" y="8" width="13" height="13" rx="2" />
+                                        <path
+                                            d="M8 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"
+                                        />
+                                    </svg>
+                                    Duplicate
+                                    <span>⌘ D</span>
+                                </div>
+                                <div>
+                                    <svg class="demo-icon" viewBox="0 0 24 24">
+                                        <path
+                                            d="m3 21 1-5L17 3a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20zm12-16 4 4"
+                                        />
+                                    </svg>
+                                    Edit
+                                    <span>⌘ E</span>
+                                </div>
+                                <div>
+                                    <svg class="demo-icon" viewBox="0 0 24 24">
+                                        <path
+                                            d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"
+                                        />
+                                    </svg>
+                                    Delete
+                                    <span>⌘ ⌫</span>
+                                </div>
+                            </div>
+                        }
+                        @case ('data-display') {
+                            <div class="activity">
+                                <strong>Activity</strong>
+                                <svg viewBox="0 0 308 100" fill="none">
+                                    <defs>
+                                        <linearGradient
+                                            id="activity-fade"
+                                            x1="0"
+                                            y1="0"
+                                            x2="0"
+                                            y2="1"
+                                        >
+                                            <stop stop-color="currentColor" stop-opacity=".22" />
+                                            <stop
+                                                offset="1"
+                                                stop-color="currentColor"
+                                                stop-opacity=".025"
+                                            />
+                                        </linearGradient>
+                                        <path
+                                            id="activity-line"
+                                            d="M1 90C20 82 31 55 60 69S91 73 112 56 145 69 166 58 190 22 216 31 243 40 266 26 290 12 302 8"
+                                        />
+                                    </defs>
+                                    <path
+                                        d="M1 8h301M1 30h301M1 52h301M1 74h301M1 96h301"
+                                        stroke="var(--border)"
+                                    />
+                                    <use
+                                        href="#activity-line"
+                                        stroke="currentColor"
+                                        stroke-width="2.4"
+                                        stroke-linecap="round"
+                                    />
+                                    <path
+                                        d="M1 90C20 82 31 55 60 69S91 73 112 56 145 69 166 58 190 22 216 31 243 40 266 26 290 12 302 8v88H1Z"
+                                        fill="url(#activity-fade)"
+                                    />
+                                    <circle
+                                        cx="302"
+                                        cy="8"
+                                        r="4.8"
+                                        fill="var(--popover)"
+                                        stroke="currentColor"
+                                        stroke-width="2.3"
+                                    />
+                                </svg>
+                            </div>
+                        }
+                    }
+                </div>
+                <div class="caption">
+                    <h2>
+                        {{ group.title }}
+                        <svg
+                            class="demo-icon rtl:-scale-x-100"
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                        >
+                            <path d="M5 19 19 5M6 5h13v13" />
+                        </svg>
+                    </h2>
+                    <p>{{ group.description }}</p>
+                </div>
+            </a>
+        }
+    </div>
+
+    <details class="directory-components">
+        <summary>
+            Browse all {{ count }} components
+            <svg class="demo-icon" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="m6 9 6 6 6-6" />
+            </svg>
+        </summary>
+        <div class="index">
+            @for (group of groups; track group.path) {
+                <section>
+                    <h2>{{ group.title }}</h2>
+                    @for (item of group.components; track item.name) {
+                        <a [routerLink]="['/components', item.name]">{{ item.title }}</a>
+                    }
+                </section>
+            }
+        </div>
+    </details>
+</article>

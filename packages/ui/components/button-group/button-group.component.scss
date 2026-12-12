@@ -1,0 +1,89 @@
+/* Ignore hidden elements and portal content when determining the outer edges of a group. */
+$item: "[data-slot]:not([hidden]):not([data-slot$='content']):not([data-slot$='portal'])";
+
+/*
+ * Apply the rule to the visible control as well as its Angular wrapper. Nested groups manage their
+ * own edges without attribute changes or DOM traversal after rendering.
+ */
+@mixin control {
+    &:not(
+        :is(
+            [data-slot='button-group'],
+            [data-slot='select'],
+            [data-slot='select-trigger'],
+            [data-slot='dropdown-menu'],
+            [data-slot='popover']
+        )
+    ),
+    &:is([data-slot='dropdown-menu'], [data-slot='popover'])
+        > :is([data-slot='button'], [data-slot='dropdown-menu-trigger'], [data-slot='popover-trigger']),
+    &[data-slot='select'] > [data-slot='select-trigger'] > button,
+    &[data-slot='select-trigger'] > button {
+        @content;
+    }
+}
+
+/*
+ * Follow the container's direction when joining edges. A number input may use `dir="ltr"` inside
+ * an RTL group, where logical `border-inline-*` properties would join the wrong side. Reset only
+ * the inner corners to preserve each control's outer radius without extra selectors to restore it.
+ */
+@mixin horizontal-edges($start, $end) {
+    > #{$item}:has(~ #{$item}) {
+        @include control {
+            border-top-#{$end}-radius: 0;
+            border-bottom-#{$end}-radius: 0;
+        }
+    }
+
+    > #{$item} ~ #{$item} {
+        @include control {
+            border-top-#{$start}-radius: 0;
+            border-bottom-#{$start}-radius: 0;
+            border-#{$start}-width: 0;
+        }
+    }
+}
+
+.ui-button-group-root {
+    > [hidden] {
+        display: none !important;
+    }
+
+    /*
+     * Raise the entire focused control, including Select and Popover wrappers. A single rule keeps
+     * the focus ring above adjacent controls and avoids four duplicate selector lists in the
+     * compiled CSS.
+     */
+    > #{$item}:focus-within {
+        position: relative;
+        z-index: 10;
+    }
+
+    &[data-orientation='horizontal'] {
+        &:not(:dir(rtl)) {
+            @include horizontal-edges(left, right);
+        }
+
+        &:dir(rtl) {
+            @include horizontal-edges(right, left);
+        }
+    }
+
+    &[data-orientation='vertical'] {
+        > #{$item}:has(~ #{$item}) {
+            @include control {
+                border-bottom-left-radius: 0;
+                border-bottom-right-radius: 0;
+            }
+        }
+
+        > #{$item} ~ #{$item} {
+            @include control {
+                border-top-left-radius: 0;
+                border-top-right-radius: 0;
+                border-top-width: 0;
+            }
+        }
+    }
+}

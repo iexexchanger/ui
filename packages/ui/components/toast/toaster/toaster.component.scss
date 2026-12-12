@@ -1,0 +1,114 @@
+:host {
+    display: contents;
+}
+
+/* The full-screen layer lets pointer events pass through outside visible stacks. */
+
+[data-ui-toaster-frame] {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    border: 0;
+    padding: 0;
+    outline: 0;
+    overflow: visible;
+    background: transparent;
+    color: inherit;
+    pointer-events: none;
+}
+
+/* A manual popover adds only a top layer. The backdrop and empty space let pointer events pass through. */
+[data-ui-toaster-frame]::backdrop {
+    display: none;
+}
+
+[data-ui-toaster-bounds] {
+    position: absolute;
+    top: max(var(--ui-toast-offset-top), env(safe-area-inset-top, 0px));
+    right: max(var(--ui-toast-offset-right), env(safe-area-inset-right, 0px));
+    bottom: max(var(--ui-toast-offset-bottom), env(safe-area-inset-bottom, 0px));
+    left: max(var(--ui-toast-offset-left), env(safe-area-inset-left, 0px));
+}
+
+[data-ui-toaster-viewport] {
+    position: absolute;
+    width: min(384px, 100%);
+    max-width: 100%;
+    pointer-events: auto;
+    outline: none;
+    overflow: visible;
+    /* Card stacking indices apply only within their own stack. */
+    isolation: isolate;
+}
+
+[data-ui-toaster-viewport][aria-hidden='true'] {
+    pointer-events: none;
+}
+
+/* Cards also carry axis attributes, so scope this selector to the container. */
+
+[data-ui-toaster-viewport][data-x='left'] {
+    left: 0;
+}
+
+[data-ui-toaster-viewport][data-x='right'] {
+    right: 0;
+}
+
+[data-ui-toaster-viewport][data-x='center'] {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+[data-ui-toaster-viewport][data-y='top'] {
+    top: 0;
+}
+
+[data-ui-toaster-viewport][data-y='bottom'] {
+    bottom: 0;
+}
+
+[data-ui-toast-clear] {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1001;
+    pointer-events: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 8px);
+    background: var(--popover);
+    color: var(--popover-foreground);
+    padding: 6px 12px;
+    white-space: nowrap;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+[data-ui-toaster-viewport][data-y='bottom'] [data-ui-toast-clear] {
+    bottom: calc(100% + 12px);
+}
+
+[data-ui-toaster-viewport][data-y='top'] [data-ui-toast-clear] {
+    top: calc(100% + 12px);
+}
+
+@media (max-width: 639px) {
+    [data-ui-toaster-viewport][data-x] {
+        left: 0;
+        right: 0;
+        margin-inline: auto;
+        transform: none;
+    }
+}
+
+[data-ui-toast-clear]:hover {
+    background: var(--muted);
+}
+
+[data-ui-toast-clear]:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}

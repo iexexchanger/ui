@@ -1,0 +1,277 @@
+<!--
+    Both modes share one icon. Importing NgTemplateOutlet directly lets the bundler drop the rest of
+    Angular's common module.
+-->
+<ng-template #clearGlyph>
+    <svg [uiControlGlyph]="clearIcon" />
+</ng-template>
+<ui-popover
+    #datePopover
+    [open]="open()"
+    (openChange)="onOpenChange($event)"
+    [disabled]="isDisabled() || readonly()"
+>
+    @if (editable() && mode() === 'single') {
+        <ui-input-group [size]="size()">
+            <input
+                #dateInput
+                #fieldControl
+                uiInputGroupInput
+                type="text"
+                autocomplete="off"
+                [id]="controlId()"
+                [attr.aria-label]="ariaLabel()"
+                [attr.aria-describedby]="describedBy()"
+                [attr.aria-invalid]="isInvalid() ? 'true' : null"
+                [attr.aria-required]="isRequired() ? 'true' : null"
+                [attr.aria-busy]="parsed.isLoading() ? 'true' : null"
+                [disabled]="isDisabled()"
+                [readOnly]="readonly()"
+                [required]="isRequired()"
+                [placeholder]="placeholder()"
+                [value]="draft()"
+                (input)="onInput($event)"
+                (blur)="parseDraft()"
+                (keydown)="onKeydown($event)"
+                (invalid)="onNativeInvalid($event)"
+            />
+            <ui-input-group-addon align="inline-end">
+                @if (clearable() && dates().length) {
+                    <button
+                        uiInputGroupButton
+                        type="button"
+                        size="icon"
+                        [disabled]="isDisabled() || readonly()"
+                        aria-label="Очистить дату"
+                        i18n-aria-label="@@ui.datePicker.clear"
+                        (click)="clear()"
+                    >
+                        <ng-container [ngTemplateOutlet]="clearGlyph" />
+                    </button>
+                }
+                <button
+                    uiInputGroupButton
+                    uiPopoverTrigger
+                    type="button"
+                    size="icon"
+                    [disabled]="isDisabled() || readonly()"
+                    aria-label="Открыть календарь"
+                    i18n-aria-label="@@ui.datePicker.openCalendar"
+                >
+                    <svg [uiControlGlyph]="calendarIcon" />
+                </button>
+            </ui-input-group-addon>
+        </ui-input-group>
+    } @else {
+        <div class="flex min-w-0 items-center gap-1">
+            <button
+                #fieldControl
+                uiButton
+                uiPopoverTrigger
+                type="button"
+                variant="outline"
+                [class]="triggerClass()"
+                [id]="controlId()"
+                [disabled]="isDisabled() || readonly()"
+                [attr.aria-label]="triggerLabel()"
+                [attr.aria-labelledby]="triggerLabelledBy()"
+                [attr.aria-describedby]="describedBy()"
+                [attr.aria-invalid]="isInvalid() ? 'true' : null"
+            >
+                <svg [uiControlGlyph]="calendarIcon" class="size-[var(--ui-input-icon-size,0.75rem)] shrink-0 opacity-70" />
+                <span [id]="controlId() + '-value'" class="min-w-0 flex-1 truncate text-start">
+                    {{ formattedValue() || placeholder() }}
+                </span>
+            </button>
+            @if (clearable() && dates().length) {
+                <button
+                    uiButton
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    [disabled]="isDisabled() || readonly()"
+                    aria-label="Очистить дату"
+                    i18n-aria-label="@@ui.datePicker.clear"
+                    (click)="clear()"
+                >
+                    <ng-container [ngTemplateOutlet]="clearGlyph" />
+                </button>
+            }
+        </div>
+    }
+    @if (isRequired() && !(editable() && mode() === 'single')) {
+        <span [id]="controlId() + '-required'" class="sr-only" i18n="@@ui.datePicker.required">
+            Обязательное поле
+        </span>
+    }
+    @defer (when open()) {
+        <ui-popover-content
+            initialFocus='[role="gridcell"][tabindex="0"]'
+            align="start"
+            [sideOffset]="6"
+            [class]="popupClass()"
+            aria-label="Выбор даты"
+            i18n-aria-label="@@ui.datePicker.selection"
+        >
+            <ui-calendar
+                [resetOnFormReset]="false"
+                [autoFocus]="false"
+                [value]="selection()"
+                (valueChange)="select($event)"
+                (dateSelect)="onDateSelect($event)"
+                [mode]="mode()"
+                [size]="calendarSize()"
+                [captionLayout]="captionLayout()"
+                [defaultMonth]="initialMonth()"
+                [numberOfMonths]="monthCount()"
+                [minValue]="minValue()"
+                [maxValue]="maxValue()"
+                [startMonth]="startMonth()"
+                [endMonth]="endMonth()"
+                [bookedDates]="bookedDates()"
+                [isDateUnavailable]="isDateUnavailable()"
+                [minSelection]="minSelection()"
+                [maxSelection]="maxSelection()"
+                [excludeDisabled]="excludeDisabled()"
+                [fixedWeeks]="fixedWeeks()"
+                [showWeekNumbers]="showWeekNumbers()"
+                [showOutsideDays]="showOutsideDays()"
+                [locale]="locale()"
+                [timeZone]="timeZone()"
+                [calendar]="calendar()"
+                [firstDayOfWeek]="firstDayOfWeek()"
+                [dir]="direction()"
+                [labels]="labels()"
+                [required]="isRequired()"
+                [disabled]="isDisabled()"
+                [readonly]="readonly()"
+                [showPresets]="!!presets()?.length"
+                [presets]="presets()"
+            >
+                @if (dayTemplate(); as customDay) {
+                    <ng-template uiCalendarDay [ariaLabel]="customDay.ariaLabel()" let-date let-cell="cell">
+                        <ng-container
+                            [ngTemplateOutlet]="customDay.template"
+                            [ngTemplateOutletContext]="{ $implicit: date, cell: cell }"
+                        />
+                    </ng-template>
+                }
+            </ui-calendar>
+            @if (showTime()) {
+                <div class="grid gap-2 border-t p-3">
+                    <label
+                        [for]="controlId() + '-time'"
+                        class="text-sm font-medium"
+                        i18n="@@ui.datePicker.time"
+                    >
+                        Время
+                    </label>
+                    <input
+                        uiInput
+                        type="time"
+                        min="00:00"
+                        [id]="controlId() + '-time'"
+                        [uiSize]="size()"
+                        [value]="time()"
+                        [step]="timeStep()"
+                        [disabled]="isDisabled()"
+                        [readOnly]="readonly()"
+                        (input)="onTimeInput($event)"
+                    />
+                    <button
+                        uiButton
+                        type="button"
+                        variant="outline"
+                        (click)="open.set(false)"
+                        i18n="@@ui.datePicker.done"
+                    >
+                        Готово
+                    </button>
+                </div>
+            }
+            <ng-content select="[uiDatePickerFooter]" />
+        </ui-popover-content>
+    } @loading {
+        @if (open()) {
+            <span
+                #calendarFallback
+                role="status"
+                class="sr-only"
+                [id]="datePopover.getContentId()"
+                i18n="@@ui.datePicker.loading"
+            >
+                Загрузка календаря
+            </span>
+        }
+    } @error {
+        @if (open()) {
+            <div
+                #calendarFallback
+                role="alert"
+                class="mt-1.5 text-sm text-destructive"
+                [id]="datePopover.getContentId()"
+                i18n="@@ui.datePicker.loadError"
+            >
+                Не удалось загрузить календарь. Обновите страницу и попробуйте ещё раз.
+            </div>
+        }
+    }
+</ui-popover>
+@if (parseFailed() || hasInvalidTime()) {
+    <p [id]="controlId() + '-error'" role="alert" class="mt-1.5 text-sm text-destructive">
+        {{ parseFailed() ? invalidText() : invalidTimeText }}
+    </p>
+}
+@if (nativeName()) {
+    @for (date of dates(); track $index) {
+        <input
+            type="hidden"
+            [name]="nativeName()"
+            [value]="date.toString()"
+            [disabled]="isDisabled() || parsingInvalid()"
+        />
+    }
+}
+@if (timeName() && showTime()) {
+    <input
+        type="hidden"
+        [name]="timeName()"
+        [value]="time()"
+        [disabled]="isDisabled() || hasInvalidTime()"
+    />
+}
+@if (showTime()) {
+    <!--
+        Validate beside the host inside the actual form. The time input in the portal is outside that
+        form. The value attribute preserves the result across resets.
+    -->
+    <input
+        type="text"
+        class="sr-only pointer-events-none"
+        tabindex="-1"
+        aria-hidden="true"
+        required
+        [readOnly]="readonly()"
+        [disabled]="isDisabled()"
+        [attr.value]="hasInvalidTime() ? '' : 'valid'"
+        (invalid)="onNativeInvalid($event)"
+    />
+}
+
+@if (isRequired() && !(editable() && mode() === 'single')) {
+    <!--
+        The value attribute preserves the helper input's defaultValue during native reset, which may
+        leave a standalone FormControl unchanged.
+    -->
+    <input
+        type="text"
+        class="sr-only pointer-events-none"
+        tabindex="-1"
+        aria-hidden="true"
+        required
+        [readOnly]="readonly()"
+        [disabled]="isDisabled()"
+        [attr.value]="hasCompleteSelection() ? 'selected' : ''"
+        (invalid)="onNativeInvalid($event)"
+    />
+}

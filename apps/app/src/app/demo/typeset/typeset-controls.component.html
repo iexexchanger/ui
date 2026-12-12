@@ -1,0 +1,109 @@
+<div class="controls">
+    <h2>Typography</h2>
+    @for (field of fields; track field.key) {
+        @let lockedField = locked().has(field.key);
+        @let current = committed()[field.key];
+        @let lockLabel = (lockedField ? 'Unlock ' : 'Lock ') + field.label.toLowerCase();
+        @let isFont = field.key === 'body' || field.key === 'heading' || field.key === 'mono';
+        @let metric = metrics()[field.key];
+        @let id = 'typeset-' + field.key;
+        @if (field.key === 'scale') {
+            <h2 class="spacing">Spacing</h2>
+        }
+        <div class="control" [class.font]="isFont">
+            <div class="control-label">
+                <label [for]="id">{{ field.label }}</label>
+                @if (metric) {
+                    <span [id]="id + '-metric'" class="metric">{{ metric }}</span>
+                }
+            </div>
+            <ui-select
+                [value]="current"
+                (valueChange)="choose(field.key, $event)"
+                (openChange)="onOpenChange($event)"
+            >
+                <ui-select-trigger
+                    [id]="id"
+                    [aria-label]="field.label"
+                    [aria-describedby]="metric ? id + '-metric' : null"
+                    buttonClass="h-[var(--field-height)] gap-1 rounded-[.5rem] bg-muted/35 px-2 text-[length:0.8125rem] hover:bg-muted aria-expanded:bg-muted"
+                >
+                    <span class="value">
+                        @if (isFont) {
+                            <span
+                                aria-hidden="true"
+                                class="specimen"
+                                [style.font-family]="
+                                    font(current === 'inherit' ? committed().body : current)
+                                "
+                            >
+                                Aa
+                            </span>
+                        }
+                        <ui-select-value />
+                    </span>
+                </ui-select-trigger>
+                <ui-select-content
+                    align="start"
+                    [alignItemWithTrigger]="false"
+                    class="min-w-48 shadow-none"
+                >
+                    @for (group of field.groups; track group.name) {
+                        <ui-select-group>
+                            @if (group.name) {
+                                <ui-select-label>{{ group.name }}</ui-select-label>
+                            }
+                            @for (option of group.options; track option.value) {
+                                <ui-select-item
+                                    [value]="option.value"
+                                    [label]="option.label"
+                                    (focusin)="tryOption(field.key, option.value)"
+                                    (pointerenter)="tryOption(field.key, option.value, $event)"
+                                    (pointerleave)="editor().preview(null)"
+                                >
+                                    <span [style.font-family]="option.family">
+                                        {{ option.label }}
+                                    </span>
+                                </ui-select-item>
+                            }
+                        </ui-select-group>
+                    }
+                </ui-select-content>
+            </ui-select>
+            <button
+                uiButton
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                class="lock"
+                [attr.aria-label]="lockLabel"
+                [attr.aria-pressed]="lockedField"
+                [attr.title]="lockLabel + ' for shuffle'"
+                (click)="editor().toggleLock(field.key)"
+            >
+                <svg
+                    [uiControlGlyph]="lockedField ? icons.lock : icons.unlocked"
+                    aria-hidden="true"
+                    class="size-3.5"
+                />
+            </button>
+        </div>
+    }
+</div>
+<div class="actions">
+    <button
+        uiButton
+        type="button"
+        variant="outline"
+        class="shuffle"
+        aria-label="Shuffle"
+        title="Shuffle unlocked settings (R)"
+        aria-keyshortcuts="R"
+        [disabled]="locked().size === fields.length"
+        (click)="shuffle.emit()"
+    >
+        <svg [uiControlGlyph]="icons.shuffle" aria-hidden="true" class="size-3.5" />
+        Shuffle
+        <ui-kbd aria-hidden="true">R</ui-kbd>
+    </button>
+</div>

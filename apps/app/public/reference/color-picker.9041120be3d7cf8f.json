@@ -1,0 +1,129 @@
+{
+  "name": "color-picker",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Enter",
+    "Escape",
+    "Home",
+    "PageDown",
+    "PageUp"
+  ],
+  "example": "<div class=\"picker-examples\">\n                <div [class]=\"showDetails ? 'rounded-xl border bg-card p-3 shadow-xs' : ''\">\n                    <ui-color-picker\n                        aria-label=\"Project color\"\n                        [(value)]=\"projectColor\"\n                        [alpha]=\"true\"\n                        [swatches]=\"palette\"\n                        [readonly]=\"state().readonly\"\n                        [disabled]=\"state().disabled\"\n                    />\n                </div>\n                @if (showDetails) {\n                    <ui-button-group aria-label=\"Picker state\" class=\"mx-auto max-w-full\">\n                        @for (mode of modes; track mode.label) {\n                            <button\n                                uiButton\n                                type=\"button\"\n                                size=\"sm\"\n                                [variant]=\"state() === mode ? 'secondary' : 'outline'\"\n                                [attr.aria-pressed]=\"state() === mode\"\n                                (click)=\"state.set(mode)\"\n                            >\n                                {{ mode.label }}\n                            </button>\n                        }\n                    </ui-button-group>\n\n                    <section class=\"sample-row\" aria-label=\"In a popover\">\n                        <div class=\"grid justify-items-start gap-2\">\n                            <h3 class=\"text-sm font-medium\">Label color</h3>\n                            <ui-badge variant=\"outline\" [style.--label-color]=\"labelColor()\">\n                                <span\n                                    aria-hidden=\"true\"\n                                    class=\"size-2 rounded-full bg-(--label-color) ring-1 ring-inset ring-foreground/10\"\n                                ></span>\n                                Design\n                            </ui-badge>\n                        </div>\n                        <ui-popover>\n                            <button\n                                uiButton\n                                uiPopoverTrigger\n                                type=\"button\"\n                                variant=\"outline\"\n                                [attr.aria-label]=\"'Change label color, ' + labelColor()\"\n                            >\n                                <span\n                                    aria-hidden=\"true\"\n                                    class=\"size-4 rounded-sm ring-1 ring-inset ring-foreground/10\"\n                                    [style.background-color]=\"labelColor()\"\n                                ></span>\n                                <span dir=\"ltr\" class=\"font-mono text-xs\">{{ labelColor() }}</span>\n                                <svg\n                                    class=\"demo-icon size-3.5 text-muted-foreground\"\n                                    aria-hidden=\"true\"\n                                    viewBox=\"0 0 24 24\"\n                                >\n                                    <path d=\"m6 9 6 6 6-6\" />\n                                </svg>\n                            </button>\n                            <ui-popover-content\n                                aria-label=\"Label color\"\n                                align=\"end\"\n                                class=\"w-80 rounded-xl p-3\"\n                                initialFocus=\"[data-slot=color-picker-hex]\"\n                                [bodyTemplate]=\"labelPanel\"\n                            />\n                            <ng-template #labelPanel>\n                                <ui-color-picker\n                                    aria-label=\"Design label\"\n                                    [(value)]=\"labelColor\"\n                                    [swatches]=\"palette\"\n                                />\n                            </ng-template>\n                        </ui-popover>\n                    </section>\n\n                    <section class=\"sample-row\" aria-label=\"System picker\">\n                        <div class=\"inline-flex items-center gap-2.5\">\n                            <input\n                                uiColorPicker\n                                type=\"color\"\n                                id=\"system-accent-color\"\n                                list=\"color-picker-accents\"\n                                [formField]=\"fields.accent\"\n                            />\n                            <span class=\"grid gap-0.5\">\n                                <label for=\"system-accent-color\" class=\"font-medium\">\n                                    Accent color\n                                </label>\n                                <output dir=\"ltr\" class=\"font-mono text-xs text-muted-foreground\">\n                                    {{ colors().accent }}\n                                </output>\n                            </span>\n                        </div>\n                        <datalist id=\"color-picker-accents\">\n                            @for (color of accents; track color) {\n                                <option [value]=\"color\"></option>\n                            }\n                        </datalist>\n                        <button\n                            uiButton\n                            variant=\"outline\"\n                            type=\"button\"\n                            size=\"sm\"\n                            (click)=\"colors.set({ accent: initial })\"\n                        >\n                            Restore color\n                        </button>\n                    </section>\n                }\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiColorPickerDirective",
+      "selector": "input[uiColorPicker][type=color]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "uiSize",
+          "binding": "uiSize",
+          "kind": "input",
+          "valueType": "UiInputSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaInvalid",
+          "binding": "aria-invalid",
+          "kind": "input",
+          "valueType": "UiInputAriaInvalid | null | undefined",
+          "defaultValue": "undefined"
+        }
+      ]
+    },
+    {
+      "name": "UiColorPickerComponent",
+      "selector": "ui-color-picker",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "string",
+          "defaultValue": "\"#000000\""
+        },
+        {
+          "name": "touch",
+          "binding": "touch",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        },
+        {
+          "name": "alpha",
+          "binding": "alpha",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "readonly",
+          "binding": "readonly",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "swatches",
+          "binding": "swatches",
+          "kind": "input",
+          "valueType": "readonly string[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "labels",
+          "binding": "labels",
+          "kind": "input",
+          "valueType": "Partial<UiColorPickerLabels>",
+          "defaultValue": "See source"
+        }
+      ]
+    }
+  ]
+}

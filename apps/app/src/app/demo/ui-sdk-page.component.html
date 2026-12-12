@@ -1,0 +1,303 @@
+<div class="docs-layout" [attr.data-sdk-hydrated]="hydrated()">
+    <article class="docs-article">
+        <header class="docs-page-header">
+            <h1>UI SDK</h1>
+        </header>
+        <p class="docs-lead">
+            Compare search filters, load options in pages and select a region by typing its name.
+        </p>
+
+        <section id="sdk-search" class="docs-section">
+            <h2>Search and highlighting</h2>
+            <p>
+                Type
+                <code>opst</code>
+                in either field to see how fuzzy search matches
+                <strong>Open settings</strong>
+                across words.
+            </p>
+            <div class="sdk-example">
+                <search aria-label="Compare command search" class="demo-dot-grid search-stage">
+                    <div class="command-card" data-sdk-native>
+                        <h3>Default search</h3>
+                        <ui-command class="h-auto overflow-hidden" [(search)]="commandQuery">
+                            <ui-command-input
+                                aria-label="Default command search"
+                                placeholder="Search commands"
+                            />
+                            <ui-command-list>
+                                <ui-command-empty>No matching commands</ui-command-empty>
+                                @for (command of commands; track command.label) {
+                                    <ui-command-item
+                                        [value]="command.label"
+                                        [attr.data-value]="command.label"
+                                        (selected)="selectedCommand.set($event)"
+                                    >
+                                        <ui-icon [icon]="command.icon" aria-hidden="true" />
+                                        {{ command.label }}
+                                    </ui-command-item>
+                                }
+                            </ui-command-list>
+                        </ui-command>
+                    </div>
+                    <div class="command-card" data-sdk-fuzzy>
+                        <h3>Fuzzy search</h3>
+                        <ui-command
+                            class="h-auto overflow-hidden"
+                            [filter]="commandFilter"
+                            [(search)]="commandQuery"
+                        >
+                            <ui-command-input
+                                aria-label="Fuzzy command search"
+                                placeholder="Search commands"
+                            />
+                            <ui-command-list>
+                                <ui-command-empty>No matching commands</ui-command-empty>
+                                @for (command of commands; track command.label) {
+                                    <ui-command-item
+                                        [value]="command.label"
+                                        [attr.data-value]="command.label"
+                                        (selected)="selectedCommand.set($event)"
+                                    >
+                                        <ui-icon [icon]="command.icon" aria-hidden="true" />
+                                        <span>
+                                            @for (
+                                                segment of command.label
+                                                    | uiSdkMatch: commandQuery();
+                                                track $index
+                                            ) {
+                                                @if (segment.match) {
+                                                    <mark [textContent]="segment.text"></mark>
+                                                } @else {
+                                                    <span [textContent]="segment.text"></span>
+                                                }
+                                            }
+                                        </span>
+                                    </ui-command-item>
+                                }
+                            </ui-command-list>
+                        </ui-command>
+                    </div>
+                </search>
+                <div class="search-footer">
+                    <span role="status">
+                        {{
+                            selectedCommand()
+                                ? 'Selected: ' + selectedCommand()
+                                : 'Choose a command'
+                        }}
+                    </span>
+                    <span class="key-hints" aria-hidden="true">
+                        <kbd>↑</kbd>
+                        <kbd>↓</kbd>
+                        Navigate
+                        <kbd>Enter</kbd>
+                        Select
+                    </span>
+                </div>
+            </div>
+            <div class="framework-example" data-sdk-combobox>
+                <div>
+                    <label for="sdk-framework">Framework</label>
+                    <p>
+                        Try
+                        <code>agl</code>
+                        to find Angular Material.
+                    </p>
+                </div>
+                <ui-combobox
+                    [items]="frameworks"
+                    [filter]="comboboxFilter"
+                    [(inputValue)]="comboboxQuery"
+                    [(value)]="selectedFramework"
+                    autoHighlight
+                >
+                    <ui-combobox-input id="sdk-framework" placeholder="Search frameworks" />
+                    <ui-combobox-content>
+                        <ui-combobox-list>
+                            <ui-combobox-empty>No matching frameworks</ui-combobox-empty>
+                            @for (item of frameworks; track item.value) {
+                                <ui-combobox-item [value]="item.value" [label]="item.label">
+                                    <span>
+                                        @for (
+                                            segment of item.label | uiSdkMatch: comboboxQuery();
+                                            track $index
+                                        ) {
+                                            @if (segment.match) {
+                                                <mark [textContent]="segment.text"></mark>
+                                            } @else {
+                                                <span [textContent]="segment.text"></span>
+                                            }
+                                        }
+                                    </span>
+                                </ui-combobox-item>
+                            }
+                        </ui-combobox-list>
+                    </ui-combobox-content>
+                </ui-combobox>
+            </div>
+            <p>
+                Render matches with
+                <code>textContent</code>
+                so Angular preserves spaces and treats HTML characters in labels as text. Filtering
+                keeps the original command order.
+            </p>
+            <iex-code-block [code]="searchCode" language="typescript" />
+        </section>
+
+        <section id="sdk-remote-options" class="docs-section">
+            <h2>Remote Combobox</h2>
+            <p>
+                Open the city list to load the first page. Type a prefix to search, then select a
+                city or load more results. The form keeps your selection when the list closes.
+            </p>
+            <div class="sdk-example demo-dot-grid city-stage">
+                <iex-remote-city-combobox />
+            </div>
+            <p>
+                The
+                <code>async-options</code>
+                adapter passes the query and an
+                <code>AbortSignal</code>
+                to the loader. This example reads local JSON files. Use
+                <code>[filter]="false"</code>
+                when your loader already filters the results.
+            </p>
+            <iex-code-block [code]="optionsCode" language="typescript" />
+        </section>
+
+        <section id="sdk-typeahead" class="docs-section">
+            <h2>Select by typing</h2>
+            <p>
+                Focus
+                <strong>Workspace region</strong>
+                and press
+                <kbd>E</kbd>
+                to select Europe without opening the list. Choose
+                <strong>Restricted region</strong>
+                to see how cancellation preserves the previous value in Angular Forms.
+            </p>
+            <div class="sdk-example">
+                <form
+                    class="workspace-stage demo-dot-grid"
+                    aria-label="Workspace example"
+                    (submit)="$event.preventDefault()"
+                >
+                    <div class="workspace-fields">
+                        <div class="grid gap-2">
+                            <label for="sdk-workspace-name">Workspace name</label>
+                            <input
+                                uiInput
+                                id="sdk-workspace-name"
+                                name="project"
+                                [formControl]="projectControl"
+                            />
+                        </div>
+                        <div class="grid gap-2">
+                            <label id="sdk-region-label">Workspace region</label>
+                            <ui-select
+                                name="region"
+                                [items]="regions"
+                                [formControl]="regionControl"
+                                (valueChangeDetails)="cancelRestrictedRegion($event)"
+                            >
+                                <ui-select-trigger
+                                    aria-labelledby="sdk-region-label"
+                                    class="w-full"
+                                >
+                                    <ui-select-value />
+                                </ui-select-trigger>
+                                <ui-select-content>
+                                    @for (item of regions; track item.value) {
+                                        <ui-select-item [value]="item.value">
+                                            {{ item.label }}
+                                        </ui-select-item>
+                                    }
+                                </ui-select-content>
+                            </ui-select>
+                        </div>
+                        <div class="flex items-center justify-between gap-3">
+                            <label for="sdk-email-updates">Email updates</label>
+                            <ui-switch
+                                id="sdk-email-updates"
+                                name="notifications"
+                                [(checked)]="notifications"
+                            />
+                        </div>
+                        <button data-sdk-apply uiButton type="button" (click)="applyWorkspace()">
+                            Apply workspace
+                        </button>
+                    </div>
+                    <div class="workspace-state">
+                        <h3>Form state</h3>
+                        <dl>
+                            <div>
+                                <dt>Current form values</dt>
+                                <dd data-sdk-model>
+                                    {{ projectValue() }} | {{ notifications() }} |
+                                    {{ regionValue() }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>Apply button clicks</dt>
+                                <dd data-sdk-applied>{{ applied() }}</dd>
+                            </div>
+                            <div>
+                                <dt>Input and Select dirty state</dt>
+                                <dd data-sdk-dirty>
+                                    {{ projectControl.dirty }} | {{ regionControl.dirty }}
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                </form>
+                <p class="workspace-status" role="status" data-sdk-result>{{ feedback() }}</p>
+            </div>
+            <p>
+                The
+                <code>typeahead</code>
+                provider belongs to the route. Each Select keeps its own prefix and clears it when
+                the control is destroyed.
+            </p>
+            <iex-code-block [code]="routeCode" language="typescript" />
+        </section>
+
+        <section id="sdk-installation" class="docs-section">
+            <h2>Installation</h2>
+            <p>
+                Run the CLI from the iEX UI checkout. It copies the optional adapter and its
+                dependencies into your Angular application.
+            </p>
+            <iex-code-block [code]="installCode" language="terminal" />
+            <p>
+                Use
+                <code>text</code>
+                for matching and highlighting and
+                <code>async-options</code>
+                for paginated data. Only the keyboard example needs
+                <code>provideUiSdkTypeahead()</code>
+                .
+            </p>
+        </section>
+
+        <section id="sdk-boundaries" class="docs-section">
+            <h2>Integration boundaries</h2>
+            <p>
+                Angular manages the form, focus and overlays. The workspace example keeps its values
+                on this page and clears them when you leave.
+            </p>
+            <p>
+                Search uses the browser's language. For server rendering, keep the initial query
+                empty and start searching after hydration.
+            </p>
+            <a
+                class="demo-button demo-button--outline"
+                href="https://ui-sdk.dev/docs/core#typeahead"
+            >
+                UI SDK documentation
+                <ui-icon [icon]="externalIcon" aria-hidden="true" />
+            </a>
+        </section>
+    </article>
+    <iex-table-of-contents [entries]="toc" />
+</div>

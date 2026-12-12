@@ -1,0 +1,99 @@
+@let mode = current().mode;
+<div class="appearance">
+    <div class="preset">
+        <label for="create-preset">Preset</label>
+        <ui-select [value]="preset()" [items]="presets" (valueChange)="choosePreset($event)">
+            <ui-select-trigger
+                id="create-preset"
+                aria-label="Preset"
+                buttonClass="h-[var(--preset-height)] rounded-[.5rem] px-3 text-sm"
+            >
+                <span class="choice">
+                    <span class="palette" aria-hidden="true">
+                        @for (color of colors(); track $index) {
+                            <span class="swatch" [style.background]="color[mode]"></span>
+                        }
+                    </span>
+                    <ui-select-value placeholder="Custom" />
+                </span>
+            </ui-select-trigger>
+            <ui-select-content align="start" [alignItemWithTrigger]="false">
+                @for (entry of presets; track entry.value) {
+                    <ui-select-item [value]="entry.value" [label]="entry.label">
+                        <span class="palette" aria-hidden="true">
+                            @for (color of entry.colors; track $index) {
+                                <span class="swatch" [style.background]="color[mode]"></span>
+                            }
+                        </span>
+                        {{ entry.label }}
+                    </ui-select-item>
+                }
+            </ui-select-content>
+        </ui-select>
+    </div>
+    @for (field of fields(); track field.key) {
+        @if (field.heading) {
+            <h2>{{ field.heading }}</h2>
+        }
+        <div class="parameter">
+            <label [for]="'create-' + field.key">{{ field.label }}</label>
+            <ui-select
+                [items]="field.options"
+                [value]="current()[field.key]"
+                (valueChange)="choose(field.key, $event)"
+                (openChange)="!$event && stopInspecting()"
+            >
+                <ui-select-trigger
+                    [id]="'create-' + field.key"
+                    [aria-label]="field.label"
+                    buttonClass="h-[var(--parameter-height)] gap-1 rounded-[.5rem] bg-muted/35 px-2 text-[length:0.8125rem] hover:bg-muted aria-expanded:bg-muted"
+                >
+                    <span class="choice">
+                        @if (field.selected?.swatch; as color) {
+                            <span
+                                class="swatch"
+                                aria-hidden="true"
+                                [style.background]="color[mode]"
+                            ></span>
+                        }
+                        <ui-select-value />
+                    </span>
+                </ui-select-trigger>
+                <ui-select-content align="start" [alignItemWithTrigger]="false" class="min-w-48">
+                    @for (option of field.options; track option.value) {
+                        <ui-select-item
+                            [value]="option.value"
+                            [label]="option.label"
+                            (pointerenter)="inspect($event, field.key, option.value)"
+                            (pointerleave)="stopInspecting()"
+                        >
+                            @if (option.swatch) {
+                                <span
+                                    class="swatch"
+                                    [style.background]="option.swatch[mode]"
+                                ></span>
+                            }
+                            <span [style.font-family]="option.family">{{ option.label }}</span>
+                        </ui-select-item>
+                    }
+                </ui-select-content>
+            </ui-select>
+            @if (field.key !== 'base') {
+                @let locked = editor().locked().has(field.key);
+                @let action = (locked ? 'Unlock ' : 'Lock ') + field.label;
+                <button
+                    uiButton
+                    variant="ghost"
+                    size="icon-sm"
+                    class="lock"
+                    [attr.aria-label]="action"
+                    [attr.title]="action + ' for shuffle'"
+                    [attr.aria-pressed]="locked"
+                    (click)="editor().toggleLock(field.key)"
+                >
+                    <svg [uiControlGlyph]="locked ? icons.lock : icons.unlock" class="size-3.5" />
+                </button>
+            }
+        </div>
+    }
+</div>

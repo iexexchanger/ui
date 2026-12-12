@@ -1,0 +1,42 @@
+{
+  "name": "segmented-control",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Home"
+  ],
+  "example": "<ui-segmented-control\n                ariaLabel=\"Verification mode\"\n                [options]=\"segmentedOptions\"\n                [(value)]=\"segmentedValue\"\n            />",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiSegmentedControlComponent",
+      "selector": "ui-segmented-control",
+      "members": [
+        {
+          "name": "options",
+          "binding": "options",
+          "kind": "input",
+          "valueType": "readonly UiSegmentedControlOption[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "UiSegmentedControlValue | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Segmented control"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "name": "load-more",
+  "keys": [],
+  "example": "<div class=\"example-stack\">\n                <ui-load-more\n                    visible\n                    label=\"Show more\"\n                    loadingLabel=\"Loading\"\n                    (loadMore)=\"onExampleLoadMore()\"\n                />\n\n                <ui-load-more visible loading label=\"Show more\" loadingLabel=\"Loading\" />\n\n                <div class=\"text-center text-sm text-muted-foreground\">\n                    Clicks emitted: {{ loadMoreClickCount() }}\n                </div>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiLoadMoreComponent",
+      "selector": "ui-load-more",
+      "members": [
+        {
+          "name": "visible",
+          "binding": "visible",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "loading",
+          "binding": "loading",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Show more"
+        },
+        {
+          "name": "loadingLabel",
+          "binding": "loadingLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Loading"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiButtonVariant",
+          "defaultValue": "\"outline\""
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "buttonClassName",
+          "binding": "buttonClassName",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"min-w-40 rounded-xl\""
+        },
+        {
+          "name": "loadMore",
+          "binding": "loadMore",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

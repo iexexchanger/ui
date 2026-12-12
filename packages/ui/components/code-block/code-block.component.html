@@ -1,0 +1,49 @@
+@if (hasHeader()) {
+    <div class="ui-code-block__header" data-slot="code-block-header">
+        @if (customHeader()) {
+            <ng-content select="[uiCodeBlockHeader]" />
+        } @else {
+            <div class="ui-code-block__caption">
+                @if (filename()) {
+                    <span
+                        class="ui-code-block__filename"
+                        data-slot="code-block-filename"
+                        [textContent]="filename()"
+                    ></span>
+                }
+                @if (language()) {
+                    <span
+                        class="ui-code-block__language"
+                        data-slot="code-block-language"
+                        [textContent]="language()"
+                    ></span>
+                }
+            </div>
+        }
+        <ng-content select="[uiCodeBlockActions]" />
+        @if (showCopy()) {
+            <ui-clipboard [value]="code()" size="sm" (copied)="copied.emit($event)" />
+        }
+    </div>
+}
+<pre
+    data-slot="code-block-content"
+    [id]="codeId"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="ariaLabel()"
+    [style.max-height]="maxHeight()"
+>@if (plainTextMode()) {<code>{{ code() }}</code>} @else {<code>@for (line of visibleLines(); track line.number) {<span uiCodeBlockLineView [line]="line"></span>}</code>}</pre>
+@if (canCollapse()) {
+    <button
+        type="button"
+        class="ui-code-block__toggle"
+        data-slot="code-block-toggle"
+        [attr.aria-controls]="codeId"
+        [attr.aria-expanded]="expanded()"
+        (click)="toggleExpanded()"
+    >
+        {{ expanded() ? collapseLabel() : expandLabel() }}
+    </button>
+}
+<ng-content select="[uiCodeBlockFooter]" />

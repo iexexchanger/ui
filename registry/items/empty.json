@@ -1,0 +1,90 @@
+{
+  "name": "empty",
+  "type": "registry:ui",
+  "title": "Empty",
+  "description": "Explain why a view is empty and offer a next step.",
+  "files": [
+    {
+      "path": "packages/ui/components/empty/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/empty/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/empty/README.md",
+      "type": "registry:ui",
+      "target": "components/empty/README.md"
+    },
+    {
+      "path": "packages/ui/components/empty/empty-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/empty/empty-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/empty/empty-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/empty/empty-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/empty/empty-header.component.ts",
+      "type": "registry:ui",
+      "target": "components/empty/empty-header.component.ts"
+    },
+    {
+      "path": "packages/ui/components/empty/empty-media.component.ts",
+      "type": "registry:ui",
+      "target": "components/empty/empty-media.component.ts"
+    },
+    {
+      "path": "packages/ui/components/empty/empty-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/empty/empty-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/empty/empty.component.ts",
+      "type": "registry:ui",
+      "target": "components/empty/empty.component.ts"
+    },
+    {
+      "path": "packages/ui/components/empty/empty.types.ts",
+      "type": "registry:ui",
+      "target": "components/empty/empty.types.ts"
+    },
+    {
+      "path": "packages/ui/components/empty/index.ts",
+      "type": "registry:ui",
+      "target": "components/empty/index.ts"
+    },
+    {
+      "path": "packages/ui/components/empty/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/empty/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/empty",
+    "selectors": [
+      "ui-empty",
+      "ui-empty-content",
+      "ui-empty-description",
+      "ui-empty-header",
+      "ui-empty-media",
+      "ui-empty-title"
+    ],
+    "aliases": [
+      "нет данных",
+      "пустое состояние",
+      "empty state"
+    ],
+    "alternatives": [
+      "skeleton"
+    ],
+    "framework": "angular",
+    "contentHash": "0ce7a77adf55c3b78580f8c9c0d9a591e5af632a4eb8602d066928b8a0ce5b33"
+  }
+}

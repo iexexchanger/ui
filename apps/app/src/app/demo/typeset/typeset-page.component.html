@@ -1,0 +1,177 @@
+<div class="workspace" [class.standalone]="standalone()">
+    @if (standalone()) {
+        <header class="reader-heading">
+            <h1>Typeset</h1>
+            <a uiButton variant="outline" [href]="alternateLink()">Edit typeset</a>
+        </header>
+    } @else {
+        <header class="toolbar">
+            <h1>Typeset</h1>
+            <button
+                uiButton
+                variant="ghost"
+                size="icon-sm"
+                type="button"
+                aria-label="Undo"
+                title="Undo (Ctrl or ⌘ + Z)"
+                aria-keyshortcuts="Control+Z Meta+Z"
+                [disabled]="!editor.canUndo()"
+                (click)="editor.undo()"
+            >
+                <ui-icon [icon]="icons.undo" aria-hidden="true" />
+            </button>
+            <button
+                uiButton
+                variant="ghost"
+                size="icon-sm"
+                type="button"
+                aria-label="Redo"
+                title="Redo (Ctrl or ⌘ + Shift + Z)"
+                aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+                [disabled]="!editor.canRedo()"
+                (click)="editor.redo()"
+            >
+                <ui-icon [icon]="icons.redo" aria-hidden="true" />
+            </button>
+            <button
+                uiButton
+                variant="ghost"
+                size="icon-sm"
+                type="button"
+                aria-label="Reset"
+                title="Reset (Shift + R)"
+                aria-keyshortcuts="Shift+R"
+                (click)="editor.reset()"
+            >
+                <ui-icon [icon]="icons.reset" aria-hidden="true" />
+            </button>
+        </header>
+        <div class="sample-toolbar">
+            <div class="samples" role="group" aria-label="Sample">
+                @for (sample of samples; track sample.id) {
+                    <button
+                        uiButton
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        [attr.aria-pressed]="sample.id === editor.committed().item"
+                        (click)="editor.patch({ item: sample.id })"
+                    >
+                        {{ sample.label }}
+                    </button>
+                }
+            </div>
+        </div>
+        <div class="tools">
+            <button
+                uiButton
+                variant="ghost"
+                size="icon"
+                type="button"
+                class="theme-toggle"
+                title="Light / dark (D)"
+                aria-label="Toggle typeset theme"
+                aria-keyshortcuts="D"
+                [attr.aria-pressed]="theme.isDarkTheme()"
+                (click)="theme.toggleBetweenLightAndDark()"
+            >
+                <ui-icon
+                    [icon]="theme.isDarkTheme() ? icons.light : icons.dark"
+                    aria-hidden="true"
+                />
+            </button>
+
+            <a
+                uiButton
+                variant="ghost"
+                size="icon"
+                [href]="alternateLink()"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open preview in new tab"
+                title="Open preview in new tab"
+            >
+                <ui-icon [icon]="icons.external" aria-hidden="true" />
+            </a>
+            <ui-clipboard
+                [value]="editor.shareUrl()"
+                ariaLabel="Copy link"
+                title="Copy link"
+                copiedLabel="Link copied"
+                errorLabel="Copy failed"
+                [copyIcon]="icons.link"
+            />
+
+            <span class="divider" aria-hidden="true"></span>
+            <ui-sheet (openChange)="codeOpen.set($event === true)">
+                <button
+                    uiButton
+                    uiSheetTrigger
+                    type="button"
+                    class="code-button"
+                    aria-label="Get code"
+                >
+                    <ui-icon [icon]="icons.code" aria-hidden="true" />
+                    <span>Get code</span>
+                </button>
+                <ui-sheet-content
+                    side="right"
+                    class="shadow-none"
+                    width="min(100vw, 34rem)"
+                    aria-label="Get code"
+                    [showCloseButton]="false"
+                >
+                    <ui-sheet-header class="pe-6">
+                        <div class="code-heading">
+                            <ui-sheet-title>Get code</ui-sheet-title>
+                            <button
+                                uiButton
+                                uiSheetClose
+                                size="icon"
+                                type="button"
+                                variant="ghost"
+                                aria-label="Close"
+                            >
+                                <ui-icon [icon]="icons.close" aria-hidden="true" />
+                            </button>
+                        </div>
+                        <ui-sheet-description>
+                            Bring this typeset into an Angular project.
+                        </ui-sheet-description>
+                    </ui-sheet-header>
+                    @if (codeOpen()) {
+                        <iex-typeset-code [settings]="editor.committed()" />
+                    }
+                </ui-sheet-content>
+            </ui-sheet>
+        </div>
+        <div class="settings">
+            <button
+                uiButton
+                variant="outline"
+                class="customize"
+                type="button"
+                aria-controls="typeset-controls"
+                [attr.aria-expanded]="expanded()"
+                (click)="expanded.set(!expanded())"
+            >
+                <ui-icon [icon]="icons.settings" aria-hidden="true" />
+                Customize
+                <ui-icon [icon]="expanded() ? icons.down : icons.up" aria-hidden="true" />
+            </button>
+            <iex-typeset-controls
+                id="typeset-controls"
+                [class.expanded]="expanded()"
+                [editor]="editor"
+                (shuffle)="shuffle()"
+            />
+        </div>
+    }
+    <section class="preview" aria-label="Live preview">
+        @for (item of [editor.value().item]; track item) {
+            <div class="document" tabindex="0" role="region" [attr.aria-label]="item + ' sample'">
+                <iex-typeset-document [settings]="editor.value()" />
+            </div>
+        }
+    </section>
+</div>

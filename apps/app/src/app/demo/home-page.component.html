@@ -1,0 +1,336 @@
+<header class="home-hero">
+    <a
+        uiButton
+        variant="secondary"
+        size="sm"
+        class="hero-news"
+        routerLink="/components"
+        fragment="new-components"
+    >
+        Chart, Data Table and Sidebar
+        <svg [uiControlGlyph]="icons.arrow" class="size-3 rtl:rotate-180" />
+    </a>
+    <h1>Angular components. Yours to shape.</h1>
+    <p>
+        {{ count }} accessible components for Angular. Try them here,
+        <span>then copy the code and adapt it to your project.</span>
+    </p>
+    <div class="hero-actions">
+        <a uiButton size="lg" routerLink="/docs/installation">Get Started</a>
+        <a uiButton size="lg" variant="secondary" routerLink="/components">View Components</a>
+    </div>
+</header>
+
+<section class="home-showcase" aria-label="Live component examples">
+    <div class="gallery-columns">
+        <iex-home-sampler [(variant)]="buttonVariant" (variantChange)="sent.set(false)" />
+        <iex-home-activity />
+        <iex-home-team />
+        <article uiCard class="home-card progress-card">
+            <header>
+                <h2 class="gallery-title">Progress indicators</h2>
+                <p class="gallery-subtitle">Track the progress of your tasks.</p>
+            </header>
+            <div class="progress-line">
+                <ui-progress [value]="72" label="Project setup" />
+                <span>72%</span>
+            </div>
+            <div class="progress-step">
+                <span>Data validation</span>
+                <div class="progress-line">
+                    <ui-progress [value]="64" label="Data validation" />
+                    <span>64%</span>
+                </div>
+            </div>
+            <div class="progress-step">
+                <span>Component catalog</span>
+                <div class="progress-line">
+                    <ui-progress [value]="100" label="Component catalog is ready" />
+                    <span>100%</span>
+                </div>
+            </div>
+            <a uiButton variant="outline" class="rounded-full" routerLink="/components/progress">
+                Explore Progress
+                <svg [uiControlGlyph]="icons.arrow" class="size-3.5 rtl:rotate-180" />
+            </a>
+        </article>
+        <article uiCard class="home-card showcase-login">
+            <header>
+                <h2 id="home-login-heading" class="gallery-title">Welcome back</h2>
+                <p class="gallery-subtitle">Sign in to your account to continue.</p>
+            </header>
+            <form
+                aria-labelledby="home-login-heading"
+                (submit)="submitLogin($event)"
+                (input)="loginStatus.set('')"
+            >
+                <div class="grid gap-2">
+                    <label uiLabel for="demo-email">Email address</label>
+                    <ui-input-group>
+                        <input
+                            id="demo-email"
+                            uiInputGroupInput
+                            type="email"
+                            placeholder="you@example.com"
+                            required
+                            autocomplete="off"
+                        />
+                        <ui-input-group-addon>
+                            <svg
+                                [uiControlGlyph]="icons.envelope"
+                                class="mx-0.5 size-[var(--ui-input-svg-size,1rem)]"
+                            />
+                        </ui-input-group-addon>
+                    </ui-input-group>
+                </div>
+                <div class="grid gap-2">
+                    <label uiLabel for="demo-password">Password</label>
+                    <ui-input-group>
+                        <input
+                            id="demo-password"
+                            uiInputGroupInput
+                            [type]="showPassword() ? 'text' : 'password'"
+                            placeholder="••••••••"
+                            required
+                            minlength="6"
+                            autocomplete="off"
+                        />
+                        <ui-input-group-addon>
+                            <svg
+                                [uiControlGlyph]="icons.lock"
+                                class="mx-0.5 size-[var(--ui-input-svg-size,1rem)]"
+                            />
+                        </ui-input-group-addon>
+                        <ui-input-group-addon align="inline-end">
+                            <button
+                                uiInputGroupButton
+                                type="button"
+                                size="icon"
+                                [attr.aria-label]="
+                                    showPassword() ? 'Hide password' : 'Show password'
+                                "
+                                (click)="showPassword.set(!showPassword())"
+                            >
+                                <svg [uiControlGlyph]="showPassword() ? icons.hidden : icons.eye" />
+                            </button>
+                        </ui-input-group-addon>
+                    </ui-input-group>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                    <label uiLabel class="gap-2 text-[0.8125rem]">
+                        <ui-checkbox defaultChecked />
+                        Remember me
+                    </label>
+                    <ui-dialog>
+                        <button
+                            uiButton
+                            uiDialogTrigger
+                            type="button"
+                            variant="link"
+                            size="sm"
+                            class="px-0 text-[0.8125rem]"
+                        >
+                            Forgot password?
+                        </button>
+                        <ui-dialog-content>
+                            <ui-dialog-title>Try the demo</ui-dialog-title>
+                            <ui-dialog-description>
+                                Use a sample email and any password with at least six characters.
+                                This demo checks the form locally and never saves your details.
+                            </ui-dialog-description>
+                            <button uiButton uiDialogClose>Back to the form</button>
+                        </ui-dialog-content>
+                    </ui-dialog>
+                </div>
+                <button uiButton size="lg" type="submit" class="w-full rounded-full">
+                    Sign in
+                    <span class="sr-only">to demo</span>
+                    <svg [uiControlGlyph]="icons.arrow" class="rtl:rotate-180" />
+                </button>
+                <p
+                    class="text-sm text-muted-foreground"
+                    [class.sr-only]="!loginStatus()"
+                    role="status"
+                >
+                    {{ loginStatus() }}
+                </p>
+            </form>
+        </article>
+        <article uiCard #calendarCard class="home-card showcase-calendar gap-4">
+            <div class="calendar-heading">
+                <header class="flex items-center justify-between gap-2">
+                    <h2 class="gallery-title">Calendar</h2>
+                    <a
+                        uiButton
+                        routerLink="/components/calendar"
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Explore Calendar"
+                    >
+                        <svg [uiControlGlyph]="icons.open" class="rtl:-scale-x-100" />
+                    </a>
+                </header>
+            </div>
+            <div class="calendar-body">
+                @defer (on viewport(calendarCard); on hover(calendarCard)) {
+                    <iex-home-calendar />
+                } @loading (after 180ms) {
+                    <p role="status">Loading calendar…</p>
+                } @error {
+                    <a uiButton variant="link" routerLink="/components/calendar">Open Calendar</a>
+                }
+            </div>
+        </article>
+        <nav class="shortcuts" aria-label="Explore the catalog">
+            @for (group of shortcuts; track group.title) {
+                <div class="home-card">
+                    <h2>{{ group.title }}</h2>
+                    @for (item of group.entries; track item.path) {
+                        <a [routerLink]="['/components', item.path]">
+                            <svg [uiControlGlyph]="item.icon" class="size-4" />
+                            {{ item.title }}
+                        </a>
+                    }
+                </div>
+            }
+        </nav>
+    </div>
+
+    <section #moreExamples class="more-examples" aria-labelledby="more-title">
+        <header class="section-heading">
+            <h2 id="more-title">More live examples</h2>
+            <a uiButton variant="outline" routerLink="/examples">
+                All examples
+                <svg [uiControlGlyph]="icons.open" class="size-3.5 rtl:-scale-x-100" />
+            </a>
+        </header>
+        <div class="more-reserve">
+            @defer (on viewport(moreExamples); on hover(moreExamples)) {
+                <iex-home-examples [(notifications)]="notifications">
+                    <iex-home-controls [(notifications)]="notifications" />
+                </iex-home-examples>
+            } @loading (after 180ms) {
+                <p role="status">Loading examples…</p>
+            } @error {
+                <p role="alert">
+                    These examples could not load.
+                    <a class="underline" routerLink="/examples">Browse examples</a>
+                </p>
+            }
+        </div>
+    </section>
+</section>
+<section id="playground" tabindex="-1" class="home-docs" aria-label="Documentation">
+    <header class="section-heading">
+        <h2>Button playground</h2>
+        <a uiButton variant="outline" routerLink="/components/button">
+            Documentation
+            <svg [uiControlGlyph]="icons.open" class="rtl:-scale-x-100" />
+        </a>
+    </header>
+    <div uiCard class="playground gap-0 border border-border py-0 shadow-xs ring-0">
+        <div class="playground-preview">
+            <div class="grid min-h-40 flex-1 place-items-center bg-muted/40 p-6">
+                <button
+                    uiButton
+                    [variant]="buttonVariant()"
+                    [size]="buttonSize()"
+                    (click)="sent.set(!sent())"
+                >
+                    {{ buttonText() }}
+                </button>
+            </div>
+            <div class="playground-options">
+                <div class="grid min-w-0 gap-2">
+                    <label uiLabel for="home-button-variant">Variant</label>
+                    <ui-select [value]="buttonVariant()" (valueChange)="chooseVariant($event)">
+                        <ui-select-trigger id="home-button-variant">
+                            <ui-select-value />
+                        </ui-select-trigger>
+                        <ui-select-content [alignItemWithTrigger]="false">
+                            @for (variant of variants; track variant.value) {
+                                <ui-select-item [value]="variant.value">
+                                    {{ variant.label }}
+                                </ui-select-item>
+                            }
+                        </ui-select-content>
+                    </ui-select>
+                </div>
+                <div class="grid min-w-0 gap-2">
+                    <label uiLabel for="home-button-size">Size</label>
+                    <ui-select [value]="buttonSize()" (valueChange)="chooseSize($event)">
+                        <ui-select-trigger id="home-button-size">
+                            <ui-select-value />
+                        </ui-select-trigger>
+                        <ui-select-content [alignItemWithTrigger]="false">
+                            @for (size of sizes; track size.value) {
+                                <ui-select-item [value]="size.value">
+                                    {{ size.label }}
+                                </ui-select-item>
+                            }
+                        </ui-select-content>
+                    </ui-select>
+                </div>
+            </div>
+        </div>
+        <ui-tabs [(value)]="language" class="grid min-w-0 gap-0">
+            <div class="flex items-center justify-between border-b px-4 py-2 sm:px-5">
+                <ui-tabs-list aria-label="Button code">
+                    <button uiTabsTrigger value="html">HTML</button>
+                    <button uiTabsTrigger value="ts">TypeScript</button>
+                </ui-tabs-list>
+                <ui-clipboard
+                    [value]="language() === 'ts' ? typescript() : markup()"
+                    size="sm"
+                    ariaLabel="Copy code"
+                    copiedLabel="Copied"
+                    errorLabel="Could not copy"
+                />
+            </div>
+            <ui-tabs-content value="html" [tabIndex]="-1">
+                <ng-template>
+                    <ui-code-block
+                        [code]="markup()"
+                        language=""
+                        ariaLabel="Button HTML"
+                        maxHeight="var(--playground-code-height)"
+                        [showCopy]="false"
+                        class="h-full rounded-none border-0"
+                    />
+                </ng-template>
+            </ui-tabs-content>
+            <ui-tabs-content value="ts" [tabIndex]="-1">
+                <ng-template>
+                    <ui-code-block
+                        [code]="typescript()"
+                        language=""
+                        ariaLabel="Button TypeScript"
+                        maxHeight="var(--playground-code-height)"
+                        [showCopy]="false"
+                        class="h-full rounded-none border-0"
+                    />
+                </ng-template>
+            </ui-tabs-content>
+        </ui-tabs>
+    </div>
+    <nav
+        aria-label="Button documentation"
+        class="mt-2 flex flex-wrap items-center justify-center gap-1"
+    >
+        <a uiButton variant="ghost" size="sm" routerLink="/components/button" fragment="preview">
+            Overview
+        </a>
+        <a
+            uiButton
+            variant="ghost"
+            size="sm"
+            routerLink="/components/button"
+            fragment="api-reference"
+        >
+            API
+        </a>
+        <a uiButton variant="ghost" size="sm" routerLink="/components/button" fragment="examples">
+            Examples
+        </a>
+    </nav>
+</section>

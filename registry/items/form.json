@@ -1,0 +1,100 @@
+{
+  "name": "form",
+  "type": "registry:ui",
+  "title": "Form",
+  "description": "Group related fields and show validation feedback.",
+  "files": [
+    {
+      "path": "packages/ui/components/form/form-control.component.ts",
+      "type": "registry:ui",
+      "target": "components/form/form-control.component.ts"
+    },
+    {
+      "path": "packages/ui/components/form/form-control.directive.ts",
+      "type": "registry:ui",
+      "target": "components/form/form-control.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/form/form-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/form/form-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/form/form-field.component.ts",
+      "type": "registry:ui",
+      "target": "components/form/form-field.component.ts"
+    },
+    {
+      "path": "packages/ui/components/form/form-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/form/form-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/form/form-label.directive.ts",
+      "type": "registry:ui",
+      "target": "components/form/form-label.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/form/form-message.component.ts",
+      "type": "registry:ui",
+      "target": "components/form/form-message.component.ts"
+    },
+    {
+      "path": "packages/ui/components/form/form.component.ts",
+      "type": "registry:ui",
+      "target": "components/form/form.component.ts"
+    },
+    {
+      "path": "packages/ui/components/form/form.tokens.ts",
+      "type": "registry:ui",
+      "target": "components/form/form.tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/form/form.utils.ts",
+      "type": "registry:ui",
+      "target": "components/form/form.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/form/index.ts",
+      "type": "registry:ui",
+      "target": "components/form/index.ts"
+    },
+    {
+      "path": "packages/ui/components/form/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/form/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize",
+    "rxjs"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/form",
+    "selectors": [
+      "[uiFormControl]",
+      "label[uiFormLabel]",
+      "ui-form",
+      "ui-form-control",
+      "ui-form-description",
+      "ui-form-field",
+      "ui-form-item",
+      "ui-form-message"
+    ],
+    "aliases": [
+      "форма",
+      "валидация",
+      "validation"
+    ],
+    "alternatives": [
+      "field"
+    ],
+    "framework": "angular",
+    "contentHash": "ec2020fd7f4d13a51af9e86e12c2e0f95206c6ebb64bc9d19016b1291cec646a"
+  }
+}

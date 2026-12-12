@@ -1,0 +1,553 @@
+{
+  "name": "dropdown-menu",
+  "keys": [
+    "ArrowDown",
+    "ArrowUp",
+    "End",
+    "Enter",
+    "Escape",
+    "Home",
+    "Space",
+    "Tab"
+  ],
+  "example": "<div\n            [class.dark]=\"dark()\"\n            class=\"min-w-0 space-y-8 rounded-xl bg-background text-foreground\"\n        >\n            <div class=\"flex flex-wrap items-center gap-3\">\n                <button\n                    uiButton\n                    variant=\"outline\"\n                    size=\"sm\"\n                    [attr.aria-pressed]=\"dark()\"\n                    (click)=\"dark.set(!dark())\"\n                >\n                    Dark Dropdown Menu theme\n                </button>\n                <p role=\"status\" class=\"text-sm text-muted-foreground\">{{ status() }}</p>\n            </div>\n            <div class=\"grid min-w-0 gap-8 md:grid-cols-2\">\n                <section data-example=\"menu-basic\" class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Actions and keyboard shortcuts</h3>\n                    <ui-dropdown-menu>\n                        <button uiButton variant=\"outline\" uiDropdownMenuTrigger>My account</button>\n                        <ui-dropdown-menu-content class=\"w-56\">\n                            <ui-dropdown-menu-label>Account</ui-dropdown-menu-label>\n                            <ui-dropdown-menu-group>\n                                <ui-dropdown-menu-item (selected)=\"record('Profile')\">\n                                    <ui-icon [icon]=\"userIcon\" />\n                                    Profile\n                                    <ui-dropdown-menu-shortcut>⇧⌘P</ui-dropdown-menu-shortcut>\n                                </ui-dropdown-menu-item>\n                                <ui-dropdown-menu-item (selected)=\"record('Payment')\">\n                                    <ui-icon [icon]=\"cardIcon\" />\n                                    Payment\n                                    <ui-dropdown-menu-shortcut>⌘B</ui-dropdown-menu-shortcut>\n                                </ui-dropdown-menu-item>\n                                <ui-dropdown-menu-item (selected)=\"record('Settings')\">\n                                    <ui-icon [icon]=\"settingsIcon\" />\n                                    Settings\n                                    <ui-dropdown-menu-shortcut>⌘S</ui-dropdown-menu-shortcut>\n                                </ui-dropdown-menu-item>\n                                <ui-dropdown-menu-item disabled>\n                                    API unavailable\n                                </ui-dropdown-menu-item>\n                            </ui-dropdown-menu-group>\n                            <ui-dropdown-menu-separator />\n                            <ui-dropdown-menu-item\n                                variant=\"destructive\"\n                                (selected)=\"record('Delete selected')\"\n                            >\n                                <ui-icon [icon]=\"deleteIcon\" />\n                                Delete account\n                            </ui-dropdown-menu-item>\n                        </ui-dropdown-menu-content>\n                    </ui-dropdown-menu>\n                </section>\n                <section data-example=\"menu-checkbox\" class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Independent selection</h3>\n                    <ui-dropdown-menu>\n                        <button uiButton variant=\"outline\" uiDropdownMenuTrigger>\n                            Panel visibility\n                        </button>\n                        <ui-dropdown-menu-content class=\"w-56\">\n                            <ui-dropdown-menu-label>Display</ui-dropdown-menu-label>\n                            <ui-dropdown-menu-checkbox-item [(checked)]=\"toolbar\">\n                                Toolbar\n                            </ui-dropdown-menu-checkbox-item>\n                            <ui-dropdown-menu-checkbox-item [(checked)]=\"sidebar\">\n                                Sidebar\n                            </ui-dropdown-menu-checkbox-item>\n                            <ui-dropdown-menu-checkbox-item\n                                [indeterminate]=\"mixed()\"\n                                (checkedChange)=\"mixed.set(false)\"\n                            >\n                                All sections\n                            </ui-dropdown-menu-checkbox-item>\n                            <ui-dropdown-menu-separator />\n                            <ui-dropdown-menu-checkbox-item\n                                [closeOnClick]=\"true\"\n                                (checkedChange)=\"record('Menu closed after selection')\"\n                            >\n                                Select and close\n                            </ui-dropdown-menu-checkbox-item>\n                        </ui-dropdown-menu-content>\n                    </ui-dropdown-menu>\n                </section>\n                <section data-example=\"menu-radio\" class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Single option</h3>\n                    <ui-dropdown-menu>\n                        <button uiButton variant=\"outline\" uiDropdownMenuTrigger>\n                            Panel placement\n                        </button>\n                        <ui-dropdown-menu-content class=\"w-48\">\n                            <ui-dropdown-menu-label>Placement</ui-dropdown-menu-label>\n                            <ui-dropdown-menu-radio-group [(value)]=\"position\">\n                                @for (value of positions; track value) {\n                                    <ui-dropdown-menu-radio-item [value]=\"value\">\n                                        {{ value }}\n                                    </ui-dropdown-menu-radio-item>\n                                }\n                            </ui-dropdown-menu-radio-group>\n                        </ui-dropdown-menu-content>\n                    </ui-dropdown-menu>\n                </section>\n                <section data-example=\"menu-nested\" class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Three menu levels</h3>\n                    <ui-dropdown-menu>\n                        <button uiButton variant=\"outline\" uiDropdownMenuTrigger>Export</button>\n                        <ui-dropdown-menu-content class=\"w-52\">\n                            <ui-dropdown-menu-label inset>Document format</ui-dropdown-menu-label>\n                            <ui-dropdown-menu-item (selected)=\"record('Export PDF')\">\n                                <ui-icon [icon]=\"exportIcon\" />\n                                PDF\n                            </ui-dropdown-menu-item>\n                            <ui-dropdown-menu-sub>\n                                <ui-dropdown-menu-sub-trigger inset>\n                                    Tables\n                                </ui-dropdown-menu-sub-trigger>\n                                <ui-dropdown-menu-sub-content class=\"w-44\">\n                                    <ui-dropdown-menu-item (selected)=\"record('Export CSV')\">\n                                        CSV\n                                    </ui-dropdown-menu-item>\n                                    <ui-dropdown-menu-sub>\n                                        <ui-dropdown-menu-sub-trigger>\n                                            Additional options\n                                        </ui-dropdown-menu-sub-trigger>\n                                        <ui-dropdown-menu-sub-content class=\"w-40\">\n                                            <ui-dropdown-menu-item\n                                                (selected)=\"record('Export JSON')\"\n                                            >\n                                                JSON\n                                            </ui-dropdown-menu-item>\n                                            <ui-dropdown-menu-item\n                                                (selected)=\"record('Export XML')\"\n                                            >\n                                                XML\n                                            </ui-dropdown-menu-item>\n                                        </ui-dropdown-menu-sub-content>\n                                    </ui-dropdown-menu-sub>\n                                </ui-dropdown-menu-sub-content>\n                            </ui-dropdown-menu-sub>\n                            <ui-dropdown-menu-item inset (selected)=\"record('Copy link')\">\n                                Copy link\n                            </ui-dropdown-menu-item>\n                        </ui-dropdown-menu-content>\n                    </ui-dropdown-menu>\n                </section>\n                <section data-example=\"menu-long\" class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Long lists and typeahead</h3>\n                    <ui-dropdown-menu>\n                        <button uiButton variant=\"outline\" uiDropdownMenuTrigger>\n                            Choose a section\n                        </button>\n                        <ui-dropdown-menu-content class=\"w-56\">\n                            @for (item of sections; track item) {\n                                <ui-dropdown-menu-item (selected)=\"record(item)\">\n                                    {{ item }}\n                                </ui-dropdown-menu-item>\n                            }\n                        </ui-dropdown-menu-content>\n                    </ui-dropdown-menu>\n                </section>\n                <section data-example=\"menu-multiple\" class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Multiple triggers</h3>\n                    <ui-dropdown-menu [modal]=\"false\">\n                        <div class=\"flex flex-wrap gap-2\">\n                            <button uiButton variant=\"outline\" uiDropdownMenuTrigger>\n                                First button\n                            </button>\n                            <button uiButton variant=\"outline\" uiDropdownMenuTrigger>\n                                Second button\n                            </button>\n                        </div>\n                        <ui-dropdown-menu-content>\n                            <ui-dropdown-menu-item (selected)=\"record('Shared action')\">\n                                Shared action\n                            </ui-dropdown-menu-item>\n                        </ui-dropdown-menu-content>\n                    </ui-dropdown-menu>\n                </section>\n                <section data-example=\"menu-rtl\" dir=\"rtl\" class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">RTL direction</h3>\n                    <ui-dropdown-menu>\n                        <button uiButton variant=\"outline\" uiDropdownMenuTrigger>RTL menu</button>\n                        <ui-dropdown-menu-content class=\"w-48\">\n                            <ui-dropdown-menu-item>\n                                Profile\n                                <ui-dropdown-menu-shortcut>⌘P</ui-dropdown-menu-shortcut>\n                            </ui-dropdown-menu-item>\n                            <ui-dropdown-menu-sub>\n                                <ui-dropdown-menu-sub-trigger>\n                                    Additional options\n                                </ui-dropdown-menu-sub-trigger>\n                                <ui-dropdown-menu-sub-content>\n                                    <ui-dropdown-menu-item>Settings</ui-dropdown-menu-item>\n                                </ui-dropdown-menu-sub-content>\n                            </ui-dropdown-menu-sub>\n                        </ui-dropdown-menu-content>\n                    </ui-dropdown-menu>\n                </section>\n                <section data-example=\"menu-dialog\" class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Menu inside a dialog</h3>\n                    <ui-dialog>\n                        <button uiButton variant=\"outline\" uiDialogTrigger>\n                            Dialog with a menu\n                        </button>\n                        <ui-dialog-content>\n                            <ui-dialog-title>Document settings</ui-dialog-title>\n                            <ui-dialog-description>\n                                Escape closes the nested menu first.\n                            </ui-dialog-description>\n                            <ui-dropdown-menu>\n                                <button uiButton variant=\"outline\" uiDropdownMenuTrigger>\n                                    Document actions\n                                </button>\n                                <ui-dropdown-menu-content>\n                                    <ui-dropdown-menu-item (selected)=\"record('Document saved')\">\n                                        Save\n                                    </ui-dropdown-menu-item>\n                                    <ui-dropdown-menu-item>Duplicate</ui-dropdown-menu-item>\n                                </ui-dropdown-menu-content>\n                            </ui-dropdown-menu>\n                        </ui-dialog-content>\n                    </ui-dialog>\n                </section>\n            </div>\n            <section data-example=\"menu-sides\" class=\"space-y-3\">\n                <h3 class=\"text-sm font-medium\">Placement sides</h3>\n                <div class=\"flex flex-wrap gap-2\">\n                    @for (side of sides; track side) {\n                        <ui-dropdown-menu>\n                            <button uiButton variant=\"outline\" uiDropdownMenuTrigger>\n                                {{ side }}\n                            </button>\n                            <ui-dropdown-menu-content [side]=\"side\">\n                                <ui-dropdown-menu-item>{{ side }}</ui-dropdown-menu-item>\n                                <ui-dropdown-menu-item>Second item</ui-dropdown-menu-item>\n                            </ui-dropdown-menu-content>\n                        </ui-dropdown-menu>\n                    }\n                </div>\n            </section>\n        </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiDropdownMenuComponent",
+      "selector": "ui-dropdown-menu",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "loop",
+          "binding": "loop",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "modal",
+          "binding": "modal",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuTriggerDirective",
+      "selector": "[uiDropdownMenuTrigger]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuContentComponent",
+      "selector": "ui-dropdown-menu-content",
+      "members": [
+        {
+          "name": "side",
+          "binding": "side",
+          "kind": "input",
+          "valueType": "UiDropdownMenuSide",
+          "defaultValue": "\"bottom\""
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiDropdownMenuAlign",
+          "defaultValue": "\"start\""
+        },
+        {
+          "name": "sideOffset",
+          "binding": "sideOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "4"
+        },
+        {
+          "name": "alignOffset",
+          "binding": "alignOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "collisionPadding",
+          "binding": "collisionPadding",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "8"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuPortalComponent",
+      "selector": "ui-dropdown-menu-portal",
+      "members": []
+    },
+    {
+      "name": "UiDropdownMenuGroupComponent",
+      "selector": "ui-dropdown-menu-group",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuLabelComponent",
+      "selector": "ui-dropdown-menu-label",
+      "members": [
+        {
+          "name": "inset",
+          "binding": "inset",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuSeparatorComponent",
+      "selector": "ui-dropdown-menu-separator",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuShortcutComponent",
+      "selector": "ui-dropdown-menu-shortcut",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuItemComponent",
+      "selector": "ui-dropdown-menu-item",
+      "members": [
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiDropdownMenuItemVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "href",
+          "binding": "href",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "target",
+          "binding": "target",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "rel",
+          "binding": "rel",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "inset",
+          "binding": "inset",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "hidden",
+          "binding": "hidden",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "closeOnClick",
+          "binding": "closeOnClick",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "textValue",
+          "binding": "textValue",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "selectEvent",
+          "binding": "selectEvent",
+          "kind": "output",
+          "valueType": "Event",
+          "defaultValue": "—"
+        },
+        {
+          "name": "selected",
+          "binding": "selected",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuCheckboxItemComponent",
+      "selector": "ui-dropdown-menu-checkbox-item",
+      "members": [
+        {
+          "name": "checked",
+          "binding": "checked",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "indeterminate",
+          "binding": "indeterminate",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiDropdownMenuItemVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "inset",
+          "binding": "inset",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "hidden",
+          "binding": "hidden",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "closeOnClick",
+          "binding": "closeOnClick",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "textValue",
+          "binding": "textValue",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "selectEvent",
+          "binding": "selectEvent",
+          "kind": "output",
+          "valueType": "Event",
+          "defaultValue": "—"
+        },
+        {
+          "name": "checkedChange",
+          "binding": "checkedChange",
+          "kind": "output",
+          "valueType": "boolean",
+          "defaultValue": "—"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuRadioGroupComponent",
+      "selector": "ui-dropdown-menu-radio-group",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuRadioItemComponent",
+      "selector": "ui-dropdown-menu-radio-item",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiDropdownMenuItemVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "inset",
+          "binding": "inset",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "hidden",
+          "binding": "hidden",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "closeOnClick",
+          "binding": "closeOnClick",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "textValue",
+          "binding": "textValue",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "selectEvent",
+          "binding": "selectEvent",
+          "kind": "output",
+          "valueType": "Event",
+          "defaultValue": "—"
+        },
+        {
+          "name": "selected",
+          "binding": "selected",
+          "kind": "output",
+          "valueType": "string",
+          "defaultValue": "—"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuSubComponent",
+      "selector": "ui-dropdown-menu-sub",
+      "members": []
+    },
+    {
+      "name": "UiDropdownMenuSubTriggerComponent",
+      "selector": "ui-dropdown-menu-sub-trigger",
+      "members": [
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "hidden",
+          "binding": "hidden",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "inset",
+          "binding": "inset",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiDropdownMenuItemVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDropdownMenuSubContentComponent",
+      "selector": "ui-dropdown-menu-sub-content",
+      "members": [
+        {
+          "name": "side",
+          "binding": "side",
+          "kind": "input",
+          "valueType": "UiDropdownMenuSide",
+          "defaultValue": "\"inline-end\""
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiDropdownMenuAlign",
+          "defaultValue": "\"start\""
+        },
+        {
+          "name": "sideOffset",
+          "binding": "sideOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "alignOffset",
+          "binding": "alignOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "-3"
+        },
+        {
+          "name": "collisionPadding",
+          "binding": "collisionPadding",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "8"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

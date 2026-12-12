@@ -1,0 +1,103 @@
+{
+  "name": "sidebar",
+  "type": "registry:ui",
+  "title": "Sidebar",
+  "description": "Put navigation in a side panel that can collapse to save space.",
+  "files": [
+    {
+      "path": "packages/ui/components/sidebar/index.ts",
+      "type": "registry:ui",
+      "target": "components/sidebar/index.ts"
+    },
+    {
+      "path": "packages/ui/components/sidebar/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/sidebar/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/sidebar/sidebar-controls.ts",
+      "type": "registry:ui",
+      "target": "components/sidebar/sidebar-controls.ts"
+    },
+    {
+      "path": "packages/ui/components/sidebar/sidebar-keyboard.ts",
+      "type": "registry:ui",
+      "target": "components/sidebar/sidebar-keyboard.ts"
+    },
+    {
+      "path": "packages/ui/components/sidebar/sidebar-link.component.ts",
+      "type": "registry:ui",
+      "target": "components/sidebar/sidebar-link.component.ts"
+    },
+    {
+      "path": "packages/ui/components/sidebar/sidebar-parts.ts",
+      "type": "registry:ui",
+      "target": "components/sidebar/sidebar-parts.ts"
+    },
+    {
+      "path": "packages/ui/components/sidebar/sidebar.component.ts",
+      "type": "registry:ui",
+      "target": "components/sidebar/sidebar.component.ts"
+    },
+    {
+      "path": "packages/ui/components/sidebar/sidebar.types.ts",
+      "type": "registry:ui",
+      "target": "components/sidebar/sidebar.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "sheet",
+    "utils",
+    "viewport"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/sidebar",
+    "selectors": [
+      "[uiSidebarContent]",
+      "[uiSidebarFooter]",
+      "[uiSidebarGroupContent]",
+      "[uiSidebarGroupLabel]",
+      "[uiSidebarGroup]",
+      "[uiSidebarHeader]",
+      "[uiSidebarIcon]",
+      "[uiSidebarInset]",
+      "[uiSidebarMenuBadge]",
+      "[uiSidebarProvider]",
+      "a[uiSidebarLink]",
+      "a[uiSidebarMenuButton]",
+      "a[uiSidebarMenuSubButton]",
+      "button[uiSidebarGroupAction]",
+      "button[uiSidebarLink]",
+      "button[uiSidebarMenuAction]",
+      "button[uiSidebarMenuButton]",
+      "button[uiSidebarMenuSubButton]",
+      "button[uiSidebarRail]",
+      "button[uiSidebarTrigger]",
+      "hr[uiSidebarSeparator]",
+      "input[uiSidebarInput]",
+      "li[uiSidebarMenuItem]",
+      "li[uiSidebarMenuSubItem]",
+      "ui-sidebar",
+      "ui-sidebar-menu-skeleton",
+      "ui-sidebar-provider",
+      "ul[uiSidebarMenuSub]",
+      "ul[uiSidebarMenu]"
+    ],
+    "aliases": [
+      "боковая навигация",
+      "сайдбар",
+      "side navigation"
+    ],
+    "alternatives": [
+      "navigation-menu",
+      "sheet"
+    ],
+    "framework": "angular",
+    "contentHash": "afbed3fb5b1d3284bb50f0bb5582353c3f9d810de0f5b88112f6d5ec81fcc049"
+  }
+}

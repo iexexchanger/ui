@@ -1,0 +1,53 @@
+{
+  "name": "file-picker",
+  "type": "registry:ui",
+  "title": "File Picker",
+  "description": "Choose files from a system dialog, paste them, or drag them into a drop zone.",
+  "files": [
+    {
+      "path": "packages/ui/components/file-picker/README.md",
+      "type": "registry:ui",
+      "target": "components/file-picker/README.md"
+    },
+    {
+      "path": "packages/ui/components/file-picker/file-picker.directive.ts",
+      "type": "registry:ui",
+      "target": "components/file-picker/file-picker.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/file-picker/index.ts",
+      "type": "registry:ui",
+      "target": "components/file-picker/index.ts"
+    },
+    {
+      "path": "packages/ui/components/file-picker/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/file-picker/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/file-picker",
+    "selectors": [
+      "[uiFilePicker]"
+    ],
+    "aliases": [
+      "файл",
+      "выбор файла",
+      "dropzone",
+      "file input",
+      "upload"
+    ],
+    "alternatives": [
+      "attachment"
+    ],
+    "framework": "angular",
+    "contentHash": "1948f786828d6da7a379a611f7583cfc40f5115232404ee9b0c35b41bd217cac"
+  }
+}

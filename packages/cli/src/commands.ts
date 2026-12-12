@@ -1,0 +1,431 @@
+import { existsSync, readFileSync } from 'node:fs';
+import {
+    formatFileDiff,
+    hashContents,
+    planInstallation,
+    readInstallManifest,
+    serializeInstallManifest,
+    type InstallationMode,
+    type InstallationPlan,
+} from './installation.js';
+import { createProjectSetup } from './setup.js';
+import {
+    assertRealPathInsideDirectory,
+    readJsonFile,
+    readTextFile,
+    relativePosix,
+    resolveConfigPath,
+    writeFilesAtomically,
+    type AtomicWrite,
+} from './fs.js';
+import {
+    assertTemplateExists,
+    createPackageJsonUpdate,
+    formatItemLine,
+    loadConfig,
+    loadRegistry,
+    resolveRegistrySourcePath,
+    resolveTemplateConfigPath,
+    searchItems,
+    validateWorkspace,
+} from './registry.js';
+
+export interface CliContext {
+    readonly rootDir: string;
+    readonly cwd: string;
+    readonly stdout: (message: string) => void;
+    readonly stderr: (message: string) => void;
+}
+
+export interface CommandOptions {
+    readonly json: boolean;
+    readonly dryRun: boolean;
+    readonly force: boolean;
+    readonly template: string;
+    readonly project?: string;
+}
+
+/**
+ * Summarizes the registry and current project.
+ * @param context Project paths and output streams.
+ * @param options Report options.
+ */
+export function runInfo(context: CliContext, options: CommandOptions): void {
+    const loaded = loadRegistry(context.rootDir);
+    const configPath = resolveConfigPath(context.cwd);
+    const payload = {
+        name: loaded.registry.name,
+        version: loaded.registry.version,
+        framework: loaded.registry.framework,
+        items: loaded.registry.items.length,
+        components: loaded.registry.items.filter((item) => item.type === 'registry:ui').length,
+        cwd: context.cwd,
+        installedItems: readInstallManifest(context.cwd)?.items.length ?? 0,
+        revision: hashContents(JSON.stringify(loaded.registry)),
+        config: existsSync(configPath) ? relativePosix(context.cwd, configPath) : null,
+    };
+
+    if (options.json) {
+        context.stdout(JSON.stringify(payload, null, 2));
+        return;
+    }
+
+    context.stdout(`${payload.name} ${payload.version}`);
+    context.stdout(`framework: ${payload.framework}`);
+    context.stdout(`items: ${payload.items}`);
+    context.stdout(`components: ${payload.components}`);
+    context.stdout(`cwd: ${payload.cwd}`);
+    context.stdout(`config: ${payload.config ?? 'not found'}`);
+}
+
+/**
+ * Lists registry items.
+ * @param context Project paths and output streams.
+ * @param options Listing options.
+ */
+export function runList(context: CliContext, options: CommandOptions): void {
+    const loaded = loadRegistry(context.rootDir);
+
+    if (options.json) {
+        context.stdout(JSON.stringify(loaded.registry.items, null, 2));
+        return;
+    }
+
+    for (const item of loaded.registry.items) {
+        context.stdout(formatItemLine(item));
+    }
+}
+
+/**
+ * Searches the registry.
+ * @param context Project paths and output streams.
+ * @param query Search terms.
+ * @param options Search options.
+ */
+export function runSearch(context: CliContext, query: string, options: CommandOptions): void {
+    const loaded = loadRegistry(context.rootDir);
+    const items = searchItems(loaded.registry, query);
+
+    if (options.json) {
+        context.stdout(JSON.stringify(items, null, 2));
+        return;
+    }
+
+    for (const item of items) {
+        context.stdout(formatItemLine(item));
+    }
+}
+
+/**
+ * Shows the details of a registry item.
+ * @param context Project paths and output streams.
+ * @param name Item name.
+ * @param options Display options.
+ */
+export function runView(context: CliContext, name: string, options: CommandOptions): void {
+    const loaded = loadRegistry(context.rootDir);
+    const item = loaded.itemByName.get(name);
+
+    if (!item) {
+        throw new Error(`Unknown registry item: ${name}`);
+    }
+
+    if (options.json) {
+        context.stdout(JSON.stringify(item, null, 2));
+        return;
+    }
+
+    context.stdout(formatItemLine(item));
+    context.stdout('');
+    context.stdout(item.description);
+    context.stdout('');
+    context.stdout('files:');
+
+    for (const file of item.files) {
+        context.stdout(`- ${file.path} -> ${file.target}`);
+    }
+}
+
+/**
+ * Validates the registry, configuration, and files on disk.
+ * @param context Project paths and output streams.
+ */
+export function runValidate(context: CliContext): void {
+    const issues = validateWorkspace(context.rootDir, context.cwd);
+
+    if (issues.length === 0) {
+        context.stdout('iEX UI validation passed.');
+        return;
+    }
+
+    for (const issue of issues) {
+        context.stderr(`${issue.scope}: ${issue.message}`);
+    }
+
+    throw new Error(`iEX UI validation failed with ${issues.length} issue(s).`);
+}
+
+/**
+ * Creates iex-ui.config.json in the target project.
+ * @param context Project paths and output streams.
+ * @param options Initialization options.
+ */
+export function runInit(context: CliContext, options: CommandOptions): void {
+    assertTemplateExists(context.rootDir, options.template);
+    const sourceConfigPath = assertRealPathInsideDirectory(
+        context.rootDir,
+        resolveTemplateConfigPath(context.rootDir, options.template),
+    );
+    const writes = createProjectSetup(
+        context.rootDir,
+        context.cwd,
+        readJsonFile(sourceConfigPath),
+        options.project,
+    );
+    for (const write of writes) {
+        const action = existsSync(write.targetPath) ? 'configure' : 'create';
+        context.stdout(`${action} ${relativePosix(context.cwd, write.targetPath)}`);
+    }
+
+    if (!options.dryRun) {
+        writeFilesAtomically(writes);
+    }
+}
+
+/**
+ * Plan the entire transaction before writing. Skip identical files and keep local edits when
+ * upstream is unchanged. If both sides changed, review the diff or explicitly pass --force.
+ */
+export function runAdd(
+    context: CliContext,
+    names: readonly string[],
+    options: CommandOptions,
+    mode: InstallationMode = 'add',
+): void {
+    installRegistryItems(context, names, options, mode);
+}
+
+/**
+ * Plans sources, dependencies, and installation records together. Validate extra block files
+ * before writing, but keep them out of registry management and the component update log.
+ * @param context Target directory and output streams.
+ * @param names Items to check, including dependencies.
+ * @param options Planning and conflict resolution flags.
+ * @param mode Install, update, or adopt existing files.
+ * @param planExtra Plans extra writes using the resolved destinations.
+ */
+export function installRegistryItems(
+    context: CliContext,
+    names: readonly string[],
+    options: CommandOptions,
+    mode: InstallationMode,
+    planExtra?: (plan: InstallationPlan) => readonly AtomicWrite[],
+): void {
+    if (names.length === 0) {
+        throw new Error('Pass at least one registry item name.');
+    }
+
+    const loaded = loadRegistry(context.rootDir);
+    const plan = planInstallation(loaded, loadConfig(context.cwd), context.cwd, names, mode);
+    // Files from a removed item remain available for review. Its previous npm requirements cannot
+    // be inferred from a missing manifest.
+    const dependencyItems =
+        mode === 'update' ? names.filter((name) => loaded.itemByName.has(name)) : names;
+    const dependencies = createPackageJsonUpdate(loaded, context.cwd, dependencyItems);
+    const extraWrites = planExtra?.(plan) ?? [];
+    if (extraWrites.length > 0) {
+        const destinations = new Set([
+            dependencies.targetPath,
+            plan.manifestWrite.targetPath,
+            ...plan.files.map((file) => file.operation.writePath),
+        ]);
+        for (const write of extraWrites) {
+            if (destinations.has(write.targetPath)) {
+                throw new Error('Duplicate installation target: ' + write.targetPath);
+            }
+            destinations.add(write.targetPath);
+        }
+    }
+
+    for (const file of plan.files) {
+        context.stdout(`${file.action} ${file.path} (${file.operation.itemName})`);
+    }
+    for (const file of plan.obsoleteFiles) {
+        context.stdout(`${file.action} ${file.path} (${file.item}; local=${file.localState})`);
+    }
+    for (const dependency of mode === 'migrate' ? [] : dependencies.additions) {
+        context.stdout(`add dependency ${dependency.name}@${dependency.version}`);
+    }
+    if (options.dryRun) {
+        return;
+    }
+
+    if (!options.force && plan.files.some((file) => file.action === 'conflict')) {
+        if (mode === 'migrate') {
+            throw new Error(
+                'Migration requires every selected source file to exist and match the registry. Nothing was written; review diff first.',
+            );
+        }
+        throw new Error(
+            'Local changes conflict with registry files. Nothing was written. ' +
+                'Run diff to review, or use --force to explicitly replace conflicts.',
+        );
+    }
+
+    const changed = plan.files.filter(
+        (file) =>
+            file.action === 'create' ||
+            file.action === 'update' ||
+            (file.action === 'conflict' && options.force),
+    );
+    const files = { ...plan.manifest.files };
+
+    // An explicit overwrite sets the new baseline to the bytes we write. Keep the previous hash
+    // for local edits we skip.
+    for (const file of changed) {
+        files[file.path] = {
+            item: file.operation.itemName,
+            hash: hashContents(file.operation.contents),
+        };
+    }
+    const manifestContents = serializeInstallManifest({ ...plan.manifest, files });
+    const manifestUnchanged =
+        existsSync(plan.manifestWrite.targetPath) &&
+        readFileSync(plan.manifestWrite.targetPath, 'utf8') === manifestContents;
+
+    writeFilesAtomically([
+        ...changed.map(({ operation }) => ({
+            targetPath: operation.writePath,
+            contents: operation.contents,
+            mode: operation.mode,
+        })),
+        ...(mode !== 'migrate' && dependencies.additions.length > 0 ? [dependencies] : []),
+        ...extraWrites,
+        ...(manifestUnchanged ? [] : [{ ...plan.manifestWrite, contents: manifestContents }]),
+    ]);
+
+    if (mode !== 'migrate' && dependencies.additions.length > 0) {
+        context.stdout('Run your package manager install to install added dependencies.');
+    }
+    if (plan.obsoleteFiles.length > 0) {
+        context.stdout(
+            'Upstream removed tracked files. They were preserved; review diff before removing or keeping them explicitly.',
+        );
+    }
+}
+
+/**
+ * Reports differences from the catalog without changing the project.
+ * @param view In JSON output, outdated omits matching files. The full status includes unchanged
+ *   files and items removed upstream.
+ */
+export function runInstallationStatus(
+    context: CliContext,
+    names: readonly string[],
+    options: CommandOptions,
+    view: 'status' | 'diff' | 'outdated',
+): void {
+    const selected = names.length > 0 ? names : (readInstallManifest(context.cwd)?.items ?? []);
+    if (selected.length === 0) {
+        throw new Error('No installed baseline. Run add <items> or migrate <items> first.');
+    }
+
+    const loaded = loadRegistry(context.rootDir);
+    const plan = planInstallation(loaded, loadConfig(context.cwd), context.cwd, selected, 'update');
+    if (options.json) {
+        context.stdout(
+            JSON.stringify(
+                [
+                    ...plan.files
+                        .filter((file) => view !== 'outdated' || file.action !== 'unchanged')
+                        .map(({ path, action }) => ({ path, action })),
+                    ...plan.obsoleteFiles.map(({ path, action, localState }) => ({
+                        path,
+                        action,
+                        localState,
+                    })),
+                ],
+                null,
+                2,
+            ),
+        );
+        return;
+    }
+    for (const file of plan.files) {
+        if (file.action === 'unchanged') {
+            continue;
+        }
+        context.stdout(`${file.action} ${file.path}`);
+        if (view === 'diff') {
+            const local = file.operation.exists
+                ? readFileSync(file.operation.writePath, 'utf8')
+                : '';
+            const incoming = Buffer.from(file.operation.contents).toString('utf8');
+            context.stdout(formatFileDiff(file.path, local, incoming));
+        }
+    }
+    for (const file of plan.obsoleteFiles) {
+        context.stdout(`${file.action} ${file.path} (local=${file.localState})`);
+        if (view === 'diff' && file.localState !== 'missing') {
+            context.stdout(formatFileDiff(file.path, readFileSync(file.writePath, 'utf8'), ''));
+        }
+    }
+    if (
+        plan.obsoleteFiles.length === 0 &&
+        plan.files.every((file) => file.action === 'unchanged')
+    ) {
+        context.stdout('Installed files match the registry.');
+    }
+}
+
+/** Updates installed components. A file deleted locally counts as a change. */
+export function runUpdate(
+    context: CliContext,
+    names: readonly string[],
+    options: CommandOptions,
+): void {
+    const selected = names.length > 0 ? names : (readInstallManifest(context.cwd)?.items ?? []);
+    runAdd(context, selected, options, 'update');
+}
+
+/**
+ * Migration establishes a verifiable baseline. Adopt files of unknown origin only on an exact
+ * match. Report conflicts rather than guessing how a file changed.
+ */
+export function runMigrate(
+    context: CliContext,
+    names: readonly string[],
+    options: CommandOptions,
+): void {
+    if (options.force) {
+        throw new Error(
+            'migrate only adopts matching existing files; --force is unsupported. Review diff and use add or update to replace files.',
+        );
+    }
+    runAdd(context, names, options, 'migrate');
+}
+
+/**
+ * Displays the source of a registry file.
+ * @param context Project paths and output streams.
+ * @param name Item name.
+ * @param pathInItem Path within the item.
+ */
+export function runViewFile(context: CliContext, name: string, pathInItem: string): void {
+    const loaded = loadRegistry(context.rootDir);
+    const item = loaded.itemByName.get(name);
+
+    if (!item) {
+        throw new Error(`Unknown registry item: ${name}`);
+    }
+
+    const file = item.files.find(
+        (candidate) => candidate.path === pathInItem || candidate.target === pathInItem,
+    );
+
+    if (!file) {
+        throw new Error(`Item "${name}" does not contain file "${pathInItem}".`);
+    }
+
+    context.stdout(readTextFile(resolveRegistrySourcePath(context.rootDir, file)));
+}

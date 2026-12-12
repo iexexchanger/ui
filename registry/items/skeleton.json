@@ -1,0 +1,56 @@
+{
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "Reserve space for content while it loads.",
+  "files": [
+    {
+      "path": "packages/ui/components/skeleton/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/skeleton/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/skeleton/README.md",
+      "type": "registry:ui",
+      "target": "components/skeleton/README.md"
+    },
+    {
+      "path": "packages/ui/components/skeleton/index.ts",
+      "type": "registry:ui",
+      "target": "components/skeleton/index.ts"
+    },
+    {
+      "path": "packages/ui/components/skeleton/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/skeleton/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/skeleton/skeleton.component.ts",
+      "type": "registry:ui",
+      "target": "components/skeleton/skeleton.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/skeleton",
+    "selectors": [
+      "ui-skeleton"
+    ],
+    "aliases": [
+      "скелетон",
+      "заглушка",
+      "placeholder"
+    ],
+    "alternatives": [
+      "spinner",
+      "progress"
+    ],
+    "framework": "angular",
+    "contentHash": "5d7a410cd4888b3053bcb22e50a7ee59d0d5da47e16e41d79733c1ab59d7d647"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "name": "context-menu",
+  "keys": [
+    "ArrowDown",
+    "ArrowUp",
+    "ContextMenu",
+    "End",
+    "Enter",
+    "Escape",
+    "Home",
+    "Shift+F10",
+    "Space",
+    "Tab"
+  ],
+  "example": "<div class=\"mx-auto grid w-full min-w-0 max-w-sm gap-2 text-start text-sm\">\n                <ui-context-menu\n                    #menu\n                    [disabled]=\"deleted()\"\n                    class=\"w-48 [&_button]:min-h-8 pointer-coarse:[&_button]:min-h-10\"\n                >\n                    <div\n                        uiContextMenuTrigger\n                        role=\"group\"\n                        aria-label=\"Project notes\"\n                        aria-keyshortcuts=\"Shift+F10\"\n                        class=\"flex min-h-20 cursor-context-menu items-center gap-3 rounded-xl border border-border p-4 pe-14 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [-webkit-touch-callout:none]\"\n                        [class.cursor-default]=\"deleted()\"\n                        [attr.aria-disabled]=\"deleted() ? 'true' : null\"\n                        [attr.tabindex]=\"deleted() ? -1 : 0\"\n                    >\n                        <ui-icon\n                            [icon]=\"icons.note\"\n                            aria-hidden=\"true\"\n                            class=\"text-lg text-muted-foreground\"\n                        />\n                        <div class=\"min-w-0\">\n                            <p class=\"font-medium\" [class.line-through]=\"deleted()\">\n                                Project notes\n                            </p>\n                            <p class=\"mt-0.5 text-xs text-muted-foreground\" role=\"status\">\n                                {{ deleted() ? 'In Trash' : note }}\n                            </p>\n                        </div>\n                    </div>\n                    <button\n                        #anchor\n                        type=\"button\"\n                        uiButton\n                        uiContextMenuTrigger\n                        variant=\"ghost\"\n                        size=\"icon\"\n                        class=\"absolute end-2 top-1/2 -translate-y-1/2\"\n                        [attr.aria-label]=\"deleted() ? 'Restore note' : 'More actions'\"\n                        [title]=\"deleted() ? 'Restore note' : 'More actions'\"\n                        (click)=\"activate(menu)\"\n                    >\n                        <ui-icon\n                            [icon]=\"deleted() ? icons.restore : icons.more\"\n                            aria-hidden=\"true\"\n                        />\n                    </button>\n                    <ui-dropdown-menu-group aria-label=\"File actions\">\n                        <ui-dropdown-menu-item [disabled]=\"copied()\" (selected)=\"copied.set(true)\">\n                            <ui-icon [icon]=\"icons.copy\" aria-hidden=\"true\" />\n                            Duplicate\n                        </ui-dropdown-menu-item>\n                        <ui-dropdown-menu-sub>\n                            <ui-dropdown-menu-sub-trigger>\n                                <ui-icon [icon]=\"icons.download\" aria-hidden=\"true\" />\n                                Export as\n                            </ui-dropdown-menu-sub-trigger>\n                            <ui-dropdown-menu-sub-content\n                                class=\"w-36 [&_button]:min-h-8 pointer-coarse:[&_button]:min-h-10\"\n                            >\n                                <ui-dropdown-menu-item (selected)=\"download('txt')\">\n                                    Plain text\n                                </ui-dropdown-menu-item>\n                                <ui-dropdown-menu-item (selected)=\"download('md')\">\n                                    Markdown\n                                </ui-dropdown-menu-item>\n                            </ui-dropdown-menu-sub-content>\n                        </ui-dropdown-menu-sub>\n                    </ui-dropdown-menu-group>\n                    <ui-dropdown-menu-separator />\n                    <ui-dropdown-menu-item variant=\"destructive\" (selected)=\"deleted.set(true)\">\n                        <ui-icon [icon]=\"icons.delete\" aria-hidden=\"true\" />\n                        Delete\n                    </ui-dropdown-menu-item>\n                </ui-context-menu>\n                @if (copied()) {\n                    <div\n                        class=\"flex min-h-16 items-center gap-3 rounded-xl border border-border py-2 ps-4 pe-2\"\n                    >\n                        <ui-icon\n                            [icon]=\"icons.copy\"\n                            aria-hidden=\"true\"\n                            class=\"text-muted-foreground\"\n                        />\n                        <div class=\"min-w-0 flex-1\">\n                            <p class=\"font-medium\">Project notes copy</p>\n                            <p class=\"mt-0.5 text-xs text-muted-foreground\">{{ note }}</p>\n                        </div>\n                        <button\n                            uiButton\n                            variant=\"ghost\"\n                            size=\"icon\"\n                            type=\"button\"\n                            aria-label=\"Remove copy\"\n                            (click)=\"removeCopy()\"\n                        >\n                            <ui-icon [icon]=\"icons.remove\" aria-hidden=\"true\" />\n                        </button>\n                    </div>\n                }\n            </div>",
+  "preview": "<ui-context-menu #menu class=\"w-56 [&_button]:min-h-8 pointer-coarse:[&_button]:min-h-10\">\n    <button\n        #target\n        uiContextMenuTrigger\n        type=\"button\"\n        aria-keyshortcuts=\"Shift+F10 Shift+R\"\n        class=\"block aspect-video w-full cursor-context-menu rounded-xl border border-dashed border-input px-5 text-sm outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [-webkit-touch-callout:none]\"\n        [style.font-weight]=\"bold() ? 700 : 400\"\n        [style.text-align]=\"alignment()\"\n        [class.italic]=\"italic()\"\n        [class.underline]=\"underline()\"\n        (click)=\"menu.openFrom(target, null)\"\n        (keydown.shift.r)=\"reset($event, menu)\"\n    >\n        <span class=\"pointer-coarse:hidden\">Right click here</span>\n        <span class=\"hidden pointer-coarse:inline\">Tap or hold</span>\n    </button>\n    <ui-dropdown-menu-group\n        aria-label=\"Text formatting\"\n        (keydown.shift.r)=\"reset($event, menu)\"\n    >\n        <ui-dropdown-menu-checkbox-item [(checked)]=\"bold\">\n            <ui-icon [icon]=\"icons.bold\" aria-hidden=\"true\" />\n            Bold\n        </ui-dropdown-menu-checkbox-item>\n        <ui-dropdown-menu-checkbox-item [(checked)]=\"italic\">\n            <ui-icon [icon]=\"icons.italic\" aria-hidden=\"true\" />\n            Italic\n        </ui-dropdown-menu-checkbox-item>\n        <ui-dropdown-menu-checkbox-item [(checked)]=\"underline\">\n            <ui-icon [icon]=\"icons.underline\" aria-hidden=\"true\" />\n            Underline\n        </ui-dropdown-menu-checkbox-item>\n        <ui-dropdown-menu-separator />\n        <ui-dropdown-menu-sub>\n            <ui-dropdown-menu-sub-trigger>\n                <ui-icon [icon]=\"icons.alignment\" aria-hidden=\"true\" />\n                Text alignment\n            </ui-dropdown-menu-sub-trigger>\n            <ui-dropdown-menu-sub-content\n                class=\"w-32 [&_button]:min-h-8 pointer-coarse:[&_button]:min-h-10\"\n            >\n                <ui-dropdown-menu-radio-group\n                    aria-label=\"Text alignment\"\n                    [(value)]=\"alignment\"\n                    (keydown.shift.r)=\"reset($event, menu)\"\n                >\n                    <ui-dropdown-menu-radio-item value=\"start\">\n                        Start\n                    </ui-dropdown-menu-radio-item>\n                    <ui-dropdown-menu-radio-item value=\"center\">\n                        Center\n                    </ui-dropdown-menu-radio-item>\n                    <ui-dropdown-menu-radio-item value=\"end\">End</ui-dropdown-menu-radio-item>\n                </ui-dropdown-menu-radio-group>\n            </ui-dropdown-menu-sub-content>\n        </ui-dropdown-menu-sub>\n        <ui-dropdown-menu-separator />\n        <ui-dropdown-menu-item [disabled]=\"!formatted()\" (selected)=\"reset()\">\n            <ui-icon [icon]=\"icons.reset\" aria-hidden=\"true\" />\n            Reset formatting\n            <ui-dropdown-menu-shortcut aria-hidden=\"true\" dir=\"ltr\">\n                ⇧R\n            </ui-dropdown-menu-shortcut>\n        </ui-dropdown-menu-item>\n    </ui-dropdown-menu-group>\n</ui-context-menu>",
+  "parts": [
+    {
+      "name": "UiContextMenuComponent",
+      "selector": "ui-context-menu",
+      "members": [
+        {
+          "name": "sideOffset",
+          "binding": "sideOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "2"
+        },
+        {
+          "name": "collisionPadding",
+          "binding": "collisionPadding",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "8"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "loop",
+          "binding": "loop",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "modal",
+          "binding": "modal",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        }
+      ]
+    },
+    {
+      "name": "UiContextMenuTriggerDirective",
+      "selector": "[uiContextMenuTrigger]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        }
+      ]
+    }
+  ]
+}

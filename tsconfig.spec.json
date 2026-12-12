@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [
+      "vitest/globals",
+      "node",
+      "@angular/localize",
+      "vite/client"
+    ],
+    "noEmit": true
+  },
+  "include": [
+    "**/*.spec.ts",
+    "**/*.d.ts"
+  ],
+  "exclude": ["node_modules/**", "dist/**"]
+}

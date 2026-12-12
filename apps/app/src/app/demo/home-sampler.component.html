@@ -1,0 +1,115 @@
+<article uiCard class="home-card" aria-label="Component samples">
+    <nav class="variants" aria-label="Try button variants">
+        <a uiButton iexPageFragment="playground" (click)="variant.set('default')">
+            Button
+            <svg [uiControlGlyph]="icons.arrow" class="size-3.5 rtl:rotate-180" />
+        </a>
+        <a
+            uiButton
+            variant="secondary"
+            iexPageFragment="playground"
+            (click)="variant.set('secondary')"
+        >
+            Secondary
+        </a>
+        <a uiButton variant="outline" iexPageFragment="playground" (click)="variant.set('outline')">
+            Outline
+        </a>
+    </nav>
+
+    <div class="fields">
+        <ui-input-group>
+            <input
+                #name
+                uiInputGroupInput
+                aria-label="Name"
+                placeholder="Name"
+                autocomplete="off"
+            />
+            <ui-input-group-addon align="inline-end">
+                <svg [uiControlGlyph]="icons.search" class="size-4" />
+            </ui-input-group-addon>
+        </ui-input-group>
+        <textarea
+            #message
+            uiTextarea
+            aria-label="Message"
+            placeholder="Message"
+            rows="2"
+        ></textarea>
+    </div>
+
+    <div class="samples">
+        <div class="badges">
+            <span uiBadge>Badge</span>
+            <span uiBadge variant="secondary">Secondary</span>
+        </div>
+        <div class="checks">
+            <ui-radio-group orientation="horizontal" aria-label="Example choice" [(value)]="choice">
+                <ui-radio-group-item value="first" aria-label="First option" />
+                <ui-radio-group-item value="second" aria-label="Second option" />
+            </ui-radio-group>
+            <ui-checkbox aria-label="Example checkbox" [(checked)]="checked" />
+            <ui-switch aria-label="Example switch" [(checked)]="enabled" />
+        </div>
+    </div>
+    <div class="actions">
+        <ui-alert-dialog>
+            <ui-alert-dialog-trigger>
+                <button uiButton variant="outline">Alert Dialog</button>
+            </ui-alert-dialog-trigger>
+            <ui-alert-dialog-content size="sm">
+                <ui-alert-dialog-header>
+                    <ui-alert-dialog-title>Reset this example?</ui-alert-dialog-title>
+                    <ui-alert-dialog-description>
+                        Clear the name and message and restore the original selections in this card.
+                    </ui-alert-dialog-description>
+                </ui-alert-dialog-header>
+                <ui-alert-dialog-footer>
+                    <ui-alert-dialog-cancel>Cancel</ui-alert-dialog-cancel>
+                    <ui-alert-dialog-action (click)="reset(name, message)">
+                        Reset
+                    </ui-alert-dialog-action>
+                </ui-alert-dialog-footer>
+            </ui-alert-dialog-content>
+        </ui-alert-dialog>
+        <ui-button-group aria-label="Button group documentation">
+            <a uiButton variant="outline" routerLink="/components/button-group">Button Group</a>
+            <button
+                uiButton
+                variant="outline"
+                size="icon"
+                aria-label="More button group links"
+                aria-controls="group-links"
+                [attr.aria-expanded]="expanded()"
+                (click)="expanded.set(!expanded())"
+            >
+                <svg
+                    [uiControlGlyph]="icons.chevron"
+                    class="size-3.5"
+                    [class.rotate-180]="expanded()"
+                />
+            </button>
+        </ui-button-group>
+    </div>
+    <nav id="group-links" aria-label="Button group sections" [hidden]="!expanded()">
+        <a
+            uiButton
+            size="sm"
+            variant="ghost"
+            routerLink="/components/button-group"
+            fragment="examples"
+        >
+            Examples
+        </a>
+        <a
+            uiButton
+            size="sm"
+            variant="ghost"
+            routerLink="/components/button-group"
+            fragment="api-reference"
+        >
+            API Reference
+        </a>
+    </nav>
+</article>

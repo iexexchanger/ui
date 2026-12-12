@@ -1,0 +1,190 @@
+@if (active(); as point) {
+    <figure class="grid min-w-0 gap-2 text-sm">
+        <figcaption
+            [class.sr-only]="!showCaption()"
+            class="flex flex-wrap justify-between gap-2 break-words"
+        >
+            <span class="font-medium">{{ label() }}</span>
+            <span class="flex flex-wrap items-baseline gap-x-2 tabular-nums">
+                <span class="text-muted-foreground">{{ point.label }}</span>
+                <strong>{{ activeValue() }}</strong>
+            </span>
+        </figcaption>
+        @let chart = variant();
+        @let datasetValue = dataset();
+        <div
+            #plot
+            data-slot="chart-plot"
+            class="relative grid min-w-0 gap-2"
+            (pointermove)="positionTooltip($event)"
+            (pointerleave)="leavePlot()"
+            (pointercancel)="leavePlot()"
+        >
+            @if (chart === 'bar' || chart === 'line' || chart === 'area') {
+                <ui-chart-cartesian
+                    [label]="label()"
+                    [variant]="chart"
+                    [rows]="datasetValue.rows"
+                    [series]="datasetValue.series"
+                    [options]="cartesian()"
+                    [activeIndex]="selectedIndex()"
+                    (pick)="pick($event)"
+                />
+            } @else {
+                <ui-chart-polar
+                    [label]="label()"
+                    [variant]="chart"
+                    [rows]="datasetValue.rows"
+                    [series]="datasetValue.series"
+                    [options]="polar()"
+                    [activeIndex]="selectedIndex()"
+                    (pick)="pick($event)"
+                />
+            }
+            @if (tooltipOptions(); as options) {
+                <div
+                    role="tooltip"
+                    data-slot="chart-tooltip"
+                    [attr.data-persistent]="options.persistent || null"
+                    [id]="tooltipId"
+                    [style.--chart-anchor]="anchor()"
+                    class="pointer-events-none absolute top-1 z-10 grid max-w-full gap-1.5 rounded-lg border border-border/60 bg-background px-2.5 py-2 text-xs text-foreground shadow-lg wrap-anywhere"
+                >
+                    @if (tooltipLabel(); as title) {
+                        <p class="font-medium">{{ title }}</p>
+                    }
+                    @for (item of tooltipItems(); track item.key) {
+                        <div class="flex min-w-0 items-center gap-2">
+                            @if (!options.hideIndicator) {
+                                @if (item.icon) {
+                                    <span aria-hidden="true" [style.color]="item.color">
+                                        {{ item.icon }}
+                                    </span>
+                                } @else {
+                                    <span
+                                        aria-hidden="true"
+                                        [attr.data-indicator]="options.indicator ?? 'dot'"
+                                        [style.color]="item.color"
+                                    ></span>
+                                }
+                            }
+                            <span class="text-muted-foreground">{{ item.label }}</span>
+                            <span class="ms-auto ps-2 text-end font-mono font-medium tabular-nums">
+                                {{ item.text }}
+                            </span>
+                        </div>
+                    }
+                    @if (options.totalLabel) {
+                        <div class="flex justify-between gap-3 border-t pt-1.5 font-medium">
+                            <span>{{ options.totalLabel }}</span>
+                            <span class="font-mono tabular-nums">{{ tooltipTotal() }}</span>
+                        </div>
+                    }
+                </div>
+            }
+            @if (positions().length > 1) {
+                @if (
+                    showCursor() &&
+                    !cartesian().axis &&
+                    (chart === 'bar' || chart === 'area' || chart === 'line')
+                ) {
+                    <div
+                        class="flex justify-between gap-2 text-xs text-muted-foreground"
+                        aria-hidden="true"
+                    >
+                        <span class="truncate">{{ datasetValue.rows[0].label }}</span>
+                        <span class="truncate">
+                            {{ datasetValue.rows[datasetValue.rows.length - 1].label }}
+                        </span>
+                    </div>
+                }
+                <input
+                    [class.sr-only]="!showCursor()"
+                    [class.w-full]="showCursor()"
+                    #cursor
+                    type="range"
+                    class="min-w-0 accent-primary focus-visible:not-sr-only focus-visible:w-full"
+                    [attr.aria-label]="label()"
+                    [attr.aria-describedby]="tooltipOptions() ? tooltipId : null"
+                    [attr.aria-valuetext]="point.label + ' — ' + activeValue()"
+                    min="0"
+                    [max]="positions().length - 1"
+                    [value]="selection()"
+                    (focus)="focused.set(true); dismissed.set(false)"
+                    (blur)="focused.set(false)"
+                    (keydown.escape)="dismissed.set(true)"
+                    (input)="select(cursor.valueAsNumber)"
+                />
+            }
+        </div>
+        @if (legendOptions(); as options) {
+            <ul
+                data-slot="chart-legend"
+                class="flex min-w-0 flex-wrap justify-center gap-x-4 gap-y-1 text-xs"
+                [class.order-first]="options.position === 'top'"
+            >
+                @for (item of legendItems(); track $index) {
+                    <li class="flex min-w-0 items-center gap-1.5">
+                        @if (item.icon && !options.hideIcon) {
+                            <span aria-hidden="true" [style.color]="item.color">
+                                {{ item.icon }}
+                            </span>
+                        } @else {
+                            <span
+                                aria-hidden="true"
+                                class="size-2 shrink-0 rounded-xs bg-current"
+                                [style.--chart-color]="item.color"
+                                style="color: var(--chart-color)"
+                            ></span>
+                        }
+                        <span class="wrap-anywhere">{{ item.label }}</span>
+                    </li>
+                }
+            </ul>
+        }
+        @if (showTableToggle()) {
+            <button
+                type="button"
+                class="w-fit rounded-sm text-start text-xs underline underline-offset-4 focus-visible:outline-ring"
+                [attr.aria-expanded]="showTable()"
+                (click)="showTable.set(!showTable())"
+            >
+                {{ tableLabel() }}
+            </button>
+        }
+        @if (showTable()) {
+            @let values = tableValues();
+            <div class="max-h-60 overflow-auto">
+                <table class="w-full text-start text-sm">
+                    <caption class="sr-only">{{ label() }}</caption>
+                    @if (dataset().series.length > 1) {
+                        <thead>
+                            <tr>
+                                <td></td>
+                                @for (item of dataset().series; track item.key) {
+                                    <th scope="col" class="px-2 text-end">{{ item.label }}</th>
+                                }
+                            </tr>
+                        </thead>
+                    }
+                    <tbody>
+                        @for (datum of dataset().rows; track $index) {
+                            <tr class="border-b border-border">
+                                <th scope="row" class="py-1 text-start font-normal">
+                                    {{ datum.label }}
+                                </th>
+                                @for (text of values[$index]; track $index) {
+                                    <td class="px-2 py-1 text-end tabular-nums">
+                                        {{ text }}
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </figure>
+} @else {
+    <p role="status" class="py-4 text-sm text-muted-foreground">{{ emptyText() }}</p>
+}

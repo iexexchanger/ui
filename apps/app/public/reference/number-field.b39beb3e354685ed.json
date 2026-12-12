@@ -1,0 +1,262 @@
+{
+  "name": "number-field",
+  "keys": [
+    "ArrowDown",
+    "ArrowUp",
+    "End",
+    "Enter",
+    "Home",
+    "PageDown",
+    "PageUp"
+  ],
+  "example": "<section>\n            <h3>Number formats</h3>\n            <div class=\"fields\">\n                <div>\n                    <label for=\"number-decimal\">Localized decimal</label>\n                    <ui-number-field\n                        id=\"number-decimal\"\n                        locale=\"de-DE\"\n                        aria-describedby=\"number-decimal-hint\"\n                        [(value)]=\"decimal\"\n                        [step]=\"0.01\"\n                    />\n                    <p id=\"number-decimal-hint\">\n                        German decimal · Stored value {{ decimal() ?? '—' }}\n                    </p>\n                </div>\n                <div>\n                    <label for=\"number-currency\">Currency</label>\n                    <ui-number-field\n                        id=\"number-currency\"\n                        locale=\"en-US\"\n                        aria-describedby=\"number-currency-hint\"\n                        [(value)]=\"amount\"\n                        [formatOptions]=\"currency\"\n                        [step]=\"0.01\"\n                    />\n                    <p id=\"number-currency-hint\">USD · Step $0.01</p>\n                </div>\n                <div>\n                    <label for=\"number-percent\">Percentage</label>\n                    <ui-number-field\n                        id=\"number-percent\"\n                        locale=\"en-US\"\n                        aria-describedby=\"number-percent-hint\"\n                        [(value)]=\"ratio\"\n                        [formatOptions]=\"percent\"\n                        [step]=\"0.001\"\n                        [min]=\"0\"\n                        [max]=\"1\"\n                    />\n                    <p id=\"number-percent-hint\">Stored value {{ ratio() ?? '—' }} · Range 0 to 1</p>\n                </div>\n                <div>\n                    <label for=\"number-arabic\">Arabic numerals</label>\n                    <ui-number-field\n                        id=\"number-arabic\"\n                        locale=\"ar-EG\"\n                        dir=\"rtl\"\n                        lang=\"ar\"\n                        incrementLabel=\"زيادة القيمة\"\n                        decrementLabel=\"إنقاص القيمة\"\n                        [(value)]=\"arabic\"\n                        [step]=\"0.5\"\n                    />\n                    <p>Arabic digits · Right-to-left layout</p>\n                </div>\n            </div>\n        </section>\n        <section>\n            <h3>Sizes</h3>\n            <div class=\"fields sizes\">\n                <div>\n                    <label for=\"number-xs\">Extra small</label>\n                    <ui-number-field id=\"number-xs\" size=\"xs\" [value]=\"4\" />\n                </div>\n                <div>\n                    <label for=\"number-sm\">Small</label>\n                    <ui-number-field id=\"number-sm\" size=\"sm\" [value]=\"4\" />\n                </div>\n                <div>\n                    <label for=\"number-default\">Default</label>\n                    <ui-number-field id=\"number-default\" [value]=\"4\" />\n                </div>\n                <div>\n                    <label for=\"number-lg\">Large</label>\n                    <ui-number-field id=\"number-lg\" size=\"lg\" [value]=\"4\" />\n                </div>\n            </div>\n        </section>\n        <section>\n            <h3>Layout and states</h3>\n            <div class=\"fields\">\n                <div>\n                    <label for=\"number-composed\">Grouped buttons</label>\n                    <ui-number-field\n                        id=\"number-composed\"\n                        aria-describedby=\"number-composed-hint\"\n                        [(value)]=\"composed\"\n                        [min]=\"0\"\n                        [max]=\"100\"\n                        [step]=\"5\"\n                    >\n                        <ui-number-field-group>\n                            <input uiNumberFieldInput class=\"tabular-nums\" />\n                            <button uiNumberFieldDecrement class=\"border-s border-input\">\n                                <span aria-hidden=\"true\">−</span>\n                            </button>\n                            <button uiNumberFieldIncrement class=\"border-s border-input\">\n                                <span aria-hidden=\"true\">+</span>\n                            </button>\n                        </ui-number-field-group>\n                    </ui-number-field>\n                    <p id=\"number-composed-hint\">Steps of 5 from 0 to 100</p>\n                </div>\n                <div>\n                    <label for=\"number-no-buttons\">Without buttons</label>\n                    <ui-number-field\n                        id=\"number-no-buttons\"\n                        aria-describedby=\"number-keys-hint\"\n                        [value]=\"1250\"\n                        [showButtons]=\"false\"\n                        step=\"any\"\n                    />\n                    <p id=\"number-keys-hint\">Use the up and down arrow keys.</p>\n                </div>\n                <div>\n                    <label for=\"number-readonly\">Read only</label>\n                    <ui-number-field id=\"number-readonly\" [value]=\"42\" readonly />\n                </div>\n                <div>\n                    <label for=\"number-disabled\">Disabled</label>\n                    <ui-number-field id=\"number-disabled\" [value]=\"42\" disabled />\n                </div>\n            </div>\n        </section>\n        <section>\n            <h3>Forms</h3>\n            <div class=\"fields\">\n                <form ngNoForm (submit)=\"captureNative($event)\" (reset)=\"nativeResult.set(null)\">\n                    <label for=\"number-native\">Native form</label>\n                    <ui-number-field\n                        id=\"number-native\"\n                        name=\"quantity\"\n                        [defaultValue]=\"3\"\n                        [min]=\"0\"\n                        [max]=\"10\"\n                        required\n                    />\n                    <div class=\"flex flex-wrap gap-2\">\n                        <button uiButton size=\"sm\" type=\"submit\">Read FormData</button>\n                        <button uiButton size=\"sm\" variant=\"outline\" type=\"reset\">Reset</button>\n                    </div>\n                    <p role=\"status\">\n                        {{ nativeResult() ?? 'Read the submitted value or reset to 3.' }}\n                    </p>\n                </form>\n                <div>\n                    <label for=\"number-reactive\">Reactive Forms</label>\n                    <ui-number-field\n                        id=\"number-reactive\"\n                        aria-describedby=\"number-reactive-hint\"\n                        [formControl]=\"reactive\"\n                        [min]=\"0\"\n                        [max]=\"10\"\n                        [step]=\"0.5\"\n                    />\n                    <p id=\"number-reactive-hint\">\n                        {{\n                            reactive.valid\n                                ? 'Value ' + (reactive.value ?? '—')\n                                : 'Enter a number from 0 to 10 in steps of 0.5.'\n                        }}\n                    </p>\n                </div>\n                <form>\n                    <label for=\"number-ngmodel\">Template-driven Forms</label>\n                    <ui-number-field\n                        id=\"number-ngmodel\"\n                        name=\"templateAmount\"\n                        [(ngModel)]=\"templateAmount\"\n                        step=\"any\"\n                    />\n                    <p>ngModel value {{ templateAmount ?? '—' }}</p>\n                </form>\n                <form>\n                    <label for=\"number-signal\">Signal Forms</label>\n                    <ui-number-field\n                        id=\"number-signal\"\n                        [formField]=\"fields.amount\"\n                        aria-describedby=\"number-signal-description\"\n                    />\n                    <div id=\"number-signal-description\">\n                        @if (fields.amount().touched() && fields.amount().invalid()) {\n                            <ui-field-error>Enter a whole number from 1 to 10.</ui-field-error>\n                        } @else {\n                            <p>Required · Whole numbers from 1 to 10</p>\n                        }\n                    </div>\n                </form>\n            </div>\n        </section>",
+  "preview": "<div class=\"grid w-full max-w-52 gap-2\">\n    <div class=\"flex items-baseline justify-between gap-2\">\n        <label for=\"preview-number-field\" class=\"text-sm font-medium\">Quantity</label>\n        <span id=\"quantity-range\" class=\"text-xs text-muted-foreground\">\n            <bdi dir=\"ltr\">0 – 99</bdi>\n        </span>\n    </div>\n    <ui-number-field\n        id=\"preview-number-field\"\n        [(value)]=\"quantity\"\n        [min]=\"0\"\n        [max]=\"99\"\n        inputMode=\"numeric\"\n        aria-describedby=\"quantity-range\"\n        decrementLabel=\"Decrease quantity\"\n        incrementLabel=\"Increase quantity\"\n    />\n</div>",
+  "parts": [
+    {
+      "name": "UiNumberFieldGroupComponent",
+      "selector": "ui-number-field-group, [uiNumberFieldGroup]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiNumberFieldInputDirective",
+      "selector": "input[uiNumberFieldInput]",
+      "members": []
+    },
+    {
+      "name": "UiNumberFieldIncrementDirective",
+      "selector": "button[uiNumberFieldIncrement]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiNumberFieldDecrementDirective",
+      "selector": "button[uiNumberFieldDecrement]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiNumberFieldComponent",
+      "selector": "ui-number-field",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultValue",
+          "binding": "defaultValue",
+          "kind": "input",
+          "valueType": "number | null | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "formId",
+          "binding": "form",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "locale",
+          "binding": "locale",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "formatOptions",
+          "binding": "formatOptions",
+          "kind": "input",
+          "valueType": "UiNumberFieldFormatOptions",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiInputSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "readonly",
+          "binding": "readonly",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "required",
+          "binding": "required",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "min",
+          "binding": "min",
+          "kind": "input",
+          "valueType": "number | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "max",
+          "binding": "max",
+          "kind": "input",
+          "valueType": "number | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "step",
+          "binding": "step",
+          "kind": "input",
+          "valueType": "number | \"any\"",
+          "defaultValue": "1"
+        },
+        {
+          "name": "showButtons",
+          "binding": "showButtons",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "placeholder",
+          "binding": "placeholder",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "autocomplete",
+          "binding": "autocomplete",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "inputMode",
+          "binding": "inputMode",
+          "kind": "input",
+          "valueType": "\"decimal\" | \"numeric\"",
+          "defaultValue": "\"decimal\""
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabelledBy",
+          "binding": "aria-labelledby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaDescribedBy",
+          "binding": "aria-describedby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "incrementLabel",
+          "binding": "incrementLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Increase value"
+        },
+        {
+          "name": "decrementLabel",
+          "binding": "decrementLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Decrease value"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "touched",
+          "binding": "touched",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "touch",
+          "binding": "touch",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        },
+        {
+          "name": "valueChangeDetails",
+          "binding": "valueChangeDetails",
+          "kind": "output",
+          "valueType": "UiNumberFieldChangeEvent",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

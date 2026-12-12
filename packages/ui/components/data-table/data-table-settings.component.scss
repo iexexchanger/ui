@@ -1,0 +1,208 @@
+/*
+ * Keep the native summary in the search row. Expanded settings use the next grid row so the search
+ * field retains its width.
+ */
+:host,
+details {
+    display: contents;
+}
+
+details::details-content,
+.columns {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+details:not([open])::details-content {
+    display: none;
+}
+
+summary {
+    grid-column: 2;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.25rem;
+    min-width: 0;
+    max-width: 50vw;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md, var(--radius));
+    background: var(--background);
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+    display: none;
+}
+
+svg {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+summary:hover,
+details[open] summary,
+.order button:enabled:hover {
+    background: var(--muted);
+    color: var(--foreground);
+}
+
+.arrow {
+    color: var(--muted-foreground);
+}
+
+details[open] .arrow {
+    transform: rotate(180deg);
+}
+
+.columns {
+    container-type: inline-size;
+    margin-top: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg, var(--radius));
+    background: var(--background);
+    font-size: 0.8125rem;
+}
+
+.option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(9rem, 1fr) minmax(7rem, 0.75fr);
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.625rem 0.875rem;
+}
+
+.option + .option {
+    border-top: 1px solid var(--border);
+}
+
+.visibility,
+.resize,
+.order {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.visibility {
+    min-height: 2rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.order {
+    gap: 0.25rem;
+    justify-self: end;
+}
+
+.order button {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, var(--radius));
+}
+
+.resize span {
+    width: 3rem;
+    flex-shrink: 0;
+    text-align: end;
+    white-space: nowrap;
+    color: var(--muted-foreground);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.resize input {
+    --track-direction: to right;
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    height: 2rem;
+    background: linear-gradient(
+            var(--track-direction),
+            var(--primary) var(--filled),
+            var(--muted) var(--filled)
+        )
+        center / 100% 0.25rem no-repeat;
+    cursor: pointer;
+}
+
+.resize input:dir(rtl) {
+    --track-direction: to left;
+}
+
+.resize input::-webkit-slider-thumb {
+    appearance: none;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 100%;
+    background: var(--background);
+    border: 2px solid var(--primary);
+}
+
+.resize input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 0.875rem;
+    height: 0.875rem;
+    border-radius: 100%;
+    background: var(--background);
+    border: 2px solid var(--primary);
+}
+
+@container (width < 33rem) {
+    .option {
+        grid-template-columns: minmax(0, 1fr) minmax(6rem, 0.85fr);
+        padding: 0.625rem;
+        column-gap: 0.75rem;
+    }
+}
+
+@container (width < 14rem) {
+    .option {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .resize,
+    .table-choice {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (forced-colors: active) {
+    .resize input {
+        appearance: auto;
+    }
+}
+
+@container (width < 23rem) {
+    summary {
+        position: relative;
+        width: 2.25rem;
+        padding: 0;
+    }
+
+    /* Preserve the accessible name and full hit area when the label is collapsed. */
+    summary span {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+    }
+
+    .arrow {
+        display: none;
+    }
+}

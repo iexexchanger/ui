@@ -1,0 +1,184 @@
+{
+  "name": "drawer",
+  "type": "registry:ui",
+  "title": "Drawer",
+  "description": "Slide a panel over the current screen.",
+  "files": [
+    {
+      "path": "packages/ui/components/drawer/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/drawer/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/drawer/README.md",
+      "type": "registry:ui",
+      "target": "components/drawer/README.md"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-activation.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-activation.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-close.directive.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-close.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-controller.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-controller.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-dom.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-dom.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-footer.component.scss",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-footer.component.scss"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-footer.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-footer.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-gesture.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-gesture.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-header.component.scss",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-header.component.scss"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-header.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-header.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-math.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-math.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-overlay.component.scss",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-overlay.component.scss"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-overlay.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-overlay.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-portal.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-portal.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-scrollable.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-scrollable.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-swipe-handle.component.scss",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-swipe-handle.component.scss"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-swipe-handle.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-swipe-handle.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer.component.scss",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer.component.scss"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/drawer.types.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer.types.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/index.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/index.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/common",
+    "@angular/core",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "button",
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/drawer",
+    "selectors": [
+      "[uiDrawerClose]",
+      "[uiDrawerOverlay]",
+      "[uiDrawerSwipeHandle]",
+      "[uiDrawerTrigger]",
+      "ui-drawer",
+      "ui-drawer-content",
+      "ui-drawer-description",
+      "ui-drawer-footer",
+      "ui-drawer-header",
+      "ui-drawer-overlay",
+      "ui-drawer-portal",
+      "ui-drawer-scrollable",
+      "ui-drawer-swipe-handle",
+      "ui-drawer-title"
+    ],
+    "aliases": [
+      "шторка",
+      "выдвижная панель",
+      "bottom sheet"
+    ],
+    "alternatives": [
+      "sheet",
+      "responsive-overlay"
+    ],
+    "framework": "angular",
+    "contentHash": "c6fb03b220c59cdcd37cce4fc3d51ae7e85be72b39d21d073d14879611fbe9ea"
+  }
+}

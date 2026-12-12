@@ -1,0 +1,136 @@
+{
+  "name": "utils",
+  "type": "registry:lib",
+  "title": "Utils",
+  "description": "Utilities for merging classes and checking DOM availability.",
+  "files": [
+    {
+      "path": "packages/ui/utils/activation.ts",
+      "type": "registry:lib",
+      "target": "utils/activation.ts"
+    },
+    {
+      "path": "packages/ui/utils/cn.ts",
+      "type": "registry:lib",
+      "target": "utils/cn.ts"
+    },
+    {
+      "path": "packages/ui/utils/control-glyph.component.ts",
+      "type": "registry:lib",
+      "target": "utils/control-glyph.component.ts"
+    },
+    {
+      "path": "packages/ui/utils/deferred-action.ts",
+      "type": "registry:lib",
+      "target": "utils/deferred-action.ts"
+    },
+    {
+      "path": "packages/ui/utils/dom.ts",
+      "type": "registry:lib",
+      "target": "utils/dom.ts"
+    },
+    {
+      "path": "packages/ui/utils/focus.ts",
+      "type": "registry:lib",
+      "target": "utils/focus.ts"
+    },
+    {
+      "path": "packages/ui/utils/icon.component.ts",
+      "type": "registry:lib",
+      "target": "utils/icon.component.ts"
+    },
+    {
+      "path": "packages/ui/utils/icon.ts",
+      "type": "registry:lib",
+      "target": "utils/icon.ts"
+    },
+    {
+      "path": "packages/ui/utils/id-generator.ts",
+      "type": "registry:lib",
+      "target": "utils/id-generator.ts"
+    },
+    {
+      "path": "packages/ui/utils/index.ts",
+      "type": "registry:lib",
+      "target": "utils/index.ts"
+    },
+    {
+      "path": "packages/ui/utils/item-registry.ts",
+      "type": "registry:lib",
+      "target": "utils/item-registry.ts"
+    },
+    {
+      "path": "packages/ui/utils/keyboard.ts",
+      "type": "registry:lib",
+      "target": "utils/keyboard.ts"
+    },
+    {
+      "path": "packages/ui/utils/list-density.ts",
+      "type": "registry:lib",
+      "target": "utils/list-density.ts"
+    },
+    {
+      "path": "packages/ui/utils/native-checked-state.ts",
+      "type": "registry:lib",
+      "target": "utils/native-checked-state.ts"
+    },
+    {
+      "path": "packages/ui/utils/native-disabled.ts",
+      "type": "registry:lib",
+      "target": "utils/native-disabled.ts"
+    },
+    {
+      "path": "packages/ui/utils/native-form-name.ts",
+      "type": "registry:lib",
+      "target": "utils/native-form-name.ts"
+    },
+    {
+      "path": "packages/ui/utils/native-reset.ts",
+      "type": "registry:lib",
+      "target": "utils/native-reset.ts"
+    },
+    {
+      "path": "packages/ui/utils/number.ts",
+      "type": "registry:lib",
+      "target": "utils/number.ts"
+    },
+    {
+      "path": "packages/ui/utils/scroll-list-item.ts",
+      "type": "registry:lib",
+      "target": "utils/scroll-list-item.ts"
+    },
+    {
+      "path": "packages/ui/utils/snapshot-items-in-dom-order.ts",
+      "type": "registry:lib",
+      "target": "utils/snapshot-items-in-dom-order.ts"
+    },
+    {
+      "path": "packages/ui/utils/typeahead.ts",
+      "type": "registry:lib",
+      "target": "utils/typeahead.ts"
+    },
+    {
+      "path": "packages/ui/utils/virtual-list.ts",
+      "type": "registry:lib",
+      "target": "utils/virtual-list.ts"
+    },
+    {
+      "path": "packages/ui/utils/virtual-order.ts",
+      "type": "registry:lib",
+      "target": "utils/virtual-order.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms",
+    "clsx",
+    "tailwind-merge"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "rootAlias": "@ui/utils",
+    "layer": "utils",
+    "contentHash": "b4de7fb371e7907a9b23187e8d15b5e639600a31d221fb5732036a5bd1e8e3e1"
+  }
+}

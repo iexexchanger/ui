@@ -1,0 +1,84 @@
+{
+  "name": "button-group",
+  "type": "registry:ui",
+  "title": "Button Group",
+  "description": "Join adjacent buttons into a single group.",
+  "files": [
+    {
+      "path": "packages/ui/components/button-group/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/button-group/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/button-group/README.md",
+      "type": "registry:ui",
+      "target": "components/button-group/README.md"
+    },
+    {
+      "path": "packages/ui/components/button-group/button-group-separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/button-group/button-group-separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/button-group/button-group-text.component.ts",
+      "type": "registry:ui",
+      "target": "components/button-group/button-group-text.component.ts"
+    },
+    {
+      "path": "packages/ui/components/button-group/button-group.component.scss",
+      "type": "registry:ui",
+      "target": "components/button-group/button-group.component.scss"
+    },
+    {
+      "path": "packages/ui/components/button-group/button-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/button-group/button-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/button-group/button-group.types.ts",
+      "type": "registry:ui",
+      "target": "components/button-group/button-group.types.ts"
+    },
+    {
+      "path": "packages/ui/components/button-group/button-group.variants.ts",
+      "type": "registry:ui",
+      "target": "components/button-group/button-group.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/button-group/index.ts",
+      "type": "registry:ui",
+      "target": "components/button-group/index.ts"
+    },
+    {
+      "path": "packages/ui/components/button-group/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/button-group/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/button-group",
+    "selectors": [
+      "[uiButtonGroupText]",
+      "[uiButtonGroup]",
+      "ui-button-group",
+      "ui-button-group-separator",
+      "ui-button-group-text"
+    ],
+    "aliases": [
+      "группа кнопок",
+      "split button"
+    ],
+    "alternatives": [
+      "toolbar",
+      "toggle-group"
+    ],
+    "framework": "angular",
+    "contentHash": "4c6941c1279e76270da75df392f93d42f0706a34024f62c4341f747486be9892"
+  }
+}

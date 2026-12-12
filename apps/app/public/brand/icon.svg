@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="iEX UI">
+    <style>
+        svg { color: #141414 }
+        @media (prefers-color-scheme: dark) { svg { color: #fafafa } }
+    </style>
+    <path d="M6 16 10.6 8M8 21.6 16.4 6.8" fill="none" stroke="currentColor" stroke-width="2.05" stroke-linecap="round"/>
+    <circle cx="15" cy="2.8" r="1.72" fill="currentColor"/>
+</svg>

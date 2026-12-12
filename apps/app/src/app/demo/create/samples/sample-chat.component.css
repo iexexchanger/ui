@@ -1,0 +1,74 @@
+:host {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    min-inline-size: 0;
+    min-block-size: 16.25rem;
+    gap: 0.875rem;
+}
+
+header,
+form,
+.incoming {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+header {
+    justify-content: space-between;
+}
+
+h3 {
+    font: 600 1.0625rem/1.35 var(--font-heading, var(--font-sans));
+    letter-spacing: -0.025em;
+}
+
+[role='log'] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    max-block-size: 10.25rem;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border-radius: var(--radius-md);
+}
+
+.incoming {
+    align-items: end;
+}
+
+.outgoing {
+    display: grid;
+    justify-items: end;
+    align-self: end;
+    max-inline-size: 88%;
+}
+
+.author {
+    font-size: 0.75rem;
+    color: var(--muted-foreground);
+}
+
+p {
+    margin-block-start: 0.1875rem;
+    border-radius: var(--radius-lg);
+    padding: 0.5rem 0.75rem;
+    background: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.outgoing p {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+form input {
+    flex: 1;
+    height: var(--control-height);
+}
+
+button {
+    cursor: var(--cursor-pointer, default);
+}

@@ -1,0 +1,51 @@
+{
+  "name": "native-select",
+  "type": "registry:ui",
+  "title": "Native Select",
+  "description": "Use the built-in browser picker in a native form.",
+  "files": [
+    {
+      "path": "packages/ui/components/native-select/index.ts",
+      "type": "registry:ui",
+      "target": "components/native-select/index.ts"
+    },
+    {
+      "path": "packages/ui/components/native-select/native-select.directive.ts",
+      "type": "registry:ui",
+      "target": "components/native-select/native-select.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/native-select/native-select.variants.ts",
+      "type": "registry:ui",
+      "target": "components/native-select/native-select.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/native-select/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/native-select/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "input-primitive",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/native-select",
+    "selectors": [
+      "select[uiNativeSelect]"
+    ],
+    "aliases": [
+      "нативный список",
+      "html select"
+    ],
+    "alternatives": [
+      "select",
+      "combobox"
+    ],
+    "framework": "angular",
+    "contentHash": "d5d6ae788e7d9b1d5eb76b27422d494c523c58c98229b9a0113c0fa98af98221"
+  }
+}

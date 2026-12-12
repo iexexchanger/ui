@@ -1,0 +1,718 @@
+@switch (sample()) {
+    @case ('docs') {
+        <h1>Tracking progress in Angular</h1>
+        <p>
+            A field recorder has twelve clips to upload. Five are already on the server. Use the
+            <a routerLink="/components/progress">Progress component</a>
+            to show how much work is left without keeping a second copy of the percentage in your
+            application.
+        </p>
+        <p>This example covers three stages of a transfer.</p>
+        <ul>
+            <li>Looking for recordings on the device.</li>
+            <li>Uploading the clips and counting confirmed transfers.</li>
+            <li>Resuming a partial upload after a connection drops.</li>
+        </ul>
+
+        <h2>Start with a count</h2>
+        <p>
+            Add
+            <code>UiProgressComponent</code>
+            to the imports of your standalone component. Keep the number of completed clips in a
+            signal and the total beside it.
+        </p>
+        <pre tabindex="0"><code>{{ progressState }}</code></pre>
+        <p>
+            Bind the count to
+            <code>value</code>
+            and the total to
+            <code>max</code>
+            in the template. Give the bar a label that identifies the transfer. This helps
+            distinguish two uploads running side by side.
+        </p>
+        <pre tabindex="0"><code>{{ progressTemplate }}</code></pre>
+        <blockquote>
+            <p>
+                <strong>Count the right unit.</strong>
+                A two-second sound check and a concert recording each count as one clip. For a
+                better estimate of time remaining, track bytes when the recorder reports their
+                total.
+            </p>
+        </blockquote>
+
+        <h2>Handle an unknown total</h2>
+        <p>
+            When the recorder first connects, the app has no list of files. Passing zero would
+            suggest it knows the size of the job. Omit
+            <code>value</code>
+            until the scan finishes.
+        </p>
+        <pre tabindex="0"><code>&lt;ui-progress label="Finding recordings" /&gt;</code></pre>
+        <h3>Resume an upload</h3>
+        <ol>
+            <li>Fetch the list of clip IDs that the server has already accepted.</li>
+            <li>
+                Set
+                <code>completed</code>
+                to the number of matching IDs on this device.
+            </li>
+            <li>Queue the remaining clips and update the count after each confirmation.</li>
+        </ol>
+        <p>
+            If the same confirmation arrives twice, keep the first one. Using a set of clip IDs
+            avoids a progress bar that reaches the end with files still in the queue.
+        </p>
+        <hr />
+        <h2>Inputs at a glance</h2>
+        <table tabindex="0" aria-label="Progress inputs">
+            <thead>
+                <tr>
+                    <th scope="col">Input</th>
+                    <th scope="col">Example</th>
+                    <th scope="col">Purpose</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row"><code>value</code></th>
+                    <td>5</td>
+                    <td>Completed clips</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>max</code></th>
+                    <td>12</td>
+                    <td>Total clips</td>
+                </tr>
+                <tr>
+                    <th scope="row"><code>showValue</code></th>
+                    <td>true</td>
+                    <td>Display a percentage</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Check the result</h3>
+        <p>Divide the completed count by the total, then multiply by one hundred.</p>
+        <math display="block" aria-label="Five out of twelve is about forty-two percent">
+            <mfrac>
+                <mn>5</mn>
+                <mn>12</mn>
+            </mfrac>
+            <mo>×</mo>
+            <mn>100</mn>
+            <mo>≈</mo>
+            <mn>42</mn>
+            <mo>%</mo>
+        </math>
+        <p>
+            For this batch the label shows
+            <strong>42%</strong>
+            after rounding. Open the
+            <a routerLink="/components/progress" fragment="examples">live examples</a>
+            to compare different progress states.
+        </p>
+    }
+    @case ('chat') {
+        <div class="question not-typeset">
+            Why does adding a code block make the whole page scroll sideways on my phone?
+        </div>
+        <p>
+            Check the width of the article first. A long line of code can push a grid column wider
+            than the screen, even with
+            <code>overflow: auto</code>
+            on the code block.
+        </p>
+        <h2>Find the overflow</h2>
+        <p>
+            Select the article in your browser’s inspector. In the console, compare the width
+            available to the article with the width its content needs.
+        </p>
+        <pre tabindex="0"><code>{{ inspectWidth }}</code></pre>
+        <p>
+            If the numbers differ, look for a long line. If both exceed the viewport, move up a
+            level.
+        </p>
+        <h2>Keep the scroll local</h2>
+        <table tabindex="0" aria-label="Layout fixes">
+            <thead>
+                <tr>
+                    <th scope="col">Where</th>
+                    <th scope="col">What to try</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Grid track</th>
+                    <td><code>minmax(0, 1fr)</code></td>
+                </tr>
+                <tr>
+                    <th scope="row">Flex item</th>
+                    <td><code>min-inline-size: 0</code></td>
+                </tr>
+                <tr>
+                    <th scope="row">Code block</th>
+                    <td><code>overflow-x: auto</code></td>
+                </tr>
+            </tbody>
+        </table>
+        <p>For a two-column layout with a sidebar, put these rules together.</p>
+        <pre tabindex="0"><code>{{ gridStyles }}</code></pre>
+        <h2>Test with a keyboard</h2>
+        <ul>
+            <li>Make the window narrow enough that a line extends beyond the code block.</li>
+            <li>
+                Press
+                <kbd>Tab</kbd>
+                until the block has focus.
+            </li>
+            <li>Use the arrow keys to read the rest of the line.</li>
+        </ul>
+        <blockquote>
+            <p>
+                Avoid clipping the page at its outer edge. Readers still need a way to reach the end
+                of that line.
+            </p>
+        </blockquote>
+        <p>Is your article inside a grid, a flex row, or a plain block?</p>
+    }
+    @case ('article') {
+        <h1>The last train to the coast</h1>
+        <p>
+            <em>
+                Field journal by Nora Bell ·
+                <time datetime="2026-09-18">September 18, 2026</time>
+            </em>
+        </p>
+        <p>
+            At quarter past six the station clock lost a minute. I know because I was watching the
+            second hand climb past the twelve when the porter reached up with a pole and nudged it
+            back. “You’ve got time,” he said.
+        </p>
+        <figure>
+            <svg
+                role="img"
+                aria-label="A three-car train crosses a viaduct above the water at sunset"
+                viewBox="0 0 720 350"
+                fill="currentColor"
+            >
+                <circle cx="527" cy="123" r="65" opacity=".94" />
+                <path
+                    d="M0 139 75 128 137 151 251 115 319 96 425 142 485 153 559 124 624 137 720 93V350H0Z"
+                    opacity=".1"
+                />
+                <path
+                    d="M0 155 70 174 163 158 255 174 357 145 442 169 537 187 615 162 720 178V350H0Z"
+                    opacity=".16"
+                />
+                <path d="M0 216H720V350H0Z" class="paper" />
+                <path
+                    d="M0 216H720M0 239H260M533 233H712M317 254H509M106 285H261M451 276H516M0 306H40M482 322H720M237 312H329"
+                    stroke="currentColor"
+                    opacity=".35"
+                />
+                <path
+                    d="M0 199H720V211H0ZM78 210H90V287H78ZM202 210H214V260H202ZM326 210H338V251H326ZM450 210H462V251H450ZM574 210H586V280H574Z"
+                />
+                <path
+                    d="M0 166 71 191 135 229 191 273 269 291 330 350H0ZM720 170 669 194 625 233 583 255 532 303 472 350H720Z"
+                />
+                <path
+                    d="M101 198V173Q101 167 107 167H226V198ZM230 167H355V198H230ZM359 167H456Q469 167 482 181L496 198H359Z"
+                />
+                <path
+                    d="M112 178H214M242 178H343M371 178H448"
+                    stroke="var(--muted)"
+                    stroke-width="9"
+                    stroke-dasharray="13 9"
+                />
+                <path d="M461 174H469L481 185H461Z" class="paper" />
+                <path
+                    d="M49 201V101M175 201V110M298 201V119M422 201V122M628 201V100M0 98Q93 137 175 110Q245 139 298 119Q363 143 422 122Q510 138 628 100Q682 117 720 105"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                />
+            </svg>
+            <figcaption>The westbound crossing, sketched from the ferry slip.</figcaption>
+        </figure>
+        <h2>Three stops past the city</h2>
+        <p>
+            We left with a bicycle, two crates of flowers and a woman carrying a square cake in a
+            box tied with string. The box occupied the seat across from me. At every bend she put a
+            hand on its lid.
+        </p>
+        <p>
+            From the window the backs of houses gave way to garden sheds and then to flat, silver
+            fields. Someone had hung a row of white shirts along a fence. Each sleeve was pointing
+            toward the sea.
+        </p>
+        <blockquote>
+            <p>“You’ll hear the coast before you see it,” the woman with the cake told me.</p>
+        </blockquote>
+        <p>
+            I listened for gulls. What I heard was the sudden hollow note of wheels on the iron
+            bridge. A strip of sunlight moved across our carriage, over the empty seats, across the
+            cake and up the opposite wall.
+        </p>
+        <h2>What I drew in the margin</h2>
+        <ul>
+            <li>A leaning signal post with a nest tucked behind the lamp.</li>
+            <li>Two boys walking their bicycles along the low tide line.</li>
+            <li>The shape of the island that disappears when the train turns south.</li>
+        </ul>
+        <p>
+            My first drawing was too neat. I tried again with my elbow off the armrest and let the
+            carriage shake the pencil a little.
+        </p>
+        <h2>At the end of the line</h2>
+        <p>
+            Four people stood on the platform in paper hats. Before the doors had quite opened, a
+            small girl slipped between them and called out the only question that mattered.
+            <em>Did the flowers on the cake survive?</em>
+        </p>
+        <p>
+            The woman undid the string. Six pink roses, all standing. The clock above the ticket
+            office said seven ten. I decided to take its word for it.
+        </p>
+    }
+    @case ('changelog') {
+        <h1>Margin changelog</h1>
+        <p>Release notes for Margin, a shared notebook for editors and illustrators.</p>
+        <h2>2.1.0</h2>
+        <p><time datetime="2026-11-16">November 16, 2026</time></p>
+        <p>
+            <strong>Side-by-side proofs.</strong>
+            Open the previous revision beside a draft. Each pane keeps its own zoom level, so you
+            can check the crop on an image while keeping the whole page in view.
+        </p>
+        <ul>
+            <li>
+                Press
+                <kbd>Shift</kbd>
+                +
+                <kbd>R</kbd>
+                to compare revisions.
+            </li>
+            <li>Filter comments by author, page or status.</li>
+            <li>Keep the active paragraph in view when the comment panel opens.</li>
+        </ul>
+        <h3>Migration for extensions</h3>
+        <p>
+            The old
+            <code>compare</code>
+            method still works through version 2. The options object lets extensions choose which
+            revision opens on the left.
+        </p>
+        <pre tabindex="0"><code>{{ migration }}</code></pre>
+        <hr />
+        <h2>2.0.1</h2>
+        <p><time datetime="2026-10-30">October 30, 2026</time></p>
+        <ul>
+            <li>Fixed a missing closing quote in exported captions.</li>
+            <li>Restored focus to the comment you were reading after a reply.</li>
+            <li>Preserved blank lines when pasting a poem from a plain text file.</li>
+        </ul>
+        <hr />
+        <h2>2.0.0</h2>
+        <p><time datetime="2026-10-22">October 22, 2026</time></p>
+        <p>
+            <strong>Offline notebooks.</strong>
+            Save a copy before leaving the studio. Notes written on the train sync the next time you
+            open the notebook online.
+        </p>
+        <blockquote>
+            <p>
+                If two people revise the same sentence offline, Margin keeps both drafts and marks
+                the passage for review.
+            </p>
+        </blockquote>
+    }
+    @case ('notes') {
+        <h1>Print review</h1>
+        <p>
+            <em>
+                <time datetime="2026-11-12">November 12, 2026</time>
+                · Studio B · 25 minutes
+            </em>
+        </p>
+        <p>
+            Maya brought the first folded copy of the autumn field guide. The map reads well on a
+            table. In one hand, the crease hides the trail from the footbridge to the mill.
+        </p>
+        <h2>Decisions</h2>
+        <ul>
+            <li>
+                Move the fold
+                <strong>8 mm east</strong>
+                of the river.
+            </li>
+            <li>Keep the cover uncoated so readers can write their names in pencil.</li>
+            <li>
+                Move the print deadline from
+                <del>Friday</del>
+                to
+                <ins>Monday morning</ins>
+                next week.
+            </li>
+        </ul>
+        <h2>Before the next review</h2>
+        <ul class="contains-task-list">
+            <li class="task-list-item">
+                <label>
+                    <input type="checkbox" checked />
+                    Confirm the final page count
+                </label>
+            </li>
+            <li class="task-list-item">
+                <label>
+                    <input type="checkbox" />
+                    Check the fold on a paper proof
+                </label>
+            </li>
+            <li class="task-list-item">
+                <label>
+                    <input type="checkbox" />
+                    Read the place names aloud with Jo
+                </label>
+            </li>
+            <li class="task-list-item">
+                <label>
+                    <input type="checkbox" />
+                    Reserve a press slot for Monday
+                </label>
+            </li>
+        </ul>
+        <h2>Discussion</h2>
+        <ul>
+            <li>
+                Map legend
+                <ul>
+                    <li>Match the symbols on the trail signs.</li>
+                    <li>
+                        Try two versions of the path marker.
+                        <ul>
+                            <li>A continuous line for the paved route.</li>
+                            <li>A dotted line for the path across the meadow.</li>
+                        </ul>
+                    </li>
+                </ul>
+            </li>
+            <li>Ask the printer for a second sheet of the lighter stock.</li>
+        </ul>
+        <blockquote>
+            <p>“Try opening it in a headwind, wearing gloves.” — Jo, after the first test</p>
+        </blockquote>
+    }
+    @case ('recipe') {
+        <h1>Pear and oat crumble</h1>
+        <p>
+            Firm pears soften under a lid of toasted oats and brown butter. Use a shallow baking
+            dish so that every spoonful gets a little of the crisp edge.
+        </p>
+        <p>
+            <strong>Serves 4</strong>
+            ·
+            <time datetime="PT15M">15 minutes</time>
+            to prepare ·
+            <time datetime="PT35M">35 minutes</time>
+            to bake
+        </p>
+        <h2>Ingredients</h2>
+        <h3>For the fruit</h3>
+        <ul>
+            <li>4 firm pears, about 700 g</li>
+            <li>1 tablespoon lemon juice</li>
+            <li>1 teaspoon ground ginger</li>
+            <li>1 tablespoon brown sugar</li>
+        </ul>
+        <h3>For the crumble</h3>
+        <ul>
+            <li>75 g unsalted butter</li>
+            <li>80 g rolled oats</li>
+            <li>60 g plain flour</li>
+            <li>50 g brown sugar</li>
+            <li>A pinch of fine salt</li>
+        </ul>
+        <h2>Method</h2>
+        <ol>
+            <li>
+                <strong>Heat the oven to 190 °C.</strong>
+                Quarter and core the pears. Cut them into thick slices and toss with the lemon
+                juice, ginger and sugar in a 20 cm dish.
+            </li>
+            <li>
+                <strong>Brown the butter.</strong>
+                Melt it over medium heat. Swirl the pan until the foam subsides and the specks at
+                the bottom turn the color of hazelnuts.
+            </li>
+            <li>
+                <strong>Make the topping.</strong>
+                Mix the oats, flour, sugar and salt. Pour in the warm butter and pinch the mixture
+                into loose clusters.
+            </li>
+            <li>
+                <strong>Bake for 30 to 35 minutes.</strong>
+                Scatter the clusters over the fruit. Look for bubbling juice around the edge and a
+                deep golden top.
+            </li>
+        </ol>
+        <blockquote>
+            <p>
+                Rest the crumble for ten minutes before serving. The juices thicken as they cool and
+                the topping keeps its crunch.
+            </p>
+        </blockquote>
+        <h3>Variations</h3>
+        <ul>
+            <li>Replace one pear with a tart apple for a sharper filling.</li>
+            <li>Rub the zest of half an orange into the sugar before mixing the topping.</li>
+        </ul>
+    }
+    @case ('elements') {
+        <h1>Anatomy of a field guide</h1>
+        <p>
+            A guide has to work with a thumb holding the page open. The new edition of
+            <cite>Birds of the Estuary</cite>
+            gave us a chance to test that. We set the same sighting at three sizes and took the
+            proofs to the hide.
+        </p>
+        <h2>The first spread</h2>
+        <p>
+            Each entry opens with the
+            <strong>common name</strong>
+            and a scientific name in italics. Try reading
+            <em>Ardea cinerea</em>
+            from an arm’s length away. The
+            <mark>pale neck</mark>
+            is the first detail to look for.
+        </p>
+        <figure>
+            <svg
+                role="img"
+                aria-label="A spread with an illustration on the left and field notes on the right"
+                viewBox="0 0 640 240"
+                fill="currentColor"
+            >
+                <path d="M107 34H316V206H107ZM324 34H533V206H324Z" opacity=".09" />
+                <path d="M130 60H293V179H130Z" opacity=".23" />
+                <circle cx="177" cy="98" r="17" opacity=".8" />
+                <path d="M130 165 175 129 197 143 253 96 293 131V179H130Z" opacity=".55" />
+                <path d="M349 60H456V71H349ZM349 80H420V85H349Z" />
+                <path
+                    d="M349 106H507M349 118H507M349 130H456M349 151H507M349 163H507M349 175H489"
+                    stroke="currentColor"
+                    stroke-width="5"
+                    opacity=".45"
+                />
+            </svg>
+            <figcaption>
+                One spread, folded down the middle. The inner margins leave room for a thumb.
+            </figcaption>
+        </figure>
+        <h3>Page dimensions</h3>
+        <table tabindex="0" aria-label="Print dimensions">
+            <thead>
+                <tr>
+                    <th scope="col">Edition</th>
+                    <th scope="col">Width</th>
+                    <th scope="col">Height</th>
+                    <th scope="col">Type</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Pocket</th>
+                    <td>105 mm</td>
+                    <td>148 mm</td>
+                    <td>10 pt</td>
+                </tr>
+                <tr>
+                    <th scope="row">Field</th>
+                    <td>148 mm</td>
+                    <td>210 mm</td>
+                    <td>12 pt</td>
+                </tr>
+                <tr>
+                    <th scope="row">Desk</th>
+                    <td>210 mm</td>
+                    <td>297 mm</td>
+                    <td>14 pt</td>
+                </tr>
+            </tbody>
+        </table>
+        <h4>Paper and ink</h4>
+        <!-- prettier-ignore -->
+        <p>
+            The field edition uses 90 g/m<sup>2</sup> paper. A margin note on the water sample
+            reads H<sub>2</sub>O. Both small figures should remain legible on the printed sheet.
+        </p>
+        <h5>Proof marks</h5>
+        <p>
+            A fine line marks the correction from
+            <del>western bank</del>
+            to
+            <ins>eastern bank</ins>
+            in the location note.
+        </p>
+        <h6>Editor’s note</h6>
+        <p>
+            <small>
+                Measurements refer to the trimmed page. Covers add another 2 mm on each edge.
+            </small>
+        </p>
+        <hr />
+        <h2>Preparing the proof</h2>
+        <ol>
+            <li>
+                Open the
+                <abbr title="Portable Document Format">PDF</abbr>
+                at actual size.
+            </li>
+            <li>
+                Press
+                <kbd>Ctrl</kbd>
+                +
+                <kbd>P</kbd>
+                and check both sides.
+                <ol type="a">
+                    <li>Start each new entry on a right-hand page.</li>
+                    <li>Align the page numbers along the outside edges.</li>
+                </ol>
+            </li>
+            <li>Print a single spread and fold it by hand.</li>
+        </ol>
+        <details>
+            <summary>Print settings</summary>
+            <p>Use the field edition for a full-size proof on one sheet of A4 paper.</p>
+            <pre tabindex="0"><code>Paper      A4
+Layout     Landscape
+Scale      100%
+Duplex     Short edge</code></pre>
+        </details>
+        <blockquote>
+            <p>The best proof tells you which page you want to turn to next.</p>
+        </blockquote>
+        <h2>In the digital edition</h2>
+        <p>
+            Place the same text inside an
+            <a routerLink="/components/accordion">accordion</a>
+            for short entries or use a
+            <a routerLink="/components/scroll-area">scroll area</a>
+            for long lists of sightings. Keep the reader’s position when they close the entry.
+        </p>
+        <section class="footnotes" aria-label="Production notes">
+            <p>
+                <small>
+                    Production notes · Third proof, printed on
+                    <time datetime="2026-10-08">October 8, 2026</time>
+                </small>
+            </p>
+        </section>
+    }
+    @case ('tailwind') {
+        <h1>Typography with Tailwind CSS</h1>
+        <p>
+            The same story can appear in a full-width journal, a narrow sidebar and the body of a
+            newsletter. Start with the article in a single column. Give it enough room for a line of
+            text, then decide where the rest of the page belongs.
+        </p>
+        <h2>Build a reading column</h2>
+        <p>
+            Use
+            <code>mx-auto</code>
+            to center the column and
+            <code>px-5</code>
+            to keep the text away from the screen edge. The inner article controls the width of a
+            line.
+        </p>
+        <pre tabindex="0"><code>{{ readingColumn }}</code></pre>
+        <p>
+            The outer element can span the full window. The inner element stops growing when its
+            text reaches the chosen measure. A wide figure can sit between two of those columns.
+        </p>
+        <blockquote>
+            <p>
+                Put a long paragraph in the layout before choosing a width. A short introduction
+                rarely exposes the hard part of reading a page.
+            </p>
+        </blockquote>
+        <h2>Follow the reader’s eye</h2>
+        <h3>Start with the body</h3>
+        <ol>
+            <li>
+                Choose a paragraph that includes a link, a number and a proper name.
+                <ul>
+                    <li>Read the whole paragraph on a phone.</li>
+                    <li>Read it again with the text enlarged.</li>
+                </ul>
+            </li>
+            <li>Check where your eye lands when you return to the start of the next line.</li>
+            <li>Try a shorter measure before increasing the line height.</li>
+        </ol>
+        <h3>Then set the headings</h3>
+        <p>
+            A two-line title needs tighter spacing than a paragraph. Start with
+            <code>leading-tight</code>
+            and compare a short title with one long enough to wrap.
+        </p>
+        <h4>
+            When to use
+            <code>text-balance</code>
+        </h4>
+        <p>
+            A balanced heading shares the words more evenly between its lines. Look at the last word
+            in the title. If it sits by itself on a line, balancing can bring another word down to
+            join it.
+        </p>
+        <pre tabindex="0"><code>{{ headingStyle }}</code></pre>
+        <hr />
+        <h2>Three terms to keep nearby</h2>
+        <dl>
+            <dt>Measure</dt>
+            <dd>
+                The width of a line of type. Try a column with
+                <code>max-w-[60ch]</code>
+                as a starting point.
+            </dd>
+            <dt>Leading</dt>
+            <dd>The distance between baselines on adjacent lines of text.</dd>
+            <dt>Tracking</dt>
+            <dd>The extra space added or removed between letters in a run of text.</dd>
+        </dl>
+        <h2>Compare three settings</h2>
+        <table tabindex="0" aria-label="Line height examples">
+            <thead>
+                <tr>
+                    <th scope="col">Element</th>
+                    <th scope="col">Utility</th>
+                    <th scope="col">Example</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <th scope="row">Title</th>
+                    <td><code>leading-tight</code></td>
+                    <td>One or two lines</td>
+                </tr>
+                <tr>
+                    <th scope="row">Body</th>
+                    <td><code>leading-relaxed</code></td>
+                    <td>Long passages</td>
+                </tr>
+                <tr>
+                    <th scope="row">Caption</th>
+                    <td><code>leading-normal</code></td>
+                    <td>Image credits</td>
+                </tr>
+            </tbody>
+        </table>
+        <h3>Reading in a second theme</h3>
+        <p>
+            Switch the page to its other theme and read the smallest line again. Pay special
+            attention to the caption, the underline on a link and the thin rule below a table. Open
+            the
+            <a routerLink="/components/typography">Typography examples</a>
+            to compare individual elements.
+        </p>
+    }
+}

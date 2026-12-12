@@ -1,0 +1,66 @@
+{
+  "name": "rating",
+  "type": "registry:ui",
+  "title": "Rating",
+  "description": "Display a score or let users submit a rating.",
+  "files": [
+    {
+      "path": "packages/ui/components/rating/index.ts",
+      "type": "registry:ui",
+      "target": "components/rating/index.ts"
+    },
+    {
+      "path": "packages/ui/components/rating/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/rating/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/rating/rating-icon.directive.ts",
+      "type": "registry:ui",
+      "target": "components/rating/rating-icon.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/rating/rating.component.ts",
+      "type": "registry:ui",
+      "target": "components/rating/rating.component.ts"
+    },
+    {
+      "path": "packages/ui/components/rating/rating.types.ts",
+      "type": "registry:ui",
+      "target": "components/rating/rating.types.ts"
+    },
+    {
+      "path": "packages/ui/components/rating/rating.variants.ts",
+      "type": "registry:ui",
+      "target": "components/rating/rating.variants.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "form",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/rating",
+    "selectors": [
+      "ng-template[uiRatingOffIcon]",
+      "ng-template[uiRatingOnIcon]",
+      "ui-rating"
+    ],
+    "aliases": [
+      "оценка",
+      "звёзды",
+      "stars"
+    ],
+    "alternatives": [
+      "radio-group"
+    ],
+    "framework": "angular",
+    "contentHash": "09668eadc5b2f3572c51e5b21ef5a1503a10f73e2c5ed22da5757ed1916c41be"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "name": "horizontal-scroll",
+  "keys": [
+    "ArrowLeft",
+    "ArrowRight",
+    "End",
+    "Home"
+  ],
+  "example": "<ui-horizontal-scroll trackClass=\"example-scroll-strip\">\n                @for (tile of scrollTiles; track tile) {\n                    <button\n                        uiButton\n                        variant=\"outline\"\n                        data-ui-horizontal-scroll-item\n                        class=\"h-20 min-w-40\"\n                    >\n                        {{ tile }}\n                    </button>\n                }\n            </ui-horizontal-scroll>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiHorizontalScrollComponent",
+      "selector": "ui-horizontal-scroll",
+      "members": [
+        {
+          "name": "itemSelector",
+          "binding": "itemSelector",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"[data-ui-horizontal-scroll-item]\""
+        },
+        {
+          "name": "trackClass",
+          "binding": "trackClass",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Horizontal list"
+        },
+        {
+          "name": "scrollLeftLabel",
+          "binding": "scrollLeftLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Show previous items"
+        },
+        {
+          "name": "scrollRightLabel",
+          "binding": "scrollRightLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Show next items"
+        }
+      ]
+    }
+  ]
+}

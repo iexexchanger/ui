@@ -1,0 +1,55 @@
+{
+  "name": "theme",
+  "type": "registry:lib",
+  "title": "Theme",
+  "description": "Theme settings, tokens, and providers for iEX UI.",
+  "files": [
+    {
+      "path": "packages/ui/core/theme/index.ts",
+      "type": "registry:lib",
+      "target": "core/theme/index.ts"
+    },
+    {
+      "path": "packages/ui/core/theme/theme.config.ts",
+      "type": "registry:lib",
+      "target": "core/theme/theme.config.ts"
+    },
+    {
+      "path": "packages/ui/core/theme/theme.providers.ts",
+      "type": "registry:lib",
+      "target": "core/theme/theme.providers.ts"
+    },
+    {
+      "path": "packages/ui/core/theme/theme.service.ts",
+      "type": "registry:lib",
+      "target": "core/theme/theme.service.ts"
+    },
+    {
+      "path": "packages/ui/core/theme/theme.tokens.ts",
+      "type": "registry:lib",
+      "target": "core/theme/theme.tokens.ts"
+    },
+    {
+      "path": "packages/ui/core/theme/theme.types.ts",
+      "type": "registry:lib",
+      "target": "core/theme/theme.types.ts"
+    },
+    {
+      "path": "packages/ui/core/theme/theme.utils.ts",
+      "type": "registry:lib",
+      "target": "core/theme/theme.utils.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/common",
+    "@angular/core",
+    "ngx-cookie-service"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "rootAlias": "@ui/core/theme",
+    "layer": "core",
+    "contentHash": "eacb50d40379e1318e54d3571f2df0a9a3261895aeae67a1ed3ece97b5cd0266"
+  }
+}

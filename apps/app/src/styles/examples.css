@@ -1,0 +1,249 @@
+@layer components {
+    .example-page {
+        @apply w-full min-w-0;
+    }
+
+    .example-page__header {
+        @apply grid gap-2;
+    }
+
+    .example-page .example-page__header h1 {
+        font-size: clamp(2rem, 2.75vw, 2.5rem);
+        font-weight: 650;
+        line-height: 1.15;
+        letter-spacing: -0.045em;
+    }
+
+    .example-page .example-page__header p {
+        @apply text-base leading-relaxed text-muted-foreground;
+        max-width: 68ch;
+    }
+
+    /* Keep the period after the last word of English labels even when testing RTL layout. */
+    .example-page__header p:dir(rtl),
+    .example-card__header p:dir(rtl) {
+        unicode-bidi: plaintext;
+        text-align: right;
+    }
+
+    .example-grid,
+    .example-card,
+    .example-card__preview {
+        @apply grid min-w-0 grid-cols-1;
+    }
+
+    .example-grid {
+        --example-gap: clamp(2rem, 3vw, 3rem);
+        gap: var(--example-gap) 1.5rem;
+    }
+
+    /* The placeholder, error state, and loaded module share one slot size. Catalog cards
+       embedded in documentation omit this outer container. */
+    .example-slot:not([hidden]) {
+        @apply flex min-w-0 flex-col;
+        gap: var(--example-gap);
+    }
+
+    .example-slot--wide {
+        grid-column: 1 / -1;
+    }
+
+    .example-slot iex-example-card {
+        @apply grid min-w-0 flex-1 grid-cols-1;
+    }
+
+    .example-slot .example-card {
+        @apply gap-0;
+        grid-template-rows: auto 1fr;
+    }
+
+    .example-slot .example-placeholder {
+        @apply flex min-w-0 flex-1 items-center justify-center rounded-xl border bg-background px-4 text-center text-sm text-muted-foreground;
+        background-image: none;
+    }
+
+    /* Removing @placeholder can leave an empty frame before the fallback reaches the outlet.
+       Reserve its height to keep anchor jumps stable. */
+    .example-slot .example-placeholder,
+    .example-slot:has(> iex-example-outlet:empty) {
+        @apply min-h-72;
+    }
+
+    .example-slot--wide .example-placeholder,
+    .example-slot--wide:has(> iex-example-outlet:empty) {
+        @apply min-h-96;
+    }
+
+    .example-error {
+        @apply grid min-h-48 content-center justify-items-center gap-3 rounded-xl border bg-card px-4 text-center text-sm;
+    }
+
+    .example-card {
+        @apply content-start gap-5;
+    }
+
+    .example-card__header {
+        @apply flex min-w-0 items-start justify-between gap-4;
+    }
+
+    .example-card__header h2 {
+        @apply m-0 text-xl font-semibold tracking-tight;
+    }
+
+    .example-card__header p {
+        @apply m-0 text-sm leading-relaxed text-muted-foreground;
+        text-wrap: pretty;
+    }
+
+    .example-card__header code {
+        @apply min-w-0 text-xs text-muted-foreground;
+        overflow-wrap: anywhere;
+    }
+
+    .example-slot .example-card__header {
+        @apply grid min-w-0 items-center pb-4;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.125rem 0.875rem;
+    }
+
+    .example-slot .example-card__header > div,
+    .example-card__stage {
+        display: contents;
+    }
+
+    .example-slot .example-card__header p {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+
+    .example-slot .example-card__header code {
+        @apply justify-self-start;
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+
+    .example-card__link {
+        @apply inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+        grid-column: -2;
+        grid-row: 1;
+    }
+
+    .example-card__preview {
+        @apply gap-4;
+    }
+
+    .example-slot .example-card__stage {
+        @apply grid min-h-48 min-w-0 grid-cols-1 place-items-center rounded-xl border bg-background;
+        padding: clamp(1rem, 3cqi, 2rem);
+    }
+
+    .example-slot .example-card__preview {
+        @apply w-full;
+        max-width: 25rem;
+    }
+
+    .example-slot--wide .example-card__preview {
+        max-width: 100%;
+    }
+
+    .example-slot .example-card__preview > * {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .example-slot[name='file-picker'] .example-card__preview {
+        max-width: 36rem;
+    }
+
+    /* The Dialog root adds no frame. A single button retains its natural width in a wide
+       preview. */
+    .example-slot[name='dialog'] .example-card__preview {
+        justify-items: center;
+    }
+
+    .example-slot [data-slot='file-picker'] {
+        unicode-bidi: plaintext;
+    }
+
+    .example-slot[name='file-picker'] [role='status'] {
+        overflow-wrap: anywhere;
+        unicode-bidi: plaintext;
+    }
+
+    .example-row {
+        @apply flex min-w-0 flex-wrap items-center gap-2.5;
+    }
+
+    .example-stack {
+        @apply grid min-w-0 grid-cols-1 gap-3;
+    }
+
+    .example-muted-panel {
+        @apply rounded-lg bg-muted p-4;
+    }
+
+    .example-scroll-strip {
+        @apply flex gap-3;
+    }
+
+    .example-scroll-tile {
+        @apply grid h-24 w-40 place-items-center rounded-lg bg-accent font-semibold text-accent-foreground;
+    }
+
+    .carousel-orientation-layout {
+        @apply grid min-w-0 gap-4;
+        /* Compare the two axes side by side only when both fit. A compact preview leaves the
+           browser viewport unchanged. */
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+    }
+
+    .carousel-orientation-demo {
+        @apply grid min-w-0 grid-cols-1 items-center gap-4 rounded-xl border bg-muted/45 px-3 py-5;
+        grid-template-rows: auto 1fr;
+    }
+
+    .carousel-orientation-demo h3 {
+        @apply text-center text-sm font-semibold tracking-tight;
+    }
+
+    .example-page--gallery {
+        container: examples / inline-size;
+    }
+
+    /* Use the space beside the navigation to determine when both columns fit. */
+    @container examples (min-width: 58rem) {
+        .example-page--gallery .example-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        /* Align the headings and preview areas of adjacent cards to shared grid lines. A
+           wrapping description keeps both previews aligned. */
+        .example-slot:not(.example-slot--wide),
+        .example-slot:not(.example-slot--wide) iex-example-card,
+        .example-slot:not(.example-slot--wide) .example-card {
+            display: grid;
+            grid-row: span 2;
+            grid-template-rows: subgrid;
+            row-gap: 0;
+        }
+
+        .example-slot:not(.example-slot--wide) .example-card__header {
+            align-content: start;
+        }
+
+        .example-placeholder,
+        .example-error {
+            grid-row: 1 / -1;
+        }
+    }
+
+    @container examples (max-width: 34rem) {
+        .example-slot .example-card__header h2 {
+            @apply text-lg;
+        }
+
+        .example-slot .example-card__stage {
+            @apply min-h-40 px-3 py-5;
+        }
+    }
+}

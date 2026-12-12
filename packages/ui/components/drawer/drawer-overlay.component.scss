@@ -1,0 +1,57 @@
+/*
+ * The backdrop loads its own styles when the portal mounts. Closed drawers do not register this
+ * stylesheet in advance.
+ */
+@layer components {
+    .ui-drawer-overlay[hidden] {
+        display: none;
+    }
+
+    .ui-drawer-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        /*
+         * Cover the same viewport width as the drawer, including space reserved for the
+         * scrollbar. This also applies to the document backdrop on iOS when it switches to
+         * absolute positioning below.
+         */
+        width: 100vw;
+        min-height: 100dvh;
+        background: rgb(0 0 0 / 0.3);
+        opacity: max(var(--drawer-overlay-min-opacity, 0), calc(1 - var(--drawer-swipe-progress)));
+        transition: opacity 450ms cubic-bezier(0.32, 0.72, 0, 1);
+        user-select: none;
+    }
+    @supports (backdrop-filter: blur(8px)) {
+        .ui-drawer-overlay {
+            backdrop-filter: blur(8px);
+        }
+    }
+    /*
+     * Safari on iOS 26 displays page content beneath translucent browser controls. Attach the
+     * backdrop to `body` in a separate portal so absolute positioning covers the document
+     * without clipping by fixed CDK ancestors.
+     */
+    .ui-drawer-overlay[data-document-backdrop] {
+        position: absolute;
+    }
+    .ui-drawer-overlay[data-snap-points] {
+        --drawer-overlay-min-opacity: 0.5;
+    }
+    .ui-drawer-overlay:is([data-starting-style], [data-ending-style]) {
+        opacity: 0;
+    }
+    .ui-drawer-overlay[data-ending-style] {
+        pointer-events: none;
+        transition-duration: calc(var(--drawer-swipe-strength) * 400ms);
+    }
+    .ui-drawer-overlay[data-swiping] {
+        transition-duration: 0s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .ui-drawer-overlay {
+            transition: none;
+        }
+    }
+}

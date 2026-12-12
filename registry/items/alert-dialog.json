@@ -1,0 +1,137 @@
+{
+  "name": "alert-dialog",
+  "type": "registry:ui",
+  "title": "Alert Dialog",
+  "description": "Ask for confirmation in a modal before continuing.",
+  "files": [
+    {
+      "path": "packages/ui/components/alert-dialog/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/README.md",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/README.md"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-action.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-action.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-body.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-body.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-button.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-button.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-cancel.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-cancel.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-footer.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-footer.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-header.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-header.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-media.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-media.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog-trigger.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog-trigger.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/alert-dialog.types.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/alert-dialog.types.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/index.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/index.ts"
+    },
+    {
+      "path": "packages/ui/components/alert-dialog/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/alert-dialog/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize",
+    "@lucide/icons",
+    "rxjs"
+  ],
+  "registryDependencies": [
+    "button",
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/alert-dialog",
+    "selectors": [
+      "[uiAlertDialogMedia]",
+      "button[uiAlertDialogAction]",
+      "button[uiAlertDialogCancel]",
+      "ui-alert-dialog",
+      "ui-alert-dialog-action",
+      "ui-alert-dialog-body",
+      "ui-alert-dialog-cancel",
+      "ui-alert-dialog-content",
+      "ui-alert-dialog-description",
+      "ui-alert-dialog-footer",
+      "ui-alert-dialog-header",
+      "ui-alert-dialog-media",
+      "ui-alert-dialog-title",
+      "ui-alert-dialog-trigger"
+    ],
+    "aliases": [
+      "подтверждение",
+      "confirm",
+      "popconfirm"
+    ],
+    "alternatives": [
+      "dialog",
+      "alert"
+    ],
+    "framework": "angular",
+    "contentHash": "f0965b63df6e9c037629db6562e4b786c0a5c38a3b56acff6354962512359d89"
+  }
+}

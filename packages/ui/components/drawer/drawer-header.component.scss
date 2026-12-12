@@ -1,0 +1,23 @@
+/*
+ * Keep contextual styles with the corresponding drawer part and in the component layer so
+ * caller utilities take precedence.
+ */
+@layer components {
+    .ui-drawer-popup[data-sticky-header] [data-slot='drawer-scrollable'] [data-slot='drawer-header'] {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--popover);
+    }
+    .ui-drawer-popup[data-close-button] [data-slot='drawer-header'] {
+        padding-inline-end: 2.5rem;
+    }
+    .ui-drawer-popup[data-swipe-axis='y'] [data-slot='drawer-header'] {
+        text-align: center;
+    }
+    @media (min-width: 768px) {
+        .ui-drawer-popup[data-swipe-axis='y'] [data-slot='drawer-header'] {
+            text-align: start;
+        }
+    }
+}

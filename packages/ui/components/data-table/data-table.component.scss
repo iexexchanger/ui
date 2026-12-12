@@ -1,0 +1,206 @@
+.toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.5rem;
+    min-width: 0;
+    align-items: start;
+    container-type: inline-size;
+}
+
+.search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 24rem;
+}
+
+.search svg {
+    position: absolute;
+    inset-inline-start: 0.75rem;
+    width: 1rem;
+    height: 1rem;
+    color: var(--muted-foreground);
+    pointer-events: none;
+}
+
+input[type='search'] {
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    height: 2.25rem;
+    padding-inline: 2.125rem 0.625rem;
+    border-radius: var(--input-border-radius, var(--radius-md, var(--radius)));
+    border: 1px solid var(--input);
+    background: var(--input-background, var(--background));
+    color: var(--foreground);
+    font-weight: 400;
+}
+
+input[type='search']::placeholder {
+    color: var(--muted-foreground);
+    opacity: 1;
+}
+
+input[type='search']:focus-visible {
+    border-color: var(--ring);
+    outline: 2px solid color-mix(in srgb, var(--ring) 30%, transparent);
+    outline-offset: 0;
+}
+
+input[data-filter] {
+    display: block;
+    height: 1.875rem;
+    padding-inline: 0.5rem;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    border-radius: var(--radius-md, var(--radius));
+    text-align: start;
+}
+
+/*
+ * Custom templates retain native `th` alignment. The built-in button's hit area does not shift the
+ * label.
+ */
+th {
+    height: 2.5rem;
+    padding-block: 0.375rem;
+    background: var(--background);
+}
+
+.sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: calc(100% + 0.75rem);
+    min-height: 1.75rem;
+    margin-inline: -0.375rem;
+    padding-inline: 0.375rem;
+    border-radius: var(--radius-md, var(--radius));
+    vertical-align: middle;
+}
+
+.sort:hover,
+.sort:focus-visible {
+    background: var(--muted);
+}
+
+.sort svg {
+    color: var(--muted-foreground);
+}
+
+th[aria-sort] .sort svg {
+    color: var(--foreground);
+}
+
+.sort-end {
+    flex-direction: row-reverse;
+}
+
+td[data-column] {
+    overflow-wrap: anywhere;
+}
+
+/*
+ * Pinned cells inherit an opaque surface to keep hover highlighting continuous and hide text
+ * scrolling underneath.
+ */
+tbody tr[data-row-key] {
+    background: var(--background);
+}
+
+tbody tr[data-row-key]:is(:hover, :has([aria-expanded='true'])) {
+    background: color-mix(in srgb, var(--muted) 60%, var(--background));
+}
+
+tbody tr[data-row-key][data-selected] {
+    background: var(--muted);
+}
+
+td.sticky {
+    background-color: inherit;
+}
+
+ui-table-container[data-scrollable] [data-pinned='start'] {
+    border-inline-end: 1px solid var(--border);
+}
+
+ui-table-container[data-scrollable] [data-pinned='end'] {
+    border-inline-start: 1px solid var(--border);
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: end;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    min-width: 0;
+    font-size: 0.8125rem;
+    container-type: inline-size;
+}
+
+.page-size,
+.pages,
+nav button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-width: 0;
+    font-weight: 500;
+}
+
+.page-size,
+.pages {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.pages [role='status']:not(.sr-only) {
+    min-width: 4rem;
+    text-align: center;
+}
+
+nav button {
+    flex-shrink: 0;
+    height: 2rem;
+    min-width: 2rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md, var(--radius));
+    background: var(--background);
+}
+
+nav button:enabled:hover {
+    background: var(--muted);
+}
+
+@container (width < 32rem) {
+    [data-slot='data-table-selection'] {
+        flex-basis: 100%;
+    }
+
+    .page-size {
+        margin-inline-end: auto;
+    }
+
+    .pages {
+        gap: 0.375rem;
+    }
+}
+
+@container (width < 24rem) {
+    .page-size,
+    .pages {
+        flex: 1 0 100%;
+        justify-content: end;
+    }
+
+    .page-size {
+        justify-content: space-between;
+    }
+
+    .pages [role='status']:not(.sr-only) {
+        flex-grow: 1;
+    }
+}

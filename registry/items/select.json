@@ -1,0 +1,153 @@
+{
+  "name": "select",
+  "type": "registry:ui",
+  "title": "Select",
+  "description": "Choose a value from a dropdown with optional virtualization for long lists.",
+  "files": [
+    {
+      "path": "packages/ui/components/select/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/select/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/select/README.md",
+      "type": "registry:ui",
+      "target": "components/select/README.md"
+    },
+    {
+      "path": "packages/ui/components/select/index.ts",
+      "type": "registry:ui",
+      "target": "components/select/index.ts"
+    },
+    {
+      "path": "packages/ui/components/select/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/select/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-collection.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-collection.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-label.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-label.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-position.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-position.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-scroll-down-button.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-scroll-down-button.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-scroll-up-button.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-scroll-up-button.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-scroll.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-scroll.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-tab.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-tab.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-trigger.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-trigger.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-value.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-value.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select-virtual-viewport.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-virtual-viewport.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select.component.ts",
+      "type": "registry:ui",
+      "target": "components/select/select.component.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select.icons.ts",
+      "type": "registry:ui",
+      "target": "components/select/select.icons.ts"
+    },
+    {
+      "path": "packages/ui/components/select/select.types.ts",
+      "type": "registry:ui",
+      "target": "components/select/select.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "form",
+    "input-primitive",
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/select",
+    "selectors": [
+      "ui-select",
+      "ui-select-content",
+      "ui-select-group",
+      "ui-select-item",
+      "ui-select-label",
+      "ui-select-scroll-down-button",
+      "ui-select-scroll-up-button",
+      "ui-select-separator",
+      "ui-select-trigger",
+      "ui-select-value"
+    ],
+    "aliases": [
+      "выпадающий список",
+      "выбор из списка",
+      "dropdown"
+    ],
+    "alternatives": [
+      "combobox",
+      "radio-group"
+    ],
+    "framework": "angular",
+    "contentHash": "844bd45cde7a73c540def53e95e661119bd4365d122386882c5cc3627a6c0fab"
+  }
+}

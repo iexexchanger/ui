@@ -1,0 +1,87 @@
+import { parseTheme, UI_THEME_TOKENS } from '@iexexchanger/iex-ui-schema';
+import { describe, expect, it } from 'vitest';
+
+import { DEFAULT_DESIGN } from '../create-design';
+import { createTheme } from '../create-theme';
+import { projectCommands, projectFile, validProjectName } from './export-plan';
+import type { ExportPlan } from './export-plan';
+
+const design = {
+    ...DEFAULT_DESIGN,
+    theme: 'emerald',
+    chartColor: 'blue',
+    dir: 'rtl',
+    mode: 'dark',
+    fontHeading: 'georgia',
+} as const;
+const plan: ExportPlan = {
+    name: 'demo-app',
+    layout: 'app',
+    manager: 'pnpm',
+    design,
+    theme: createTheme(design),
+    shareUrl: 'https://example.test/create?theme=emerald',
+};
+
+describe('Angular project export', () => {
+    it('exports 13 CLI tokens per scheme, the remaining variables as CSS, and options in the recipe', () => {
+        const cli = parseTheme(projectFile(plan, 'cli').content);
+        const css = projectFile(plan, 'css').content;
+        expect(css).toMatch(/^:root \{/);
+        expect(css).toContain('.dark {');
+        expect(css).not.toContain('https://');
+        for (const mode of ['light', 'dark'] as const) {
+            expect(Object.keys(cli[mode])).toHaveLength(UI_THEME_TOKENS.length);
+            expect(cli[mode]['--primary']).toBe(plan.theme[mode]['--primary']);
+            expect(css).toContain('--chart-1: ' + plan.theme[mode]['--chart-1'] + ';');
+        }
+        expect(JSON.parse(projectFile(plan, 'settings').content)).toMatchObject({
+            schemaVersion: 1,
+            design,
+            shareUrl: plan.shareUrl,
+        });
+        const fonts = projectFile(plan, 'fonts').content;
+        expect(fonts).toContain('--font-heading: Georgia');
+        expect(fonts).not.toContain('--primary:');
+    });
+
+    it('separates commands for the downloaded application from commands run in the iEX UI checkout', () => {
+        for (const manager of ['pnpm', 'npm', 'yarn', 'bun'] as const) {
+            const selected = { ...plan, manager };
+            expect(projectCommands(selected, 'start')).toBe(
+                'cd demo-app\n' + manager + ' install\n' + manager + ' run start',
+            );
+            const command = projectCommands(selected, 'install');
+            expect(command).toContain('pnpm run cli init --cwd ../demo-app --template angular-app');
+            expect(command).toContain('pnpm run cli add button --cwd ../demo-app');
+            expect(command).toContain('pnpm run cli theme import iex-theme.json --cwd ../demo-app');
+            expect(command).toContain('cd ../demo-app\n' + manager + ' install');
+        }
+        expect(projectCommands({ ...plan, layout: 'workspace' }, 'install')).toContain(
+            '--template angular-workspace --project web',
+        );
+        expect(projectCommands(plan, 'theme')).toBe(
+            'pnpm run cli theme import iex-theme.json --cwd ../demo-app',
+        );
+        const settings = projectFile(plan, 'settings');
+        expect(settings.name).toBe('iex-design.json');
+        expect(JSON.parse(settings.content).shareUrl).toBe(plan.shareUrl);
+        expect(projectCommands(plan, 'start')).not.toContain(plan.shareUrl);
+    });
+
+    it('validates folder names before using them in commands and ZIP paths', () => {
+        expect(validProjectName('my-app-2')).toBe(true);
+        for (const name of [
+            '',
+            '../path',
+            'app;ls',
+            'app\nwhoami',
+            'con',
+            '-foo',
+            'a'.repeat(65),
+        ]) {
+            expect(validProjectName(name)).toBe(false);
+            expect(() => projectCommands({ ...plan, name }, 'start')).toThrow();
+        }
+    });
+});

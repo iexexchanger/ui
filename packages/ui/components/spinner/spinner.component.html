@@ -1,0 +1,66 @@
+<span class="ui-spinner__indicator" aria-hidden="true">
+    @if (resolvedVariant() === 'circle') {
+        @if (trackVisible() || isDeterminate()) {
+            <svg
+                class="ui-spinner__progress size-full"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+                focusable="false"
+            >
+                @if (trackVisible()) {
+                    <circle
+                        class="opacity-20"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="2"
+                    />
+                }
+                @if (isDeterminate()) {
+                    <circle
+                        class="ui-spinner__circle-progress"
+                        cx="12"
+                        cy="12"
+                        r="10"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        [attr.stroke-dasharray]="circumference"
+                        [attr.stroke-dashoffset]="dashOffset()"
+                    />
+                }
+            </svg>
+        }
+        @if (!isDeterminate()) {
+            <span class="ui-spinner__rotation size-full [&>svg]:size-full [&>svg]:block">
+                <ng-content>
+                    <svg [uiControlGlyph]="icon()" class="size-full" />
+                </ng-content>
+            </span>
+        }
+    } @else if (resolvedVariant() === 'dots') {
+        <span class="ui-spinner__dots size-full">
+            <span class="ui-spinner__dot"></span>
+            <span class="ui-spinner__dot"></span>
+            <span class="ui-spinner__dot"></span>
+        </span>
+    } @else if (resolvedVariant() === 'bars') {
+        <span class="ui-spinner__bars size-full">
+            <span class="ui-spinner__bar"></span>
+            <span class="ui-spinner__bar"></span>
+            <span class="ui-spinner__bar"></span>
+        </span>
+    } @else {
+        <span class="ui-spinner__pulse size-full"></span>
+    }
+    @if (overlayValue()) {
+        <span class="ui-spinner__overlay-value">{{ formattedValue() }}</span>
+    }
+</span>
+@if (visibleLabel()) {
+    <span class="min-w-0 text-sm text-muted-foreground" aria-hidden="true">{{ label() }}</span>
+}
+@if (sideValue()) {
+    <span class="text-sm font-medium tabular-nums" aria-hidden="true">{{ formattedValue() }}</span>
+}

@@ -1,0 +1,28 @@
+<input
+    #radioInput
+    data-slot="radio-group-input"
+    data-ui-form-managed-change
+    type="radio"
+    class="absolute -inset-x-3 -inset-y-2 z-10 m-0 h-[calc(100%+1rem)] w-[calc(100%+1.5rem)] cursor-pointer opacity-0 disabled:cursor-not-allowed"
+    [id]="inputId()"
+    [name]="group.getGroupName()"
+    [attr.form]="group.form()"
+    [value]="value()"
+    [defaultChecked]="group.isInitiallyChecked(value())"
+    [checked]="isChecked()"
+    [disabled]="isDisabled()"
+    [required]="isRequired()"
+    [attr.aria-label]="ariaLabelAttribute() ?? ariaLabel()"
+    [attr.aria-labelledby]="ariaLabelledBy()"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-invalid]="resolvedAriaInvalid()"
+    (click)="onNativeClick($event)"
+    (change)="onNativeChange($event)"
+    (keydown)="group.navigate(this, $event)"
+/>
+@if (isChecked()) {
+    <span data-slot="radio-group-indicator" aria-hidden="true"
+        class="pointer-events-none flex size-4 items-center justify-center">
+        <span class="absolute top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-foreground"></span>
+    </span>
+}

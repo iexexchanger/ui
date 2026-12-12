@@ -1,0 +1,63 @@
+{
+  "name": "breadcrumb",
+  "keys": [],
+  "example": "<div class=\"grid min-w-0 gap-5\">\n                <ui-breadcrumb\n                    ariaLabel=\"Project location\"\n                    [items]=\"path()\"\n                    [maxItems]=\"3\"\n                    [(expanded)]=\"expanded\"\n                    (selected)=\"navigate($event)\"\n                />\n                <div>\n                    <button\n                        type=\"button\"\n                        class=\"rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent\"\n                        (click)=\"reset()\"\n                    >\n                        Reset trail\n                    </button>\n                </div>\n                <ui-breadcrumb\n                    dir=\"rtl\"\n                    lang=\"ar\"\n                    ariaLabel=\"مكان الصفحة\"\n                    [items]=\"[{ label: 'الرئيسية', href: './' }, { label: 'المكونات' }]\"\n                />\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiBreadcrumbComponent",
+      "selector": "ui-breadcrumb",
+      "members": [
+        {
+          "name": "items",
+          "binding": "items",
+          "kind": "input",
+          "valueType": "readonly UiBreadcrumbItem[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Breadcrumbs"
+        },
+        {
+          "name": "expandLabel",
+          "binding": "expandLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Show hidden levels"
+        },
+        {
+          "name": "maxItems",
+          "binding": "maxItems",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "expanded",
+          "binding": "expanded",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "selected",
+          "binding": "selected",
+          "kind": "output",
+          "valueType": "UiBreadcrumbSelection",
+          "defaultValue": "—"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

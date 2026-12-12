@@ -1,0 +1,61 @@
+{
+  "name": "range-calendar",
+  "type": "registry:ui",
+  "title": "Range Calendar",
+  "description": "Pick a start and end date on a calendar grid.",
+  "files": [
+    {
+      "path": "packages/ui/components/range-calendar/index.ts",
+      "type": "registry:ui",
+      "target": "components/range-calendar/index.ts"
+    },
+    {
+      "path": "packages/ui/components/range-calendar/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/range-calendar/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/range-calendar/range-calendar.component.ts",
+      "type": "registry:ui",
+      "target": "components/range-calendar/range-calendar.component.ts"
+    },
+    {
+      "path": "packages/ui/components/range-calendar/range-calendar.types.ts",
+      "type": "registry:ui",
+      "target": "components/range-calendar/range-calendar.types.ts"
+    },
+    {
+      "path": "packages/ui/components/range-calendar/range-calendar.utils.ts",
+      "type": "registry:ui",
+      "target": "components/range-calendar/range-calendar.utils.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize",
+    "@internationalized/date"
+  ],
+  "registryDependencies": [
+    "calendar-primitive",
+    "form",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/range-calendar",
+    "selectors": [
+      "ui-range-calendar"
+    ],
+    "aliases": [
+      "диапазон дат",
+      "период",
+      "date range"
+    ],
+    "alternatives": [
+      "calendar",
+      "date-picker"
+    ],
+    "framework": "angular",
+    "contentHash": "1a3615940d9bdefa776981900a008efedc322e9f839fe82c38bc903647e8beac"
+  }
+}

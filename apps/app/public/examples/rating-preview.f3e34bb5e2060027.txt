@@ -1,0 +1,10 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiRatingComponent } from '@ui/components/rating';
+@Component({
+    selector: 'iex-rating-preview',
+    imports: [UiRatingComponent],
+    templateUrl: './rating-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class RatingPreviewComponent {}

@@ -1,0 +1,48 @@
+{
+  "name": "menubar",
+  "type": "registry:ui",
+  "title": "Menubar",
+  "description": "Organize keyboard-accessible menus in a single bar.",
+  "files": [
+    {
+      "path": "packages/ui/components/menubar/index.ts",
+      "type": "registry:ui",
+      "target": "components/menubar/index.ts"
+    },
+    {
+      "path": "packages/ui/components/menubar/menubar.component.ts",
+      "type": "registry:ui",
+      "target": "components/menubar/menubar.component.ts"
+    },
+    {
+      "path": "packages/ui/components/menubar/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/menubar/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "dropdown-menu",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/menubar",
+    "selectors": [
+      "ui-menubar",
+      "ui-menubar-menu"
+    ],
+    "aliases": [
+      "строка меню",
+      "панель меню",
+      "menu bar"
+    ],
+    "alternatives": [
+      "navigation-menu",
+      "toolbar"
+    ],
+    "framework": "angular",
+    "contentHash": "e4acbc6eb0e7c9af4a7f62b4388f51539a55accc7597a89a97a0730f78606499"
+  }
+}

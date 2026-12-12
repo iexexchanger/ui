@@ -1,0 +1,475 @@
+{
+  "name": "questionnaire",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "Enter"
+  ],
+  "example": "<div class=\"grid min-w-0 gap-8 lg:grid-cols-2\">\n            <section class=\"min-w-0 space-y-4 rounded-xl border p-4 sm:p-6\">\n                <h3 class=\"font-medium\">Project questionnaire</h3>\n                <form\n                    uiQuestionnaire\n                    #survey=\"uiQuestionnaire\"\n                    class=\"animated-survey\"\n                    [(value)]=\"answers\"\n                    [items]=\"definitions\"\n                    shortcuts=\"letters\"\n                    [validate]=\"validateEmail\"\n                    (submitted)=\"showResult($event)\"\n                >\n                    <ui-questionnaire-progress>\n                        {{ survey.current() }} / {{ survey.total() }} — project setup\n                    </ui-questionnaire-progress>\n                    <fieldset uiQuestionnaireItem name=\"role\" required>\n                        <legend uiQuestionnaireTitle>What do you do?</legend>\n                        <ui-questionnaire-description>\n                            Choose an option or enter your own. Press A or B to select an answer.\n                        </ui-questionnaire-description>\n                        <ui-questionnaire-choices>\n                            <ui-questionnaire-choice value=\"developer\">\n                                Development\n                                <ui-questionnaire-choice-description>\n                                    Interfaces and applications\n                                </ui-questionnaire-choice-description>\n                            </ui-questionnaire-choice>\n                            <ui-questionnaire-choice value=\"designer\">\n                                Design\n                                <ui-questionnaire-choice-description>\n                                    Components and visual system\n                                </ui-questionnaire-choice-description>\n                            </ui-questionnaire-choice>\n                            <ui-questionnaire-choice value=\"unavailable\" disabled>\n                                Other department — unavailable\n                            </ui-questionnaire-choice>\n                        </ui-questionnaire-choices>\n                        <input\n                            uiQuestionnaireInput\n                            placeholder=\"Custom specialization\"\n                            aria-label=\"Custom specialization\"\n                        />\n                        <ui-questionnaire-error />\n                    </fieldset>\n                    @if (isDeveloper()) {\n                        <fieldset uiQuestionnaireItem name=\"stack\" required>\n                            <legend uiQuestionnaireTitle>What is your main technology?</legend>\n                            <ui-questionnaire-description>\n                                This question appears only for developers.\n                            </ui-questionnaire-description>\n                            <ui-questionnaire-choices>\n                                <ui-questionnaire-choice value=\"angular\">\n                                    Angular\n                                </ui-questionnaire-choice>\n                                <ui-questionnaire-choice value=\"other\">\n                                    Other\n                                </ui-questionnaire-choice>\n                            </ui-questionnaire-choices>\n                            <ui-questionnaire-error />\n                        </fieldset>\n                    }\n                    <fieldset uiQuestionnaireItem name=\"features\" multiple required>\n                        <legend uiQuestionnaireTitle>What does your project need?</legend>\n                        <ui-questionnaire-description>\n                            Select multiple options and add a note.\n                        </ui-questionnaire-description>\n                        <ui-questionnaire-choices>\n                            <ui-questionnaire-choice value=\"forms\">Forms</ui-questionnaire-choice>\n                            <ui-questionnaire-choice value=\"overlays\">\n                                Overlays\n                            </ui-questionnaire-choice>\n                            <ui-questionnaire-choice value=\"data\">\n                                Tables and data\n                            </ui-questionnaire-choice>\n                        </ui-questionnaire-choices>\n                        <input\n                            uiQuestionnaireInput\n                            placeholder=\"Additional feature\"\n                            aria-label=\"Additional feature\"\n                        />\n                        <ui-questionnaire-error />\n                    </fieldset>\n                    <fieldset uiQuestionnaireItem name=\"note\">\n                        <legend uiQuestionnaireTitle>Additional comment</legend>\n                        <ui-questionnaire-description>\n                            Optional questions can be skipped explicitly.\n                        </ui-questionnaire-description>\n                        <input\n                            uiQuestionnaireInput\n                            placeholder=\"Comment\"\n                            aria-label=\"Project comment\"\n                        />\n                        <ui-questionnaire-error />\n                    </fieldset>\n                    <fieldset uiQuestionnaireItem name=\"email\" required>\n                        <legend uiQuestionnaireTitle>Where should we send the result?</legend>\n                        <ui-questionnaire-description>\n                            Use an example.com address in this demo.\n                        </ui-questionnaire-description>\n                        <input\n                            uiQuestionnaireInput\n                            type=\"email\"\n                            placeholder=\"name@example.com\"\n                            aria-label=\"Email address\"\n                        />\n                        <ui-questionnaire-error />\n                    </fieldset>\n                    <ui-questionnaire-actions>\n                        <button uiQuestionnairePrevious></button>\n                        <button uiQuestionnaireSkip></button>\n                        <button uiQuestionnaireNext></button>\n                        <button uiQuestionnaireSubmit></button>\n                    </ui-questionnaire-actions>\n                    <button\n                        uiButton\n                        type=\"reset\"\n                        variant=\"link\"\n                        size=\"sm\"\n                        class=\"justify-self-start\"\n                    >\n                        Start over\n                    </button>\n                </form>\n            </section>\n            <section class=\"min-w-0 space-y-4 rounded-xl border p-4 sm:p-6\">\n                <h3 class=\"font-medium\">Resume a saved questionnaire</h3>\n                <ui-questionnaire\n                    defaultItem=\"notifications\"\n                    [defaultValue]=\"savedAnswers\"\n                    shortcuts=\"numbers\"\n                    (submitted)=\"showResult($event)\"\n                >\n                    <ui-questionnaire-progress />\n                    <fieldset uiQuestionnaireItem name=\"language\" required>\n                        <legend uiQuestionnaireTitle>Interface language</legend>\n                        <ui-questionnaire-choices>\n                            <ui-questionnaire-choice value=\"ru\">Russian</ui-questionnaire-choice>\n                            <ui-questionnaire-choice value=\"en\">English</ui-questionnaire-choice>\n                        </ui-questionnaire-choices>\n                        <ui-questionnaire-error />\n                    </fieldset>\n                    <fieldset uiQuestionnaireItem name=\"notifications\">\n                        <legend uiQuestionnaireTitle>Receive notifications?</legend>\n                        <ui-questionnaire-description>\n                            Your first answer is saved. You can go back.\n                        </ui-questionnaire-description>\n                        <ui-questionnaire-choices>\n                            <ui-questionnaire-choice value=\"yes\">Yes</ui-questionnaire-choice>\n                            <ui-questionnaire-choice value=\"no\">No</ui-questionnaire-choice>\n                        </ui-questionnaire-choices>\n                        <ui-questionnaire-error />\n                    </fieldset>\n                    <ui-questionnaire-actions>\n                        <button uiQuestionnairePrevious></button>\n                        <button uiQuestionnaireSkip></button>\n                        <button uiQuestionnaireNext></button>\n                        <button uiQuestionnaireSubmit></button>\n                    </ui-questionnaire-actions>\n                </ui-questionnaire>\n                <ui-dialog>\n                    <button uiButton uiDialogTrigger type=\"button\" variant=\"outline\">\n                        Questionnaire in a dialog\n                    </button>\n                    <ui-dialog-content>\n                        <ui-dialog-header>\n                            <ui-dialog-title>Quick survey</ui-dialog-title>\n                        </ui-dialog-header>\n                        <ui-questionnaire class=\"p-4\" (submitted)=\"showResult($event)\">\n                            <fieldset uiQuestionnaireItem name=\"rating\" required>\n                                <legend uiQuestionnaireTitle>\n                                    How do you like the new system?\n                                </legend>\n                                <ui-questionnaire-choices>\n                                    <ui-questionnaire-choice value=\"good\">\n                                        Comfortable\n                                    </ui-questionnaire-choice>\n                                    <ui-questionnaire-choice value=\"improve\">\n                                        I have ideas for improvement\n                                    </ui-questionnaire-choice>\n                                </ui-questionnaire-choices>\n                                <ui-questionnaire-error />\n                            </fieldset>\n                            <ui-questionnaire-actions>\n                                <button uiQuestionnaireSubmit></button>\n                            </ui-questionnaire-actions>\n                        </ui-questionnaire>\n                    </ui-dialog-content>\n                </ui-dialog>\n                @if (result(); as result) {\n                    <div role=\"status\" class=\"rounded-lg bg-muted p-3\">\n                        <p class=\"mb-2 text-sm font-medium\">Answers submitted</p>\n                        <pre class=\"overflow-x-auto text-xs\">{{ result | json }}</pre>\n                    </div>\n                }\n            </section>\n        </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiQuestionnaireItemDirective",
+      "selector": "fieldset[uiQuestionnaireItem]",
+      "members": [
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "multiple",
+          "binding": "multiple",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "required",
+          "binding": "required",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "statusChange",
+          "binding": "statusChange",
+          "kind": "output",
+          "valueType": "UiQuestionnaireStatus",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireComponent",
+      "selector": "ui-questionnaire, form[uiQuestionnaire]",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "Readonly<Record<string, UiQuestionnaireAnswer>>",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "defaultValue",
+          "binding": "defaultValue",
+          "kind": "input",
+          "valueType": "Readonly<Record<string, UiQuestionnaireAnswer>>",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "item",
+          "binding": "item",
+          "kind": "model",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultItem",
+          "binding": "defaultItem",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "items",
+          "binding": "items",
+          "kind": "input",
+          "valueType": "readonly UiQuestionnaireItemDefinition[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "shortcuts",
+          "binding": "shortcuts",
+          "kind": "input",
+          "valueType": "UiQuestionnaireShortcutMode | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "validate",
+          "binding": "validate",
+          "kind": "input",
+          "valueType": "UiQuestionnaireValidator | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "submitted",
+          "binding": "submitted",
+          "kind": "output",
+          "valueType": "UiQuestionnaireSubmitEvent",
+          "defaultValue": "—"
+        },
+        {
+          "name": "resetValue",
+          "binding": "resetValue",
+          "kind": "output",
+          "valueType": "Readonly<Record<string, UiQuestionnaireAnswer>>",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireActionsComponent",
+      "selector": "ui-questionnaire-actions",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireChoiceDescriptionComponent",
+      "selector": "ui-questionnaire-choice-description",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireChoiceComponent",
+      "selector": "ui-questionnaire-choice",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "defaultChecked",
+          "binding": "defaultChecked",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "checked",
+          "binding": "checked",
+          "kind": "model",
+          "valueType": "boolean | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireChoicesComponent",
+      "selector": "ui-questionnaire-choices",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireInputDirective",
+      "selector": "input[uiQuestionnaireInput]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "uiSize",
+          "binding": "uiSize",
+          "kind": "input",
+          "valueType": "UiInputSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "string | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "defaultValue",
+          "binding": "defaultValue",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireNextComponent",
+      "selector": "button[uiQuestionnaireNext]",
+      "members": [
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiButtonVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnairePreviousComponent",
+      "selector": "button[uiQuestionnairePrevious]",
+      "members": [
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiButtonVariant",
+          "defaultValue": "\"outline\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireSkipComponent",
+      "selector": "button[uiQuestionnaireSkip]",
+      "members": [
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiButtonVariant",
+          "defaultValue": "\"ghost\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireSubmitComponent",
+      "selector": "button[uiQuestionnaireSubmit]",
+      "members": [
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiButtonVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireTitleDirective",
+      "selector": "legend[uiQuestionnaireTitle]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireDescriptionComponent",
+      "selector": "ui-questionnaire-description",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireErrorComponent",
+      "selector": "ui-questionnaire-error",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiQuestionnaireProgressComponent",
+      "selector": "ui-questionnaire-progress",
+      "members": [
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Questionnaire progress"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

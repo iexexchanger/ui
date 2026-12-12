@@ -1,0 +1,64 @@
+{
+  "name": "clipboard",
+  "type": "registry:ui",
+  "title": "Clipboard",
+  "description": "Copy text to the system clipboard.",
+  "files": [
+    {
+      "path": "packages/ui/components/clipboard/clipboard.component.html",
+      "type": "registry:ui",
+      "target": "components/clipboard/clipboard.component.html"
+    },
+    {
+      "path": "packages/ui/components/clipboard/clipboard.component.scss",
+      "type": "registry:ui",
+      "target": "components/clipboard/clipboard.component.scss"
+    },
+    {
+      "path": "packages/ui/components/clipboard/clipboard.component.ts",
+      "type": "registry:ui",
+      "target": "components/clipboard/clipboard.component.ts"
+    },
+    {
+      "path": "packages/ui/components/clipboard/clipboard.types.ts",
+      "type": "registry:ui",
+      "target": "components/clipboard/clipboard.types.ts"
+    },
+    {
+      "path": "packages/ui/components/clipboard/index.ts",
+      "type": "registry:ui",
+      "target": "components/clipboard/index.ts"
+    },
+    {
+      "path": "packages/ui/components/clipboard/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/clipboard/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/core",
+    "@angular/localize",
+    "@lucide/icons",
+    "rxjs"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/clipboard",
+    "selectors": [
+      "ui-clipboard"
+    ],
+    "aliases": [
+      "копировать",
+      "буфер",
+      "copy"
+    ],
+    "alternatives": [
+      "code-block"
+    ],
+    "framework": "angular",
+    "contentHash": "f8c3307cf8f2b1f7434a92be0a1320a63fa6d28f11e69236a0c01cf8ed30888d"
+  }
+}

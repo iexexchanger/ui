@@ -1,0 +1,340 @@
+{
+  "name": "sheet",
+  "keys": [],
+  "example": "<section id=\"sheet-examples\" class=\"grid min-w-0 gap-4\">\n            <h3 class=\"font-medium\">Sides</h3>\n            <p class=\"text-sm text-muted-foreground\">\n                Open a sheet from any edge. Physical sides remain the same in RTL.\n            </p>\n            <div class=\"flex flex-wrap gap-2\">\n                @for (side of sides; track side) {\n                    <ui-sheet>\n                        <button uiButton uiSheetTrigger variant=\"outline\">{{ side }}</button>\n                        <ui-sheet-content [side]=\"side\">\n                            <ui-sheet-header>\n                                <ui-sheet-title>{{ side }} sheet</ui-sheet-title>\n                                <ui-sheet-description>\n                                    Content stays accessible through the shared overlay and focus\n                                    system.\n                                </ui-sheet-description>\n                            </ui-sheet-header>\n                            <p class=\"px-6 text-sm\">\n                                Press Escape or use the close button to return.\n                            </p>\n                            <ui-sheet-footer>\n                                <button uiButton uiSheetClose>Done</button>\n                            </ui-sheet-footer>\n                        </ui-sheet-content>\n                    </ui-sheet>\n                }\n            </div>\n        </section>",
+  "preview": "<ui-sheet>\n    <button uiButton uiSheetTrigger variant=\"outline\">Edit profile</button>\n    <ui-sheet-content>\n        <ui-sheet-header>\n            <ui-sheet-title>Edit profile</ui-sheet-title>\n            <ui-sheet-description>Make changes to your profile here.</ui-sheet-description>\n        </ui-sheet-header>\n        <div class=\"grid gap-2 px-6\">\n            <label uiLabel for=\"preview-sheet-name\">Name</label>\n            <input id=\"preview-sheet-name\" uiInput value=\"Anna Demina\" />\n        </div>\n        <ui-sheet-footer>\n            <button uiButton uiSheetClose>Save changes</button>\n        </ui-sheet-footer>\n    </ui-sheet-content>\n</ui-sheet>",
+  "parts": [
+    {
+      "name": "UiSheetComponent",
+      "selector": "ui-sheet",
+      "members": [
+        {
+          "name": "direction",
+          "binding": "direction",
+          "kind": "input",
+          "valueType": "UiDrawerDirection",
+          "defaultValue": "\"right\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiDrawerVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "swipeDirection",
+          "binding": "swipeDirection",
+          "kind": "input",
+          "valueType": "UiDrawerSwipeDirection | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "modal",
+          "binding": "modal",
+          "kind": "input",
+          "valueType": "UiDrawerModal",
+          "defaultValue": "true"
+        },
+        {
+          "name": "showSwipeHandle",
+          "binding": "showSwipeHandle",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disablePointerDismissal",
+          "binding": "disablePointerDismissal",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "snapPoints",
+          "binding": "snapPoints",
+          "kind": "input",
+          "valueType": "readonly UiDrawerSnapPoint[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "defaultSnapPoint",
+          "binding": "defaultSnapPoint",
+          "kind": "input",
+          "valueType": "UiDrawerSnapPoint | null | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "snapPoint",
+          "binding": "snapPoint",
+          "kind": "model",
+          "valueType": "UiDrawerSnapPoint | null | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "snapToSequentialPoints",
+          "binding": "snapToSequentialPoints",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "openChangeDetails",
+          "binding": "openChangeDetails",
+          "kind": "output",
+          "valueType": "UiDrawerChangeEvent<boolean>",
+          "defaultValue": "—"
+        },
+        {
+          "name": "snapPointChangeDetails",
+          "binding": "snapPointChangeDetails",
+          "kind": "output",
+          "valueType": "UiDrawerChangeEvent<UiDrawerSnapPoint | null>",
+          "defaultValue": "—"
+        },
+        {
+          "name": "openChangeComplete",
+          "binding": "openChangeComplete",
+          "kind": "output",
+          "valueType": "boolean",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiSheetContentComponent",
+      "selector": "ui-sheet-content",
+      "members": [
+        {
+          "name": "side",
+          "binding": "side",
+          "kind": "input",
+          "valueType": "UiSheetSide | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "overlayClass",
+          "binding": "overlayClass",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "showCloseButton",
+          "binding": "showCloseButton",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnOutsideClick",
+          "binding": "closeOnOutsideClick",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnEscape",
+          "binding": "closeOnEscape",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "lockBodyScroll",
+          "binding": "lockBodyScroll",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "scrollMode",
+          "binding": "scrollMode",
+          "kind": "input",
+          "valueType": "UiDrawerScrollMode",
+          "defaultValue": "\"viewport\""
+        },
+        {
+          "name": "initialFocus",
+          "binding": "initialFocus",
+          "kind": "input",
+          "valueType": "UiDrawerFocusTarget | undefined",
+          "defaultValue": "true"
+        },
+        {
+          "name": "finalFocus",
+          "binding": "finalFocus",
+          "kind": "input",
+          "valueType": "UiDrawerFocusTarget | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "keepMounted",
+          "binding": "keepMounted",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "width",
+          "binding": "width",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "height",
+          "binding": "height",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "maxHeight",
+          "binding": "maxHeight",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "\"100dvh\""
+        }
+      ]
+    },
+    {
+      "name": "UiSheetTriggerDirective",
+      "selector": "[uiSheetTrigger]",
+      "members": []
+    },
+    {
+      "name": "UiSheetCloseDirective",
+      "selector": "[uiSheetClose]",
+      "members": []
+    },
+    {
+      "name": "UiSheetPortalComponent",
+      "selector": "ui-sheet-portal",
+      "members": [
+        {
+          "name": "container",
+          "binding": "container",
+          "kind": "input",
+          "valueType": "HTMLElement | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "keepMounted",
+          "binding": "keepMounted",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiSheetHeaderComponent",
+      "selector": "ui-sheet-header",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiSheetFooterComponent",
+      "selector": "ui-sheet-footer",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiSheetTitleComponent",
+      "selector": "ui-sheet-title",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiSheetDescriptionComponent",
+      "selector": "ui-sheet-description",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

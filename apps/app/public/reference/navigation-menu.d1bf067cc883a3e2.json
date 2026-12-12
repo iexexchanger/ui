@@ -1,0 +1,257 @@
+{
+  "name": "navigation-menu",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Enter",
+    "Escape",
+    "Home",
+    "Space",
+    "Tab"
+  ],
+  "example": "<div class=\"menu-example\">\n                <div class=\"menu-settings\">\n                    <div class=\"orientation\" role=\"group\" aria-label=\"Menu orientation\">\n                        @for (option of orientations; track option.value) {\n                            <button\n                                type=\"button\"\n                                [attr.aria-pressed]=\"orientation() === option.value\"\n                                (click)=\"orientation.set(option.value)\"\n                            >\n                                <ui-icon [icon]=\"option.icon\" aria-hidden=\"true\" />\n                                {{ option.label }}\n                            </button>\n                        }\n                    </div>\n                    <label>\n                        <input\n                            #disabled\n                            type=\"checkbox\"\n                            [checked]=\"guidesDisabled()\"\n                            (change)=\"guidesDisabled.set(disabled.checked)\"\n                        />\n                        Disable Guides\n                    </label>\n                </div>\n\n                <div class=\"menu-stage\" [class.menu-stage--vertical]=\"orientation() === 'vertical'\">\n                    <ui-navigation-menu\n                        aria-label=\"Navigation example\"\n                        [orientation]=\"orientation()\"\n                    >\n                        <ui-navigation-menu-list>\n                            @for (section of sections; track section.id) {\n                                <ui-navigation-menu-item\n                                    [value]=\"section.id\"\n                                    [disabled]=\"section.id === 'guides' && guidesDisabled()\"\n                                >\n                                    <ui-navigation-menu-trigger>\n                                        {{ section.label }}\n                                    </ui-navigation-menu-trigger>\n                                    <ui-navigation-menu-content\n                                        class=\"w-56\"\n                                        origin=\"center\"\n                                        [sideOffset]=\"10\"\n                                    >\n                                        @for (entry of section.entries; track entry.route) {\n                                            <a\n                                                uiNavigationMenuLink\n                                                [routerLink]=\"entry.route\"\n                                                exact\n                                            >\n                                                <ui-icon\n                                                    [icon]=\"entry.icon\"\n                                                    class=\"w-4 text-center text-muted-foreground\"\n                                                    aria-hidden=\"true\"\n                                                />\n                                                {{ entry.label }}\n                                            </a>\n                                        }\n                                    </ui-navigation-menu-content>\n                                </ui-navigation-menu-item>\n                            }\n                            <ui-navigation-menu-item value=\"docs\">\n                                <a uiNavigationMenuLink routerLink=\"/docs\" exact>Docs</a>\n                            </ui-navigation-menu-item>\n                        </ui-navigation-menu-list>\n                        <ui-navigation-menu-indicator />\n                    </ui-navigation-menu>\n\n                    <div class=\"menu-keys\">\n                        <span>\n                            <kbd dir=\"ltr\">\n                                {{ orientation() === 'horizontal' ? '← →' : '↑ ↓' }}\n                            </kbd>\n                            Move\n                        </span>\n                        <span>\n                            <kbd>Enter</kbd>\n                            Open\n                        </span>\n                        <span>\n                            <kbd>Esc</kbd>\n                            Close\n                        </span>\n                    </div>\n                </div>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiNavigationMenuComponent",
+      "selector": "ui-navigation-menu",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Main navigation"
+        },
+        {
+          "name": "defaultValue",
+          "binding": "defaultValue",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiNavigationMenuOrientation",
+          "defaultValue": "\"horizontal\""
+        },
+        {
+          "name": "delayDuration",
+          "binding": "delayDuration",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "120"
+        },
+        {
+          "name": "closeDelay",
+          "binding": "closeDelay",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "120"
+        },
+        {
+          "name": "disableHoverTrigger",
+          "binding": "disableHoverTrigger",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disableClickTrigger",
+          "binding": "disableClickTrigger",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disablePointerLeaveClose",
+          "binding": "disablePointerLeaveClose",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiNavigationMenuListComponent",
+      "selector": "ui-navigation-menu-list",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiNavigationMenuItemComponent",
+      "selector": "ui-navigation-menu-item",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiNavigationMenuTriggerComponent",
+      "selector": "ui-navigation-menu-trigger",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "active",
+          "binding": "active",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "showChevron",
+          "binding": "showChevron",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        }
+      ]
+    },
+    {
+      "name": "UiNavigationMenuContentComponent",
+      "selector": "ui-navigation-menu-content",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "sideOffset",
+          "binding": "sideOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "18"
+        },
+        {
+          "name": "origin",
+          "binding": "origin",
+          "kind": "input",
+          "valueType": "UiNavigationMenuContentOrigin",
+          "defaultValue": "\"start\""
+        },
+        {
+          "name": "showArrow",
+          "binding": "showArrow",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        }
+      ]
+    },
+    {
+      "name": "UiNavigationMenuLinkDirective",
+      "selector": "a[uiNavigationMenuLink], button[uiNavigationMenuLink]",
+      "members": [
+        {
+          "name": "active",
+          "binding": "active",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiNavigationMenuLinkVariant",
+          "defaultValue": "\"inline\""
+        },
+        {
+          "name": "autoRouteActive",
+          "binding": "autoRouteActive",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "exact",
+          "binding": "exact",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiNavigationMenuIndicatorComponent",
+      "selector": "ui-navigation-menu-indicator",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "name": "tooltip",
+  "type": "registry:ui",
+  "title": "Tooltip",
+  "description": "Show a short hint when an element receives focus or the pointer hovers over it.",
+  "files": [
+    {
+      "path": "packages/ui/components/tooltip/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/tooltip/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/tooltip/README.md",
+      "type": "registry:ui",
+      "target": "components/tooltip/README.md"
+    },
+    {
+      "path": "packages/ui/components/tooltip/index.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/index.ts"
+    },
+    {
+      "path": "packages/ui/components/tooltip/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/tooltip/tooltip-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/tooltip-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/tooltip/tooltip-position.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/tooltip-position.ts"
+    },
+    {
+      "path": "packages/ui/components/tooltip/tooltip-provider.component.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/tooltip-provider.component.ts"
+    },
+    {
+      "path": "packages/ui/components/tooltip/tooltip-tab-stops.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/tooltip-tab-stops.ts"
+    },
+    {
+      "path": "packages/ui/components/tooltip/tooltip-trigger.component.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/tooltip-trigger.component.ts"
+    },
+    {
+      "path": "packages/ui/components/tooltip/tooltip-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/tooltip-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/tooltip/tooltip.component.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/tooltip.component.ts"
+    },
+    {
+      "path": "packages/ui/components/tooltip/tooltip.types.ts",
+      "type": "registry:ui",
+      "target": "components/tooltip/tooltip.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/tooltip",
+    "selectors": [
+      "[uiTooltipTrigger]",
+      "ui-tooltip",
+      "ui-tooltip-content",
+      "ui-tooltip-provider",
+      "ui-tooltip-trigger"
+    ],
+    "aliases": [
+      "подсказка",
+      "хинт",
+      "hint"
+    ],
+    "alternatives": [
+      "hover-card",
+      "popover"
+    ],
+    "framework": "angular",
+    "contentHash": "4ea4f32438ffd75f95721eab4dece4d184a328aa039c9d423c4aa2a96e05236e"
+  }
+}

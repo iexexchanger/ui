@@ -1,0 +1,47 @@
+{
+  "name": "textarea",
+  "type": "registry:ui",
+  "title": "Textarea",
+  "description": "Edit multiple lines of text in a native field.",
+  "files": [
+    {
+      "path": "packages/ui/components/textarea/index.ts",
+      "type": "registry:ui",
+      "target": "components/textarea/index.ts"
+    },
+    {
+      "path": "packages/ui/components/textarea/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/textarea/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/textarea/textarea.directive.ts",
+      "type": "registry:ui",
+      "target": "components/textarea/textarea.directive.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/textarea",
+    "selectors": [
+      "textarea[uiTextarea]"
+    ],
+    "aliases": [
+      "многострочное поле",
+      "текстовая область",
+      "multiline"
+    ],
+    "alternatives": [
+      "input"
+    ],
+    "framework": "angular",
+    "contentHash": "647ac25a0a36cc01765b16784badaad29d76e2764ed2a76b6f442445800567f7"
+  }
+}

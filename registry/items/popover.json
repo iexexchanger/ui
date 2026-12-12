@@ -1,0 +1,116 @@
+{
+  "name": "popover",
+  "type": "registry:ui",
+  "title": "Popover",
+  "description": "Anchor an interactive panel to another element.",
+  "files": [
+    {
+      "path": "packages/ui/components/popover/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/popover/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/popover/README.md",
+      "type": "registry:ui",
+      "target": "components/popover/README.md"
+    },
+    {
+      "path": "packages/ui/components/popover/index.ts",
+      "type": "registry:ui",
+      "target": "components/popover/index.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover-activation.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover-activation.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover-content.component.scss",
+      "type": "registry:ui",
+      "target": "components/popover/popover-content.component.scss"
+    },
+    {
+      "path": "packages/ui/components/popover/popover-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover-header.component.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover-header.component.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover-position.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover-position.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover-scroll.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover-scroll.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover.component.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover.component.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/popover.types.ts",
+      "type": "registry:ui",
+      "target": "components/popover/popover.types.ts"
+    },
+    {
+      "path": "packages/ui/components/popover/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/popover/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/common",
+    "@angular/core",
+    "rxjs"
+  ],
+  "registryDependencies": [
+    "button",
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/popover",
+    "selectors": [
+      "[uiPopoverTrigger]",
+      "ui-popover",
+      "ui-popover-content",
+      "ui-popover-description",
+      "ui-popover-header",
+      "ui-popover-title"
+    ],
+    "aliases": [
+      "поповер",
+      "всплывающая панель",
+      "popup"
+    ],
+    "alternatives": [
+      "hover-card",
+      "dialog"
+    ],
+    "framework": "angular",
+    "contentHash": "704a0c6429bdf50156e75963b20d24af833bb67eeddba478a540a26055542724"
+  }
+}

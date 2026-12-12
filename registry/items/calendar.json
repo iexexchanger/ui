@@ -1,0 +1,96 @@
+{
+  "name": "calendar",
+  "type": "registry:ui",
+  "title": "Calendar",
+  "description": "Pick a date from a calendar grid.",
+  "files": [
+    {
+      "path": "packages/ui/components/calendar/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/calendar/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/calendar/README.md",
+      "type": "registry:ui",
+      "target": "components/calendar/README.md"
+    },
+    {
+      "path": "packages/ui/components/calendar/calendar-day.directive.ts",
+      "type": "registry:ui",
+      "target": "components/calendar/calendar-day.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/calendar/calendar.component.html",
+      "type": "registry:ui",
+      "target": "components/calendar/calendar.component.html"
+    },
+    {
+      "path": "packages/ui/components/calendar/calendar.component.scss",
+      "type": "registry:ui",
+      "target": "components/calendar/calendar.component.scss"
+    },
+    {
+      "path": "packages/ui/components/calendar/calendar.component.ts",
+      "type": "registry:ui",
+      "target": "components/calendar/calendar.component.ts"
+    },
+    {
+      "path": "packages/ui/components/calendar/calendar.types.ts",
+      "type": "registry:ui",
+      "target": "components/calendar/calendar.types.ts"
+    },
+    {
+      "path": "packages/ui/components/calendar/calendar.utils.ts",
+      "type": "registry:ui",
+      "target": "components/calendar/calendar.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/calendar/index.ts",
+      "type": "registry:ui",
+      "target": "components/calendar/index.ts"
+    },
+    {
+      "path": "packages/ui/components/calendar/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/calendar/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/calendar/range-calendar.component.ts",
+      "type": "registry:ui",
+      "target": "components/calendar/range-calendar.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize",
+    "@internationalized/date",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "button",
+    "form",
+    "range-calendar",
+    "select",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/calendar",
+    "selectors": [
+      "ng-template[uiCalendarDay]",
+      "ui-calendar"
+    ],
+    "aliases": [
+      "календарь",
+      "дата",
+      "single date"
+    ],
+    "alternatives": [
+      "range-calendar",
+      "date-picker"
+    ],
+    "framework": "angular",
+    "contentHash": "fb187d4ff71425968b4274e72cf8b7f98c3972d339f10f4b2baf85b20fef25f7"
+  }
+}

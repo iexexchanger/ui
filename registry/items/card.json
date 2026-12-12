@@ -1,0 +1,103 @@
+{
+  "name": "card",
+  "type": "registry:ui",
+  "title": "Card",
+  "description": "Group a heading, content, and actions in a card.",
+  "files": [
+    {
+      "path": "packages/ui/components/card/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/card/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/card/README.md",
+      "type": "registry:ui",
+      "target": "components/card/README.md"
+    },
+    {
+      "path": "packages/ui/components/card/card-action.component.ts",
+      "type": "registry:ui",
+      "target": "components/card/card-action.component.ts"
+    },
+    {
+      "path": "packages/ui/components/card/card-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/card/card-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/card/card-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/card/card-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/card/card-footer.component.ts",
+      "type": "registry:ui",
+      "target": "components/card/card-footer.component.ts"
+    },
+    {
+      "path": "packages/ui/components/card/card-header.component.ts",
+      "type": "registry:ui",
+      "target": "components/card/card-header.component.ts"
+    },
+    {
+      "path": "packages/ui/components/card/card-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/card/card-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/card/card.component.ts",
+      "type": "registry:ui",
+      "target": "components/card/card.component.ts"
+    },
+    {
+      "path": "packages/ui/components/card/card.types.ts",
+      "type": "registry:ui",
+      "target": "components/card/card.types.ts"
+    },
+    {
+      "path": "packages/ui/components/card/index.ts",
+      "type": "registry:ui",
+      "target": "components/card/index.ts"
+    },
+    {
+      "path": "packages/ui/components/card/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/card/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/card",
+    "selectors": [
+      "[uiCardAction]",
+      "[uiCardContent]",
+      "[uiCardDescription]",
+      "[uiCardFooter]",
+      "[uiCardHeader]",
+      "[uiCardTitle]",
+      "[uiCard]",
+      "ui-card",
+      "ui-card-action",
+      "ui-card-content",
+      "ui-card-description",
+      "ui-card-footer",
+      "ui-card-header",
+      "ui-card-title"
+    ],
+    "aliases": [
+      "карточка",
+      "панель",
+      "panel"
+    ],
+    "alternatives": [
+      "item"
+    ],
+    "framework": "angular",
+    "contentHash": "bc80b3cf20c534337e988803d519e072ea2933b77c46a353ffa1c43bb02b2851"
+  }
+}

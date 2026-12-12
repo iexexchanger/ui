@@ -1,0 +1,137 @@
+{
+  "name": "chart",
+  "type": "registry:ui",
+  "title": "Chart",
+  "description": "Plot numeric data in an accessible SVG chart.",
+  "files": [
+    {
+      "path": "packages/ui/components/chart/chart-cartesian.component.html",
+      "type": "registry:ui",
+      "target": "components/chart/chart-cartesian.component.html"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-cartesian.component.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-cartesian.component.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-cartesian.curves.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-cartesian.curves.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-cartesian.geometry.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-cartesian.geometry.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-cartesian.labels.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-cartesian.labels.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-cartesian.paths.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-cartesian.paths.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-cartesian.types.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-cartesian.types.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-data.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-data.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-polar-geometry.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-polar-geometry.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-polar-labels.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-polar-labels.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-polar-radar.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-polar-radar.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-polar-rings.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-polar-rings.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-polar.component.html",
+      "type": "registry:ui",
+      "target": "components/chart/chart-polar.component.html"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-polar.component.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-polar.component.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart-polar.types.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart-polar.types.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart.component.css",
+      "type": "registry:ui",
+      "target": "components/chart/chart.component.css"
+    },
+    {
+      "path": "packages/ui/components/chart/chart.component.html",
+      "type": "registry:ui",
+      "target": "components/chart/chart.component.html"
+    },
+    {
+      "path": "packages/ui/components/chart/chart.component.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart.component.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/chart.types.ts",
+      "type": "registry:ui",
+      "target": "components/chart/chart.types.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/index.ts",
+      "type": "registry:ui",
+      "target": "components/chart/index.ts"
+    },
+    {
+      "path": "packages/ui/components/chart/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/chart/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/chart",
+    "selectors": [
+      "ui-chart"
+    ],
+    "aliases": [
+      "график",
+      "диаграмма",
+      "graph"
+    ],
+    "alternatives": [
+      "table",
+      "data-table"
+    ],
+    "framework": "angular",
+    "contentHash": "2959862eb6ea1c4956d8cc357327d5a4b30901bde3995b293762598932067a18"
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "name": "sonner",
+  "type": "registry:ui",
+  "title": "Sonner",
+  "description": "Manage a queue of short notifications.",
+  "files": [
+    {
+      "path": "packages/ui/components/sonner/README.md",
+      "type": "registry:ui",
+      "target": "components/sonner/README.md"
+    },
+    {
+      "path": "packages/ui/components/sonner/index.ts",
+      "type": "registry:ui",
+      "target": "components/sonner/index.ts"
+    },
+    {
+      "path": "packages/ui/components/sonner/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/sonner/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/sonner/sonner.component.ts",
+      "type": "registry:ui",
+      "target": "components/sonner/sonner.component.ts"
+    },
+    {
+      "path": "packages/ui/components/sonner/sonner.defaults.ts",
+      "type": "registry:ui",
+      "target": "components/sonner/sonner.defaults.ts"
+    },
+    {
+      "path": "packages/ui/components/sonner/sonner.service.ts",
+      "type": "registry:ui",
+      "target": "components/sonner/sonner.service.ts"
+    },
+    {
+      "path": "packages/ui/components/sonner/sonner.types.ts",
+      "type": "registry:ui",
+      "target": "components/sonner/sonner.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "toast"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/sonner",
+    "selectors": [
+      "ui-sonner"
+    ],
+    "aliases": [
+      "очередь уведомлений",
+      "notifications"
+    ],
+    "alternatives": [
+      "toast",
+      "alert"
+    ],
+    "framework": "angular",
+    "contentHash": "1e64e6ad266139aff5874c8114d406fe46ef3d74f69ecae617e9eadbf31e239e"
+  }
+}

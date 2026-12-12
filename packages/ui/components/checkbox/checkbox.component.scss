@@ -1,0 +1,29 @@
+/*
+ * The slot fills the square's interior without affecting its outer size. Grid centers the SVG on
+ * both axes independently of the text baseline. Component styles isolate the dimensions from
+ * application icon rules.
+ */
+.ui-checkbox-indicator {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    place-items: center;
+    color: currentColor;
+    line-height: 0;
+    pointer-events: none;
+    transition: none;
+}
+
+/*
+ * Nova uses a 14 px SVG with a 24 × 24 viewBox. Capping it at the slot size preserves padding when
+ * a class shrinks the checkbox. A larger square keeps the compact checkmark.
+ */
+.ui-checkbox-indicator > svg {
+    display: block;
+    width: 0.875rem;
+    height: auto;
+    aspect-ratio: 1;
+    max-width: 100%;
+}

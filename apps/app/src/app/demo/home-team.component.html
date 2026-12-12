@@ -1,0 +1,115 @@
+<article uiCard id="team" class="home-card" aria-labelledby="team-title">
+    <header class="team-header">
+        <h2 class="gallery-title" id="team-title">Team members</h2>
+        <p class="gallery-subtitle">Manage your team and their roles.</p>
+        <ui-dialog #dialog (openChange)="$event && resetInvitation()">
+            <button uiButton uiDialogTrigger variant="outline" class="invite-button">
+                <svg [uiControlGlyph]="icons.plus" class="size-3.5" />
+                Invite
+            </button>
+            <ui-dialog-content size="sm" [showCloseButton]="false">
+                <ui-dialog-title>Invite a team member</ui-dialog-title>
+                <ui-dialog-description>
+                    This local demo adds a member until you reload the page. No email is sent.
+                </ui-dialog-description>
+                <form class="grid gap-5" (submit)="addMember($event, email, dialog, list)">
+                    <div class="grid gap-2">
+                        <label uiLabel for="team-email">Email address</label>
+                        <input
+                            #email
+                            id="team-email"
+                            uiInput
+                            type="email"
+                            required
+                            autocomplete="off"
+                            placeholder="name@example.com"
+                            [value]="inviteEmail()"
+                            (input)="inviteEmail.set(email.value); duplicate.set(false)"
+                            [attr.aria-invalid]="duplicate() ? 'true' : null"
+                            [attr.aria-describedby]="duplicate() ? 'team-error' : null"
+                        />
+                        @if (duplicate()) {
+                            <p role="alert" id="team-error" class="text-sm text-destructive">
+                                This address is already on the team.
+                            </p>
+                        }
+                    </div>
+                    <div class="grid gap-2">
+                        <label uiLabel for="team-role">Role</label>
+                        <ui-select [(value)]="inviteRole">
+                            <ui-select-trigger id="team-role">
+                                <ui-select-value />
+                            </ui-select-trigger>
+                            <ui-select-content [alignItemWithTrigger]="false">
+                                @for (role of roles; track role) {
+                                    <ui-select-item [value]="role">{{ role }}</ui-select-item>
+                                }
+                            </ui-select-content>
+                        </ui-select>
+                    </div>
+                    <div class="flex flex-wrap justify-end gap-2">
+                        <button uiButton uiDialogClose variant="outline">Cancel</button>
+                        <button uiButton type="submit">Add member</button>
+                    </div>
+                </form>
+            </ui-dialog-content>
+        </ui-dialog>
+    </header>
+
+    <ul #list class="team-list" role="list">
+        @for (member of members(); track member.name) {
+            <li>
+                <ui-avatar size="lg" aria-hidden="true" class="team-avatar">
+                    @if (member.photo) {
+                        <ui-avatar-image
+                            [src]="'demo-data/avatars/' + member.photo + '.jpg'"
+                            alt=""
+                            keepMounted
+                        />
+                    }
+                    <ui-avatar-fallback [text]="member.name" />
+                </ui-avatar>
+                <div class="member-details">
+                    <strong>{{ member.name }}</strong>
+                    <span>{{ member.position }}</span>
+                </div>
+                <ui-select
+                    class="member-role"
+                    [value]="member.role"
+                    (valueChange)="changeRole(member, $event)"
+                >
+                    <ui-select-trigger
+                        size="sm"
+                        buttonClass="rounded-xl bg-transparent px-[var(--role-padding)] text-[length:var(--action-size)]"
+                        [aria-label]="'Role for ' + member.name"
+                    >
+                        <ui-select-value />
+                    </ui-select-trigger>
+                    <ui-select-content [alignItemWithTrigger]="false" align="end">
+                        @for (role of roles; track role) {
+                            <ui-select-item [value]="role">{{ role }}</ui-select-item>
+                        }
+                    </ui-select-content>
+                </ui-select>
+            </li>
+        }
+    </ul>
+
+    <button uiButton variant="outline" class="copy-button" (click)="copyLink()">
+        <svg [uiControlGlyph]="copied() ? icons.check : icons.link" class="size-4" />
+        <span aria-live="polite">{{ copied() ? 'Link copied' : 'Copy invite link' }}</span>
+    </button>
+    @if (manualLink(); as link) {
+        <div class="grid gap-2">
+            <p role="status" class="text-sm">Copy the invite link manually.</p>
+            <input
+                uiInput
+                aria-label="Invite link"
+                readonly
+                [value]="link"
+                #address
+                (focus)="address.select()"
+            />
+        </div>
+    }
+</article>

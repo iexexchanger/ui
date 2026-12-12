@@ -1,0 +1,96 @@
+{
+  "name": "scroll-area",
+  "type": "registry:ui",
+  "title": "Scroll Area",
+  "description": "Keep scrolling inside a region with custom scrollbars.",
+  "files": [
+    {
+      "path": "packages/ui/components/scroll-area/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/scroll-area/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/README.md",
+      "type": "registry:ui",
+      "target": "components/scroll-area/README.md"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/index.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/index.ts"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/scroll-area-corner.component.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/scroll-area-corner.component.ts"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/scroll-area-scrollbar.component.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/scroll-area-scrollbar.component.ts"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/scroll-area-state-machine.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/scroll-area-state-machine.ts"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/scroll-area-thumb.component.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/scroll-area-thumb.component.ts"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/scroll-area-viewport.component.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/scroll-area-viewport.component.ts"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/scroll-area.component.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/scroll-area.component.ts"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/scroll-area.types.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/scroll-area.types.ts"
+    },
+    {
+      "path": "packages/ui/components/scroll-area/scroll-area.utils.ts",
+      "type": "registry:ui",
+      "target": "components/scroll-area/scroll-area.utils.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/scroll-area",
+    "selectors": [
+      "ui-scroll-area",
+      "ui-scroll-area-corner",
+      "ui-scroll-area-scrollbar",
+      "ui-scroll-area-thumb",
+      "ui-scroll-area-viewport"
+    ],
+    "aliases": [
+      "прокрутка",
+      "полоса прокрутки",
+      "scrollbar"
+    ],
+    "alternatives": [
+      "horizontal-scroll",
+      "message-scroller"
+    ],
+    "framework": "angular",
+    "contentHash": "b3ac266064f1161e00f41d2a1c754b47466617a270bbaf9895e59b5deef550a4"
+  }
+}

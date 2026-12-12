@@ -1,0 +1,52 @@
+{
+  "name": "resizable",
+  "type": "registry:ui",
+  "title": "Resizable",
+  "description": "Resize adjacent panels with a pointer or the keyboard.",
+  "files": [
+    {
+      "path": "packages/ui/components/resizable/index.ts",
+      "type": "registry:ui",
+      "target": "components/resizable/index.ts"
+    },
+    {
+      "path": "packages/ui/components/resizable/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/resizable/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/resizable/resizable.component.ts",
+      "type": "registry:ui",
+      "target": "components/resizable/resizable.component.ts"
+    },
+    {
+      "path": "packages/ui/components/resizable/resizable.types.ts",
+      "type": "registry:ui",
+      "target": "components/resizable/resizable.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/resizable",
+    "selectors": [
+      "ui-resizable"
+    ],
+    "aliases": [
+      "разделение панелей",
+      "изменение размера",
+      "splitter"
+    ],
+    "alternatives": [
+      "separator",
+      "sidebar"
+    ],
+    "framework": "angular",
+    "contentHash": "1902e1a0c83ad5e60044d8618ec3b8e21b7b420df7bc8da91686dccf7be2403d"
+  }
+}

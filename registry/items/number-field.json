@@ -1,0 +1,91 @@
+{
+  "name": "number-field",
+  "type": "registry:ui",
+  "title": "Number Field",
+  "description": "Enter a number or adjust it in steps within a range.",
+  "files": [
+    {
+      "path": "packages/ui/components/number-field/README.md",
+      "type": "registry:ui",
+      "target": "components/number-field/README.md"
+    },
+    {
+      "path": "packages/ui/components/number-field/index.ts",
+      "type": "registry:ui",
+      "target": "components/number-field/index.ts"
+    },
+    {
+      "path": "packages/ui/components/number-field/number-field-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/number-field/number-field-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/number-field/number-field-input.directive.ts",
+      "type": "registry:ui",
+      "target": "components/number-field/number-field-input.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/number-field/number-field-step.directive.ts",
+      "type": "registry:ui",
+      "target": "components/number-field/number-field-step.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/number-field/number-field.component.ts",
+      "type": "registry:ui",
+      "target": "components/number-field/number-field.component.ts"
+    },
+    {
+      "path": "packages/ui/components/number-field/number-field.context.ts",
+      "type": "registry:ui",
+      "target": "components/number-field/number-field.context.ts"
+    },
+    {
+      "path": "packages/ui/components/number-field/number-field.types.ts",
+      "type": "registry:ui",
+      "target": "components/number-field/number-field.types.ts"
+    },
+    {
+      "path": "packages/ui/components/number-field/number-field.utils.ts",
+      "type": "registry:ui",
+      "target": "components/number-field/number-field.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/number-field/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/number-field/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "form",
+    "input-group",
+    "input-primitive",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/number-field",
+    "selectors": [
+      "[uiNumberFieldGroup]",
+      "button[uiNumberFieldDecrement]",
+      "button[uiNumberFieldIncrement]",
+      "input[uiNumberFieldInput]",
+      "ui-number-field",
+      "ui-number-field-group"
+    ],
+    "aliases": [
+      "число",
+      "числовое поле",
+      "number input",
+      "spinbutton"
+    ],
+    "alternatives": [
+      "input"
+    ],
+    "framework": "angular",
+    "contentHash": "342fdbca2958ac390dbc4975d122dec6f3e2137649fdbc307679111250cd0ac0"
+  }
+}

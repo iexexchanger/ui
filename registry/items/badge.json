@@ -1,0 +1,67 @@
+{
+  "name": "badge",
+  "type": "registry:ui",
+  "title": "Badge",
+  "description": "Label a status or category in a small space.",
+  "files": [
+    {
+      "path": "packages/ui/components/badge/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/badge/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/badge/README.md",
+      "type": "registry:ui",
+      "target": "components/badge/README.md"
+    },
+    {
+      "path": "packages/ui/components/badge/badge.component.ts",
+      "type": "registry:ui",
+      "target": "components/badge/badge.component.ts"
+    },
+    {
+      "path": "packages/ui/components/badge/badge.types.ts",
+      "type": "registry:ui",
+      "target": "components/badge/badge.types.ts"
+    },
+    {
+      "path": "packages/ui/components/badge/badge.variants.ts",
+      "type": "registry:ui",
+      "target": "components/badge/badge.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/badge/index.ts",
+      "type": "registry:ui",
+      "target": "components/badge/index.ts"
+    },
+    {
+      "path": "packages/ui/components/badge/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/badge/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/badge",
+    "selectors": [
+      "[uiBadge]",
+      "ui-badge"
+    ],
+    "aliases": [
+      "статус",
+      "бейдж",
+      "tag"
+    ],
+    "alternatives": [
+      "marker",
+      "alert"
+    ],
+    "framework": "angular",
+    "contentHash": "2a30a720c7f569f13502daefacf32868adc30e186aa9ec54348c24c568a318ee"
+  }
+}

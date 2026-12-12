@@ -1,0 +1,34 @@
+{
+  "name": "kbd",
+  "keys": [],
+  "example": "<ui-kbd-group>\n                <ui-kbd>⌘</ui-kbd>\n                <ui-kbd>K</ui-kbd>\n            </ui-kbd-group>\n            <ui-kbd-group>\n                <ui-kbd>Shift</ui-kbd>\n                <ui-kbd>Enter</ui-kbd>\n            </ui-kbd-group>",
+  "preview": "<ui-kbd-group>\n    <ui-kbd>⌘</ui-kbd>\n    <ui-kbd>K</ui-kbd>\n</ui-kbd-group>",
+  "parts": [
+    {
+      "name": "UiKbdComponent",
+      "selector": "ui-kbd",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiKbdGroupComponent",
+      "selector": "ui-kbd-group",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

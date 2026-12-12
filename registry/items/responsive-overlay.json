@@ -1,0 +1,57 @@
+{
+  "name": "responsive-overlay",
+  "type": "registry:ui",
+  "title": "Responsive Overlay",
+  "description": "Adapt an overlay to the width of the screen.",
+  "files": [
+    {
+      "path": "packages/ui/components/responsive-overlay/README.md",
+      "type": "registry:ui",
+      "target": "components/responsive-overlay/README.md"
+    },
+    {
+      "path": "packages/ui/components/responsive-overlay/index.ts",
+      "type": "registry:ui",
+      "target": "components/responsive-overlay/index.ts"
+    },
+    {
+      "path": "packages/ui/components/responsive-overlay/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/responsive-overlay/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/responsive-overlay/responsive-overlay.component.ts",
+      "type": "registry:ui",
+      "target": "components/responsive-overlay/responsive-overlay.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "drawer",
+    "popover",
+    "utils",
+    "viewport"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/responsive-overlay",
+    "selectors": [
+      "button[uiResponsiveOverlayTrigger]",
+      "ng-template[uiResponsiveOverlayContent]",
+      "ui-responsive-overlay"
+    ],
+    "aliases": [
+      "адаптивная панель",
+      "мобильный диалог",
+      "responsive dialog"
+    ],
+    "alternatives": [
+      "drawer",
+      "popover"
+    ],
+    "framework": "angular",
+    "contentHash": "9637aaf128d6b33aa68b2a1198a33fa64b804ed3ba48f80d63701adb21777e5e"
+  }
+}

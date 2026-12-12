@@ -1,0 +1,107 @@
+{
+  "name": "command",
+  "type": "registry:ui",
+  "title": "Command",
+  "description": "Find commands by name and run them from the keyboard.",
+  "files": [
+    {
+      "path": "packages/ui/components/command/README.md",
+      "type": "registry:ui",
+      "target": "components/command/README.md"
+    },
+    {
+      "path": "packages/ui/components/command/command-empty.component.ts",
+      "type": "registry:ui",
+      "target": "components/command/command-empty.component.ts"
+    },
+    {
+      "path": "packages/ui/components/command/command-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/command/command-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/command/command-input.component.ts",
+      "type": "registry:ui",
+      "target": "components/command/command-input.component.ts"
+    },
+    {
+      "path": "packages/ui/components/command/command-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/command/command-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/command/command-list.component.ts",
+      "type": "registry:ui",
+      "target": "components/command/command-list.component.ts"
+    },
+    {
+      "path": "packages/ui/components/command/command-separator-visibility.service.ts",
+      "type": "registry:ui",
+      "target": "components/command/command-separator-visibility.service.ts"
+    },
+    {
+      "path": "packages/ui/components/command/command-separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/command/command-separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/command/command-shortcut.component.ts",
+      "type": "registry:ui",
+      "target": "components/command/command-shortcut.component.ts"
+    },
+    {
+      "path": "packages/ui/components/command/command.component.ts",
+      "type": "registry:ui",
+      "target": "components/command/command.component.ts"
+    },
+    {
+      "path": "packages/ui/components/command/command.types.ts",
+      "type": "registry:ui",
+      "target": "components/command/command.types.ts"
+    },
+    {
+      "path": "packages/ui/components/command/index.ts",
+      "type": "registry:ui",
+      "target": "components/command/index.ts"
+    },
+    {
+      "path": "packages/ui/components/command/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/command/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "input-primitive",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/command",
+    "selectors": [
+      "ui-command",
+      "ui-command-empty",
+      "ui-command-group",
+      "ui-command-input",
+      "ui-command-item",
+      "ui-command-list",
+      "ui-command-separator",
+      "ui-command-shortcut"
+    ],
+    "aliases": [
+      "палитра команд",
+      "команды",
+      "command palette",
+      "cmdk"
+    ],
+    "alternatives": [
+      "combobox",
+      "dropdown-menu"
+    ],
+    "framework": "angular",
+    "contentHash": "17eeedfe6b0514deb3ef8c91784a656110da1d6f8840be779037e39bac5aaa41"
+  }
+}

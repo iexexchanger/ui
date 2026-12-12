@@ -1,0 +1,130 @@
+{
+  "name": "rating",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Home",
+    "Space"
+  ],
+  "example": "<ui-rating\n                ariaLabel=\"Support quality\"\n                toneMode=\"value\"\n                allowClear\n                [(value)]=\"ratingValue\"\n            />",
+  "preview": "<ui-rating [value]=\"4\" ariaLabel=\"Rate this component\" />",
+  "parts": [
+    {
+      "name": "UiRatingOnIconDirective",
+      "selector": "ng-template[uiRatingOnIcon]",
+      "members": []
+    },
+    {
+      "name": "UiRatingOffIconDirective",
+      "selector": "ng-template[uiRatingOffIcon]",
+      "members": []
+    },
+    {
+      "name": "UiRatingComponent",
+      "selector": "ui-rating",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "stars",
+          "binding": "stars",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "5"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiRatingSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "readonly",
+          "binding": "readonly",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "required",
+          "binding": "required",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "allowClear",
+          "binding": "allowClear",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "toneMode",
+          "binding": "toneMode",
+          "kind": "input",
+          "valueType": "UiRatingToneMode",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "dangerMax",
+          "binding": "dangerMax",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "2"
+        },
+        {
+          "name": "warningValue",
+          "binding": "warningValue",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "3"
+        },
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Rating"
+        }
+      ]
+    }
+  ]
+}

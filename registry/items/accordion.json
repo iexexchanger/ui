@@ -1,0 +1,76 @@
+{
+  "name": "accordion",
+  "type": "registry:ui",
+  "title": "Accordion",
+  "description": "Group related content into panels that readers can expand individually.",
+  "files": [
+    {
+      "path": "packages/ui/components/accordion/accordion-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/accordion/accordion-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/accordion/accordion-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/accordion/accordion-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/accordion/accordion-trigger.component.ts",
+      "type": "registry:ui",
+      "target": "components/accordion/accordion-trigger.component.ts"
+    },
+    {
+      "path": "packages/ui/components/accordion/accordion.component.ts",
+      "type": "registry:ui",
+      "target": "components/accordion/accordion.component.ts"
+    },
+    {
+      "path": "packages/ui/components/accordion/accordion.icons.ts",
+      "type": "registry:ui",
+      "target": "components/accordion/accordion.icons.ts"
+    },
+    {
+      "path": "packages/ui/components/accordion/accordion.types.ts",
+      "type": "registry:ui",
+      "target": "components/accordion/accordion.types.ts"
+    },
+    {
+      "path": "packages/ui/components/accordion/index.ts",
+      "type": "registry:ui",
+      "target": "components/accordion/index.ts"
+    },
+    {
+      "path": "packages/ui/components/accordion/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/accordion/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/accordion",
+    "selectors": [
+      "ui-accordion",
+      "ui-accordion-content",
+      "ui-accordion-item",
+      "ui-accordion-trigger"
+    ],
+    "aliases": [
+      "аккордеон",
+      "панели",
+      "faq"
+    ],
+    "alternatives": [
+      "collapsible",
+      "tabs"
+    ],
+    "framework": "angular",
+    "contentHash": "48acaecd1c5ee89d6ebbedc63fc7fc0bfb656264709b7b63360d33f636aad937"
+  }
+}

@@ -1,0 +1,41 @@
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
+import { UiButtonComponent } from '@ui/components/button';
+import {
+    UiCollapsibleComponent,
+    UiCollapsibleContentComponent,
+    UiCollapsibleTriggerDirective,
+} from '@ui/components/collapsible';
+export interface CollapsibleOrderLabels {
+    readonly order: string;
+    readonly toggle: string;
+    readonly status: string;
+    readonly shipped: string;
+    readonly address: string;
+    readonly items: string;
+    readonly headphones: string;
+}
+export const englishOrderLabels: CollapsibleOrderLabels = {
+    order: 'Order',
+    toggle: 'Toggle details',
+    status: 'Status',
+    shipped: 'Shipped',
+    address: 'Shipping address',
+    items: 'Items',
+    headphones: '2x Studio Headphones',
+};
+@Component({
+    selector: 'iex-collapsible-preview',
+    imports: [
+        UiButtonComponent,
+        UiCollapsibleComponent,
+        UiCollapsibleContentComponent,
+        UiCollapsibleTriggerDirective,
+    ],
+    host: { class: 'mx-auto block w-[350px] min-w-0 max-w-full' },
+    templateUrl: './collapsible-preview.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CollapsiblePreviewComponent {
+    readonly labels = input(englishOrderLabels);
+    protected readonly orderOpen = signal(false);
+}

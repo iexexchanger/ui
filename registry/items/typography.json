@@ -1,0 +1,70 @@
+{
+  "name": "typography",
+  "type": "registry:ui",
+  "title": "Typography",
+  "description": "Set a consistent hierarchy for headings, paragraphs, and lists.",
+  "files": [
+    {
+      "path": "packages/ui/components/typography/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/typography/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/typography/README.md",
+      "type": "registry:ui",
+      "target": "components/typography/README.md"
+    },
+    {
+      "path": "packages/ui/components/typography/index.ts",
+      "type": "registry:ui",
+      "target": "components/typography/index.ts"
+    },
+    {
+      "path": "packages/ui/components/typography/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/typography/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/typography/typography-content.css",
+      "type": "registry:ui",
+      "target": "components/typography/typography-content.css"
+    },
+    {
+      "path": "packages/ui/components/typography/typography.component.css",
+      "type": "registry:ui",
+      "target": "components/typography/typography.component.css"
+    },
+    {
+      "path": "packages/ui/components/typography/typography.component.ts",
+      "type": "registry:ui",
+      "target": "components/typography/typography.component.ts"
+    },
+    {
+      "path": "packages/ui/components/typography/typography.types.ts",
+      "type": "registry:ui",
+      "target": "components/typography/typography.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "entrypoint": "@ui/components/typography",
+    "selectors": [
+      "[uiTypography]",
+      "ui-typography"
+    ],
+    "aliases": [
+      "типографика",
+      "текст",
+      "заголовок",
+      "prose"
+    ],
+    "alternatives": [
+      "label"
+    ],
+    "framework": "angular",
+    "contentHash": "97addc8f926fcddc8e9e3ecae7fcfd92cca3d792f40b63626b2677697a02588d"
+  }
+}

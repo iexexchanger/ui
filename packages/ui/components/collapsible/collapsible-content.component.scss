@@ -1,0 +1,30 @@
+/*
+ * Motion is opt-in. Apply this class or define transitions and keyframes using the public data
+ * attributes. After expansion the size variable returns to `auto` so content can grow naturally.
+ */
+:host(.ui-collapsible-animated) {
+    height: var(--collapsible-panel-height, auto);
+    overflow: hidden;
+    transition: height 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+:host(.ui-collapsible-animated[data-starting-style]),
+:host(.ui-collapsible-animated[data-ending-style]),
+:host(.ui-collapsible-animated[data-closed]) {
+    height: 0;
+}
+
+/*
+ * Display utilities must not expose closed `keepMounted` content. Leave `until-found` to the
+ * browser's find-in-page behavior.
+ */
+:host([hidden]:not([hidden='until-found'])) {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :host {
+        animation: none !important;
+        transition: none !important;
+    }
+}

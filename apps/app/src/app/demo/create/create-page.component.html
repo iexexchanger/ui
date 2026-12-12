@@ -1,0 +1,314 @@
+<div class="designer">
+    <section aria-label="Customize" class="controls" [class.expanded]="mobileOpen()">
+        <header class="controls-head">
+            <h1>New project</h1>
+            <button
+                uiButton
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Undo"
+                title="Undo (Ctrl+Z)"
+                [disabled]="!editor.canUndo()"
+                (click)="editor.undo()"
+            >
+                <svg [uiControlGlyph]="icons.undo" />
+            </button>
+            <button
+                uiButton
+                variant="ghost"
+                size="icon-sm"
+                aria-label="Redo"
+                title="Redo (Ctrl+Shift+Z)"
+                [disabled]="!editor.canRedo()"
+                (click)="editor.redo()"
+            >
+                <svg [uiControlGlyph]="icons.redo" />
+            </button>
+            <ui-dialog>
+                <button
+                    uiButton
+                    uiDialogTrigger
+                    #resetTrigger
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Reset"
+                    title="Reset (Shift+R)"
+                >
+                    <svg [uiControlGlyph]="icons.reset" />
+                </button>
+                <ui-dialog-content size="sm" [showCloseButton]="false">
+                    <ui-dialog-title>Reset this project?</ui-dialog-title>
+                    <ui-dialog-description>
+                        Restore the original settings and preview. You can undo this change.
+                    </ui-dialog-description>
+                    <div class="flex justify-end gap-2">
+                        <button uiButton variant="outline" uiDialogClose>Cancel</button>
+                        <button uiButton uiDialogClose (click)="editor.reset()">
+                            Reset project
+                        </button>
+                    </div>
+                </ui-dialog-content>
+            </ui-dialog>
+            <button
+                uiButton
+                class="toggle-panel"
+                variant="outline"
+                size="sm"
+                aria-label="Customize"
+                [attr.aria-expanded]="mobileOpen()"
+                aria-controls="design-fields"
+                (click)="mobileOpen.set(!mobileOpen())"
+            >
+                <svg [uiControlGlyph]="icons.tune" />
+                <span>Customize</span>
+            </button>
+        </header>
+        <iex-create-appearance class="parameters" id="design-fields" [editor]="editor" />
+        <footer class="controls-actions">
+            <ui-dialog #importDialog (openChange)="$event && clearImport()">
+                <button
+                    #openTrigger
+                    uiButton
+                    uiDialogTrigger
+                    variant="outline"
+                    title="Open preset (O)"
+                    aria-label="Open preset"
+                    class="secondary-action"
+                >
+                    <svg [uiControlGlyph]="icons.folder" class="size-3.5" />
+                    <span>Open preset</span>
+                </button>
+                <ui-dialog-content size="sm" [showCloseButton]="false">
+                    <ui-dialog-title>Open preset</ui-dialog-title>
+                    <ui-dialog-description>
+                        Use an iEX UI preset to change the appearance or a project link to restore
+                        all settings.
+                    </ui-dialog-description>
+                    <form class="grid gap-4" (submit)="applyPreset($event, importDialog)">
+                        <div class="grid gap-2">
+                            <label uiLabel for="incoming-design">Preset code or project link</label>
+                            <input
+                                uiInput
+                                #incoming
+                                id="incoming-design"
+                                autocomplete="off"
+                                autocapitalize="off"
+                                spellcheck="false"
+                                placeholder="iex1-0000000000"
+                                required
+                                [value]="importText()"
+                                (input)="importText.set(incoming.value); invalidPreset.set(false)"
+                                [invalid]="invalidPreset()"
+                                [attr.aria-describedby]="invalidPreset() ? 'import-error' : null"
+                            />
+                            @if (invalidPreset()) {
+                                <p id="import-error" role="alert" class="text-sm text-destructive">
+                                    Enter a valid iEX UI preset code or a link to this editor.
+                                </p>
+                            }
+                        </div>
+                        <div class="flex justify-end gap-2">
+                            <button uiButton variant="outline" uiDialogClose>Cancel</button>
+                            <button uiButton type="submit">Apply</button>
+                        </div>
+                    </form>
+                </ui-dialog-content>
+            </ui-dialog>
+            <button
+                uiButton
+                variant="outline"
+                title="Shuffle (R)"
+                aria-label="Shuffle"
+                class="secondary-action"
+                [disabled]="!canShuffle()"
+                (click)="shuffle()"
+            >
+                <svg [uiControlGlyph]="icons.shuffle" class="size-3.5" />
+                <span>Shuffle</span>
+            </button>
+            <iex-create-export
+                [design]="current()"
+                [theme]="theme()"
+                [shareUrl]="editor.shareUrl()"
+            />
+        </footer>
+    </section>
+    <div class="workspace">
+        <header class="preview-actions">
+            <div class="examples">
+                <div role="group" class="preview-switcher" aria-label="Examples">
+                    @for (mode of modes; track mode.value) {
+                        <button
+                            uiButton
+                            size="sm"
+                            variant="ghost"
+                            [attr.aria-label]="mode.label"
+                            [attr.title]="mode.label"
+                            [attr.aria-pressed]="current().sample === mode.value"
+                            (click)="chooseSample(mode.value)"
+                        >
+                            <svg [uiControlGlyph]="icons[mode.icon]" class="size-3.5" />
+                            <span>{{ mode.label }}</span>
+                        </button>
+                    }
+                </div>
+                <ui-select
+                    #sampleSelector
+                    class="sample-choice"
+                    [items]="samples"
+                    searchable
+                    virtualScroll
+                    searchPlaceholder="Find a component"
+                    emptySearchText="No components found"
+                    [value]="selectedComponent()"
+                    (valueChange)="chooseSample($event)"
+                >
+                    <ui-select-trigger
+                        aria-label="Preview example"
+                        buttonClass="h-9 rounded-lg px-3 text-[13px]"
+                        title="Find a component (Ctrl+P)"
+                    >
+                        <span class="picker-label">
+                            <svg [uiControlGlyph]="icons.search" class="size-3.5" />
+                            <ui-select-value placeholder="Components" />
+                        </span>
+                    </ui-select-trigger>
+                    <ui-select-content
+                        align="start"
+                        [alignItemWithTrigger]="false"
+                        class="min-w-56"
+                    />
+                </ui-select>
+                @if (selectedComponent(); as family) {
+                    <a
+                        uiButton
+                        variant="ghost"
+                        size="sm"
+                        class="open-docs"
+                        aria-label="Open docs"
+                        title="Open docs"
+                        [routerLink]="['/components', family]"
+                    >
+                        <span>Docs</span>
+                        <svg [uiControlGlyph]="icons.docs" class="size-3" />
+                    </a>
+                }
+            </div>
+            <div class="actions">
+                <button
+                    uiButton
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Pointer cursor"
+                    title="Pointer cursor"
+                    [attr.aria-pressed]="current().pointer === 'pointer'"
+                    (click)="
+                        editor.patch({
+                            pointer: current().pointer === 'pointer' ? 'default' : 'pointer',
+                        })
+                    "
+                >
+                    <svg [uiControlGlyph]="icons.pointer" />
+                </button>
+                <button
+                    uiButton
+                    variant="ghost"
+                    size="sm"
+                    class="direction"
+                    aria-label="Right-to-left"
+                    title="Right-to-left"
+                    [attr.aria-pressed]="current().dir === 'rtl'"
+                    (click)="editor.patch({ dir: current().dir === 'rtl' ? 'ltr' : 'rtl' })"
+                >
+                    <svg [uiControlGlyph]="icons.dir" />
+                    <span>RTL</span>
+                </button>
+                <button
+                    uiButton
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Dark preview"
+                    title="Dark preview (D)"
+                    [attr.aria-pressed]="current().mode === 'dark'"
+                    (click)="toggleMode()"
+                >
+                    <svg [uiControlGlyph]="current().mode === 'dark' ? icons.light : icons.dark" />
+                </button>
+                <span class="action-divider" aria-hidden="true"></span>
+                <ui-dialog>
+                    <button uiButton uiDialogTrigger variant="outline" class="share">
+                        <svg [uiControlGlyph]="icons.share" class="size-3.5" />
+                        Share
+                    </button>
+                    <ui-dialog-content [showCloseButton]="false" maxWidth="28rem">
+                        <ui-dialog-title>Share project</ui-dialog-title>
+                        <ui-dialog-description>
+                            Share all settings with a link, or copy just the appearance as an iEX UI
+                            preset.
+                        </ui-dialog-description>
+                        <div class="grid gap-2">
+                            <label uiLabel for="project-link">Project link</label>
+                            <div class="flex items-center gap-2">
+                                <input
+                                    uiInput
+                                    #address
+                                    type="url"
+                                    id="project-link"
+                                    [value]="editor.shareUrl()"
+                                    readonly
+                                    (focus)="address.select()"
+                                />
+                                <ui-clipboard
+                                    [value]="editor.shareUrl()"
+                                    ariaLabel="Copy project link"
+                                    copiedLabel="Link copied"
+                                    errorLabel="Select and copy the project link manually"
+                                />
+                            </div>
+                        </div>
+                        <div class="grid gap-2">
+                            <label uiLabel for="project-code">Preset code</label>
+                            <div class="flex items-center gap-2">
+                                <input
+                                    uiInput
+                                    #preset
+                                    id="project-code"
+                                    class="font-mono"
+                                    [value]="code()"
+                                    readonly
+                                    (focus)="preset.select()"
+                                />
+                                <ui-clipboard
+                                    [value]="code()"
+                                    ariaLabel="Copy preset code"
+                                    copiedLabel="Preset copied"
+                                    errorLabel="Select and copy the preset manually"
+                                />
+                            </div>
+                        </div>
+                        <button uiButton uiDialogClose class="justify-self-end">Done</button>
+                    </ui-dialog-content>
+                </ui-dialog>
+            </div>
+        </header>
+        <!-- Start each new example at the top. Theme changes preserve focus and scroll
+             position. -->
+        @for (sample of [design().sample]; track sample) {
+            <section
+                aria-label="Live preview"
+                tabindex="0"
+                class="canvas [&.pointer_button:not(:disabled)]:cursor-pointer! [&.pointer_[role=button]:not([aria-disabled=true])]:cursor-pointer!"
+                [style]="palette()"
+                [style.color-scheme]="design().mode"
+                [class.dark]="design().mode === 'dark'"
+                [attr.data-theme]="design().mode"
+                [attr.data-style]="design().style"
+                [attr.data-base]="design().base"
+                [attr.dir]="design().dir"
+                [class.pointer]="design().pointer === 'pointer'"
+            >
+                <iex-create-samples [design]="design()" />
+            </section>
+        }
+    </div>
+</div>

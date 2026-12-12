@@ -1,0 +1,51 @@
+{
+  "name": "kbd",
+  "type": "registry:ui",
+  "title": "Kbd",
+  "description": "Display a key or keyboard shortcut.",
+  "files": [
+    {
+      "path": "packages/ui/components/kbd/index.ts",
+      "type": "registry:ui",
+      "target": "components/kbd/index.ts"
+    },
+    {
+      "path": "packages/ui/components/kbd/kbd-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/kbd/kbd-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/kbd/kbd.component.ts",
+      "type": "registry:ui",
+      "target": "components/kbd/kbd.component.ts"
+    },
+    {
+      "path": "packages/ui/components/kbd/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/kbd/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/kbd",
+    "selectors": [
+      "ui-kbd",
+      "ui-kbd-group"
+    ],
+    "aliases": [
+      "клавиша",
+      "горячие клавиши",
+      "shortcut"
+    ],
+    "alternatives": [
+      "command"
+    ],
+    "framework": "angular",
+    "contentHash": "006953194fb3a843dbf98903668e6ac5bdced1124026fdc90c34e503fc152eae"
+  }
+}

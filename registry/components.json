@@ -1,0 +1,5793 @@
+{
+  "name": "@iexexchanger/iex-ui",
+  "version": "0.1.0",
+  "rootAlias": "@ui",
+  "componentCount": 85,
+  "items": [
+    {
+      "name": "accordion",
+      "type": "component",
+      "entrypoint": "@ui/components/accordion",
+      "selectors": [
+        "ui-accordion",
+        "ui-accordion-content",
+        "ui-accordion-item",
+        "ui-accordion-trigger"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/accordion/accordion-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/accordion/accordion-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/accordion/accordion-trigger.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/accordion/accordion.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/accordion/accordion.icons.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/accordion/accordion.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/accordion/accordion.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/accordion/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/accordion/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@lucide/icons"
+      ],
+      "description": "Group related content into panels that readers can expand individually."
+    },
+    {
+      "name": "alert",
+      "type": "component",
+      "entrypoint": "@ui/components/alert",
+      "selectors": [
+        "[uiAlertIcon]",
+        "ui-alert",
+        "ui-alert-action",
+        "ui-alert-description",
+        "ui-alert-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/alert/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/alert/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/alert/alert-action.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert/alert-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert/alert-icon.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/alert/alert-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert/alert.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/alert/alert.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert/alert.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/alert/alert.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/alert/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/alert/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Show an inline notice without moving focus."
+    },
+    {
+      "name": "alert-dialog",
+      "type": "component",
+      "entrypoint": "@ui/components/alert-dialog",
+      "selectors": [
+        "[uiAlertDialogMedia]",
+        "button[uiAlertDialogAction]",
+        "button[uiAlertDialogCancel]",
+        "ui-alert-dialog",
+        "ui-alert-dialog-action",
+        "ui-alert-dialog-body",
+        "ui-alert-dialog-cancel",
+        "ui-alert-dialog-content",
+        "ui-alert-dialog-description",
+        "ui-alert-dialog-footer",
+        "ui-alert-dialog-header",
+        "ui-alert-dialog-media",
+        "ui-alert-dialog-title",
+        "ui-alert-dialog-trigger"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/alert-dialog/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-action.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-body.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-button.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-cancel.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-focus-ownership.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-footer.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-header.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-media.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog-trigger.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/alert-dialog.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/alert-dialog/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "@lucide/icons",
+        "rxjs"
+      ],
+      "description": "Ask for confirmation in a modal before continuing."
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "component",
+      "entrypoint": "@ui/components/aspect-ratio",
+      "selectors": [
+        "ui-aspect-ratio"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/aspect-ratio/aspect-ratio.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/aspect-ratio/aspect-ratio.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/aspect-ratio/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/aspect-ratio/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Reserve space for content at a fixed width-to-height ratio."
+    },
+    {
+      "name": "attachment",
+      "type": "component",
+      "entrypoint": "@ui/components/attachment",
+      "selectors": [
+        "[uiAttachmentActions]",
+        "[uiAttachmentContent]",
+        "[uiAttachmentDescription]",
+        "[uiAttachmentMedia]",
+        "[uiAttachmentTitle]",
+        "[uiAttachment]",
+        "a[uiAttachmentTrigger]",
+        "button[uiAttachmentAction]",
+        "button[uiAttachmentTrigger]",
+        "div[uiAttachmentGroup]",
+        "ui-attachment",
+        "ui-attachment-actions",
+        "ui-attachment-content",
+        "ui-attachment-description",
+        "ui-attachment-group",
+        "ui-attachment-media",
+        "ui-attachment-preview",
+        "ui-attachment-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/attachment/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/attachment/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/attachment/attachment-action.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/attachment/attachment-parts.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/attachment/attachment-preview.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/attachment/attachment-tabindex.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/attachment/attachment-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/attachment/attachment.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/attachment/attachment.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/attachment/attachment.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/attachment/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/attachment/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Show an attached file with its details and available actions."
+    },
+    {
+      "name": "avatar",
+      "type": "component",
+      "entrypoint": "@ui/components/avatar",
+      "selectors": [
+        "ui-avatar",
+        "ui-avatar-badge",
+        "ui-avatar-fallback",
+        "ui-avatar-group",
+        "ui-avatar-group-count",
+        "ui-avatar-image"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/avatar/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/avatar/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar-badge.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar-fallback.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar-group-count.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar-image.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar.tokens.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/avatar/avatar.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/avatar/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/avatar/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core"
+      ],
+      "description": "Display a profile photo with initials as a fallback."
+    },
+    {
+      "name": "badge",
+      "type": "component",
+      "entrypoint": "@ui/components/badge",
+      "selectors": [
+        "[uiBadge]",
+        "ui-badge"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/badge/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/badge/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/badge/badge.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/badge/badge.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/badge/badge.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/badge/badge.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/badge/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/badge/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Label a status or category in a small space."
+    },
+    {
+      "name": "breadcrumb",
+      "type": "component",
+      "entrypoint": "@ui/components/breadcrumb",
+      "selectors": [
+        "ui-breadcrumb"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/breadcrumb/breadcrumb.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/breadcrumb/breadcrumb.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/breadcrumb/breadcrumb.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/breadcrumb/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/breadcrumb/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Trace the path to the current page and collapse long trails."
+    },
+    {
+      "name": "bubble",
+      "type": "component",
+      "entrypoint": "@ui/components/bubble",
+      "selectors": [
+        "[uiBubbleContent]",
+        "[uiBubbleGroup]",
+        "[uiBubbleReactions]",
+        "[uiBubble]",
+        "ui-bubble",
+        "ui-bubble-content",
+        "ui-bubble-group",
+        "ui-bubble-reactions"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/bubble/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/bubble/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/bubble/bubble-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/bubble/bubble-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/bubble/bubble-reactions.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/bubble/bubble.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/bubble/bubble.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/bubble/bubble.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/bubble/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/bubble/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Style an individual message in a conversation."
+    },
+    {
+      "name": "button",
+      "type": "component",
+      "entrypoint": "@ui/components/button",
+      "selectors": [
+        "a[uiButton]",
+        "button[uiButton]",
+        "div[uiButton]",
+        "span[uiButton]"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/button/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/button/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/button/button.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/button/button.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/button/button.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/button/button.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/button/control-variants.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/button/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/button/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Trigger an action or style a link using size, variant, and state options."
+    },
+    {
+      "name": "button-group",
+      "type": "component",
+      "entrypoint": "@ui/components/button-group",
+      "selectors": [
+        "[uiButtonGroupText]",
+        "[uiButtonGroup]",
+        "ui-button-group",
+        "ui-button-group-separator",
+        "ui-button-group-text"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/button-group/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/button-group/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/button-group/button-group-separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/button-group/button-group-text.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/button-group/button-group.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/button-group/button-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/button-group/button-group.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/button-group/button-group.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/button-group/button-group.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/button-group/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/button-group/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Join adjacent buttons into a single group."
+    },
+    {
+      "name": "calendar",
+      "type": "component",
+      "entrypoint": "@ui/components/calendar",
+      "selectors": [
+        "ng-template[uiCalendarDay]",
+        "ui-calendar"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/calendar/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/calendar/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/calendar/calendar-accessibility.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/calendar/calendar-day.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/calendar/calendar-time-zone.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/calendar/calendar.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/calendar/calendar.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/calendar/calendar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/calendar/calendar.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/calendar/calendar.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/calendar/calendar.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/calendar/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/calendar/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/calendar/range-calendar.component.ts",
+          "type": "component"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "@internationalized/date",
+        "@lucide/icons"
+      ],
+      "description": "Pick a date from a calendar grid."
+    },
+    {
+      "name": "card",
+      "type": "component",
+      "entrypoint": "@ui/components/card",
+      "selectors": [
+        "[uiCardAction]",
+        "[uiCardContent]",
+        "[uiCardDescription]",
+        "[uiCardFooter]",
+        "[uiCardHeader]",
+        "[uiCardTitle]",
+        "[uiCard]",
+        "ui-card",
+        "ui-card-action",
+        "ui-card-content",
+        "ui-card-description",
+        "ui-card-footer",
+        "ui-card-header",
+        "ui-card-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/card/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/card/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/card/card-action.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/card/card-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/card/card-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/card/card-footer.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/card/card-header.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/card/card-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/card/card.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/card/card.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/card/card.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/card/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/card/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Group a heading, content, and actions in a card."
+    },
+    {
+      "name": "carousel",
+      "type": "component",
+      "entrypoint": "@ui/components/carousel",
+      "selectors": [
+        "ui-carousel",
+        "ui-carousel-content",
+        "ui-carousel-item",
+        "ui-carousel-next",
+        "ui-carousel-previous"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/carousel/carousel-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/carousel/carousel-control.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/carousel/carousel-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/carousel/carousel-next.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/carousel/carousel-previous.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/carousel/carousel-resize-lifecycle.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/carousel/carousel-resize-observer.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/carousel/carousel.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/carousel/carousel.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/carousel/carousel.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/carousel/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/carousel/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize",
+        "embla-carousel"
+      ],
+      "description": "Browse slides by scrolling or using navigation buttons."
+    },
+    {
+      "name": "cascade-select",
+      "type": "component",
+      "entrypoint": "@ui/components/cascade-select",
+      "selectors": [
+        "ui-cascade-select"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select-drawer.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select-keyboard-interruption.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select-overlay.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select-search.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select-search.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/cascade-select.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/cascade-select/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Narrow a choice through a series of dependent lists."
+    },
+    {
+      "name": "chart",
+      "type": "component",
+      "entrypoint": "@ui/components/chart",
+      "selectors": [
+        "ui-chart"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/chart/chart-cartesian.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-cartesian.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-cartesian.curves.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-cartesian.geometry.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-cartesian.labels.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-cartesian.paths.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-cartesian.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-cartesian.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-data.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-polar-geometry.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-polar-labels.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-polar-radar.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-polar-rings.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-polar.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-polar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-polar.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-polar.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-series.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/chart/chart-tooltip.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/chart/chart.component.css",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/chart/chart.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/chart/chart.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/chart/chart.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/chart/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/chart/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Plot numeric data in an accessible SVG chart."
+    },
+    {
+      "name": "checkbox",
+      "type": "component",
+      "entrypoint": "@ui/components/checkbox",
+      "selectors": [
+        "ui-checkbox"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/checkbox/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/checkbox/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/checkbox/checkbox.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/checkbox/checkbox.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/checkbox/checkbox.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/checkbox/checkbox.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/checkbox/checkbox.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/checkbox/checked-behavior.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/checkbox/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/checkbox/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms"
+      ],
+      "description": "Toggle a choice or show a partially selected group."
+    },
+    {
+      "name": "clipboard",
+      "type": "component",
+      "entrypoint": "@ui/components/clipboard",
+      "selectors": [
+        "ui-clipboard"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/clipboard/clipboard.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/clipboard/clipboard.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/clipboard/clipboard.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/clipboard/clipboard.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/clipboard/clipboard.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/clipboard/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/clipboard/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/core",
+        "@angular/localize",
+        "@lucide/icons",
+        "rxjs"
+      ],
+      "description": "Copy text to the system clipboard."
+    },
+    {
+      "name": "code-block",
+      "type": "component",
+      "entrypoint": "@ui/components/code-block",
+      "selectors": [
+        "[uiCodeBlockActions]",
+        "[uiCodeBlockFooter]",
+        "[uiCodeBlockHeader]",
+        "ui-code-block"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/code-block/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block-highlight-cache.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block-line.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block-line.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block-parts.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block-streaming.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block-token-validation.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/code-block/code-block.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/code-block/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/code-block/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Display formatted source code with a copy action."
+    },
+    {
+      "name": "collapsible",
+      "type": "component",
+      "entrypoint": "@ui/components/collapsible",
+      "selectors": [
+        "[uiCollapsibleContent]",
+        "[uiCollapsibleTrigger]",
+        "[uiCollapsible]",
+        "ui-collapsible",
+        "ui-collapsible-content"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/collapsible/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/collapsible/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible-activation.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible-boundaries.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible-content.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible-keyboard.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible-motion.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible-motion.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/collapsible/collapsible.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/collapsible/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/collapsible/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core"
+      ],
+      "description": "Let users expand or collapse a single section."
+    },
+    {
+      "name": "color-picker",
+      "type": "component",
+      "entrypoint": "@ui/components/color-picker",
+      "selectors": [
+        "input[uiColorPicker][type=color]",
+        "ui-color-picker"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/color-picker/color-picker-color.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker-color.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker-eyedropper.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker-eyedropper.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker-forms.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker.component.css",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker.component.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker.labels.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/color-picker/color-picker.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/color-picker/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/color-picker/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "rxjs"
+      ],
+      "description": "Choose a color from a palette, enter HEX, RGB, or HSL values, or open the system picker."
+    },
+    {
+      "name": "combobox",
+      "type": "component",
+      "entrypoint": "@ui/components/combobox",
+      "selectors": [
+        "ui-combobox",
+        "ui-combobox-chip",
+        "ui-combobox-chips",
+        "ui-combobox-chips-input",
+        "ui-combobox-clear",
+        "ui-combobox-content",
+        "ui-combobox-empty",
+        "ui-combobox-group",
+        "ui-combobox-input",
+        "ui-combobox-item",
+        "ui-combobox-label",
+        "ui-combobox-list",
+        "ui-combobox-separator",
+        "ui-combobox-trigger",
+        "ui-combobox-value"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/combobox/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/combobox/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-chip.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-chips-input.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-chips.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-clear.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-empty.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-focus-recovery.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-glyphs.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-ime-completion.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-input.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-keyboard.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-label.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-lifecycle.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-list.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-native-reset.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-navigation-performance.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-position.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-remote-selection.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-trigger.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-unchanged-value.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox-value.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox.tokens.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/combobox/combobox.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/combobox/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/combobox/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Filter options as you type and select one or more values."
+    },
+    {
+      "name": "command",
+      "type": "component",
+      "entrypoint": "@ui/components/command",
+      "selectors": [
+        "ui-command",
+        "ui-command-empty",
+        "ui-command-group",
+        "ui-command-input",
+        "ui-command-item",
+        "ui-command-list",
+        "ui-command-separator",
+        "ui-command-shortcut"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/command/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/command/command-accessibility.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/command/command-empty.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/command/command-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/command/command-initial-order-budget.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/command/command-input.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/command/command-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/command/command-list.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/command/command-navigation-performance.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/command/command-search-index.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/command/command-separator-visibility.service.ts",
+          "type": "service"
+        },
+        {
+          "path": "packages/ui/components/command/command-separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/command/command-separator.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/command/command-shortcut.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/command/command-virtual-lists.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/command/command.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/command/command.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/command/command.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/command/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/command/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Find commands by name and run them from the keyboard."
+    },
+    {
+      "name": "context-menu",
+      "type": "component",
+      "entrypoint": "@ui/components/context-menu",
+      "selectors": [
+        "[uiContextMenuTrigger]",
+        "ui-context-menu"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/context-menu/context-menu-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/context-menu/context-menu.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/context-menu/context-menu.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/context-menu/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/context-menu/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Open a menu of actions for the selected item."
+    },
+    {
+      "name": "data-table",
+      "type": "component",
+      "entrypoint": "@ui/components/data-table",
+      "selectors": [
+        "ui-data-table"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/data-table/data-table-controls.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table-settings.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table-settings.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table.columns.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table.labels.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table.rows.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/data-table/data-table.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/data-table/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/data-table/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Sort and filter records, then select rows to work with."
+    },
+    {
+      "name": "date-picker",
+      "type": "component",
+      "entrypoint": "@ui/components/date-picker",
+      "selectors": [
+        "ui-date-picker"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/date-picker/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/date-picker/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/date-picker/date-picker-locale.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/date-picker/date-picker-time-step.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/date-picker/date-picker-time.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/date-picker/date-picker.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/date-picker/date-picker.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/date-picker/date-picker.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/date-picker/date-picker.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/date-picker/date-picker.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/date-picker/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/date-picker/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "@internationalized/date",
+        "@lucide/icons",
+        "chrono-node"
+      ],
+      "description": "Choose a date from a calendar attached to a field."
+    },
+    {
+      "name": "dialog",
+      "type": "component",
+      "entrypoint": "@ui/components/dialog",
+      "selectors": [
+        "[uiDialogClose]",
+        "[uiDialogTrigger]",
+        "ui-dialog",
+        "ui-dialog-content",
+        "ui-dialog-description",
+        "ui-dialog-footer",
+        "ui-dialog-header",
+        "ui-dialog-overlay-container",
+        "ui-dialog-scrollable",
+        "ui-dialog-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/dialog/dialog-activation.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-close.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-context.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-focus-ownership.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-focus.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-footer.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-header.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-layout.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-layout.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-layout.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-lifecycle.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-overlay-container.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-ref-focus.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-ref.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-scrollable.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-service-anchored-focus.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-service-injector.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-tokens.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-viewport.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-visual-viewport.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog.service.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog.service.ts",
+          "type": "service"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/dialog/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/dialog/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "rxjs"
+      ],
+      "description": "Open a modal window that manages keyboard focus."
+    },
+    {
+      "name": "drawer",
+      "type": "component",
+      "entrypoint": "@ui/components/drawer",
+      "selectors": [
+        "[uiDrawerClose]",
+        "[uiDrawerOverlay]",
+        "[uiDrawerSwipeHandle]",
+        "[uiDrawerTrigger]",
+        "ui-drawer",
+        "ui-drawer-content",
+        "ui-drawer-description",
+        "ui-drawer-footer",
+        "ui-drawer-header",
+        "ui-drawer-overlay",
+        "ui-drawer-portal",
+        "ui-drawer-scrollable",
+        "ui-drawer-swipe-handle",
+        "ui-drawer-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/drawer/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/drawer/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-accessibility.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-activation.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-close.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-controller.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-dom.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-focus-ownership.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-footer.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-footer.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-gesture.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-header.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-header.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-math.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-overlay.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-overlay.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-portal-context.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-portal.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-scrollable.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-swipe-handle.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-swipe-handle.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/drawer/drawer.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/drawer/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/drawer/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@lucide/icons"
+      ],
+      "description": "Slide a panel over the current screen."
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "component",
+      "entrypoint": "@ui/components/dropdown-menu",
+      "selectors": [
+        "[uiDropdownMenuTrigger]",
+        "ui-dropdown-menu",
+        "ui-dropdown-menu-checkbox-item",
+        "ui-dropdown-menu-content",
+        "ui-dropdown-menu-group",
+        "ui-dropdown-menu-item",
+        "ui-dropdown-menu-label",
+        "ui-dropdown-menu-portal",
+        "ui-dropdown-menu-radio-group",
+        "ui-dropdown-menu-radio-item",
+        "ui-dropdown-menu-separator",
+        "ui-dropdown-menu-shortcut",
+        "ui-dropdown-menu-sub",
+        "ui-dropdown-menu-sub-content",
+        "ui-dropdown-menu-sub-trigger"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/dropdown-menu/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-activation.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-checkbox-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-editable-keyboard.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-item.styles.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-keyboard.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-label.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-performance.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-portal.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-position.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-radio-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-radio-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-shortcut.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-sub-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-sub-trigger.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-sub.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu.controller.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu.tokens.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/dropdown-menu.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/dropdown-menu/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@lucide/icons"
+      ],
+      "description": "Open a list of actions from a button."
+    },
+    {
+      "name": "empty",
+      "type": "component",
+      "entrypoint": "@ui/components/empty",
+      "selectors": [
+        "ui-empty",
+        "ui-empty-content",
+        "ui-empty-description",
+        "ui-empty-header",
+        "ui-empty-media",
+        "ui-empty-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/empty/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/empty/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/empty/empty-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/empty/empty-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/empty/empty-header.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/empty/empty-media.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/empty/empty-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/empty/empty.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/empty/empty.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/empty/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/empty/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Explain why a view is empty and offer a next step."
+    },
+    {
+      "name": "field",
+      "type": "component",
+      "entrypoint": "@ui/components/field",
+      "selectors": [
+        "fieldset[uiFieldSet]",
+        "label[uiFieldLabel]",
+        "legend[uiFieldLegend]",
+        "ui-field",
+        "ui-field-content",
+        "ui-field-description",
+        "ui-field-error",
+        "ui-field-group",
+        "ui-field-separator",
+        "ui-field-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/field/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/field/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/field/field-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/field/field-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/field/field-error.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/field/field-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/field/field-label.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/field/field-legend.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/field/field-separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/field/field-set.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/field/field-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/field/field.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/field/field.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/field/field.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/field/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/field/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Connect a control to its label, help text, and validation message."
+    },
+    {
+      "name": "file-picker",
+      "type": "component",
+      "entrypoint": "@ui/components/file-picker",
+      "selectors": [
+        "[uiFilePicker]"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/file-picker/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/file-picker/file-picker.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/file-picker/file-picker.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/file-picker/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/file-picker/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core"
+      ],
+      "description": "Choose files from a system dialog, paste them, or drag them into a drop zone."
+    },
+    {
+      "name": "form",
+      "type": "component",
+      "entrypoint": "@ui/components/form",
+      "selectors": [
+        "[uiFormControl]",
+        "label[uiFormLabel]",
+        "ui-form",
+        "ui-form-control",
+        "ui-form-description",
+        "ui-form-field",
+        "ui-form-item",
+        "ui-form-message"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/form/form-control.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/form/form-control.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/form/form-custom-controls.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/form/form-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/form/form-field.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/form/form-fieldset-overlays.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/form/form-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/form/form-label.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/form/form-message.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/form/form-message.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/form/form-native-contracts.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/form/form-native-names.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/form/form-production-contracts.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/form/form-signal-interop.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/form/form.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/form/form.tokens.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/form/form.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/form/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/form/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "rxjs"
+      ],
+      "description": "Group related fields and show validation feedback."
+    },
+    {
+      "name": "horizontal-scroll",
+      "type": "component",
+      "entrypoint": "@ui/components/horizontal-scroll",
+      "selectors": [
+        "ui-horizontal-scroll"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/horizontal-scroll/horizontal-scroll.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/horizontal-scroll/horizontal-scroll.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/horizontal-scroll/horizontal-scroll.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/horizontal-scroll/horizontal-scroll.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/horizontal-scroll/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/horizontal-scroll/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/core",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Let users scroll horizontally through a row of content."
+    },
+    {
+      "name": "hover-card",
+      "type": "component",
+      "entrypoint": "@ui/components/hover-card",
+      "selectors": [
+        "[uiHoverCardTrigger]",
+        "ui-hover-card",
+        "ui-hover-card-content"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/hover-card/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/hover-card/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/hover-card/hover-card-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/hover-card/hover-card-position.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/hover-card/hover-card-transit.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/hover-card/hover-card-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/hover-card/hover-card.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/hover-card/hover-card.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/hover-card/hover-card.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/hover-card/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/hover-card/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/core"
+      ],
+      "description": "Preview details next to an item on hover."
+    },
+    {
+      "name": "image-cropper",
+      "type": "component",
+      "entrypoint": "@ui/components/image-cropper",
+      "selectors": [
+        "ui-image-cropper"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/image-cropper/image-cropper.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/image-cropper/image-cropper.geometry.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/image-cropper/image-cropper.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/image-cropper/image-cropper.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/image-cropper/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/image-cropper/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Select and crop a region of an image."
+    },
+    {
+      "name": "input",
+      "type": "component",
+      "entrypoint": "@ui/components/input",
+      "selectors": [
+        "input[uiInput]",
+        "label[uiInputOverlayLabel]",
+        "ui-text-input"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/input/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/input/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/input/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/input/input-aria-ownership.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/input/input-overlay-label.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/input/input.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/input/input.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/input/input.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/input/input.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/input/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/input/text-input-reset.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/input/text-input.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/input/text-input.component.ts",
+          "type": "component"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms",
+        "@lucide/icons"
+      ],
+      "description": "Style a native text input on its own or as part of a composite field."
+    },
+    {
+      "name": "input-group",
+      "type": "component",
+      "entrypoint": "@ui/components/input-group",
+      "selectors": [
+        "[uiInputGroupAddon]",
+        "[uiInputGroupText]",
+        "[uiInputGroup]",
+        "a[uiInputGroupButton]",
+        "button[uiInputGroupButton]",
+        "input[uiInputGroupInput]",
+        "label[uiInputGroupOverlayLabel]",
+        "textarea[uiInputGroupTextarea]",
+        "ui-input-group",
+        "ui-input-group-addon",
+        "ui-input-group-text"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/input-group/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/input-group/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/input-group/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group-addon.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group-button.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group-hidden-focus.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group-input.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group-overlay-label.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group-text.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group-textarea.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/input-group/input-group.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/input-group/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Align a field with prefixes, units, and inline actions."
+    },
+    {
+      "name": "input-otp",
+      "type": "component",
+      "entrypoint": "@ui/components/input-otp",
+      "selectors": [
+        "ui-input-otp",
+        "ui-input-otp-group",
+        "ui-input-otp-separator",
+        "ui-input-otp-slot"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/input-otp/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/input-otp/input-otp-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/input-otp/input-otp-separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/input-otp/input-otp-signal-forms.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/input-otp/input-otp-slot.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/input-otp/input-otp.component.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/input-otp/input-otp.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/input-otp/input-otp.tokens.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/input-otp/input-otp.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/input-otp/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Display a verification code in separate slots backed by one native input."
+    },
+    {
+      "name": "item",
+      "type": "component",
+      "entrypoint": "@ui/components/item",
+      "selectors": [
+        "a[uiItem]",
+        "button[uiItem]",
+        "div[uiItem]",
+        "li[uiItem]",
+        "ui-item",
+        "ui-item-actions",
+        "ui-item-content",
+        "ui-item-description",
+        "ui-item-footer",
+        "ui-item-group",
+        "ui-item-header",
+        "ui-item-media",
+        "ui-item-separator",
+        "ui-item-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/item/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/item/item-actions.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item-footer.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item-header.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item-media.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item-separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/item/item.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/item/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Arrange content and secondary actions in a list row."
+    },
+    {
+      "name": "kbd",
+      "type": "component",
+      "entrypoint": "@ui/components/kbd",
+      "selectors": [
+        "ui-kbd",
+        "ui-kbd-group"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/kbd/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/kbd/kbd-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/kbd/kbd.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/kbd/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Display a key or keyboard shortcut."
+    },
+    {
+      "name": "label",
+      "type": "component",
+      "entrypoint": "@ui/components/label",
+      "selectors": [
+        "label[uiLabel]"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/label/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/label/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/label/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/label/label.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/label/label.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/label/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Give a form control a visible label."
+    },
+    {
+      "name": "load-more",
+      "type": "component",
+      "entrypoint": "@ui/components/load-more",
+      "selectors": [
+        "ui-load-more"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/load-more/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/load-more/load-more.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/load-more/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Let users request the next batch of results."
+    },
+    {
+      "name": "marker",
+      "type": "component",
+      "entrypoint": "@ui/components/marker",
+      "selectors": [
+        "[uiMarkerContent]",
+        "[uiMarkerIcon]",
+        "[uiMarker]",
+        "ui-marker",
+        "ui-marker-content",
+        "ui-marker-icon"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/marker/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/marker/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/marker/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/marker/marker-content.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/marker/marker-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/marker/marker-icon.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/marker/marker.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/marker/marker.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/marker/marker.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/marker/marker.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/marker/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Mark a position or status with a small indicator."
+    },
+    {
+      "name": "menubar",
+      "type": "component",
+      "entrypoint": "@ui/components/menubar",
+      "selectors": [
+        "ui-menubar",
+        "ui-menubar-menu"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/menubar/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/menubar/menubar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/menubar/menubar.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/menubar/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Organize keyboard-accessible menus in a single bar."
+    },
+    {
+      "name": "message",
+      "type": "component",
+      "entrypoint": "@ui/components/message",
+      "selectors": [
+        "[uiMessageAvatar]",
+        "[uiMessageContent]",
+        "[uiMessageFooter]",
+        "[uiMessageGroup]",
+        "[uiMessageHeader]",
+        "[uiMessage]",
+        "ui-message",
+        "ui-message-avatar",
+        "ui-message-content",
+        "ui-message-footer",
+        "ui-message-group",
+        "ui-message-header"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/message/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/message/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/message/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/message/message-avatar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message/message-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message/message-footer.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message/message-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message/message-header.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message/message.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message/message.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/message/message.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/message/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Show a message with its author and related actions."
+    },
+    {
+      "name": "message-scroller",
+      "type": "component",
+      "entrypoint": "@ui/components/message-scroller",
+      "selectors": [
+        "[uiMessageScrollerContent]",
+        "[uiMessageScrollerItem]",
+        "[uiMessageScrollerProvider]",
+        "[uiMessageScrollerViewport]",
+        "[uiMessageScroller]",
+        "button[uiMessageScrollerButton]",
+        "ui-message-scroller",
+        "ui-message-scroller-button",
+        "ui-message-scroller-content",
+        "ui-message-scroller-item",
+        "ui-message-scroller-provider",
+        "ui-message-scroller-viewport"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/message-scroller/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller-button.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller-controller.service.ts",
+          "type": "service"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller-incremental-geometry.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller-measurements.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller-provider.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller-viewport.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller-wrapped-geometry.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller.context.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller.geometry.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/message-scroller.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/message-scroller/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Manage the scroll position as new messages arrive."
+    },
+    {
+      "name": "native-select",
+      "type": "component",
+      "entrypoint": "@ui/components/native-select",
+      "selectors": [
+        "select[uiNativeSelect]"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/native-select/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/native-select/native-select.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/native-select/native-select.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/native-select/native-select.variants.ts",
+          "type": "variants"
+        },
+        {
+          "path": "packages/ui/components/native-select/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Use the built-in browser picker in a native form."
+    },
+    {
+      "name": "navigation-menu",
+      "type": "component",
+      "entrypoint": "@ui/components/navigation-menu",
+      "selectors": [
+        "a[uiNavigationMenuLink]",
+        "button[uiNavigationMenuLink]",
+        "ui-navigation-menu",
+        "ui-navigation-menu-content",
+        "ui-navigation-menu-indicator",
+        "ui-navigation-menu-item",
+        "ui-navigation-menu-list",
+        "ui-navigation-menu-trigger"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/navigation-menu/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu-ime.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu-indicator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu-lifecycle.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu-link.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu-list.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu-overlay-ownership.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu-trigger.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu.dom.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu.layout.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/navigation-menu.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/navigation-menu/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize",
+        "@angular/router",
+        "@lucide/icons"
+      ],
+      "description": "Organize navigation links into expandable sections."
+    },
+    {
+      "name": "number-field",
+      "type": "component",
+      "entrypoint": "@ui/components/number-field",
+      "selectors": [
+        "[uiNumberFieldGroup]",
+        "button[uiNumberFieldDecrement]",
+        "button[uiNumberFieldIncrement]",
+        "input[uiNumberFieldInput]",
+        "ui-number-field",
+        "ui-number-field-group"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/number-field/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/number-field/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/number-field/number-field-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/number-field/number-field-input.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/number-field/number-field-step.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/number-field/number-field.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/number-field/number-field.context.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/number-field/number-field.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/number-field/number-field.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/number-field/number-field.utils.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/number-field/number-field.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/number-field/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize"
+      ],
+      "description": "Enter a number or adjust it in steps within a range."
+    },
+    {
+      "name": "pagination",
+      "type": "component",
+      "entrypoint": "@ui/components/pagination",
+      "selectors": [
+        "ui-pagination",
+        "ui-pagination-content",
+        "ui-pagination-ellipsis",
+        "ui-pagination-first",
+        "ui-pagination-item",
+        "ui-pagination-last",
+        "ui-pagination-link",
+        "ui-pagination-next",
+        "ui-pagination-previous"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/pagination/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/pagination/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/pagination/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination-accessibility.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination-ellipsis.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination-first.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination-last.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination-link.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination-next.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination-previous.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/pagination/pagination.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/pagination/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Move between pages of results."
+    },
+    {
+      "name": "password-input",
+      "type": "component",
+      "entrypoint": "@ui/components/password-input",
+      "selectors": [
+        "ui-password-input"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/password-input/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/password-input/password-input-validation.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/password-input/password-input.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/password-input/password-input.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/password-input/password-input.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/password-input/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Mask a password and let users reveal it briefly."
+    },
+    {
+      "name": "popover",
+      "type": "component",
+      "entrypoint": "@ui/components/popover",
+      "selectors": [
+        "[uiPopoverTrigger]",
+        "ui-popover",
+        "ui-popover-content",
+        "ui-popover-description",
+        "ui-popover-header",
+        "ui-popover-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/popover/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/popover/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/popover/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-activation.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-boundaries.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-content.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-header.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-position.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-scroll.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-scrollbar-gutter.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/popover/popover-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/popover/popover.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/popover/popover.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/popover/popover.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/popover/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "rxjs"
+      ],
+      "description": "Anchor an interactive panel to another element."
+    },
+    {
+      "name": "progress",
+      "type": "component",
+      "entrypoint": "@ui/components/progress",
+      "selectors": [
+        "ui-progress"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/progress/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/progress/progress.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/progress/progress.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/progress/progress.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/progress/progress.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/progress/progress.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/progress/public-api.ts",
+          "type": "barrel"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Show how much of a task is complete."
+    },
+    {
+      "name": "questionnaire",
+      "type": "component",
+      "entrypoint": "@ui/components/questionnaire",
+      "selectors": [
+        "button[uiQuestionnaireNext]",
+        "button[uiQuestionnairePrevious]",
+        "button[uiQuestionnaireSkip]",
+        "button[uiQuestionnaireSubmit]",
+        "fieldset[uiQuestionnaireItem]",
+        "form[uiQuestionnaire]",
+        "input[uiQuestionnaireInput]",
+        "legend[uiQuestionnaireTitle]",
+        "ui-questionnaire",
+        "ui-questionnaire-actions",
+        "ui-questionnaire-choice",
+        "ui-questionnaire-choice-description",
+        "ui-questionnaire-choices",
+        "ui-questionnaire-description",
+        "ui-questionnaire-error",
+        "ui-questionnaire-progress"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/questionnaire/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-actions.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-choice-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-choice.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-choices.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-error.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-input.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-item.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-next.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-previous.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-progress.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-skip.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-submit.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire-title.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire.tokens.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/questionnaire/questionnaire.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Collect responses to a series of questions."
+    },
+    {
+      "name": "radio-group",
+      "type": "component",
+      "entrypoint": "@ui/components/radio-group",
+      "selectors": [
+        "ui-radio-group",
+        "ui-radio-group-item"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/radio-group/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/radio-group/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/radio-group/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/radio-group/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/radio-group/radio-group-item.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/radio-group/radio-group-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/radio-group/radio-group-visibility.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/radio-group/radio-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/radio-group/radio-group.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/radio-group/radio-group.tokens.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/radio-group/radio-group.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms"
+      ],
+      "description": "Choose one option from a set of visible choices."
+    },
+    {
+      "name": "range-calendar",
+      "type": "component",
+      "entrypoint": "@ui/components/range-calendar",
+      "selectors": [
+        "ui-range-calendar"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/range-calendar/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/range-calendar/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/range-calendar/range-calendar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/range-calendar/range-calendar.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/range-calendar/range-calendar.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/range-calendar/range-calendar.utils.ts",
+          "type": "other"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "@internationalized/date"
+      ],
+      "description": "Pick a start and end date on a calendar grid."
+    },
+    {
+      "name": "rating",
+      "type": "component",
+      "entrypoint": "@ui/components/rating",
+      "selectors": [
+        "ng-template[uiRatingOffIcon]",
+        "ng-template[uiRatingOnIcon]",
+        "ui-rating"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/rating/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/rating/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/rating/rating-icon.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/rating/rating.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/rating/rating.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/rating/rating.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/rating/rating.variants.ts",
+          "type": "variants"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize"
+      ],
+      "description": "Display a score or let users submit a rating."
+    },
+    {
+      "name": "resizable",
+      "type": "component",
+      "entrypoint": "@ui/components/resizable",
+      "selectors": [
+        "ui-resizable"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/resizable/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/resizable/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/resizable/resizable.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/resizable/resizable.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/resizable/resizable.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Resize adjacent panels with a pointer or the keyboard."
+    },
+    {
+      "name": "responsive-overlay",
+      "type": "component",
+      "entrypoint": "@ui/components/responsive-overlay",
+      "selectors": [
+        "button[uiResponsiveOverlayTrigger]",
+        "ng-template[uiResponsiveOverlayContent]",
+        "ui-responsive-overlay"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/responsive-overlay/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/responsive-overlay/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/responsive-overlay/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/responsive-overlay/responsive-overlay.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/responsive-overlay/responsive-overlay.spec.ts",
+          "type": "test"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core"
+      ],
+      "description": "Adapt an overlay to the width of the screen."
+    },
+    {
+      "name": "scroll-area",
+      "type": "component",
+      "entrypoint": "@ui/components/scroll-area",
+      "selectors": [
+        "ui-scroll-area",
+        "ui-scroll-area-corner",
+        "ui-scroll-area-scrollbar",
+        "ui-scroll-area-thumb",
+        "ui-scroll-area-viewport"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/scroll-area/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/scroll-area-corner.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/scroll-area-scrollbar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/scroll-area-state-machine.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/scroll-area-thumb.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/scroll-area-viewport.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/scroll-area.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/scroll-area.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/scroll-area.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/scroll-area/scroll-area.utils.ts",
+          "type": "other"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core"
+      ],
+      "description": "Keep scrolling inside a region with custom scrollbars."
+    },
+    {
+      "name": "segmented-control",
+      "type": "component",
+      "entrypoint": "@ui/components/segmented-control",
+      "selectors": [
+        "ui-segmented-control"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/segmented-control/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/segmented-control/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/segmented-control/segmented-control.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/segmented-control/segmented-control.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/segmented-control/segmented-control.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Pick a value from a compact row of options."
+    },
+    {
+      "name": "select",
+      "type": "component",
+      "entrypoint": "@ui/components/select",
+      "selectors": [
+        "ui-select",
+        "ui-select-content",
+        "ui-select-group",
+        "ui-select-item",
+        "ui-select-label",
+        "ui-select-scroll-down-button",
+        "ui-select-scroll-up-button",
+        "ui-select-separator",
+        "ui-select-trigger",
+        "ui-select-value"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/select/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/select/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/select/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/select/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/select/select-accessible-name.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-collection.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/select/select-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-control-glyphs.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-fieldset.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-keyboard-shortcuts.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-label.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-lifecycle.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-native-reset.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-navigation-performance.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-position.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/select/select-scroll-down-button.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-scroll-up-button.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-scroll.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/select/select-sdk-typeahead.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-search-focus.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-search-performance.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-tab-performance.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-tab.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/select/select-trigger-tab.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-trigger.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-typeahead-provider.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-validation.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-value.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-audit-forms.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-audit-keyboard.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-final-forms.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-final-item.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-final-keyboard.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-final-lifecycle.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-forms.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-item.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-keyboard.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-viewport.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select-virtual-viewport.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/select/select.icons.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/select/select.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/select/select.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Choose a value from a dropdown with optional virtualization for long lists."
+    },
+    {
+      "name": "separator",
+      "type": "component",
+      "entrypoint": "@ui/components/separator",
+      "selectors": [
+        "[uiSeparator]",
+        "ui-separator"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/separator/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/separator/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/separator/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/separator/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/separator/separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/separator/separator.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Divide adjacent sections with a horizontal or vertical line."
+    },
+    {
+      "name": "sheet",
+      "type": "component",
+      "entrypoint": "@ui/components/sheet",
+      "selectors": [
+        "[uiSheetClose]",
+        "[uiSheetTrigger]",
+        "ui-sheet",
+        "ui-sheet-content",
+        "ui-sheet-description",
+        "ui-sheet-footer",
+        "ui-sheet-header",
+        "ui-sheet-portal",
+        "ui-sheet-title"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/sheet/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/sheet/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/sheet/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/sheet/sheet-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/sheet/sheet-parts.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/sheet/sheet.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/sheet/sheet.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/sheet/sheet.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Present content in a panel along the edge of the screen."
+    },
+    {
+      "name": "sidebar",
+      "type": "component",
+      "entrypoint": "@ui/components/sidebar",
+      "selectors": [
+        "[uiSidebarContent]",
+        "[uiSidebarFooter]",
+        "[uiSidebarGroupContent]",
+        "[uiSidebarGroupLabel]",
+        "[uiSidebarGroup]",
+        "[uiSidebarHeader]",
+        "[uiSidebarIcon]",
+        "[uiSidebarInset]",
+        "[uiSidebarMenuBadge]",
+        "[uiSidebarProvider]",
+        "a[uiSidebarLink]",
+        "a[uiSidebarMenuButton]",
+        "a[uiSidebarMenuSubButton]",
+        "button[uiSidebarGroupAction]",
+        "button[uiSidebarLink]",
+        "button[uiSidebarMenuAction]",
+        "button[uiSidebarMenuButton]",
+        "button[uiSidebarMenuSubButton]",
+        "button[uiSidebarRail]",
+        "button[uiSidebarTrigger]",
+        "hr[uiSidebarSeparator]",
+        "input[uiSidebarInput]",
+        "li[uiSidebarMenuItem]",
+        "li[uiSidebarMenuSubItem]",
+        "ui-sidebar",
+        "ui-sidebar-menu-skeleton",
+        "ui-sidebar-provider",
+        "ul[uiSidebarMenuSub]",
+        "ul[uiSidebarMenu]"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/sidebar/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/sidebar/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/sidebar/sidebar-controls.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/sidebar/sidebar-keyboard.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/sidebar/sidebar-layout.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/sidebar/sidebar-link.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/sidebar/sidebar-navigation.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/sidebar/sidebar-parts.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/sidebar/sidebar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/sidebar/sidebar.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/sidebar/sidebar.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Put navigation in a side panel that can collapse to save space."
+    },
+    {
+      "name": "skeleton",
+      "type": "component",
+      "entrypoint": "@ui/components/skeleton",
+      "selectors": [
+        "ui-skeleton"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/skeleton/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/skeleton/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/skeleton/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/skeleton/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/skeleton/skeleton.component.ts",
+          "type": "component"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Reserve space for content while it loads."
+    },
+    {
+      "name": "slider",
+      "type": "component",
+      "entrypoint": "@ui/components/slider",
+      "selectors": [
+        "input[uiSlider][type=range]"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/slider/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/slider/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/slider/slider.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/slider/slider.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/slider/slider.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/slider/slider.variants.ts",
+          "type": "variants"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Adjust a numeric value by moving a handle along a scale."
+    },
+    {
+      "name": "sonner",
+      "type": "component",
+      "entrypoint": "@ui/components/sonner",
+      "selectors": [
+        "ui-sonner"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/sonner/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/sonner/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/sonner/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/sonner/sonner.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/sonner/sonner.defaults.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/sonner/sonner.service.ts",
+          "type": "service"
+        },
+        {
+          "path": "packages/ui/components/sonner/sonner.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/sonner/sonner.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Manage a queue of short notifications."
+    },
+    {
+      "name": "spinner",
+      "type": "component",
+      "entrypoint": "@ui/components/spinner",
+      "selectors": [
+        "ui-spinner"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/spinner/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/spinner/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/spinner/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/spinner/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/spinner/spinner.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/spinner/spinner.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/spinner/spinner.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/spinner/spinner.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/spinner/spinner.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize",
+        "@lucide/icons"
+      ],
+      "description": "Indicate that work is in progress when its duration is unknown."
+    },
+    {
+      "name": "stepper",
+      "type": "component",
+      "entrypoint": "@ui/components/stepper",
+      "selectors": [
+        "ui-stepper",
+        "ui-stepper-description",
+        "ui-stepper-indicator",
+        "ui-stepper-item",
+        "ui-stepper-separator",
+        "ui-stepper-title",
+        "ui-stepper-trigger"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/stepper/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/stepper/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper-description.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper-indicator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper-keyboard.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper-linear.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper-separator.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper-title.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper-trigger.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/stepper/stepper.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Show the steps in a process and highlight the current one."
+    },
+    {
+      "name": "switch",
+      "type": "component",
+      "entrypoint": "@ui/components/switch",
+      "selectors": [
+        "ui-switch"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/switch/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/switch/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/switch/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/switch/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/switch/switch.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/switch/switch.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/switch/switch.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms"
+      ],
+      "description": "Turn a setting on or off."
+    },
+    {
+      "name": "table",
+      "type": "component",
+      "entrypoint": "@ui/components/table",
+      "selectors": [
+        "caption[uiTableCaption]",
+        "table[uiTable]",
+        "tbody[uiTableBody]",
+        "td[uiTableCell]",
+        "tfoot[uiTableFooter]",
+        "th[uiTableHead]",
+        "thead[uiTableHeader]",
+        "tr[uiTableRow]",
+        "ui-table-container"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/table/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/table/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/table/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/table/table-body.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/table/table-caption.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/table/table-cell.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/table/table-container.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/table/table-footer.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/table/table-head.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/table/table-header.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/table/table-row.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/table/table.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/table/table.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/table/table.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/table/table.variants.ts",
+          "type": "variants"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core"
+      ],
+      "description": "Present rows and columns in a native HTML table."
+    },
+    {
+      "name": "tabs",
+      "type": "component",
+      "entrypoint": "@ui/components/tabs",
+      "selectors": [
+        "[uiTabsContent]",
+        "[uiTabsList]",
+        "[uiTabs]",
+        "a[uiTabsTrigger]",
+        "button[uiTabsTrigger]",
+        "ui-tabs",
+        "ui-tabs-content",
+        "ui-tabs-list",
+        "ui-tabs-trigger"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/tabs/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/tabs/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/tabs/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/tabs/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs-content.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs-keyboard-interruption.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs-list.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs-trigger.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs.tokens.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/tabs/tabs.variants.ts",
+          "type": "variants"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms"
+      ],
+      "description": "Switch between related panels of content."
+    },
+    {
+      "name": "textarea",
+      "type": "component",
+      "entrypoint": "@ui/components/textarea",
+      "selectors": [
+        "textarea[uiTextarea]"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/textarea/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/textarea/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/textarea/textarea-aria.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/textarea/textarea-forms.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/textarea/textarea.directive.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/textarea/textarea.directive.ts",
+          "type": "directive"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms"
+      ],
+      "description": "Edit multiple lines of text in a native field."
+    },
+    {
+      "name": "time-input",
+      "type": "component",
+      "entrypoint": "@ui/components/time-input",
+      "selectors": [
+        "input[uiTimeInput][type=time]"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/time-input/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/time-input/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/time-input/time-input.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/time-input/time-input.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/time-input/time-input.variants.ts",
+          "type": "variants"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Enter a time in a native field with configurable limits and intervals."
+    },
+    {
+      "name": "toast",
+      "type": "component",
+      "entrypoint": "@ui/components/toast",
+      "selectors": [
+        "ui-toast-item",
+        "ui-toaster"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/toast/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/toast/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-channels.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-deadline-queue.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-final-production.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-item/toast-item.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-item/toast-item.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-item/toast-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-lifecycle-regressions.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-native-layer.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-overlay-keyboard.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-progress-index.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-queue-performance.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-record.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-requests.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toast/toast-scheduler-performance.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toast/toast.icons.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toast/toast.service.ts",
+          "type": "service"
+        },
+        {
+          "path": "packages/ui/components/toast/toast.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toast/toast.swipe.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toast/toast.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/toast/toast.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toast/toaster/toaster.component.html",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toast/toaster/toaster.component.scss",
+          "type": "style"
+        },
+        {
+          "path": "packages/ui/components/toast/toaster/toaster.component.ts",
+          "type": "component"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize",
+        "@lucide/icons",
+        "rxjs"
+      ],
+      "description": "Show a brief notification with an optional action."
+    },
+    {
+      "name": "toggle",
+      "type": "component",
+      "entrypoint": "@ui/components/toggle",
+      "selectors": [
+        "button[uiToggle]",
+        "ui-toggle"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/toggle/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toggle/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toggle/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/toggle/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/toggle/toggle.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toggle/toggle.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toggle/toggle.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/toggle/toggle.variants.ts",
+          "type": "variants"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms"
+      ],
+      "description": "Switch a button between pressed and unpressed states."
+    },
+    {
+      "name": "toggle-group",
+      "type": "component",
+      "entrypoint": "@ui/components/toggle-group",
+      "selectors": [
+        "ui-toggle-group",
+        "ui-toggle-group-item"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/toggle-group/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toggle-group/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/toggle-group/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/toggle-group/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/toggle-group/toggle-group-item.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toggle-group/toggle-group.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toggle-group/toggle-group.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toggle-group/toggle-group.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms"
+      ],
+      "description": "Group toggle buttons and allow one or more active choices."
+    },
+    {
+      "name": "token-input",
+      "type": "component",
+      "entrypoint": "@ui/components/token-input",
+      "selectors": [
+        "ui-token-input"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/token-input/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/token-input/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/token-input/token-input.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/token-input/token-input.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/token-input/token-input.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/token-input/token-input.utils.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/token-input/token-input.variants.ts",
+          "type": "variants"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize"
+      ],
+      "description": "Turn typed values into a collection of editable tags."
+    },
+    {
+      "name": "toolbar",
+      "type": "component",
+      "entrypoint": "@ui/components/toolbar",
+      "selectors": [
+        "ui-toolbar",
+        "ui-toolbar-actions",
+        "ui-toolbar-brand",
+        "ui-toolbar-main",
+        "ui-toolbar-nav",
+        "ui-toolbar-shell",
+        "ui-toolbar-topbar"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/toolbar/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/toolbar/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar-actions.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar-brand.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar-focus.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar-main.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar-nav.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar-shell.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar-topbar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar.spec.ts",
+          "type": "test"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Group tools and commands with keyboard navigation."
+    },
+    {
+      "name": "tooltip",
+      "type": "component",
+      "entrypoint": "@ui/components/tooltip",
+      "selectors": [
+        "[uiTooltipTrigger]",
+        "ui-tooltip",
+        "ui-tooltip-content",
+        "ui-tooltip-provider",
+        "ui-tooltip-trigger"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/tooltip/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/tooltip/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/tooltip/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/tooltip/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/tooltip/tooltip-content.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/tooltip/tooltip-position.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/tooltip/tooltip-provider.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/tooltip/tooltip-tab-stops.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/tooltip/tooltip-trigger.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/tooltip/tooltip-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/tooltip/tooltip.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/tooltip/tooltip.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/tooltip/tooltip.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/cdk",
+        "@angular/core"
+      ],
+      "description": "Show a short hint when an element receives focus or the pointer hovers over it."
+    },
+    {
+      "name": "trace",
+      "type": "component",
+      "entrypoint": "@ui/components/trace",
+      "selectors": [
+        "[uiTraceActions]",
+        "[uiTraceDescription]",
+        "[uiTraceDetails]",
+        "[uiTraceIcon]",
+        "[uiTraceLine]",
+        "[uiTraceMeta]",
+        "[uiTraceTitle]",
+        "button[uiTraceTrigger]",
+        "li[uiTraceStep]",
+        "ol[uiTrace]",
+        "ui-trace",
+        "ui-trace-actions",
+        "ui-trace-description",
+        "ui-trace-details",
+        "ui-trace-icon",
+        "ui-trace-line",
+        "ui-trace-meta",
+        "ui-trace-step",
+        "ui-trace-title",
+        "ul[uiTrace]"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/trace/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/trace/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/trace/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/trace/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/trace/trace-details.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/trace/trace-parts.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/trace/trace-step.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/trace/trace-trigger.directive.ts",
+          "type": "directive"
+        },
+        {
+          "path": "packages/ui/components/trace/trace.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/trace/trace.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/trace/trace.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Display the stages of a task and the status of each stage."
+    },
+    {
+      "name": "tree",
+      "type": "component",
+      "entrypoint": "@ui/components/tree",
+      "selectors": [
+        "ui-tree"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/tree/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/tree/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/tree/tree.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/tree/tree.snapshot.ts",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/tree/tree.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/tree/tree.types.ts",
+          "type": "types"
+        },
+        {
+          "path": "packages/ui/components/tree/tree.variants.ts",
+          "type": "variants"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core",
+        "@angular/localize"
+      ],
+      "description": "Explore and select items in an expandable hierarchy."
+    },
+    {
+      "name": "typography",
+      "type": "component",
+      "entrypoint": "@ui/components/typography",
+      "selectors": [
+        "[uiTypography]",
+        "ui-typography"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/components/typography/LICENSE.upstream.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/typography/README.md",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/typography/index.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/typography/public-api.ts",
+          "type": "barrel"
+        },
+        {
+          "path": "packages/ui/components/typography/typography-content.css",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/typography/typography.component.css",
+          "type": "other"
+        },
+        {
+          "path": "packages/ui/components/typography/typography.component.ts",
+          "type": "component"
+        },
+        {
+          "path": "packages/ui/components/typography/typography.spec.ts",
+          "type": "test"
+        },
+        {
+          "path": "packages/ui/components/typography/typography.types.ts",
+          "type": "types"
+        }
+      ],
+      "peerDependencies": [
+        "@angular/core"
+      ],
+      "description": "Set a consistent hierarchy for headings, paragraphs, and lists."
+    }
+  ]
+}

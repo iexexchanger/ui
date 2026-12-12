@@ -1,0 +1,177 @@
+<div class="grid w-full min-w-0 gap-4" [attr.dir]="arabic() ? 'rtl' : null">
+    <div class="filters">
+        <ui-input-group class="search">
+            <input
+                #emails
+                uiInputGroupInput
+                type="search"
+                [attr.aria-label]="text().filter"
+                [placeholder]="text().filter + '…'"
+                [value]="query().filters?.['email'] ?? ''"
+                (input)="table.changeFilter('email', emails.value)"
+            />
+            <ui-input-group-addon>
+                <svg [uiControlGlyph]="icons.search" class="size-3.5" />
+            </ui-input-group-addon>
+            @if (query().filters?.['email']) {
+                <ui-input-group-addon align="inline-end">
+                    <button
+                        uiInputGroupButton
+                        type="button"
+                        size="icon-xs"
+                        [attr.aria-label]="text().clear"
+                        (click)="table.changeFilter('email', ''); emails.focus()"
+                    >
+                        <svg [uiControlGlyph]="icons.clear" class="size-3.5" />
+                    </button>
+                </ui-input-group-addon>
+            }
+        </ui-input-group>
+
+        <ui-dropdown-menu #chooser="uiDropdownMenu">
+            <button
+                uiButton
+                uiDropdownMenuTrigger
+                type="button"
+                variant="outline"
+                class="column-picker shadow-none"
+                [attr.aria-label]="text().columns"
+                [attr.title]="text().columns"
+            >
+                <svg [uiControlGlyph]="icons.columns" class="size-3.5" />
+                <span>{{ text().columns }}</span>
+                <svg [uiControlGlyph]="icons.down" class="chevron size-3 text-muted-foreground" />
+            </button>
+            <ui-dropdown-menu-content align="end" class="w-44">
+                @if (chooser.isOpen()) {
+                    @for (option of table.columnOptions(); track option.id) {
+                        <ui-dropdown-menu-checkbox-item
+                            [checked]="option.visible"
+                            [disabled]="option.disabled"
+                            (checkedChange)="table.setColumnVisible(option.id, $event)"
+                        >
+                            {{ option.header }}
+                        </ui-dropdown-menu-checkbox-item>
+                    }
+                }
+            </ui-dropdown-menu-content>
+        </ui-dropdown-menu>
+    </div>
+    <ng-template #address let-row>
+        @let parts = row.email.split('@');
+        <span class="email">
+            <bdi dir="ltr">
+                <span [textContent]="parts[0]"></span>
+                <wbr />
+                <span [textContent]="'@' + parts[1]"></span>
+            </bdi>
+        </span>
+    </ng-template>
+    <ng-template #status let-row let-label="value">
+        <span uiBadge variant="outline" class="h-6 gap-1.5 rounded-md px-2">
+            <svg [uiControlGlyph]="statusIcon(row)" />
+            {{ label }}
+        </span>
+    </ng-template>
+    <ng-template #money let-row>
+        <bdi class="font-medium tabular-nums" dir="ltr">{{ currency.format(row.amount) }}</bdi>
+    </ng-template>
+    <ng-template #actionsHeader>
+        <span class="sr-only">{{ text().actions }}</span>
+    </ng-template>
+    <ng-template #actions let-row>
+        <ui-dropdown-menu #menu="uiDropdownMenu">
+            <button
+                uiButton
+                uiDropdownMenuTrigger
+                variant="ghost"
+                size="icon-sm"
+                type="button"
+                [attr.aria-label]="text().open + ' ' + row.email"
+            >
+                <svg [uiControlGlyph]="icons.actions" class="size-4" />
+            </button>
+            <ui-dropdown-menu-content align="end" class="w-56">
+                <ui-dropdown-menu-label>{{ text().actions }}</ui-dropdown-menu-label>
+                <ui-dropdown-menu-item (selected)="copyId(row.id)">
+                    <svg [uiControlGlyph]="icons.copy" class="size-3.5 text-muted-foreground" />
+                    {{ text().copy }}
+                </ui-dropdown-menu-item>
+                <ui-dropdown-menu-separator />
+                <ui-dropdown-menu-item (selected)="showDetails(menu, row, 'customer')">
+                    <svg [uiControlGlyph]="icons.customer" class="size-3.5 text-muted-foreground" />
+                    {{ text().viewCustomer }}
+                </ui-dropdown-menu-item>
+                <ui-dropdown-menu-item (selected)="showDetails(menu, row, 'payment')">
+                    <svg [uiControlGlyph]="icons.payment" class="size-3.5 text-muted-foreground" />
+                    {{ text().viewPayment }}
+                </ui-dropdown-menu-item>
+            </ui-dropdown-menu-content>
+        </ui-dropdown-menu>
+    </ng-template>
+    <ui-data-table
+        #table="uiDataTable"
+        class="@xl/payments:[&_table]:table-auto @xl/payments:[&_th[data-column=email]]:min-w-[42cqi]"
+        [aria-label]="text().title"
+        [rows]="payments"
+        [columns]="columns()"
+        [rowKey]="rowKey"
+        [labels]="labels()"
+        [emptyText]="text().empty"
+        [searchable]="false"
+        [configurable]="false"
+        selectionMode="multiple"
+        simplePagination
+        [(query)]="query"
+    />
+    <p
+        role="status"
+        class="select-text text-sm text-muted-foreground"
+        [class.sr-only]="!feedback()"
+    >
+        {{ feedback() }}
+    </p>
+    <ui-dialog>
+        <ui-dialog-content size="sm" [showCloseButton]="false">
+            @if (detail(); as info) {
+                <ui-dialog-header>
+                    <ui-dialog-title>
+                        {{ info.kind === 'customer' ? text().customer : text().payment }}
+                    </ui-dialog-title>
+                    <ui-dialog-description>
+                        <bdi dir="ltr">
+                            {{ info.kind === 'customer' ? info.row.customer : info.row.id }}
+                        </bdi>
+                    </ui-dialog-description>
+                </ui-dialog-header>
+                <dl
+                    class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 border-y border-border py-4 text-sm"
+                >
+                    <dt class="text-muted-foreground">{{ text().email }}</dt>
+                    <dd class="min-w-0 break-words text-end">
+                        <bdi dir="ltr">{{ info.row.email }}</bdi>
+                    </dd>
+                    @if (info.kind === 'payment') {
+                        <dt class="text-muted-foreground">{{ text().status }}</dt>
+                        <dd class="text-end">
+                            <ng-container
+                                [ngTemplateOutlet]="status"
+                                [ngTemplateOutletContext]="{
+                                    $implicit: info.row,
+                                    value: text()[info.row.status],
+                                }"
+                            />
+                        </dd>
+                        <dt class="text-muted-foreground">{{ text().amount }}</dt>
+                        <dd class="text-end font-medium">
+                            <bdi dir="ltr">{{ currency.format(info.row.amount) }}</bdi>
+                        </dd>
+                    }
+                </dl>
+                <ui-dialog-footer>
+                    <button uiButton uiDialogClose>{{ text().done }}</button>
+                </ui-dialog-footer>
+            }
+        </ui-dialog-content>
+    </ui-dialog>
+</div>

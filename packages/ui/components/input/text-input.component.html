@@ -1,0 +1,43 @@
+<div class="relative w-full min-w-0">
+    <input
+        #inputElement
+        uiInput
+        [uiSize]="size()"
+        [attr.id]="formControlState()?.id ?? id()"
+        [attr.aria-label]="ariaLabel()"
+        [attr.aria-labelledby]="ariaLabelledBy()"
+        [attr.aria-describedby]="describedBy()"
+        [attr.aria-required]="effectiveRequired() ? 'true' : null"
+        [attr.name]="name() || null"
+        [attr.autocomplete]="autocomplete()"
+        [attr.inputmode]="inputMode()"
+        [invalid]="effectiveInvalid()"
+        [type]="type()"
+        [value]="value()"
+        [placeholder]="resolvedPlaceholder()"
+        [disabled]="effectiveDisabled()"
+        [readonly]="readonly()"
+        [required]="effectiveRequired()"
+        [class]="resolvedInputClass()"
+        (input)="handleInput(inputElement)"
+        (blur)="touch.emit()"
+    />
+
+    <ng-content />
+
+    @if (shouldShowClear()) {
+        <button
+            uiButton
+            type="button"
+            variant="ghost"
+            size="icon"
+            [class]="clearButtonClass()"
+            [disabled]="effectiveDisabled() || readonly()"
+            (click)="clearValue($event)"
+            aria-label="Очистить"
+            i18n-aria-label="@@components.input.text-input.aria-label.001"
+        >
+            <svg [uiControlGlyph]="closeIcon" />
+        </button>
+    }
+</div>

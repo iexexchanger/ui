@@ -1,0 +1,24 @@
+<header>
+    <h3>Share access</h3>
+    <div class="folder">
+        <iex-sample-icon name="folder" [library]="design().iconLibrary" />
+        Folder link
+        <output uiBadge variant="secondary" aria-label="Current access">{{ access() }}</output>
+    </div>
+</header>
+<ui-radio-group aria-label="Folder link access" [(value)]="access">
+    @for (option of options; track option.status) {
+        @let id = descriptionId + '-' + option.status;
+        <label>
+            <ui-radio-group-item
+                [value]="option.status"
+                [aria-label]="option.label"
+                [aria-describedby]="id"
+            />
+            <span>
+                {{ option.label }}
+                <span class="description" [id]="id">{{ option.description }}</span>
+            </span>
+        </label>
+    }
+</ui-radio-group>

@@ -1,0 +1,103 @@
+{
+  "name": "navigation-menu",
+  "type": "registry:ui",
+  "title": "Navigation Menu",
+  "description": "Organize navigation links into expandable sections.",
+  "files": [
+    {
+      "path": "packages/ui/components/navigation-menu/index.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/index.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu-indicator.component.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu-indicator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu-link.directive.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu-link.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu-list.component.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu-list.component.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu-trigger.component.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu-trigger.component.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu.component.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu.component.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu.dom.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu.dom.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu.layout.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu.layout.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/navigation-menu.types.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/navigation-menu.types.ts"
+    },
+    {
+      "path": "packages/ui/components/navigation-menu/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/navigation-menu/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize",
+    "@angular/router",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "overlay",
+    "utils",
+    "viewport"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/navigation-menu",
+    "selectors": [
+      "a[uiNavigationMenuLink]",
+      "button[uiNavigationMenuLink]",
+      "ui-navigation-menu",
+      "ui-navigation-menu-content",
+      "ui-navigation-menu-indicator",
+      "ui-navigation-menu-item",
+      "ui-navigation-menu-list",
+      "ui-navigation-menu-trigger"
+    ],
+    "aliases": [
+      "навигация",
+      "меню сайта",
+      "site navigation"
+    ],
+    "alternatives": [
+      "dropdown-menu",
+      "tabs"
+    ],
+    "framework": "angular",
+    "contentHash": "1dc870b809d417c18afcd9a9f8afff57aef095b1091c3abdcc79af2bf679e479"
+  }
+}

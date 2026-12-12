@@ -1,0 +1,161 @@
+{
+  "name": "sonner",
+  "keys": [],
+  "example": "<div class=\"flex w-full flex-wrap gap-2\">\n            <button uiButton variant=\"outline\" (click)=\"success()\">Success</button>\n            <button uiButton variant=\"outline\" (click)=\"promise()\">Promise</button>\n            <button uiButton variant=\"outline\" (click)=\"clear()\">Dismiss channel</button>\n            <ui-sonner id=\"example-sonner\" richColors closeButton position=\"bottom-right\" />\n        </div>",
+  "preview": "<button uiButton variant=\"outline\" (click)=\"show()\">Show notification</button>\n<ui-sonner id=\"preview-sonner\" richColors closeButton />",
+  "parts": [
+    {
+      "name": "UiSonnerComponent",
+      "selector": "ui-sonner",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "position",
+          "binding": "position",
+          "kind": "input",
+          "valueType": "UiToastPosition",
+          "defaultValue": "\"bottom-right\""
+        },
+        {
+          "name": "duration",
+          "binding": "duration",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "visibleToasts",
+          "binding": "visibleToasts",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "3"
+        },
+        {
+          "name": "expand",
+          "binding": "expand",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "closeButton",
+          "binding": "closeButton",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "richColors",
+          "binding": "richColors",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "offset",
+          "binding": "offset",
+          "kind": "input",
+          "valueType": "UiToastOffset",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "mobileOffset",
+          "binding": "mobileOffset",
+          "kind": "input",
+          "valueType": "UiToastOffset | null",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "hotkey",
+          "binding": "hotkey",
+          "kind": "input",
+          "valueType": "readonly string[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "progressBar",
+          "binding": "progressBar",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "collapsedOffset",
+          "binding": "collapsedOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "12"
+        },
+        {
+          "name": "zIndex",
+          "binding": "zIndex",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "9999"
+        },
+        {
+          "name": "showClearAllButton",
+          "binding": "showClearAllButton",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "theme",
+          "binding": "theme",
+          "kind": "input",
+          "valueType": "\"system\" | \"light\" | \"dark\"",
+          "defaultValue": "\"system\""
+        },
+        {
+          "name": "dir",
+          "binding": "dir",
+          "kind": "input",
+          "valueType": "\"auto\" | \"ltr\" | \"rtl\"",
+          "defaultValue": "\"auto\""
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Notifications"
+        },
+        {
+          "name": "closeLabel",
+          "binding": "closeLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Close notification"
+        },
+        {
+          "name": "clearAllLabel",
+          "binding": "clearAllLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Clear notifications"
+        },
+        {
+          "name": "fullTextLabel",
+          "binding": "fullTextLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Full notification text"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+<header>
+    <h3>Recent activity</h3>
+    <iex-sample-select
+        label="Activity filter"
+        size="sm"
+        [base]="design().base"
+        [options]="filters"
+        [(value)]="filter"
+    />
+</header>
+<ul aria-label="Recent activity" aria-live="polite">
+    @for (event of visible(); track event.action) {
+        <li>
+            <ui-avatar size="sm" aria-hidden="true" class="grayscale">
+                <ui-avatar-image
+                    [src]="'demo-data/avatars/' + event.photo + '.jpg'"
+                    alt=""
+                    keepMounted
+                />
+                <ui-avatar-fallback [text]="event.actor" />
+            </ui-avatar>
+            <div>
+                <div class="flex items-baseline justify-between gap-1">
+                    <span class="font-medium">{{ event.actor }}</span>
+                    <bdi>{{ event.age }}</bdi>
+                </div>
+                <p>{{ event.action }}</p>
+            </div>
+        </li>
+    }
+</ul>

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/iexexchanger/ui/1.x/registry/schema/iex-ui-config.schema.json",
+  "title": "iEX UI Project Config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["style", "framework", "typescript", "tailwind", "aliases", "registries"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "style": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "framework": {
+      "const": "angular"
+    },
+    "typescript": {
+      "const": true
+    },
+    "tailwind": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["css", "cssVariables"],
+      "properties": {
+        "css": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "cssVariables": {
+          "const": true,
+          "description": "iEX UI requires semantic CSS variables; static themes are not supported."
+        }
+      }
+    },
+    "aliases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ui", "components", "core", "utils", "styles"],
+      "properties": {
+        "ui": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "components": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "core": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "utils": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "styles": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "registries": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^@"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "\\{name\\}"
+      }
+    }
+  }
+}

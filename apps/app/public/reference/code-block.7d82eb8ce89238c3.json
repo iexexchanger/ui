@@ -1,0 +1,200 @@
+{
+  "name": "code-block",
+  "keys": [],
+  "example": "<div class=\"w-full min-w-0 space-y-4\">\n            <ui-code-block\n                [code]=\"example\"\n                language=\"typescript\"\n                filename=\"app.config.ts\"\n                lineNumbers\n                [highlightedLines]=\"[3]\"\n                [addedLines]=\"[3]\"\n                [removedLines]=\"[2]\"\n                collapsible\n                [collapsedLines]=\"4\"\n                [(expanded)]=\"expanded\"\n            >\n                <p\n                    uiCodeBlockFooter\n                    class=\"border-t border-border px-4 py-2 text-xs text-muted-foreground\"\n                >\n                    Copy includes every line. Rendering preserves the original source text.\n                </p>\n            </ui-code-block>\n        </div>",
+  "preview": "<ui-code-block [code]=\"code\" language=\"typescript\" filename=\"example.ts\" lineNumbers />",
+  "parts": [
+    {
+      "name": "UiCodeBlockHeaderDirective",
+      "selector": "[uiCodeBlockHeader]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCodeBlockActionsDirective",
+      "selector": "[uiCodeBlockActions]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCodeBlockFooterDirective",
+      "selector": "[uiCodeBlockFooter]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCodeBlockComponent",
+      "selector": "ui-code-block",
+      "members": [
+        {
+          "name": "code",
+          "binding": "code",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "language",
+          "binding": "language",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"text\""
+        },
+        {
+          "name": "filename",
+          "binding": "filename",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "showCopy",
+          "binding": "showCopy",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "lineNumbers",
+          "binding": "lineNumbers",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "startLine",
+          "binding": "startLine",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "1"
+        },
+        {
+          "name": "highlightedLines",
+          "binding": "highlightedLines",
+          "kind": "input",
+          "valueType": "readonly number[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "addedLines",
+          "binding": "addedLines",
+          "kind": "input",
+          "valueType": "readonly number[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "removedLines",
+          "binding": "removedLines",
+          "kind": "input",
+          "valueType": "readonly number[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "wrap",
+          "binding": "wrap",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "maxHeight",
+          "binding": "maxHeight",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "\"28rem\""
+        },
+        {
+          "name": "collapsible",
+          "binding": "collapsible",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "collapsedLines",
+          "binding": "collapsedLines",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "12"
+        },
+        {
+          "name": "expanded",
+          "binding": "expanded",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "highlighter",
+          "binding": "highlighter",
+          "kind": "input",
+          "valueType": "UiCodeBlockHighlighter | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "incrementalHighlighter",
+          "binding": "incrementalHighlighter",
+          "kind": "input",
+          "valueType": "UiCodeBlockIncrementalHighlighter<TState> | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Source code"
+        },
+        {
+          "name": "expandLabel",
+          "binding": "expandLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Show all code"
+        },
+        {
+          "name": "collapseLabel",
+          "binding": "collapseLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Collapse code"
+        },
+        {
+          "name": "copied",
+          "binding": "copied",
+          "kind": "output",
+          "valueType": "UiClipboardCopiedEvent",
+          "defaultValue": "—"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

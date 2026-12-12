@@ -1,0 +1,94 @@
+{
+  "name": "data-table",
+  "type": "registry:ui",
+  "title": "Data Table",
+  "description": "Sort and filter records, then select rows to work with.",
+  "files": [
+    {
+      "path": "packages/ui/components/data-table/data-table-controls.scss",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table-controls.scss"
+    },
+    {
+      "path": "packages/ui/components/data-table/data-table-settings.component.scss",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table-settings.component.scss"
+    },
+    {
+      "path": "packages/ui/components/data-table/data-table-settings.component.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table-settings.component.ts"
+    },
+    {
+      "path": "packages/ui/components/data-table/data-table.columns.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table.columns.ts"
+    },
+    {
+      "path": "packages/ui/components/data-table/data-table.component.scss",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table.component.scss"
+    },
+    {
+      "path": "packages/ui/components/data-table/data-table.component.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table.component.ts"
+    },
+    {
+      "path": "packages/ui/components/data-table/data-table.labels.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table.labels.ts"
+    },
+    {
+      "path": "packages/ui/components/data-table/data-table.rows.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table.rows.ts"
+    },
+    {
+      "path": "packages/ui/components/data-table/data-table.types.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table.types.ts"
+    },
+    {
+      "path": "packages/ui/components/data-table/data-table.variants.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/data-table/index.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/index.ts"
+    },
+    {
+      "path": "packages/ui/components/data-table/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "table",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/data-table",
+    "selectors": [
+      "ui-data-table"
+    ],
+    "aliases": [
+      "таблица данных",
+      "сортировка",
+      "data grid"
+    ],
+    "alternatives": [
+      "table",
+      "pagination"
+    ],
+    "framework": "angular",
+    "contentHash": "aa8bb43924841cb081f9bacacddc6e3a535be9524221729bc5a56bd5f0492597"
+  }
+}

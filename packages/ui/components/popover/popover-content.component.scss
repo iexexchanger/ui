@@ -1,0 +1,56 @@
+:host {
+    display: contents;
+}
+
+/*
+ * Constrain width to the visible viewport, accounting for the on-screen keyboard. Keep the closing
+ * panel in its portal until the transition ends, but stop it from intercepting pointer input or
+ * focus immediately. Avoid a permanent will-change hint that would keep a GPU layer allocated.
+ */
+.ui-popover-content {
+    overflow: auto;
+    overscroll-behavior: contain;
+    transform-origin: var(--transform-origin, center top);
+    opacity: 1;
+    transform: scale(1);
+    transition: opacity 100ms ease, transform 100ms ease;
+
+    &[data-closed] {
+        opacity: 0;
+        transform: scale(0.95);
+        pointer-events: none;
+    }
+
+    &[data-side='top'] {
+        --ui-popover-enter-y: 0.5rem;
+    }
+
+    &[data-side='bottom'] {
+        --ui-popover-enter-y: -0.5rem;
+    }
+
+    &[data-side='left'] {
+        --ui-popover-enter-x: 0.5rem;
+    }
+
+    &[data-side='right'] {
+        --ui-popover-enter-x: -0.5rem;
+    }
+}
+
+/*
+ * Apply the initial style only when a new portal mounts. Changing sides or reopening during
+ * dismissal lets CSS continue from the current intermediate state without restarting keyframes.
+ */
+@starting-style {
+    .ui-popover-content[data-open] {
+        opacity: 0;
+        transform: translate(var(--ui-popover-enter-x, 0), var(--ui-popover-enter-y, 0)) scale(0.95);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-popover-content {
+        transition: none;
+    }
+}

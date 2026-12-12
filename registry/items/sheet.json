@@ -1,0 +1,75 @@
+{
+  "name": "sheet",
+  "type": "registry:ui",
+  "title": "Sheet",
+  "description": "Present content in a panel along the edge of the screen.",
+  "files": [
+    {
+      "path": "packages/ui/components/sheet/README.md",
+      "type": "registry:ui",
+      "target": "components/sheet/README.md"
+    },
+    {
+      "path": "packages/ui/components/sheet/index.ts",
+      "type": "registry:ui",
+      "target": "components/sheet/index.ts"
+    },
+    {
+      "path": "packages/ui/components/sheet/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/sheet/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/sheet/sheet-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/sheet/sheet-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/sheet/sheet-parts.ts",
+      "type": "registry:ui",
+      "target": "components/sheet/sheet-parts.ts"
+    },
+    {
+      "path": "packages/ui/components/sheet/sheet.component.ts",
+      "type": "registry:ui",
+      "target": "components/sheet/sheet.component.ts"
+    },
+    {
+      "path": "packages/ui/components/sheet/sheet.types.ts",
+      "type": "registry:ui",
+      "target": "components/sheet/sheet.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "drawer",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/sheet",
+    "selectors": [
+      "[uiSheetClose]",
+      "[uiSheetTrigger]",
+      "ui-sheet",
+      "ui-sheet-content",
+      "ui-sheet-description",
+      "ui-sheet-footer",
+      "ui-sheet-header",
+      "ui-sheet-portal",
+      "ui-sheet-title"
+    ],
+    "aliases": [
+      "боковая панель",
+      "панель сбоку",
+      "side panel"
+    ],
+    "alternatives": [
+      "drawer",
+      "dialog"
+    ],
+    "framework": "angular",
+    "contentHash": "a1ceb2e90f495200f9f1b5931da0bb638bcb9750adf55b606e2836d514d996b3"
+  }
+}

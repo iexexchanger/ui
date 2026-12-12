@@ -1,0 +1,10 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiCalendarComponent } from '@ui/components/calendar';
+@Component({
+    selector: 'iex-calendar-preview',
+    imports: [UiCalendarComponent],
+    templateUrl: './calendar-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CalendarPreviewComponent {}

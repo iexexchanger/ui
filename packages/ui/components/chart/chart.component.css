@@ -1,0 +1,88 @@
+[data-slot='chart-plot'] {
+    container-type: inline-size;
+}
+
+[data-slot='chart-tooltip'] {
+    inset-inline-start: var(--chart-anchor);
+    width: max-content;
+    min-width: min(8rem, 100%);
+    transform: translateX(calc(-1 * var(--chart-anchor)));
+}
+
+[data-slot='chart-tooltip']:dir(rtl) {
+    transform: translateX(var(--chart-anchor));
+}
+
+/*
+ * A persistent tooltip can obscure every bar and the axis on narrow charts. Give it a separate row.
+ * Hover tooltips should never move the data points.
+ */
+@container (max-width: 290px) {
+    [data-slot='chart-tooltip'][data-persistent] {
+        position: static;
+        transform: none;
+        order: -1;
+        justify-self: center;
+    }
+}
+
+[data-indicator] {
+    flex: none;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+[data-indicator='dot'] {
+    width: 0.625rem;
+    height: 0.625rem;
+}
+
+[data-indicator='line'] {
+    width: 0.25rem;
+    align-self: stretch;
+}
+
+[data-indicator='dashed'] {
+    align-self: stretch;
+    border-inline-start: 2px dashed;
+    background: transparent;
+}
+
+input[type='range']:not(.sr-only) {
+    height: 1.25rem;
+    cursor: pointer;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+    height: 0.25rem;
+    border-radius: 1rem;
+    background: var(--muted);
+}
+
+input[type='range']::-webkit-slider-thumb {
+    margin-top: -0.375rem;
+}
+
+input[type='range']::-moz-range-track {
+    height: 0.25rem;
+    border-radius: 1rem;
+    background: var(--muted);
+}
+
+/*
+ * In compact mode, show keyboard focus around the entire plot. Keep the slider clear of axis labels
+ * and the table button stationary on blur.
+ */
+input[type='range'].sr-only:focus-visible {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+}
+
+[data-slot='chart-plot']:has(input.sr-only:focus-visible) {
+    border-radius: 0.375rem;
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+}

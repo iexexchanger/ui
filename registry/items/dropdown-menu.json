@@ -1,0 +1,180 @@
+{
+  "name": "dropdown-menu",
+  "type": "registry:ui",
+  "title": "Dropdown Menu",
+  "description": "Open a list of actions from a button.",
+  "files": [
+    {
+      "path": "packages/ui/components/dropdown-menu/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/README.md",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/README.md"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-activation.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-activation.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-checkbox-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-checkbox-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-item.styles.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-item.styles.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-keyboard.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-keyboard.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-label.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-label.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-portal.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-portal.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-position.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-position.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-radio-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-radio-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-radio-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-radio-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-shortcut.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-shortcut.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-sub-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-sub-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-sub-trigger.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-sub-trigger.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-sub.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-sub.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu.component.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu.controller.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu.controller.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu.tokens.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu.tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/dropdown-menu.types.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/dropdown-menu.types.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/index.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/index.ts"
+    },
+    {
+      "path": "packages/ui/components/dropdown-menu/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/dropdown-menu/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/common",
+    "@angular/core",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "button",
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/dropdown-menu",
+    "selectors": [
+      "[uiDropdownMenuTrigger]",
+      "ui-dropdown-menu",
+      "ui-dropdown-menu-checkbox-item",
+      "ui-dropdown-menu-content",
+      "ui-dropdown-menu-group",
+      "ui-dropdown-menu-item",
+      "ui-dropdown-menu-label",
+      "ui-dropdown-menu-portal",
+      "ui-dropdown-menu-radio-group",
+      "ui-dropdown-menu-radio-item",
+      "ui-dropdown-menu-separator",
+      "ui-dropdown-menu-shortcut",
+      "ui-dropdown-menu-sub",
+      "ui-dropdown-menu-sub-content",
+      "ui-dropdown-menu-sub-trigger"
+    ],
+    "aliases": [
+      "меню действий",
+      "выпадающее меню",
+      "actions menu"
+    ],
+    "alternatives": [
+      "navigation-menu",
+      "popover"
+    ],
+    "framework": "angular",
+    "contentHash": "def1e400ef5ea3b312cef8ac77353cff653dc80bb22e91ead6d51c392397a5fe"
+  }
+}

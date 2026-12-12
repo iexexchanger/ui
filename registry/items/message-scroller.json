@@ -1,0 +1,121 @@
+{
+  "name": "message-scroller",
+  "type": "registry:ui",
+  "title": "Message Scroller",
+  "description": "Manage the scroll position as new messages arrive.",
+  "files": [
+    {
+      "path": "packages/ui/components/message-scroller/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/message-scroller/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/README.md",
+      "type": "registry:ui",
+      "target": "components/message-scroller/README.md"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/index.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/index.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller-button.component.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller-button.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller-controller.service.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller-controller.service.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller-measurements.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller-measurements.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller-provider.component.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller-provider.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller-viewport.component.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller-viewport.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller.component.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller.component.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller.context.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller.context.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller.geometry.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller.geometry.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/message-scroller.types.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/message-scroller.types.ts"
+    },
+    {
+      "path": "packages/ui/components/message-scroller/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/message-scroller/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "button",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/message-scroller",
+    "selectors": [
+      "[uiMessageScrollerContent]",
+      "[uiMessageScrollerItem]",
+      "[uiMessageScrollerProvider]",
+      "[uiMessageScrollerViewport]",
+      "[uiMessageScroller]",
+      "button[uiMessageScrollerButton]",
+      "ui-message-scroller",
+      "ui-message-scroller-button",
+      "ui-message-scroller-content",
+      "ui-message-scroller-item",
+      "ui-message-scroller-provider",
+      "ui-message-scroller-viewport"
+    ],
+    "aliases": [
+      "история сообщений",
+      "лента",
+      "chat history"
+    ],
+    "alternatives": [
+      "scroll-area",
+      "message"
+    ],
+    "framework": "angular",
+    "contentHash": "821ec01505f6e41d5cb06fd54ea780de5648c11ce2b93ff0d7b8fc0edbea404f"
+  }
+}

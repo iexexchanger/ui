@@ -1,0 +1,48 @@
+<ng-template cdkPortal>
+    <div data-ui-toaster-frame [attr.data-toaster-id]="toasterId()" (keydown)="onDocumentKeydown($event)" [style.z-index]="zIndex()"
+        [style.--ui-toast-offset-top]="normalizedOffset().top"
+        [style.--ui-toast-offset-right]="normalizedOffset().right"
+        [style.--ui-toast-offset-bottom]="normalizedOffset().bottom"
+        [style.--ui-toast-offset-left]="normalizedOffset().left"
+        [style.--ui-toast-gap.px]="normalizedGap()">
+        <div data-ui-toaster-bounds>
+            @for (stack of stacks(); track stack.position) {
+                <!-- Keep the container mounted so the last card can finish its exit animation. -->
+                <section data-ui-toaster-viewport role="region" [attr.aria-label]="ariaLabel()" tabindex="-1"
+                    [attr.data-position]="stack.position"
+                    [attr.data-x]="stack.x"
+                    [attr.data-y]="stack.y"
+                    [attr.data-expanded]="stack.expanded"
+                    [attr.aria-hidden]="stack.items.length === 0 ? 'true' : null"
+                    [style.height.px]="stack.height"
+                    (pointerenter)="onPointerEnter(stack.position, $event)"
+                    (pointerleave)="onPointerLeave(stack.position)"
+                    (pointerdown)="onStackPointerDown(stack.position, $event)"
+                    (focusin)="onFocusIn(stack.position, $event)"
+                    (focusout)="onFocusOut(stack.position, $event)">
+                    @for (item of stack.items; track item.toast.id) {
+                        <ui-toast-item animate.enter="ui-toast-enter" animate.leave="ui-toast-leave"
+                            [toast]="item.toast"
+                            [position]="stack.position"
+                            [index]="item.index"
+                            [expanded]="stack.expanded"
+                            [offset]="item.offset"
+                            [frontHeight]="stack.frontHeight"
+                            [maxHeight]="stack.maxHeight"
+                            [collapsedOffset]="normalizedPeek()"
+                            [limited]="item.limited"
+                            [progressBar]="progressBar()"
+                            [liveClock]="true"
+                            [closeLabel]="closeLabel()"
+                            [fullTextLabel]="fullTextLabel()"
+                            (interactionChange)="onInteractionChange(stack.position, item.toast.id, $event)"
+                            (heightChange)="onHeightChange($event)" />
+                    }
+                    @if (stack.clearable) {
+                        <button type="button" data-ui-toast-clear (click)="clearAll(stack.position)">{{ clearAllLabel() }}</button>
+                    }
+                </section>
+            }
+        </div>
+    </div>
+</ng-template>

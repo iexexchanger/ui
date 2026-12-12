@@ -1,0 +1,306 @@
+:host {
+    display: block;
+    min-width: 0;
+    color: var(--foreground);
+}
+
+.workspace {
+    --page-edge: clamp(1rem, 1.6vw, 1.5rem);
+    display: grid;
+    grid-template-columns: var(--designer-sidebar) minmax(0, 1fr) auto;
+    grid-template-rows: var(--toolbar-height) minmax(0, 1fr);
+    grid-template-areas:
+        'title samples tools'
+        'settings preview preview';
+    height: calc(100dvh - var(--site-height));
+    min-height: 25rem;
+    background: var(--background);
+}
+
+.workspace.standalone {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: var(--toolbar-height) minmax(0, 1fr);
+    grid-template-areas: 'reader' 'preview';
+}
+
+.toolbar,
+.reader-heading,
+.sample-toolbar,
+.tools,
+.code-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.code-heading,
+.reader-heading {
+    justify-content: space-between;
+}
+
+.reader-heading {
+    grid-area: reader;
+    padding-inline: var(--page-edge);
+}
+
+.toolbar {
+    grid-area: title;
+    padding-inline: var(--panel-edge) calc(var(--panel-edge) - 0.5rem);
+}
+
+h1 {
+    margin-inline-end: auto;
+    font-size: 1.125rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+}
+
+.settings {
+    grid-area: settings;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    min-width: 0;
+}
+
+.settings,
+.toolbar {
+    border-inline-end: 1px solid var(--border);
+}
+
+.customize {
+    display: none;
+}
+
+iex-typeset-controls {
+    flex: 1;
+}
+
+.sample-toolbar {
+    grid-area: samples;
+    padding-inline: var(--page-edge) 0.5rem;
+    container: choices / inline-size;
+}
+
+.samples {
+    display: flex;
+    min-width: 0;
+    gap: 0.125rem;
+    padding: 0.125rem;
+    border: 1px solid var(--border);
+    border-radius: 0.625rem;
+    background: var(--muted);
+}
+
+.samples button {
+    height: 1.875rem;
+    padding-inline: clamp(0.5rem, 1.4cqi, 0.875rem);
+    border: 1px solid transparent;
+    border-radius: 0.4375rem;
+    font-size: 0.8125rem;
+    color: var(--muted-foreground);
+}
+
+.samples button:hover {
+    color: var(--foreground);
+}
+
+.samples button[aria-pressed='true'] {
+    border-color: var(--border);
+    background: var(--background);
+    color: var(--foreground);
+    font-weight: 550;
+}
+
+.tools {
+    grid-area: tools;
+    justify-content: flex-end;
+    padding-inline-end: var(--page-edge);
+}
+
+.divider {
+    width: 1px;
+    height: 1.25rem;
+    background: var(--border);
+    margin-inline: 0.5rem 0.875rem;
+}
+
+.code-button {
+    box-shadow: none;
+    border-radius: 0.5rem;
+    height: 2.25rem;
+    font-size: 0.8125rem;
+}
+
+.preview {
+    grid-area: preview;
+    min-width: 0;
+    min-height: 0;
+    border-block-start: 1px solid var(--border);
+    background: color-mix(in srgb, var(--muted) 42%, var(--background));
+    container: preview / inline-size;
+}
+
+.document {
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: var(--page-edge);
+    scrollbar-width: thin;
+    outline-offset: -0.25rem;
+}
+
+.document:focus-visible {
+    outline: 2px solid var(--ring);
+}
+
+/* On wide canvases, keep the page edges fixed when the typeface changes. Measure still
+   controls the line length. */
+iex-typeset-document {
+    display: block;
+    max-width: 53rem;
+    min-height: 100%;
+    margin-inline: auto;
+    padding: clamp(2rem, 4cqi, 3rem) clamp(1.5rem, 4cqi, 2.75rem) 4rem;
+    border: 1px solid var(--border);
+    border-radius: 0.875rem;
+    background: var(--background);
+}
+
+@container preview (width < 38rem) {
+    .document {
+        padding: 0;
+    }
+
+    iex-typeset-document {
+        padding: 1.5rem clamp(1rem, 5cqi, 1.5rem) 3rem;
+        border: 0;
+        border-radius: 0;
+    }
+}
+
+@container choices (width < 35rem) {
+    .samples {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .samples button {
+        padding-inline: 0;
+        font-size: clamp(0.75rem, 3.5cqi, 0.8125rem);
+    }
+}
+
+/* Give the document strip and tools separate rows on tablets. */
+@media (width < 72rem) {
+    .workspace {
+        grid-template-columns: var(--designer-sidebar) minmax(0, 1fr);
+        grid-template-rows: var(--toolbar-height) auto minmax(0, 1fr);
+        grid-template-areas:
+            'title tools'
+            'settings samples'
+            'settings preview';
+    }
+
+    .sample-toolbar {
+        padding-inline: var(--page-edge);
+        padding-block-end: 0.75rem;
+    }
+
+    .samples {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .samples button {
+        flex: 1;
+    }
+}
+
+@media (width < 48rem) {
+    .workspace {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: 3.5rem auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            'title tools'
+            'samples samples'
+            'preview preview'
+            'settings settings';
+    }
+
+    .toolbar,
+    .settings {
+        border: 0;
+    }
+
+    .settings {
+        border-block-start: 1px solid var(--border);
+    }
+
+    .customize {
+        display: flex;
+        flex: none;
+        height: 2.375rem;
+        margin: 0.625rem var(--page-edge);
+        border-radius: 0.625rem;
+        box-shadow: none;
+    }
+
+    iex-typeset-controls {
+        display: none;
+    }
+
+    iex-typeset-controls.expanded {
+        display: flex;
+        flex: none;
+        height: min(39dvh, 19rem);
+    }
+}
+
+@media (width < 31rem) {
+    .toolbar,
+    .tools {
+        gap: 0;
+    }
+
+    .toolbar {
+        padding-inline: var(--page-edge) 0.25rem;
+    }
+
+    .code-button {
+        margin-inline-start: 0.375rem;
+        padding-inline: 0.625rem;
+    }
+
+    .divider,
+    .code-button ui-icon {
+        display: none;
+    }
+}
+
+@media (width < 24rem) {
+    .workspace {
+        --page-edge: 0.75rem;
+    }
+
+    .tools > :is(button, a),
+    .toolbar button {
+        width: 1.875rem;
+    }
+
+    .code-button {
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+    }
+
+    .code-button ui-icon {
+        display: inline;
+    }
+
+    .code-button span {
+        display: none;
+    }
+}

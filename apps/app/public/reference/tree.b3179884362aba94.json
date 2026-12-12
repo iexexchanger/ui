@@ -1,0 +1,86 @@
+{
+  "name": "tree",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Enter",
+    "Home",
+    "Space"
+  ],
+  "example": "<div class=\"grid w-full min-w-0 gap-3\">\n                <ui-tree\n                    aria-label=\"Project files\"\n                    [nodes]=\"files\"\n                    selectionMode=\"multiple\"\n                    [(expandedIds)]=\"expanded\"\n                    [(selectedIds)]=\"selection\"\n                    class=\"max-h-72\"\n                />\n                <p class=\"text-sm text-muted-foreground\" role=\"status\">\n                    {{ selection().length }} selected · {{ expanded().length }} open folders\n                </p>\n                <details>\n                    <summary class=\"cursor-pointer text-sm font-medium\">\n                        Compact, right to left\n                    </summary>\n                    <ui-tree\n                        dir=\"rtl\"\n                        class=\"mt-2\"\n                        density=\"compact\"\n                        aria-label=\"Project files, right to left\"\n                        [nodes]=\"files\"\n                        [expandedIds]=\"['docs']\"\n                    />\n                </details>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiTreeComponent",
+      "selector": "ui-tree",
+      "members": [
+        {
+          "name": "nodes",
+          "binding": "nodes",
+          "kind": "input",
+          "valueType": "readonly UiTreeNode[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Tree"
+        },
+        {
+          "name": "emptyText",
+          "binding": "emptyText",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "No items"
+        },
+        {
+          "name": "selectionMode",
+          "binding": "selectionMode",
+          "kind": "input",
+          "valueType": "UiTreeSelectionMode",
+          "defaultValue": "\"single\""
+        },
+        {
+          "name": "expandedIds",
+          "binding": "expandedIds",
+          "kind": "model",
+          "valueType": "readonly string[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "selectedIds",
+          "binding": "selectedIds",
+          "kind": "model",
+          "valueType": "readonly string[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "activated",
+          "binding": "activated",
+          "kind": "output",
+          "valueType": "UiTreeNode",
+          "defaultValue": "—"
+        },
+        {
+          "name": "density",
+          "binding": "density",
+          "kind": "input",
+          "valueType": "UiListDensity",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

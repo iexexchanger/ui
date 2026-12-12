@@ -1,0 +1,209 @@
+{
+  "name": "tabs",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Enter",
+    "Home",
+    "Space"
+  ],
+  "example": "<div\n            class=\"grid min-w-0 gap-8 rounded-lg bg-background text-foreground lg:grid-cols-2\"\n            [class.dark]=\"dark()\"\n            [style.color-scheme]=\"dark() ? 'dark' : 'light'\"\n        >\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Tabs with cards</h3>\n                <ui-tabs\n                    defaultValue=\"overview\"\n                    class=\"w-full max-w-md\"\n                    data-example=\"tabs-default\"\n                >\n                    <div class=\"-mx-1 -my-1 overflow-x-auto px-1 py-1 [scrollbar-width:none]\">\n                        <ui-tabs-list aria-label=\"Project sections\" class=\"max-w-none\">\n                            <button uiTabsTrigger value=\"overview\">Overview</button>\n                            <button uiTabsTrigger value=\"analytics\">Analytics</button>\n                            <button uiTabsTrigger value=\"reports\">Reports</button>\n                            <button uiTabsTrigger value=\"settings\">Settings</button>\n                        </ui-tabs-list>\n                    </div>\n                    @for (panel of panels; track panel.value) {\n                        <ui-tabs-content [value]=\"panel.value\">\n                            <ui-card>\n                                <ui-card-header>\n                                    <h4 uiCardTitle>{{ panel.title }}</h4>\n                                    <ui-card-description>\n                                        {{ panel.description }}\n                                    </ui-card-description>\n                                </ui-card-header>\n                                <ui-card-content>{{ panel.content }}</ui-card-content>\n                            </ui-card>\n                        </ui-tabs-content>\n                    }\n                </ui-tabs>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Line</h3>\n                <ui-tabs defaultValue=\"overview\" class=\"w-full max-w-md\" data-example=\"tabs-line\">\n                    <ui-tabs-list variant=\"line\" aria-label=\"Statistics\">\n                        <button uiTabsTrigger value=\"overview\">Overview</button>\n                        <button uiTabsTrigger value=\"analytics\">Analytics</button>\n                        <button uiTabsTrigger value=\"reports\">Reports</button>\n                    </ui-tabs-list>\n                    <ui-tabs-content value=\"overview\" class=\"pt-3 text-muted-foreground\">\n                        Key project metrics.\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"analytics\" class=\"pt-3 text-muted-foreground\">\n                        Activity over the past week.\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"reports\" class=\"pt-3 text-muted-foreground\">\n                        Recent reports.\n                    </ui-tabs-content>\n                </ui-tabs>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Vertical tabs</h3>\n                <ui-tabs defaultValue=\"account\" orientation=\"vertical\" data-example=\"tabs-vertical\">\n                    <ui-tabs-list aria-label=\"Account settings\">\n                        <button uiTabsTrigger value=\"account\">Profile</button>\n                        <button uiTabsTrigger value=\"password\">Password</button>\n                        <button uiTabsTrigger value=\"alerts\">Events</button>\n                    </ui-tabs-list>\n                    <ui-tabs-content value=\"account\" class=\"rounded-lg border p-3\">\n                        Personal profile settings.\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"password\" class=\"rounded-lg border p-3\">\n                        Security settings.\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"alerts\" class=\"rounded-lg border p-3\">\n                        Event notifications.\n                    </ui-tabs-content>\n                </ui-tabs>\n                <ui-tabs\n                    defaultValue=\"account\"\n                    orientation=\"vertical\"\n                    data-example=\"tabs-vertical-line\"\n                >\n                    <ui-tabs-list variant=\"line\" aria-label=\"Line-style settings\">\n                        <button uiTabsTrigger value=\"account\">Profile</button>\n                        <button uiTabsTrigger value=\"password\">Password</button>\n                    </ui-tabs-list>\n                    <ui-tabs-content value=\"account\" class=\"ps-3\">\n                        Vertical indicator for the active tab.\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"password\" class=\"ps-3\">\n                        Change your password.\n                    </ui-tabs-content>\n                </ui-tabs>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Icons and disabled states</h3>\n                <ui-tabs defaultValue=\"preview\" data-example=\"tabs-icons\">\n                    <ui-tabs-list aria-label=\"Preview mode\">\n                        <button uiTabsTrigger value=\"preview\">\n                            <ui-icon\n                                [icon]=\"previewIcon\"\n                                data-icon=\"inline-start\"\n                                aria-hidden=\"true\"\n                            />\n                            Preview\n                        </button>\n                        <button uiTabsTrigger value=\"code\">\n                            <ui-icon\n                                [icon]=\"codeIcon\"\n                                data-icon=\"inline-start\"\n                                aria-hidden=\"true\"\n                            />\n                            Code\n                        </button>\n                        <button uiTabsTrigger value=\"locked\" disabled>Archive</button>\n                    </ui-tabs-list>\n                    <ui-tabs-content value=\"preview\" class=\"text-muted-foreground\">\n                        Compact Lucide icons.\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"code\">\n                        <code class=\"rounded bg-muted px-2 py-1 text-xs\">uiTabsTrigger</code>\n                    </ui-tabs-content>\n                </ui-tabs>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Activate on focus</h3>\n                <p class=\"text-xs text-muted-foreground\">\n                    Arrow keys activate the panel immediately. In other examples, confirm with Enter\n                    or Space.\n                </p>\n                <ui-tabs defaultValue=\"first\" data-example=\"tabs-automatic\">\n                    <ui-tabs-list\n                        activateOnFocus\n                        [loopFocus]=\"false\"\n                        aria-label=\"Automatic activation\"\n                    >\n                        <button uiTabsTrigger value=\"first\">First</button>\n                        <button uiTabsTrigger value=\"second\">Second</button>\n                        <button uiTabsTrigger value=\"third\">Third</button>\n                    </ui-tabs-list>\n                    <ui-tabs-content value=\"first\">First panel.</ui-tabs-content>\n                    <ui-tabs-content value=\"second\">Second panel.</ui-tabs-content>\n                    <ui-tabs-content value=\"third\">Third panel.</ui-tabs-content>\n                </ui-tabs>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Preserving content</h3>\n                <ui-tabs [(value)]=\"selected\" data-example=\"tabs-preserved\">\n                    <ui-tabs-list aria-label=\"Profile settings\">\n                        <button uiTabsTrigger value=\"profile\">Profile</button>\n                        <button uiTabsTrigger value=\"help\">Tooltip</button>\n                    </ui-tabs-list>\n                    <ui-tabs-content value=\"profile\" keepMounted>\n                        <ng-template>\n                            <div class=\"grid gap-2 pt-2\">\n                                <label uiLabel for=\"tabs-name\">Name</label>\n                                <input uiInput id=\"tabs-name\" value=\"Alex\" autocomplete=\"off\" />\n                            </div>\n                        </ng-template>\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"help\">\n                        Your name is preserved when you switch back.\n                    </ui-tabs-content>\n                </ui-tabs>\n                <button\n                    uiButton\n                    variant=\"outline\"\n                    size=\"sm\"\n                    class=\"w-fit\"\n                    (click)=\"selected.set('profile')\"\n                >\n                    Open profile\n                </button>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">RTL direction</h3>\n                <ui-tabs defaultValue=\"overview\" dir=\"rtl\" lang=\"ar\" data-example=\"tabs-rtl\">\n                    <ui-tabs-list variant=\"line\" aria-label=\"أقسام المشروع\">\n                        <button uiTabsTrigger value=\"overview\">نظرة عامة</button>\n                        <button uiTabsTrigger value=\"reports\">التقارير</button>\n                        <button uiTabsTrigger value=\"settings\">الإعدادات</button>\n                    </ui-tabs-list>\n                    <ui-tabs-content value=\"overview\" class=\"pt-3\">\n                        عرض النشاط والمشاريع الأخيرة.\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"reports\" class=\"pt-3\">\n                        التقارير الأسبوعية للفريق.\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"settings\" class=\"pt-3\">\n                        إدارة مساحة العمل.\n                    </ui-tabs-content>\n                </ui-tabs>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Nested tabs</h3>\n                <ui-tabs defaultValue=\"project\" data-example=\"tabs-nested\">\n                    <ui-tabs-list aria-label=\"Workspace\">\n                        <button uiTabsTrigger value=\"project\">Project</button>\n                        <button uiTabsTrigger value=\"team\">Team</button>\n                    </ui-tabs-list>\n                    <ui-tabs-content value=\"project\">\n                        <ui-tabs defaultValue=\"project\" class=\"pt-2\">\n                            <ui-tabs-list variant=\"line\" aria-label=\"Project details\">\n                                <button uiTabsTrigger value=\"project\">Tasks</button>\n                                <button uiTabsTrigger value=\"files\">Files</button>\n                            </ui-tabs-list>\n                            <ui-tabs-content value=\"project\" class=\"pt-3\">\n                                Three tasks in progress.\n                            </ui-tabs-content>\n                            <ui-tabs-content value=\"files\" class=\"pt-3\">\n                                All project files.\n                            </ui-tabs-content>\n                        </ui-tabs>\n                    </ui-tabs-content>\n                    <ui-tabs-content value=\"team\">Workspace members.</ui-tabs-content>\n                </ui-tabs>\n            </section>\n        </div>\n        <div class=\"mt-4 flex flex-wrap gap-2\">\n            <button\n                uiButton\n                variant=\"outline\"\n                size=\"sm\"\n                [attr.aria-pressed]=\"dark()\"\n                (click)=\"dark.set(!dark())\"\n            >\n                Dark Tabs theme\n            </button>\n        </div>",
+  "preview": "<ui-tabs defaultValue=\"account\" class=\"w-full max-w-sm\">\n    <ui-tabs-list class=\"w-full\" aria-label=\"Account settings\">\n        <button uiTabsTrigger value=\"account\">Account</button>\n        <button uiTabsTrigger value=\"password\">Password</button>\n    </ui-tabs-list>\n    <ui-tabs-content value=\"account\" class=\"p-3 text-sm text-muted-foreground\">\n        Manage your account details.\n    </ui-tabs-content>\n    <ui-tabs-content value=\"password\" class=\"p-3 text-sm text-muted-foreground\">\n        Update your password and security settings.\n    </ui-tabs-content>\n</ui-tabs>",
+  "parts": [
+    {
+      "name": "UiTabsComponent",
+      "selector": "ui-tabs, [uiTabs]",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "UiTabsValue | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "defaultValue",
+          "binding": "defaultValue",
+          "kind": "input",
+          "valueType": "UiTabsValue | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiTabsOrientation",
+          "defaultValue": "\"horizontal\""
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "animated",
+          "binding": "animated",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "valueChange",
+          "binding": "valueChange",
+          "kind": "output",
+          "valueType": "UiTabsValue",
+          "defaultValue": "—"
+        },
+        {
+          "name": "valueChangeDetails",
+          "binding": "valueChangeDetails",
+          "kind": "output",
+          "valueType": "UiTabsChangeEvent",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiTabsListComponent",
+      "selector": "ui-tabs-list, [uiTabsList]",
+      "members": [
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiTabsListVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "activateOnFocus",
+          "binding": "activateOnFocus",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "loopFocus",
+          "binding": "loopFocus",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "fullWidth",
+          "binding": "fullWidth",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "justify",
+          "binding": "justify",
+          "kind": "input",
+          "valueType": "UiTabsListJustify",
+          "defaultValue": "\"center\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTabsTriggerComponent",
+      "selector": "ui-tabs-trigger, button[uiTabsTrigger], a[uiTabsTrigger]",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "string | number",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiTabsTriggerAlign | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTabsContentComponent",
+      "selector": "ui-tabs-content, [uiTabsContent]",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "string | number",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "keepMounted",
+          "binding": "keepMounted",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "tabIndex",
+          "binding": "tabIndex",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "name": "scroll-area",
+  "keys": [],
+  "example": "<div [class.dark]=\"dark()\" class=\"min-w-0 rounded-xl bg-background text-foreground\">\n            <div class=\"grid min-w-0 gap-8 md:grid-cols-2\">\n                <section class=\"min-w-0 space-y-3\" data-example=\"scroll-area-vertical\">\n                    <h3 class=\"text-sm font-medium\">Vertical scrolling</h3>\n                    <ui-scroll-area class=\"h-72 w-full max-w-64 rounded-lg border\">\n                        <ui-scroll-area-viewport aria-label=\"Library versions\">\n                            <div class=\"p-4\">\n                                <h4 class=\"mb-4 text-sm font-medium\">Versions</h4>\n                                @for (version of versions; track version) {\n                                    <div class=\"border-b py-2 text-sm last:border-0\">\n                                        {{ version }}\n                                    </div>\n                                }\n                            </div>\n                        </ui-scroll-area-viewport>\n                        <ui-scroll-area-scrollbar>\n                            <ui-scroll-area-thumb />\n                        </ui-scroll-area-scrollbar>\n                        <ui-scroll-area-corner />\n                    </ui-scroll-area>\n                </section>\n\n                <section class=\"min-w-0 space-y-3\" data-example=\"scroll-area-horizontal\">\n                    <h3 class=\"text-sm font-medium\">Horizontal scrolling</h3>\n                    <ui-scroll-area class=\"w-full rounded-lg border\">\n                        <ui-scroll-area-viewport aria-label=\"Interface palettes\">\n                            <div class=\"flex w-max gap-4 p-4 pb-5\">\n                                @for (palette of palettes; track palette.name) {\n                                    <figure class=\"w-40 shrink-0 space-y-2\">\n                                        <div\n                                            class=\"h-36 rounded-md\"\n                                            [style.background]=\"palette.color\"\n                                        ></div>\n                                        <figcaption class=\"text-xs text-muted-foreground\">\n                                            {{ palette.name }}\n                                        </figcaption>\n                                    </figure>\n                                }\n                            </div>\n                        </ui-scroll-area-viewport>\n                        <ui-scroll-area-scrollbar orientation=\"horizontal\">\n                            <ui-scroll-area-thumb />\n                        </ui-scroll-area-scrollbar>\n                    </ui-scroll-area>\n                </section>\n\n                @for (direction of directions; track direction) {\n                    <section\n                        [attr.dir]=\"direction\"\n                        class=\"min-w-0 space-y-3\"\n                        [attr.data-example]=\"'scroll-area-both-' + direction\"\n                    >\n                        <h3 class=\"text-sm font-medium\">Two scrollbars · {{ direction }}</h3>\n                        <ui-scroll-area [dir]=\"direction\" class=\"h-56 w-full rounded-lg border\">\n                            <ui-scroll-area-viewport [aria-label]=\"'Grid ' + direction\">\n                                <div class=\"grid w-max grid-cols-10 gap-2 p-4\">\n                                    @for (cell of cells; track cell) {\n                                        <div\n                                            class=\"grid size-12 place-items-center rounded-md bg-muted text-sm\"\n                                        >\n                                            {{ cell }}\n                                        </div>\n                                    }\n                                </div>\n                            </ui-scroll-area-viewport>\n                            <ui-scroll-area-scrollbar>\n                                <ui-scroll-area-thumb />\n                            </ui-scroll-area-scrollbar>\n                            <ui-scroll-area-scrollbar orientation=\"horizontal\">\n                                <ui-scroll-area-thumb />\n                            </ui-scroll-area-scrollbar>\n                            <ui-scroll-area-corner />\n                        </ui-scroll-area>\n                    </section>\n                }\n\n                <section class=\"min-w-0 space-y-3\" data-example=\"scroll-area-dynamic\">\n                    <h3 class=\"text-sm font-medium\">Dynamic content</h3>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <button uiButton size=\"sm\" variant=\"outline\" (click)=\"addRows()\">\n                            Add rows\n                        </button>\n                        <button uiButton size=\"sm\" variant=\"outline\" (click)=\"resetRows()\">\n                            Reset rows\n                        </button>\n                    </div>\n                    <ui-scroll-area class=\"h-44 w-full rounded-lg border\">\n                        <ui-scroll-area-viewport aria-label=\"Dynamic list\">\n                            <div class=\"space-y-2 p-4\">\n                                @for (row of rows(); track row) {\n                                    <p class=\"text-sm\">Item {{ row }}</p>\n                                }\n                            </div>\n                        </ui-scroll-area-viewport>\n                        <ui-scroll-area-scrollbar>\n                            <ui-scroll-area-thumb />\n                        </ui-scroll-area-scrollbar>\n                    </ui-scroll-area>\n                </section>\n\n                <section class=\"min-w-0 space-y-3\" data-example=\"scroll-area-visibility\">\n                    <h3 class=\"text-sm font-medium\">Scrollbar visibility</h3>\n                    <div class=\"flex flex-wrap gap-2\">\n                        @for (mode of modes; track mode) {\n                            <button\n                                uiButton\n                                size=\"sm\"\n                                [variant]=\"visibility() === mode ? 'default' : 'outline'\"\n                                [attr.aria-pressed]=\"visibility() === mode\"\n                                (click)=\"visibility.set(mode)\"\n                            >\n                                {{ mode }}\n                            </button>\n                        }\n                    </div>\n                    <ui-scroll-area [type]=\"visibility()\" class=\"h-44 w-full rounded-lg border\">\n                        <ui-scroll-area-viewport aria-label=\"Scrollbar visibility modes\">\n                            <div class=\"space-y-2 p-4\">\n                                @for (version of versions; track version) {\n                                    <p class=\"text-sm\">{{ version }}</p>\n                                }\n                            </div>\n                        </ui-scroll-area-viewport>\n                        <ui-scroll-area-scrollbar>\n                            <ui-scroll-area-thumb />\n                        </ui-scroll-area-scrollbar>\n                    </ui-scroll-area>\n                </section>\n            </div>\n            <button\n                uiButton\n                variant=\"outline\"\n                size=\"sm\"\n                class=\"mt-6\"\n                [attr.aria-pressed]=\"dark()\"\n                (click)=\"toggleTheme()\"\n            >\n                Dark Scroll Area theme\n            </button>\n        </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiScrollAreaViewportComponent",
+      "selector": "ui-scroll-area-viewport",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabelledBy",
+          "binding": "aria-labelledby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "tabIndex",
+          "binding": "tabindex",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "overscrollBehavior",
+          "binding": "overscrollBehavior",
+          "kind": "input",
+          "valueType": "\"none\" | \"auto\" | \"contain\"",
+          "defaultValue": "\"contain\""
+        }
+      ]
+    },
+    {
+      "name": "UiScrollAreaComponent",
+      "selector": "ui-scroll-area",
+      "members": [
+        {
+          "name": "type",
+          "binding": "type",
+          "kind": "input",
+          "valueType": "UiScrollAreaType",
+          "defaultValue": "\"auto\""
+        },
+        {
+          "name": "dir",
+          "binding": "dir",
+          "kind": "input",
+          "valueType": "UiScrollAreaDirection | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "scrollHideDelay",
+          "binding": "scrollHideDelay",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "600"
+        },
+        {
+          "name": "scrollbarSize",
+          "binding": "scrollbarSize",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "10"
+        },
+        {
+          "name": "minThumbSize",
+          "binding": "minThumbSize",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "18"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiScrollAreaScrollbarComponent",
+      "selector": "ui-scroll-area-scrollbar",
+      "members": [
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiScrollAreaOrientation",
+          "defaultValue": "\"vertical\""
+        },
+        {
+          "name": "forceMount",
+          "binding": "forceMount",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiScrollAreaThumbComponent",
+      "selector": "ui-scroll-area-thumb",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiScrollAreaCornerComponent",
+      "selector": "ui-scroll-area-corner",
+      "members": [
+        {
+          "name": "forceMount",
+          "binding": "forceMount",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

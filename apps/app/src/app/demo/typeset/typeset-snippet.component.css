@@ -1,0 +1,47 @@
+:host {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+    padding-block: 0.875rem;
+}
+
+.title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 500;
+}
+
+details pre {
+    margin-block-start: 0.625rem;
+    max-height: 18rem;
+}
+
+pre {
+    padding: 0.875rem;
+    overflow: auto;
+    background: var(--muted);
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    direction: ltr;
+    text-align: start;
+    scrollbar-width: thin;
+}
+
+textarea {
+    height: 11rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    direction: ltr;
+}

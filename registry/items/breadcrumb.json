@@ -1,0 +1,51 @@
+{
+  "name": "breadcrumb",
+  "type": "registry:ui",
+  "title": "Breadcrumb",
+  "description": "Trace the path to the current page and collapse long trails.",
+  "files": [
+    {
+      "path": "packages/ui/components/breadcrumb/breadcrumb.component.ts",
+      "type": "registry:ui",
+      "target": "components/breadcrumb/breadcrumb.component.ts"
+    },
+    {
+      "path": "packages/ui/components/breadcrumb/breadcrumb.types.ts",
+      "type": "registry:ui",
+      "target": "components/breadcrumb/breadcrumb.types.ts"
+    },
+    {
+      "path": "packages/ui/components/breadcrumb/index.ts",
+      "type": "registry:ui",
+      "target": "components/breadcrumb/index.ts"
+    },
+    {
+      "path": "packages/ui/components/breadcrumb/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/breadcrumb/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/breadcrumb",
+    "selectors": [
+      "ui-breadcrumb"
+    ],
+    "aliases": [
+      "хлебные крошки",
+      "путь",
+      "breadcrumbs"
+    ],
+    "alternatives": [
+      "navigation-menu"
+    ],
+    "framework": "angular",
+    "contentHash": "723da26f7f71e58838d4661a732f7678a14b07e28889f6132625e5643052c53a"
+  }
+}

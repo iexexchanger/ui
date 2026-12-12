@@ -1,0 +1,186 @@
+<svg role="img" [attr.aria-label]="label()" [attr.viewBox]="viewBox()" direction="ltr">
+    @if (radar(); as layout) {
+        @if (layout.grid) {
+            <path
+                data-slot="chart-grid"
+                [attr.d]="layout.grid"
+                stroke="var(--border)"
+                [attr.fill]="options().gridFill ? series()[0]?.color : 'none'"
+                fill-opacity="0.09"
+                fill-rule="evenodd"
+            />
+        }
+        @if (layout.spokes) {
+            <path
+                data-slot="chart-spokes"
+                [attr.d]="layout.spokes"
+                stroke="var(--border)"
+                fill="none"
+            />
+        }
+        @for (polygon of layout.polygons; track $index) {
+            @if (polygon.path) {
+                <path
+                    data-slot="chart-radar"
+                    [attr.d]="polygon.path"
+                    [attr.stroke]="polygon.color"
+                    stroke-width="2"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    [attr.fill]="polygon.fill"
+                    fill-opacity="0.28"
+                />
+                @if (options().dots) {
+                    @for (point of polygon.points; track $index) {
+                        @if (point) {
+                            <circle
+                                data-slot="chart-dot"
+                                [attr.cx]="point.x"
+                                [attr.cy]="point.y"
+                                r="3"
+                                [attr.fill]="polygon.color"
+                                stroke="var(--background)"
+                            />
+                        }
+                    }
+                }
+                @if (options().active && polygon.points[activeIndex()]; as current) {
+                    <circle
+                        data-slot="chart-marker"
+                        [attr.cx]="current.x"
+                        [attr.cy]="current.y"
+                        r="4"
+                        fill="var(--background)"
+                        [attr.stroke]="polygon.color"
+                        stroke-width="2"
+                    />
+                }
+            }
+        }
+        @for (tick of layout.ticks; track $index) {
+            <text
+                data-slot="chart-radius"
+                [attr.x]="tick.x"
+                [attr.y]="tick.y"
+                [attr.textLength]="tick.text.length * 5 > tick.width ? tick.width : null"
+                lengthAdjust="spacingAndGlyphs"
+                font-size="9"
+                fill="var(--muted-foreground)"
+                stroke="var(--background)"
+                stroke-width="2"
+                paint-order="stroke"
+                [textContent]="tick.text"
+            />
+        }
+        <circle
+            #target
+            data-slot="chart-radar-target"
+            r="118"
+            fill="transparent"
+            (pointerenter)="pickAxis($event, target)"
+            (pointermove)="pickAxis($event, target)"
+            (click)="pickAxis($event, target)"
+        />
+    }
+    @if (radial(); as layout) {
+        @if (layout.grid) {
+            <path
+                data-slot="chart-grid"
+                [attr.d]="layout.grid"
+                stroke="var(--border)"
+                fill="none"
+            />
+        }
+        @for (track of layout.tracks; track track.index) {
+            <path
+                data-slot="chart-track"
+                [attr.d]="track.path"
+                fill="var(--muted)"
+                (pointerenter)="pick.emit(track.index)"
+                (click)="pick.emit(track.index)"
+            />
+        }
+    }
+    @for (sector of sectors(); track $index) {
+        @let active = options().active && sector.index === activeIndex();
+        <path
+            [attr.data-slot]="radial() ? 'chart-radial' : 'chart-sector'"
+            [attr.data-index]="sector.index"
+            [attr.data-active]="active ? 'true' : null"
+            [attr.d]="active ? sector.activePath : sector.path"
+            [attr.fill]="sector.color"
+            [attr.stroke]="options().separator === false ? 'none' : 'var(--background)'"
+            stroke-width="2"
+            (pointerenter)="pick.emit(sector.index)"
+            (click)="pick.emit(sector.index)"
+        />
+    }
+    <g pointer-events="none" fill="var(--foreground)" font-size="10" font-weight="500">
+        @for (item of labels(); track $index) {
+            @if (item.line) {
+                <path
+                    data-slot="chart-label-line"
+                    [attr.d]="item.line"
+                    fill="none"
+                    stroke="var(--muted-foreground)"
+                />
+            }
+            @if (item.guide) {
+                <path [attr.id]="guideId + $index" [attr.d]="item.guide" fill="none" />
+                <text
+                    data-slot="chart-label"
+                    class="inner-label"
+                    [style.--label-surface]="item.surface"
+                    stroke="var(--background)"
+                    stroke-width="1.8"
+                    paint-order="stroke"
+                >
+                    <textPath
+                        [attr.href]="'#' + guideId + $index"
+                        [attr.textLength]="item.text.length * 6 > item.width ? item.width : null"
+                        lengthAdjust="spacingAndGlyphs"
+                        [textContent]="item.text"
+                    />
+                </text>
+            } @else {
+                <text
+                    data-slot="chart-label"
+                    [class.inner-label]="item.surface"
+                    [style.--label-surface]="item.surface"
+                    [attr.x]="item.x"
+                    [attr.y]="item.y"
+                    [attr.text-anchor]="item.anchor"
+                    [attr.textLength]="item.text.length * 7 > item.width ? item.width : null"
+                    lengthAdjust="spacingAndGlyphs"
+                    stroke="var(--background)"
+                    stroke-width="1.8"
+                    paint-order="stroke"
+                    [textContent]="item.text"
+                />
+            }
+        }
+        @if (center(); as content) {
+            <text
+                data-slot="chart-center"
+                text-anchor="middle"
+                [attr.font-size]="content.size"
+                font-weight="700"
+                [attr.y]="content.label ? -6 : 0"
+                [textContent]="content.text"
+            />
+            @if (content.label) {
+                <text
+                    data-slot="chart-center-label"
+                    text-anchor="middle"
+                    fill="var(--muted-foreground)"
+                    [attr.textLength]="
+                        content.label.length * 6 > content.width ? content.width : null
+                    "
+                    lengthAdjust="spacingAndGlyphs"
+                    [attr.y]="content.size / 2 + 5"
+                    [textContent]="content.label"
+                />
+            }
+        }
+    </g>
+</svg>

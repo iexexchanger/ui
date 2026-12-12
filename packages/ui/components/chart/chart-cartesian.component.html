@@ -1,0 +1,156 @@
+@let scale = geometry().scale;
+<svg
+    #chart
+    role="img"
+    [attr.aria-label]="label()"
+    viewBox="0 0 320 160"
+    class="block w-full text-primary"
+    (pointerenter)="pickCategory(chart, $event)"
+    (pointermove)="pickCategory(chart, $event)"
+    (click)="pickCategory(chart, $event)"
+>
+    @if (gradient()) {
+        <defs>
+            @for (item of series(); track $index) {
+                <linearGradient
+                    [attr.id]="gradientId + '-' + $index"
+                    gradientUnits="userSpaceOnUse"
+                    [attr.x1]="scale.horizontal ? scale.high : 0"
+                    [attr.y1]="scale.horizontal ? 0 : scale.high"
+                    [attr.x2]="scale.horizontal ? scale.low : 0"
+                    [attr.y2]="scale.horizontal ? 0 : scale.low"
+                >
+                    @if (gradientZero() > 0) {
+                        <stop offset="0" [attr.stop-color]="item.color" stop-opacity="0.8" />
+                    }
+                    <stop
+                        [attr.offset]="gradientZero()"
+                        [attr.stop-color]="item.color"
+                        stop-opacity="0.05"
+                    />
+                    @if (gradientZero() < 1) {
+                        <stop offset="1" [attr.stop-color]="item.color" stop-opacity="0.8" />
+                    }
+                </linearGradient>
+            }
+        </defs>
+    }
+    @if (axes().grid; as grid) {
+        <path
+            data-slot="chart-grid"
+            [attr.d]="grid"
+            stroke="var(--border)"
+            fill="none"
+            stroke-opacity="0.65"
+            vector-effect="non-scaling-stroke"
+        />
+    }
+    <line
+        [attr.x1]="scale.horizontal ? scale.zero : scale.start"
+        [attr.x2]="scale.horizontal ? scale.zero : scale.end"
+        [attr.y1]="scale.horizontal ? scale.start : scale.zero"
+        [attr.y2]="scale.horizontal ? scale.end : scale.zero"
+        data-slot="chart-zero"
+        stroke="var(--border)"
+        vector-effect="non-scaling-stroke"
+    />
+    @for (path of paths(); track $index) {
+        @let color = series()[$index].color;
+        @if (variant() !== 'bar') {
+            @if (variant() === 'area') {
+                <path
+                    data-slot="chart-area"
+                    [attr.d]="path.area"
+                    [attr.fill]="gradient() ? 'url(#' + gradientId + '-' + $index + ')' : color"
+                    [attr.fill-opacity]="gradient() ? 1 : 0.35"
+                />
+            }
+            <path
+                data-slot="chart-line"
+                [attr.d]="path.series"
+                fill="none"
+                [attr.stroke]="color"
+                stroke-width="2"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+                vector-effect="non-scaling-stroke"
+            />
+        }
+        @for (shape of path.shapes; track shape.color) {
+            <path
+                [attr.data-slot]="variant() === 'bar' ? 'chart-bars' : 'chart-dots'"
+                [attr.d]="shape.path"
+                [attr.fill]="shape.color"
+                [attr.stroke]="variant() === 'bar' ? 'none' : 'var(--background)'"
+                stroke-width="1"
+            />
+        }
+    }
+    @for (bar of activeBars(); track $index) {
+        <path
+            data-slot="chart-active-bar"
+            [attr.d]="bar"
+            stroke="var(--foreground)"
+            stroke-width="1.5"
+            stroke-dasharray="4 3"
+            fill="none"
+        />
+    }
+    @if (options().axis || labels().length) {
+        <g text-anchor="middle" font-size="9" fill="var(--muted-foreground)">
+            @for (tick of axes().categories; track $index) {
+                <text
+                    data-slot="chart-category"
+                    [attr.x]="tick.x"
+                    [style.--chart-text-x]="tick.x + 'px'"
+                    dy="0.35em"
+                    [attr.y]="tick.y"
+                    [textContent]="tick.text"
+                />
+            }
+            @for (tick of axes().values; track $index) {
+                <text
+                    data-slot="chart-value-tick"
+                    [attr.x]="tick.x"
+                    [style.--chart-text-x]="tick.x + 'px'"
+                    dy="0.35em"
+                    [attr.y]="tick.y"
+                    [textContent]="tick.text"
+                />
+            }
+            @for (item of labels(); track $index) {
+                <text
+                    data-slot="chart-label"
+                    [attr.x]="item.x"
+                    [style.--chart-text-x]="item.x + 'px'"
+                    dy="0.35em"
+                    [attr.y]="item.y"
+                    [attr.fill]="item.inside ? 'var(--background)' : 'var(--foreground)'"
+                    [attr.stroke]="item.inside ? 'none' : 'var(--background)'"
+                    stroke-width="2"
+                    paint-order="stroke"
+                >
+                    <tspan [textContent]="item.text" />
+                    @if (item.suffix) {
+                        <tspan class="chart-label-tail" [textContent]="item.suffix" />
+                    }
+                </text>
+            }
+        </g>
+    }
+    @if (options().marker !== false) {
+        @for (points of geometry().columns; track $index) {
+            @if (points[activeIndex()]; as point) {
+                <circle
+                    data-slot="chart-marker"
+                    [attr.cx]="scale.horizontal ? point.end : point.category"
+                    [attr.cy]="scale.horizontal ? point.category : point.end"
+                    r="4"
+                    fill="var(--background)"
+                    [attr.stroke]="series()[$index].color"
+                    stroke-width="2"
+                />
+            }
+        }
+    }
+</svg>

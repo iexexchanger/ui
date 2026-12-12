@@ -1,0 +1,12 @@
+/*
+ * Keep contextual styles with the corresponding drawer part and in the component layer so
+ * caller utilities take precedence.
+ */
+@layer components {
+    .ui-drawer-popup[data-sticky-footer] [data-slot='drawer-scrollable'] [data-slot='drawer-footer'] {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        background: var(--popover);
+    }
+}

@@ -1,0 +1,78 @@
+{
+  "name": "input-otp",
+  "type": "registry:ui",
+  "title": "Input Otp",
+  "description": "Display a verification code in separate slots backed by one native input.",
+  "files": [
+    {
+      "path": "packages/ui/components/input-otp/index.ts",
+      "type": "registry:ui",
+      "target": "components/input-otp/index.ts"
+    },
+    {
+      "path": "packages/ui/components/input-otp/input-otp-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/input-otp/input-otp-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/input-otp/input-otp-separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/input-otp/input-otp-separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/input-otp/input-otp-slot.component.ts",
+      "type": "registry:ui",
+      "target": "components/input-otp/input-otp-slot.component.ts"
+    },
+    {
+      "path": "packages/ui/components/input-otp/input-otp.component.ts",
+      "type": "registry:ui",
+      "target": "components/input-otp/input-otp.component.ts"
+    },
+    {
+      "path": "packages/ui/components/input-otp/input-otp.tokens.ts",
+      "type": "registry:ui",
+      "target": "components/input-otp/input-otp.tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/input-otp/input-otp.utils.ts",
+      "type": "registry:ui",
+      "target": "components/input-otp/input-otp.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/input-otp/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/input-otp/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/input-otp",
+    "selectors": [
+      "ui-input-otp",
+      "ui-input-otp-group",
+      "ui-input-otp-separator",
+      "ui-input-otp-slot"
+    ],
+    "aliases": [
+      "одноразовый код",
+      "код подтверждения",
+      "pin",
+      "otp"
+    ],
+    "alternatives": [
+      "input",
+      "password-input"
+    ],
+    "framework": "angular",
+    "contentHash": "1447a7c6c1535ababebe0553f8f5129ff525545b380032489ba5e97e30dd1503"
+  }
+}

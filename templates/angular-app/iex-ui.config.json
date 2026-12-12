@@ -1,0 +1,20 @@
+{
+  "$schema": "../../registry/schema/iex-ui-config.schema.json",
+  "style": "iex-default",
+  "framework": "angular",
+  "typescript": true,
+  "tailwind": {
+    "css": "src/tailwind.css",
+    "cssVariables": true
+  },
+  "aliases": {
+    "ui": "src/ui",
+    "components": "src/ui/components",
+    "core": "src/ui/core",
+    "utils": "src/ui/utils",
+    "styles": "src/ui/styles"
+  },
+  "registries": {
+    "@iex-ui": "./registry/items/{name}.json"
+  }
+}

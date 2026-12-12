@@ -1,0 +1,69 @@
+{
+  "name": "toggle",
+  "type": "registry:ui",
+  "title": "Toggle",
+  "description": "Switch a button between pressed and unpressed states.",
+  "files": [
+    {
+      "path": "packages/ui/components/toggle/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/toggle/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/toggle/README.md",
+      "type": "registry:ui",
+      "target": "components/toggle/README.md"
+    },
+    {
+      "path": "packages/ui/components/toggle/index.ts",
+      "type": "registry:ui",
+      "target": "components/toggle/index.ts"
+    },
+    {
+      "path": "packages/ui/components/toggle/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/toggle/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/toggle/toggle.component.ts",
+      "type": "registry:ui",
+      "target": "components/toggle/toggle.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toggle/toggle.types.ts",
+      "type": "registry:ui",
+      "target": "components/toggle/toggle.types.ts"
+    },
+    {
+      "path": "packages/ui/components/toggle/toggle.variants.ts",
+      "type": "registry:ui",
+      "target": "components/toggle/toggle.variants.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms"
+  ],
+  "registryDependencies": [
+    "form",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/toggle",
+    "selectors": [
+      "button[uiToggle]",
+      "ui-toggle"
+    ],
+    "aliases": [
+      "кнопка переключатель",
+      "pressed button"
+    ],
+    "alternatives": [
+      "switch",
+      "toggle-group"
+    ],
+    "framework": "angular",
+    "contentHash": "65cbbae672a0cc047c64417421b7d386aea102bda0755f7ed9adadb91cbe1cca"
+  }
+}

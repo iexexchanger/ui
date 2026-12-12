@@ -1,0 +1,45 @@
+<header>
+    <h3>Meeting time</h3>
+    <p>
+        <iex-sample-icon name="clock" [library]="design().iconLibrary" />
+        <bdi>
+            <time [attr.datetime]="date().toString()">{{ day() }}</time>
+            · UTC
+        </bdi>
+    </p>
+</header>
+@if (selection().confirmed) {
+    <div role="status">
+        <iex-sample-icon name="calendar" [library]="design().iconLibrary" />
+        <span>Time confirmed</span>
+        <strong>
+            <bdi>{{ selection().time }} UTC</bdi>
+        </strong>
+    </div>
+} @else {
+    <div role="group" aria-label="Meeting times in UTC">
+        @for (slot of slots; track slot) {
+            @let active = selection().time === slot;
+            <button
+                type="button"
+                uiButton
+                class="shadow-none"
+                [variant]="active ? 'default' : 'outline'"
+                [attr.aria-pressed]="active"
+                (click)="selection.set({ time: slot, confirmed: false })"
+            >
+                <bdi dir="ltr">{{ slot }}</bdi>
+            </button>
+        }
+    </div>
+}
+<button
+    uiButton
+    type="button"
+    class="shadow-none"
+    [variant]="selection().confirmed ? 'outline' : 'default'"
+    [disabled]="!selection().time"
+    (click)="toggleConfirmation()"
+>
+    {{ selection().confirmed ? 'Edit time' : 'Confirm time' }}
+</button>

@@ -1,0 +1,260 @@
+{
+  "name": "popover",
+  "keys": [
+    "ArrowDown",
+    "Enter",
+    "Escape",
+    "Space",
+    "Tab"
+  ],
+  "example": "<div class=\"grid min-w-0 gap-8 md:grid-cols-2\">\n            <section class=\"space-y-3\" data-example=\"popover-basic\">\n                <h3 class=\"text-sm font-medium\">Default panel</h3>\n                <ui-popover>\n                    <button uiButton uiPopoverTrigger variant=\"outline\">Open Popover</button>\n                    <ui-popover-content>\n                        <ui-popover-header>\n                            <ui-popover-title>Sizes</ui-popover-title>\n                            <ui-popover-description>\n                                Set the width and height of the selected element.\n                            </ui-popover-description>\n                        </ui-popover-header>\n                        <p>\n                            The panel opens beside the trigger and closes on Escape or an outside\n                            click.\n                        </p>\n                    </ui-popover-content>\n                </ui-popover>\n            </section>\n\n            <section class=\"space-y-3\" data-example=\"popover-align\">\n                <h3 class=\"text-sm font-medium\">Alignment</h3>\n                <div class=\"flex flex-wrap gap-2\">\n                    @for (alignment of alignments; track alignment) {\n                        <ui-popover>\n                            <button uiButton uiPopoverTrigger variant=\"outline\">\n                                {{ alignment }}\n                            </button>\n                            <ui-popover-content [align]=\"alignment\">\n                                <ui-popover-title>Alignment: {{ alignment }}</ui-popover-title>\n                                <ui-popover-description>\n                                    4 px from the trigger. The panel respects viewport boundaries.\n                                </ui-popover-description>\n                            </ui-popover-content>\n                        </ui-popover>\n                    }\n                </div>\n            </section>\n\n            <section class=\"space-y-3\" data-example=\"popover-sides\">\n                <h3 class=\"text-sm font-medium\">All placements</h3>\n                <div class=\"flex flex-wrap gap-2\">\n                    @for (placement of sides; track placement) {\n                        <ui-popover>\n                            <button uiButton uiPopoverTrigger variant=\"outline\">\n                                {{ placement }}\n                            </button>\n                            <ui-popover-content [side]=\"placement\">\n                                <ui-popover-title>Side: {{ placement }}</ui-popover-title>\n                                <ui-popover-description>\n                                    The panel switches sides when space is limited.\n                                </ui-popover-description>\n                            </ui-popover-content>\n                        </ui-popover>\n                    }\n                </div>\n            </section>\n\n            <section class=\"space-y-3\" data-example=\"popover-form\">\n                <h3 class=\"text-sm font-medium\">Form and focus restoration</h3>\n                <ui-popover #formPopover=\"uiPopover\">\n                    <button uiButton uiPopoverTrigger variant=\"outline\">\n                        Configure dimensions\n                    </button>\n                    <ui-popover-content align=\"start\">\n                        <ui-popover-header>\n                            <ui-popover-title>Element dimensions</ui-popover-title>\n                            <ui-popover-description>\n                                Enter the dimensions and save the settings.\n                            </ui-popover-description>\n                        </ui-popover-header>\n                        <div class=\"grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3\">\n                            <label uiLabel for=\"popover-width\">Width</label>\n                            <input uiInput id=\"popover-width\" value=\"100%\" />\n                            <label uiLabel for=\"popover-height\">Height</label>\n                            <input uiInput id=\"popover-height\" value=\"auto\" />\n                        </div>\n                        <button uiButton (click)=\"formPopover.closePopover({ restoreFocus: true })\">\n                            Save\n                        </button>\n                    </ui-popover-content>\n                </ui-popover>\n                <button uiButton variant=\"ghost\" size=\"sm\">Next action</button>\n            </section>\n\n            <section class=\"space-y-3\" data-example=\"popover-nested\">\n                <h3 class=\"text-sm font-medium\">Nested panels</h3>\n                <ui-popover>\n                    <button uiButton uiPopoverTrigger variant=\"outline\">Open parent</button>\n                    <ui-popover-content>\n                        <ui-popover-title>Parent panel</ui-popover-title>\n                        <ui-popover-description>\n                            Escape closes the topmost panel first.\n                        </ui-popover-description>\n                        <ui-popover>\n                            <button uiButton uiPopoverTrigger variant=\"outline\">\n                                Open nested panel\n                            </button>\n                            <ui-popover-content side=\"right\">\n                                <ui-popover-title>Nested panel</ui-popover-title>\n                                <input uiInput aria-label=\"Nested item name\" placeholder=\"Title\" />\n                            </ui-popover-content>\n                        </ui-popover>\n                    </ui-popover-content>\n                </ui-popover>\n            </section>\n\n            <section class=\"space-y-3\" data-example=\"popover-triggers\">\n                <h3 class=\"text-sm font-medium\">One panel, two buttons</h3>\n                <ui-popover>\n                    <div class=\"flex flex-wrap gap-3\">\n                        <button uiButton uiPopoverTrigger variant=\"outline\">First button</button>\n                        <button uiButton uiPopoverTrigger variant=\"outline\">Second button</button>\n                    </div>\n                    <ui-popover-content>\n                        <ui-popover-title>Shared content</ui-popover-title>\n                        <ui-popover-description>\n                            The open panel follows the active trigger without removing its content.\n                        </ui-popover-description>\n                    </ui-popover-content>\n                </ui-popover>\n            </section>\n\n            <section class=\"space-y-3\" data-example=\"popover-scroll\">\n                <h3 class=\"text-sm font-medium\">Long content</h3>\n                <ui-popover>\n                    <button uiButton uiPopoverTrigger variant=\"outline\">Open long panel</button>\n                    <ui-popover-content class=\"max-h-64\" align=\"start\">\n                        <ui-popover-title>Available sections</ui-popover-title>\n                        @for (item of sections; track item) {\n                            <button uiButton variant=\"ghost\" class=\"justify-start shrink-0\">\n                                Section {{ item }}\n                            </button>\n                        }\n                    </ui-popover-content>\n                </ui-popover>\n            </section>\n\n            <section class=\"space-y-3\" data-example=\"popover-controlled\">\n                <h3 class=\"text-sm font-medium\">State management</h3>\n                <ui-popover [(open)]=\"controlledOpen\">\n                    <button uiButton uiPopoverTrigger variant=\"outline\">Controlled panel</button>\n                    <ui-popover-content>\n                        <ui-popover-title>State linked to a signal</ui-popover-title>\n                        <button uiButton variant=\"outline\" (click)=\"controlledOpen.set(false)\">\n                            Close panel\n                        </button>\n                    </ui-popover-content>\n                </ui-popover>\n                <p class=\"text-sm text-muted-foreground\">\n                    {{ controlledOpen() ? 'Open' : 'Closed' }}\n                </p>\n                <ui-popover disabled>\n                    <button uiButton uiPopoverTrigger variant=\"outline\">Disabled Popover</button>\n                    <ui-popover-content aria-label=\"Disabled panel\">Disabled</ui-popover-content>\n                </ui-popover>\n            </section>\n\n            <section dir=\"rtl\" class=\"space-y-3\" data-example=\"popover-rtl\">\n                <h3 class=\"text-sm font-medium\">RTL</h3>\n                <ui-popover>\n                    <button uiButton uiPopoverTrigger variant=\"outline\">فتح الإعدادات</button>\n                    <ui-popover-content align=\"start\" side=\"inline-end\">\n                        <ui-popover-title>الإعدادات</ui-popover-title>\n                        <ui-popover-description>\n                            تتبع المحاذاة اتجاه النص والمساحة المتاحة.\n                        </ui-popover-description>\n                    </ui-popover-content>\n                </ui-popover>\n            </section>\n        </div>",
+  "preview": "<ui-popover>\n    <button uiButton uiPopoverTrigger variant=\"outline\">Open popover</button>\n    <ui-popover-content>\n        <ui-popover-title>Dimensions</ui-popover-title>\n        <ui-popover-description>Set the dimensions of your content.</ui-popover-description>\n        <label uiLabel for=\"preview-width\">Width</label>\n        <input uiInput id=\"preview-width\" value=\"100%\" />\n    </ui-popover-content>\n</ui-popover>",
+  "parts": [
+    {
+      "name": "UiPopoverComponent",
+      "selector": "ui-popover",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "closeOnInteractOutside",
+          "binding": "closeOnInteractOutside",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnEscape",
+          "binding": "closeOnEscape",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "restoreFocusOnClose",
+          "binding": "restoreFocusOnClose",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "lockOutsideScroll",
+          "binding": "lockOutsideScroll",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "backdrop",
+          "binding": "backdrop",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiPopoverTriggerDirective",
+      "selector": "[uiPopoverTrigger]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiPopoverContentComponent",
+      "selector": "ui-popover-content",
+      "members": [
+        {
+          "name": "side",
+          "binding": "side",
+          "kind": "input",
+          "valueType": "UiPopoverSide",
+          "defaultValue": "\"bottom\""
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiPopoverAlign",
+          "defaultValue": "\"center\""
+        },
+        {
+          "name": "alignOffset",
+          "binding": "alignOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "sideOffset",
+          "binding": "sideOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "4"
+        },
+        {
+          "name": "scrollStrategy",
+          "binding": "scrollStrategy",
+          "kind": "input",
+          "valueType": "UiPopoverScrollStrategy",
+          "defaultValue": "\"reposition\""
+        },
+        {
+          "name": "repositionOnScroll",
+          "binding": "repositionOnScroll",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "avoidCollisions",
+          "binding": "avoidCollisions",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "collisionPadding",
+          "binding": "collisionPadding",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "8"
+        },
+        {
+          "name": "initialFocus",
+          "binding": "initialFocus",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "autoFocus",
+          "binding": "autoFocus",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "allowCrossAxisFallback",
+          "binding": "allowCrossAxisFallback",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "bodyTemplate",
+          "binding": "bodyTemplate",
+          "kind": "input",
+          "valueType": "TemplateRef<void> | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPopoverHeaderComponent",
+      "selector": "ui-popover-header",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPopoverTitleComponent",
+      "selector": "ui-popover-title",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPopoverDescriptionComponent",
+      "selector": "ui-popover-description",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

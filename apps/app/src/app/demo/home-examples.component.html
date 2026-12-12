@@ -1,0 +1,104 @@
+<article uiCard class="home-card gap-5">
+    <h3 uiCardTitle class="gallery-title flex min-h-8 items-center">Profile</h3>
+    <ui-tabs class="flex-1 gap-4" defaultValue="account">
+        <ui-tabs-list fullWidth aria-label="Example tabs">
+            <button uiTabsTrigger value="account">Account</button>
+            <button uiTabsTrigger value="settings">Settings</button>
+        </ui-tabs-list>
+        <ui-tabs-content value="account" class="flex flex-col gap-4">
+            <div class="flex flex-1 items-center gap-3">
+                <ui-avatar size="lg" aria-hidden="true">
+                    <ui-avatar-fallback text="Anna Demina" />
+                </ui-avatar>
+                <div class="min-w-0 flex-1">
+                    <strong class="font-semibold">Anna Demina</strong>
+                    <p class="text-muted-foreground">Interface designer</p>
+                </div>
+                <span uiBadge variant="outline">Pro</span>
+            </div>
+            <a uiButton variant="outline" class="rounded-full" routerLink="/components/avatar">
+                Profile
+                <svg [uiControlGlyph]="icons.arrow" class="rtl:rotate-180" />
+            </a>
+        </ui-tabs-content>
+        <ui-tabs-content value="settings" class="flex flex-col gap-4">
+            <div class="flex flex-1 items-center justify-between gap-3">
+                <div>
+                    <strong class="font-semibold">Notifications</strong>
+                    <p class="text-muted-foreground">Important project events</p>
+                </div>
+                <ui-switch [(checked)]="notifications" aria-label="Project notifications" />
+            </div>
+            <p role="status" class="flex min-h-9 items-center text-muted-foreground">
+                {{ notifications() ? 'Notifications enabled' : 'Notifications disabled' }}
+            </p>
+        </ui-tabs-content>
+    </ui-tabs>
+</article>
+
+<article uiCard class="home-card gap-5">
+    <header class="flex items-center justify-between gap-2">
+        <h3 uiCardTitle class="gallery-title">New conversation</h3>
+        <a
+            uiButton
+            variant="ghost"
+            size="icon"
+            routerLink="/components/message"
+            aria-label="Explore Message"
+        >
+            <svg [uiControlGlyph]="icons.open" class="rtl:-scale-x-100" />
+        </a>
+    </header>
+    <div
+        #messageList
+        class="grid h-32 grow content-start gap-2 overflow-y-auto pe-1"
+        role="log"
+        aria-label="Demo conversation"
+        aria-live="polite"
+        aria-relevant="additions"
+    >
+        @for (entry of messages(); track entry.id) {
+            <p
+                class="max-w-[85%] rounded-2xl px-3 py-2 wrap-anywhere"
+                [class]="
+                    entry.id === 0
+                        ? 'justify-self-start bg-muted'
+                        : 'justify-self-end bg-primary text-primary-foreground'
+                "
+            >
+                {{ entry.text }}
+            </p>
+        }
+    </div>
+    <form (submit)="$event.preventDefault(); sendMessage(composer)">
+        <ui-input-group aria-label="Message composer" class="rounded-full">
+            <input
+                #composer
+                uiInputGroupInput
+                [attr.maxlength]="maxMessageLength"
+                [value]="message()"
+                (input)="message.set(composer.value)"
+                (compositionstart)="composing.set(true)"
+                (compositionend)="composing.set(false)"
+                (keydown)="onComposerKeydown($event, composer)"
+                placeholder="Your message..."
+                aria-label="Write a message"
+            />
+            <ui-input-group-addon align="inline-end">
+                <button
+                    uiInputGroupButton
+                    variant="default"
+                    size="icon"
+                    class="rounded-full"
+                    type="submit"
+                    aria-label="Send message"
+                    [disabled]="!message().trim()"
+                >
+                    <svg [uiControlGlyph]="icons.up" />
+                </button>
+            </ui-input-group-addon>
+        </ui-input-group>
+    </form>
+</article>
+
+<ng-content />

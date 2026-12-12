@@ -1,0 +1,79 @@
+{
+  "name": "radio-group",
+  "type": "registry:ui",
+  "title": "Radio Group",
+  "description": "Choose one option from a set of visible choices.",
+  "files": [
+    {
+      "path": "packages/ui/components/radio-group/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/radio-group/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/radio-group/README.md",
+      "type": "registry:ui",
+      "target": "components/radio-group/README.md"
+    },
+    {
+      "path": "packages/ui/components/radio-group/index.ts",
+      "type": "registry:ui",
+      "target": "components/radio-group/index.ts"
+    },
+    {
+      "path": "packages/ui/components/radio-group/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/radio-group/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/radio-group/radio-group-item.component.html",
+      "type": "registry:ui",
+      "target": "components/radio-group/radio-group-item.component.html"
+    },
+    {
+      "path": "packages/ui/components/radio-group/radio-group-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/radio-group/radio-group-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/radio-group/radio-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/radio-group/radio-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/radio-group/radio-group.tokens.ts",
+      "type": "registry:ui",
+      "target": "components/radio-group/radio-group.tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/radio-group/radio-group.types.ts",
+      "type": "registry:ui",
+      "target": "components/radio-group/radio-group.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms"
+  ],
+  "registryDependencies": [
+    "form",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/radio-group",
+    "selectors": [
+      "ui-radio-group",
+      "ui-radio-group-item"
+    ],
+    "aliases": [
+      "радиокнопка",
+      "одиночный выбор",
+      "radio"
+    ],
+    "alternatives": [
+      "segmented-control",
+      "select"
+    ],
+    "framework": "angular",
+    "contentHash": "ea756c4f8c3a93b8524d99e418d47ffb4c61fef848228a21ab5980cac534e7b0"
+  }
+}

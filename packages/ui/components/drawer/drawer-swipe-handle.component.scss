@@ -1,0 +1,68 @@
+/*
+ * Load handle styles only when the optional handle mounts. Read axis and state from the drawer
+ * without changing gesture geometry.
+ */
+@layer components {
+    .ui-drawer-swipe-handle {
+        position: relative;
+        z-index: 10;
+        display: flex;
+        flex-shrink: 0;
+        cursor: grab;
+        touch-action: none;
+        transition: opacity 200ms;
+    }
+    .ui-drawer-swipe-handle:active {
+        cursor: grabbing;
+    }
+    .ui-drawer-swipe-handle::after {
+        content: '';
+        display: block;
+        flex-shrink: 0;
+        border-radius: 9999px;
+        background: var(--muted);
+    }
+    .ui-drawer-popup[data-swipe-axis='y'] > .ui-drawer-swipe-handle {
+        width: 100%;
+        height: 0.75rem;
+        justify-content: center;
+    }
+    .ui-drawer-popup[data-swipe-axis='y'] > .ui-drawer-swipe-handle::after {
+        width: 100px;
+        height: 0.375rem;
+    }
+    .ui-drawer-popup[data-swipe-axis='x'] > .ui-drawer-swipe-handle {
+        width: 0.75rem;
+        height: 100%;
+        align-items: center;
+    }
+    .ui-drawer-popup[data-swipe-axis='x'] > .ui-drawer-swipe-handle::after {
+        width: 0.375rem;
+        height: 100px;
+    }
+    .ui-drawer-popup[data-swipe-direction='down'] > .ui-drawer-swipe-handle {
+        align-items: flex-end;
+    }
+    .ui-drawer-popup[data-swipe-direction='up'] > .ui-drawer-swipe-handle {
+        order: 1;
+        align-items: flex-start;
+    }
+    .ui-drawer-popup[data-swipe-direction='left'] > .ui-drawer-swipe-handle {
+        order: 1;
+        justify-content: flex-start;
+    }
+    .ui-drawer-popup[data-swipe-direction='right'] > .ui-drawer-swipe-handle {
+        justify-content: flex-end;
+    }
+    .ui-drawer-popup[data-nested-drawer-open] > .ui-drawer-swipe-handle {
+        opacity: 0;
+    }
+    .ui-drawer-popup[data-nested-drawer-swiping] > .ui-drawer-swipe-handle {
+        opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .ui-drawer-swipe-handle {
+            transition: none;
+        }
+    }
+}

@@ -1,0 +1,99 @@
+{
+  "name": "attachment",
+  "type": "registry:ui",
+  "title": "Attachment",
+  "description": "Show an attached file with its details and available actions.",
+  "files": [
+    {
+      "path": "packages/ui/components/attachment/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/attachment/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/attachment/README.md",
+      "type": "registry:ui",
+      "target": "components/attachment/README.md"
+    },
+    {
+      "path": "packages/ui/components/attachment/attachment-action.directive.ts",
+      "type": "registry:ui",
+      "target": "components/attachment/attachment-action.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/attachment/attachment-parts.ts",
+      "type": "registry:ui",
+      "target": "components/attachment/attachment-parts.ts"
+    },
+    {
+      "path": "packages/ui/components/attachment/attachment-preview.component.ts",
+      "type": "registry:ui",
+      "target": "components/attachment/attachment-preview.component.ts"
+    },
+    {
+      "path": "packages/ui/components/attachment/attachment-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/attachment/attachment-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/attachment/attachment.component.ts",
+      "type": "registry:ui",
+      "target": "components/attachment/attachment.component.ts"
+    },
+    {
+      "path": "packages/ui/components/attachment/attachment.types.ts",
+      "type": "registry:ui",
+      "target": "components/attachment/attachment.types.ts"
+    },
+    {
+      "path": "packages/ui/components/attachment/index.ts",
+      "type": "registry:ui",
+      "target": "components/attachment/index.ts"
+    },
+    {
+      "path": "packages/ui/components/attachment/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/attachment/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/attachment",
+    "selectors": [
+      "[uiAttachmentActions]",
+      "[uiAttachmentContent]",
+      "[uiAttachmentDescription]",
+      "[uiAttachmentMedia]",
+      "[uiAttachmentTitle]",
+      "[uiAttachment]",
+      "a[uiAttachmentTrigger]",
+      "button[uiAttachmentAction]",
+      "button[uiAttachmentTrigger]",
+      "div[uiAttachmentGroup]",
+      "ui-attachment",
+      "ui-attachment-actions",
+      "ui-attachment-content",
+      "ui-attachment-description",
+      "ui-attachment-group",
+      "ui-attachment-media",
+      "ui-attachment-preview",
+      "ui-attachment-title"
+    ],
+    "aliases": [
+      "вложение",
+      "прикрепить",
+      "attachment preview"
+    ],
+    "alternatives": [
+      "file-picker"
+    ],
+    "framework": "angular",
+    "contentHash": "9ad1ef2f7598c4dac2cfe2aa87cb5edf92d2aa01d0ff89252e9cbcb79b35366f"
+  }
+}

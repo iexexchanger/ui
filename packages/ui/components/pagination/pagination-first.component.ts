@@ -1,0 +1,87 @@
+import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
+import { UiIconComponent } from '../../utils/icon.component';
+import { ChevronsLeft } from '@lucide/icons';
+import type { UiButtonSize } from '../button/button.types';
+import { UiPaginationComponent } from './pagination.component';
+import { UiPaginationLinkComponent } from './pagination-link.component';
+import { buildPaginationAriaLabel } from './pagination.utils';
+
+/**
+ * First-page control styled to match the page numbers.
+ *
+ * With `href`, it acts as a link. Otherwise it updates the root page state. Narrow screens hide
+ * the text but retain the accessible name and hit area.
+ */
+@Component({
+    selector: 'ui-pagination-first',
+    imports: [UiIconComponent, UiPaginationLinkComponent],
+    template: `
+        <ui-pagination-link
+            [href]="href()"
+            [disabled]="isDisabled()"
+            [ariaLabel]="resolvedAriaLabel()"
+            [size]="size()"
+            [class]="className()"
+            (click)="onClick($event)"
+        >
+            <ui-icon [icon]="icon" aria-hidden="true" class="rtl:rotate-180" />
+            <span class="hidden sm:block">{{ resolvedText() }}</span>
+        </ui-pagination-link>
+    `,
+    styles: [
+        `
+            :host {
+                display: inline-flex;
+            }
+        `,
+    ],
+    host: { 'data-slot': 'pagination-first' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class UiPaginationFirstComponent {
+    private readonly pagination = inject(UiPaginationComponent, { optional: true });
+    protected readonly icon = ChevronsLeft;
+
+    /**
+     * `text` takes precedence over the legacy `label` input, which remains available for existing
+     * templates.
+     */
+    readonly text = input<string | null>(null);
+    readonly label = input<string>($localize`:@@ui.pagination.first.label:Первая`);
+    readonly ariaLabel = input<string>($localize`:@@ui.pagination.first.aria:Перейти на первую страницу`);
+
+    /**
+     * URL for server navigation. Omit it to use the local pagination state.
+     */
+    readonly href = input<string | null>(null);
+    readonly disabled = input(false, { transform: booleanAttribute });
+    readonly size = input<UiButtonSize>('default');
+    readonly className = input<string>('', { alias: 'class' });
+
+    protected readonly resolvedText = computed(() => this.text() ?? this.label());
+
+    /**
+     * Includes the visible label in the accessible name so voice commands match the button text
+     * even when narrow layouts hide it.
+     */
+    protected readonly resolvedAriaLabel = computed<string>(() =>
+        buildPaginationAriaLabel(this.resolvedText(), this.ariaLabel()),
+    );
+    protected readonly isDisabled = computed(() => {
+        return (
+            this.disabled() ||
+            this.pagination?.disabled() === true ||
+            (this.href() === null && this.pagination !== null && !this.pagination.canGoPrevious())
+        );
+    });
+
+    /**
+     * Changes pages in local state mode only. Leaves native links and events canceled by the
+     * caller alone.
+     */
+    protected onClick(event: MouseEvent): void {
+        if (!event.defaultPrevented && !this.isDisabled() && this.href() === null) {
+            this.pagination?.goToFirst();
+        }
+    }
+}

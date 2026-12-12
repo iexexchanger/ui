@@ -1,0 +1,116 @@
+/*
+ * Scope these rules to the alert slot so they reach projected SVGs and `ui-icon` elements without
+ * affecting icons elsewhere.
+ */
+.ui-alert[data-slot='alert'] {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0.5rem;
+
+    &:has(> svg, > ui-icon, > [data-slot='alert-icon']) {
+        grid-template-columns: 1rem minmax(0, 1fr);
+        > [data-slot='alert-title'],
+        > [data-slot='alert-description'] {
+            grid-column: 2;
+        }
+    }
+
+    > :is(svg, ui-icon, [data-slot='alert-icon']) {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        align-self: start;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1rem;
+        height: 1rem;
+        margin-block-start: 0.125rem;
+        line-height: 1;
+        color: currentColor;
+    }
+    > ui-icon > svg[data-provider='fontawesome'],
+    > [data-slot='alert-icon'] > svg {
+        width: 0.875rem;
+        height: 0.875rem;
+    }
+    > [data-slot='alert-title'],
+    > [data-slot='alert-description'] {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+    > [data-slot='alert-title'] {
+        grid-row: 1;
+    }
+    > [data-slot='alert-description'] {
+        grid-row: 2;
+    }
+    &:not(:has(> [data-slot='alert-title'])) > [data-slot='alert-description'] {
+        grid-row: 1 / span 2;
+    }
+    &[data-variant='destructive'] > [data-slot='alert-description'] {
+        /* Lowering opacity would drop this semantic color pair below WCAG AA contrast. */
+        color: inherit;
+    }
+    /*
+     * A single text section needs only one row. Center the icon, title, and dismiss button
+     * vertically even when the button height differs from the line height.
+     */
+    &:not(:has(> [data-slot='alert-title'])),
+    &:not(:has(> [data-slot='alert-description'])) {
+        align-items: center;
+        > :is(
+            svg,
+            ui-icon,
+            [data-slot='alert-icon'],
+            [data-slot='alert-title'],
+            [data-slot='alert-description'],
+            [data-slot='alert-action']
+        ) {
+            grid-row: 1;
+            align-self: center;
+            margin-block-start: 0;
+        }
+    }
+    &:has(> [data-slot='alert-action']) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        > [data-slot='alert-action'] {
+            grid-column: 2;
+            grid-row: 1 / span 2;
+        }
+        &:not(:has(> [data-slot='alert-title'])),
+        &:not(:has(> [data-slot='alert-description'])) {
+            > [data-slot='alert-action'] {
+                grid-row: 1;
+            }
+        }
+        &:has(> svg, > ui-icon, > [data-slot='alert-icon']) {
+            grid-template-columns: 1rem minmax(0, 1fr) auto;
+            > [data-slot='alert-action'] {
+                grid-column: 3;
+            }
+        }
+    }
+}
+
+/*
+ * Give actions their own row on narrow screens. Auto-placement follows the last text section and
+ * keeps the icon column without reserving a row for a missing description.
+ */
+@media (max-width: 480px) {
+    .ui-alert[data-slot='alert']:has(> [data-slot='alert-action']):has(
+            > [data-slot='alert-title'],
+            > [data-slot='alert-description']
+        ) {
+        grid-template-columns: minmax(0, 1fr);
+        > [data-slot='alert-action'] {
+            grid-column: 1;
+            grid-row: auto;
+            margin-block-start: 0.5rem;
+        }
+        &:has(> svg, > ui-icon, > [data-slot='alert-icon']) {
+            grid-template-columns: 1rem minmax(0, 1fr);
+            > [data-slot='alert-action'] {
+                grid-column: 2;
+            }
+        }
+    }
+}

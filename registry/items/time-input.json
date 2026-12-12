@@ -1,0 +1,51 @@
+{
+  "name": "time-input",
+  "type": "registry:ui",
+  "title": "Time Input",
+  "description": "Enter a time in a native field with configurable limits and intervals.",
+  "files": [
+    {
+      "path": "packages/ui/components/time-input/index.ts",
+      "type": "registry:ui",
+      "target": "components/time-input/index.ts"
+    },
+    {
+      "path": "packages/ui/components/time-input/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/time-input/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/time-input/time-input.directive.ts",
+      "type": "registry:ui",
+      "target": "components/time-input/time-input.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/time-input/time-input.variants.ts",
+      "type": "registry:ui",
+      "target": "components/time-input/time-input.variants.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "input-primitive",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/time-input",
+    "selectors": [
+      "input[uiTimeInput][type=time]"
+    ],
+    "aliases": [
+      "время",
+      "часы",
+      "time picker"
+    ],
+    "alternatives": [
+      "date-picker"
+    ],
+    "framework": "angular",
+    "contentHash": "d3ab8762671f8cbb014d3ecf43116f4a2c8cecc4352627b9f884decdae462897"
+  }
+}

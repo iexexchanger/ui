@@ -1,0 +1,36 @@
+<ng-template #caption>
+    <div [class]="metaClass()">
+        @if (showLabel()) {
+            <span [class]="labelClass()">{{ label() }}</span>
+        }
+        @if (showValue() && isDeterminate()) {
+            <span [class]="valueClass()">{{ formattedValue() }}</span>
+        }
+    </div>
+</ng-template>
+
+@if (labelPosition() === 'top' && hasCaption()) {
+    <ng-container [ngTemplateOutlet]="caption" />
+}
+
+<div
+    [class]="trackClass()"
+    [style.--ui-progress-value]="progressValueStyle()"
+    [style.--ui-progress-buffer]="bufferValueStyle()"
+>
+    @if (hasBuffer() && state() !== 'indeterminate') {
+        <div [class]="bufferClass()" aria-hidden="true"></div>
+    }
+
+    <div [class]="indicatorClass()" aria-hidden="true"></div>
+
+    @if (shouldShowInsideValue()) {
+        <span [class]="insideValueClass()">
+            {{ formattedValue() }}
+        </span>
+    }
+</div>
+
+@if (labelPosition() === 'bottom' && hasCaption()) {
+    <ng-container [ngTemplateOutlet]="caption" />
+}

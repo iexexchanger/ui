@@ -1,0 +1,119 @@
+{
+  "name": "clipboard",
+  "keys": [],
+  "example": "<div class=\"example-row\">\n                <code class=\"rounded-md bg-muted px-2 py-1 text-sm\">iex add button</code>\n                <ui-clipboard value=\"iex add button\" variant=\"button\" showText />\n            </div>",
+  "preview": "<ui-clipboard value=\"pnpm run cli add button\" />",
+  "parts": [
+    {
+      "name": "UiClipboardComponent",
+      "selector": "ui-clipboard",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "displayValue",
+          "binding": "displayValue",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiClipboardVariant",
+          "defaultValue": "\"icon\""
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiClipboardSize",
+          "defaultValue": "\"md\""
+        },
+        {
+          "name": "showText",
+          "binding": "showText",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "resetDelay",
+          "binding": "resetDelay",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "1400"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Copy"
+        },
+        {
+          "name": "copiedLabel",
+          "binding": "copiedLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Copied"
+        },
+        {
+          "name": "errorLabel",
+          "binding": "errorLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Unable to copy"
+        },
+        {
+          "name": "title",
+          "binding": "title",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "copyIcon",
+          "binding": "copyIcon",
+          "kind": "input",
+          "valueType": "UiIcon",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "successIcon",
+          "binding": "successIcon",
+          "kind": "input",
+          "valueType": "UiIcon",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "errorIcon",
+          "binding": "errorIcon",
+          "kind": "input",
+          "valueType": "UiIcon",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "copied",
+          "binding": "copied",
+          "kind": "output",
+          "valueType": "UiClipboardCopiedEvent",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

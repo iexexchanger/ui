@@ -1,0 +1,90 @@
+{
+  "name": "alert",
+  "type": "registry:ui",
+  "title": "Alert",
+  "description": "Show an inline notice without moving focus.",
+  "files": [
+    {
+      "path": "packages/ui/components/alert/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/alert/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/alert/README.md",
+      "type": "registry:ui",
+      "target": "components/alert/README.md"
+    },
+    {
+      "path": "packages/ui/components/alert/alert-action.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert/alert-action.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert/alert-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert/alert-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert/alert-icon.directive.ts",
+      "type": "registry:ui",
+      "target": "components/alert/alert-icon.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/alert/alert-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert/alert-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert/alert.component.scss",
+      "type": "registry:ui",
+      "target": "components/alert/alert.component.scss"
+    },
+    {
+      "path": "packages/ui/components/alert/alert.component.ts",
+      "type": "registry:ui",
+      "target": "components/alert/alert.component.ts"
+    },
+    {
+      "path": "packages/ui/components/alert/alert.types.ts",
+      "type": "registry:ui",
+      "target": "components/alert/alert.types.ts"
+    },
+    {
+      "path": "packages/ui/components/alert/index.ts",
+      "type": "registry:ui",
+      "target": "components/alert/index.ts"
+    },
+    {
+      "path": "packages/ui/components/alert/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/alert/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/alert",
+    "selectors": [
+      "[uiAlertIcon]",
+      "ui-alert",
+      "ui-alert-action",
+      "ui-alert-description",
+      "ui-alert-title"
+    ],
+    "aliases": [
+      "уведомление",
+      "предупреждение",
+      "notice"
+    ],
+    "alternatives": [
+      "alert-dialog",
+      "toast"
+    ],
+    "framework": "angular",
+    "contentHash": "ff1127747c41bff104f06b5f662adfc90e522d6e7f69bfb0ce3845b69cbe2a57"
+  }
+}

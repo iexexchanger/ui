@@ -1,0 +1,60 @@
+{
+  "name": "horizontal-scroll",
+  "type": "registry:ui",
+  "title": "Horizontal Scroll",
+  "description": "Let users scroll horizontally through a row of content.",
+  "files": [
+    {
+      "path": "packages/ui/components/horizontal-scroll/horizontal-scroll.component.html",
+      "type": "registry:ui",
+      "target": "components/horizontal-scroll/horizontal-scroll.component.html"
+    },
+    {
+      "path": "packages/ui/components/horizontal-scroll/horizontal-scroll.component.scss",
+      "type": "registry:ui",
+      "target": "components/horizontal-scroll/horizontal-scroll.component.scss"
+    },
+    {
+      "path": "packages/ui/components/horizontal-scroll/horizontal-scroll.component.ts",
+      "type": "registry:ui",
+      "target": "components/horizontal-scroll/horizontal-scroll.component.ts"
+    },
+    {
+      "path": "packages/ui/components/horizontal-scroll/index.ts",
+      "type": "registry:ui",
+      "target": "components/horizontal-scroll/index.ts"
+    },
+    {
+      "path": "packages/ui/components/horizontal-scroll/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/horizontal-scroll/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/core",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "button",
+    "utils",
+    "viewport"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/horizontal-scroll",
+    "selectors": [
+      "ui-horizontal-scroll"
+    ],
+    "aliases": [
+      "горизонтальная прокрутка",
+      "scroll row"
+    ],
+    "alternatives": [
+      "scroll-area",
+      "carousel"
+    ],
+    "framework": "angular",
+    "contentHash": "f163e7dfc377f98a16a9ca9884634d9567a24fd727de25df0be8f64167d7e2df"
+  }
+}

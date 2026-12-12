@@ -1,0 +1,116 @@
+import type { DOC_LINKS } from './catalog';
+
+/**
+ * Navigation icons share a 24 × 24 grid and inherit link color. Check guide coverage against
+ * the routes so each new page has an icon in both menus.
+ */
+export const GUIDE_ICONS: Record<(typeof DOC_LINKS)[number]['path'], string> = {
+    '/docs/introduction': 'M2 11 12 3l10 8M5 10v11h5v-7h4v7h5V10',
+    '/docs/changelog': 'M4 6h4V2M4 6a9 9 0 1 1-1 9m9-8v5l3 2',
+    '/components': 'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+    '/docs/installation': 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+    '/docs/theming':
+        'M12 3a9 9 0 0 0 0 18c3 0 1-3 1-4 0-3 8 1 8-5a9 9 0 0 0-9-9ZM7 12h.4M9 8h.4M14 7h.4M17 11h.4',
+    '/docs/theme-builder': 'M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z',
+    '/docs/cli': 'm3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5',
+    '/docs/ui-sdk': 'M3 4h18v16H3zM3 9h18M10 9v11',
+    '/examples': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+};
+
+const field = 'M5 5h14q3 0 3 3v8q0 3-3 3H5q-3 0-3-3V8q0-3 3-3Z';
+const panel = 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z';
+const calendar = 'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18';
+const circle = 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z';
+
+/**
+ * The catalog and sidebar share one icon per component family. Individual strokes build on
+ * common field, panel, or calendar outlines to keep proportions consistent without loading
+ * example-specific libraries.
+ */
+export const COMPONENT_ICONS: Readonly<Record<string, string>> = {
+    accordion: 'M3 5h11m2-1 3 3 3-3M3 12h18M3 19h11m2 1 3-3 3 3',
+    alert: 'M12 3 1.8 21h20.4zM12 9v5m0 3v.2',
+    'alert-dialog': panel + 'M12 7v6m0 4v.2',
+    'aspect-ratio': field + 'M6 12V9h4m4 6h4v-3',
+    attachment: 'm7 13 8-8a4 4 0 0 1 6 6l-9 9a6 6 0 0 1-9-8l9-9m5 5-8 8a1.5 1.5 0 0 1-2-2l7-7',
+    avatar: 'M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
+    badge: 'm2 12 5-7h10l5 7-5 7H7z',
+    breadcrumb: 'm3 9 3 3-3 3m7-6 3 3-3 3m7-6 3 3-3 3',
+    bubble: 'M3 4h13a5 5 0 0 1 5 5v6q0 3-3 3H8l-5 3Z',
+    button: field,
+    'button-group': field + 'M9 5v14M15 5v14',
+    calendar,
+    card: field + 'M2 10h20',
+    carousel: 'M1 6v12M6 4h12v16H6zM23 6v12',
+    'cascade-select': 'M2 5h9v6H2zM13 13h9v6h-9zM6 14v3h4',
+    chart: 'M3 3v18h18M7 15l5-6 3 3 6-7',
+    checkbox: panel + 'm7 12 3 3 7-7',
+    clipboard: 'M8 5H5v16h14V5h-3M8 3h8v5H8z',
+    'code-block': field + 'm9 9-3 3 3 3m6-6 3 3-3 3',
+    collapsible: 'M4 4h16M4 20h16m-12-7 4-4 4 4',
+    'color-picker': 'm14 6 4-4 4 4-4 4m-6-5 7 7M13 7 4 16v4h4l9-9M4 20l-2 2',
+    combobox: field + 'm6 11 2 2 4-4m3 2 2 2 2-2',
+    command: 'M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3Z',
+    'context-menu': 'M3 3l6 17 3-8 8-3ZM13 13l7 7',
+    'data-table': panel + 'M3 9h18M3 15h18M10 9v12',
+    'date-picker': calendar + 'm9 15 2 2 5-4',
+    dialog: field + 'M6 9h4m4 6h4',
+    drawer: panel + 'M3 12h18m-12 4h6',
+    'dropdown-menu': 'M3 5h18M3 12h10M3 19h7m4-4 4 4 4-4',
+    empty: 'm3 13 4-9h10l4 9v7H3zm0 0h6l1 3h4l1-3h6',
+    field: 'M3 4h9M3 9h18v11H3z',
+    'file-picker': 'M5 3h9l5 5v13H5ZM14 3v6h5M12 12v6m-3-3h6',
+    form: panel + 'M7 8h6M7 12h10M7 16h8',
+    'horizontal-scroll': 'M2 12h20M7 7l-5 5 5 5m10-10 5 5-5 5',
+    'hover-card': 'M8 18H3V4h18v8M10 10l5 12 2-5 5-2Z',
+    'image-cropper': 'M6 2v16h16M2 6h16v16',
+    input: field + 'M7 9v6',
+    'input-group': field + 'M9 5v14',
+    'input-otp': 'M1 7h5v10H1zM10 7h4v10h-4zM18 7h5v10h-5z',
+    item: field + 'M6 10h4v4H6zM14 10h4m-4 4h3',
+    kbd: field + 'M6 10h.1m4 0h.1m4 0h.1m4 0h.1M8 14h8',
+    label: 'M3 3h9l10 10-9 9L3 12zM8 8h.5',
+    'load-more': 'M4 5h16M4 10h16M12 14v8m-4-4h8',
+    marker: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0ZM15 10a3 3 0 1 0-6 0 3 3 0 1 0 6 0Z',
+    menubar: field + 'M5 12h3m3 0h2m3 0h3',
+    message: 'M3 4h18v14H8l-5 3zM7 9h10M7 13h7',
+    'message-scroller': 'M3 4h18v10h-7M3 4v10h5l-5 5v-5m14 2v6m-3-3 3 3 3-3',
+    'native-select': field + 'm15 10 3 3 3-3',
+    'navigation-menu': 'm3 11 18-8-8 18-2-8Z',
+    'number-field': 'M10 3 7 21M17 3l-3 18M4 9h17M3 15h17',
+    pagination: 'M7 8l-4 4 4 4m10-8 4 4-4 4m-5-8v8',
+    'password-input': 'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',
+    popover: 'M3 3h18v13h-6l-3 4-3-4H3z',
+    progress: field + 'M6 12h7',
+    questionnaire: circle + 'M9 9a3 3 0 1 1 5 2l-2 2v1m0 3v.1',
+    'radio-group': circle + 'M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    'range-calendar': calendar + 'M7 15h10',
+    rating: 'm12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z',
+    resizable: panel + 'M12 3v18m-3-11v4m6-4v4',
+    'responsive-overlay': 'M10 18H3V4h18v4M13 10h8v11h-8Z',
+    'scroll-area': panel + 'M17 7v6',
+    'segmented-control': field + 'M12 5v14M6 12h2',
+    select: field + 'm14 11 3 3 3-3M6 12h4',
+    separator: 'M2 12h20M8 6h8M8 18h8',
+    sheet: panel + 'M10 3v18',
+    sidebar: panel + 'M10 3v18M6 8h1m-1 4h1',
+    skeleton: 'M3 4h18v8H3zM3 16h18M3 20h12',
+    slider: 'M2 12h7m6 0h7M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    sonner: 'M3 3h18v10H3zM5 17h14m-12 4h10',
+    spinner: 'M12 3a9 9 0 1 1-9 9',
+    stepper: 'M1 9h6v6H1zm6 3h10m0-3h6v6h-6z',
+    switch: 'M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6ZM18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+    table: panel + 'M3 9h18M9 9v12m6-12v12',
+    tabs: 'M3 4h8v5h10v11H3zM15 5h5',
+    textarea: panel + 'M7 8h9m-9 4h5m2 6 4-4',
+    'time-input': circle + 'M12 7v5l4 2',
+    toast: 'M3 9h18v11H3zM7 14h8',
+    toggle: 'M5 5h14M12 5v14m-4 0h8',
+    'toggle-group': field + 'M8 5v14m8-14v14M11 12h2',
+    'token-input': field + 'M6 10l4 4m0-4-4 4m8 2V8',
+    toolbar: field + 'M7 9v6m4-6v6m4-3h3',
+    tooltip: 'M3 4h18v12h-6l-3 4-3-4H3zM7 10h10',
+    trace: 'M3 4v16h18M7 15h4v-5h5V6h5',
+    tree: 'M9 2h6v6H9zM3 16h6v6H3zm12 0h6v6h-6zm-3-8v4m-6 4v-4h12v4',
+    typography: 'M2 20 9 4l7 16m-11-5h8m7-6v11m-3-11h6',
+};

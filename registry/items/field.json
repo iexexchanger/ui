@@ -1,0 +1,115 @@
+{
+  "name": "field",
+  "type": "registry:ui",
+  "title": "Field",
+  "description": "Connect a control to its label, help text, and validation message.",
+  "files": [
+    {
+      "path": "packages/ui/components/field/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/field/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/field/README.md",
+      "type": "registry:ui",
+      "target": "components/field/README.md"
+    },
+    {
+      "path": "packages/ui/components/field/field-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/field/field-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/field/field-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field-error.component.ts",
+      "type": "registry:ui",
+      "target": "components/field/field-error.component.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/field/field-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field-label.directive.ts",
+      "type": "registry:ui",
+      "target": "components/field/field-label.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field-legend.directive.ts",
+      "type": "registry:ui",
+      "target": "components/field/field-legend.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field-separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/field/field-separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field-set.directive.ts",
+      "type": "registry:ui",
+      "target": "components/field/field-set.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/field/field-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field.component.ts",
+      "type": "registry:ui",
+      "target": "components/field/field.component.ts"
+    },
+    {
+      "path": "packages/ui/components/field/field.types.ts",
+      "type": "registry:ui",
+      "target": "components/field/field.types.ts"
+    },
+    {
+      "path": "packages/ui/components/field/index.ts",
+      "type": "registry:ui",
+      "target": "components/field/index.ts"
+    },
+    {
+      "path": "packages/ui/components/field/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/field/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/field",
+    "selectors": [
+      "fieldset[uiFieldSet]",
+      "label[uiFieldLabel]",
+      "legend[uiFieldLegend]",
+      "ui-field",
+      "ui-field-content",
+      "ui-field-description",
+      "ui-field-error",
+      "ui-field-group",
+      "ui-field-separator",
+      "ui-field-title"
+    ],
+    "aliases": [
+      "поле",
+      "ошибка поля",
+      "form field"
+    ],
+    "alternatives": [
+      "form",
+      "label"
+    ],
+    "framework": "angular",
+    "contentHash": "5c512e3f12e12f0758deae5217fc72c3fc6893f788d6728b3f40336be1491d5e"
+  }
+}

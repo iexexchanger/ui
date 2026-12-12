@@ -1,0 +1,22 @@
+{
+    "extends": "../../tsconfig.json",
+    "compilerOptions": {
+        "rootDir": "../..",
+        "outDir": "../../dist/out-tsc/verification",
+        "types": [
+            "@angular/localize",
+            "node"
+        ]
+    },
+    "files": [
+        "src/main.ts",
+        "src/main.server.ts",
+        "src/server.ts"
+    ],
+    "include": [
+        "src/**/*.ts"
+    ],
+    "exclude": [
+        "src/**/*.spec.ts"
+    ]
+}

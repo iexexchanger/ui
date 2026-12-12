@@ -1,0 +1,94 @@
+{
+  "name": "alert",
+  "keys": [],
+  "example": "<div\n            [class.dark]=\"dark()\"\n            class=\"grid min-w-0 gap-4 rounded-lg bg-background p-2 text-foreground\"\n        >\n            <ui-alert>\n                <ui-icon uiAlertIcon [icon]=\"success\" />\n                <ui-alert-title>Payment completed</ui-alert-title>\n                <ui-alert-description>\n                    A receipt has been sent to your email address.\n                </ui-alert-description>\n            </ui-alert>\n            <ui-alert variant=\"destructive\">\n                <ui-icon [icon]=\"error\" />\n                <ui-alert-title>Payment failed</ui-alert-title>\n                <ui-alert-description>\n                    Check your details and try again.\n                    <a iexPageFragment=\"alert-examples\">Learn more</a>\n                </ui-alert-description>\n            </ui-alert>\n            <ui-alert>\n                <ui-icon [icon]=\"info\" />\n                <ui-alert-title>\n                    {{ enabled() ? 'Notifications enabled' : 'Event notifications are available' }}\n                </ui-alert-title>\n                <ui-alert-description>Configure them for your project.</ui-alert-description>\n                <ui-alert-action>\n                    <button\n                        uiButton\n                        type=\"button\"\n                        variant=\"outline\"\n                        size=\"sm\"\n                        (click)=\"enabled.set(true)\"\n                        [disabled]=\"enabled()\"\n                    >\n                        {{ enabled() ? 'Enabled' : 'Enable' }}\n                    </button>\n                </ui-alert-action>\n            </ui-alert>\n            <ui-alert\n                class=\"border-amber-500/25 bg-amber-50 text-amber-900 dark:bg-amber-950 dark:text-amber-100\"\n            >\n                <ui-icon [icon]=\"warning\" />\n                <ui-alert-title>Your subscription expires in three days</ui-alert-title>\n                <ui-alert-description class=\"text-amber-800 dark:text-amber-200\">\n                    Renew to keep access to all project features.\n                </ui-alert-description>\n                <ui-alert-action>\n                    <button\n                        uiButton\n                        type=\"button\"\n                        variant=\"outline\"\n                        size=\"sm\"\n                        (click)=\"renewed.set(true)\"\n                    >\n                        {{ renewed() ? 'Request accepted' : 'Renew subscription' }}\n                    </button>\n                </ui-alert-action>\n            </ui-alert>\n            <ui-alert>\n                <ui-alert-title>Alert without an icon</ui-alert-title>\n                <ui-alert-description>Text uses all available width.</ui-alert-description>\n            </ui-alert>\n            <ui-alert>\n                <ui-icon [icon]=\"info\" />\n                <ui-alert-description>A short message without a heading.</ui-alert-description>\n            </ui-alert>\n            @if (dismissible()) {\n                <ui-alert>\n                    <ui-icon [icon]=\"info\" />\n                    <ui-alert-title>Changes saved</ui-alert-title>\n                    <ui-alert-action>\n                        <button\n                            uiButton\n                            type=\"button\"\n                            variant=\"ghost\"\n                            size=\"icon-xs\"\n                            aria-label=\"Dismiss message\"\n                            (click)=\"dismissible.set(false)\"\n                        >\n                            <ui-icon [icon]=\"close\" />\n                        </button>\n                    </ui-alert-action>\n                </ui-alert>\n            }\n            <ui-alert dir=\"rtl\">\n                <ui-icon [icon]=\"success\" />\n                <ui-alert-title>تم الحفظ بنجاح</ui-alert-title>\n                <ui-alert-description>تم تحديث إعدادات حسابك.</ui-alert-description>\n                <ui-alert-action>\n                    <button uiButton type=\"button\" variant=\"outline\" size=\"sm\">عرض</button>\n                </ui-alert-action>\n            </ui-alert>\n            <button\n                uiButton\n                type=\"button\"\n                variant=\"outline\"\n                class=\"w-fit\"\n                (click)=\"dark.update(toggle)\"\n            >\n                Toggle notification theme\n            </button>\n        </div>",
+  "preview": "<ui-alert class=\"w-full max-w-md\">\n    <ui-icon [icon]=\"check\" />\n    <ui-alert-title>Changes saved</ui-alert-title>\n    <ui-alert-description>Your project is up to date.</ui-alert-description>\n</ui-alert>",
+  "parts": [
+    {
+      "name": "UiAlertComponent",
+      "selector": "ui-alert",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiAlertVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "role",
+          "binding": "role",
+          "kind": "input",
+          "valueType": "\"region\" | \"alert\" | \"status\"",
+          "defaultValue": "\"alert\""
+        },
+        {
+          "name": "soft",
+          "binding": "soft",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiAlertIconDirective",
+      "selector": "[uiAlertIcon]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAlertTitleComponent",
+      "selector": "ui-alert-title",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAlertDescriptionComponent",
+      "selector": "ui-alert-description",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAlertActionComponent",
+      "selector": "ui-alert-action",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

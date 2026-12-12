@@ -1,0 +1,20 @@
+<div class="flex w-full justify-center">
+    <div class="grid w-full max-w-52 gap-2">
+        <div class="flex items-baseline justify-between gap-2">
+            <label for="preview-number-field" class="text-sm font-medium">Quantity</label>
+            <span id="quantity-range" class="text-xs text-muted-foreground">
+                <bdi dir="ltr">0 – 99</bdi>
+            </span>
+        </div>
+        <ui-number-field
+            id="preview-number-field"
+            [(value)]="quantity"
+            [min]="0"
+            [max]="99"
+            inputMode="numeric"
+            aria-describedby="quantity-range"
+            decrementLabel="Decrease quantity"
+            incrementLabel="Increase quantity"
+        />
+    </div>
+</div>

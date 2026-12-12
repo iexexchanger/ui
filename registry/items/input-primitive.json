@@ -1,0 +1,49 @@
+{
+  "name": "input-primitive",
+  "type": "registry:lib",
+  "title": "Input Primitive",
+  "description": "Install the input directives without the full text input component.",
+  "files": [
+    {
+      "path": "packages/ui/components/input/input.directive.ts",
+      "type": "registry:ui",
+      "target": "components/input/input.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/input/input-overlay-label.directive.ts",
+      "type": "registry:ui",
+      "target": "components/input/input-overlay-label.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/input/input.types.ts",
+      "type": "registry:ui",
+      "target": "components/input/input.types.ts"
+    },
+    {
+      "path": "packages/ui/components/input/input.variants.ts",
+      "type": "registry:ui",
+      "target": "components/input/input.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/input/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/input/LICENSE.upstream.md"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/input/input.directive",
+    "selectors": [
+      "input[uiInput]",
+      "label[uiInputOverlayLabel]"
+    ],
+    "framework": "angular",
+    "layer": "primitive",
+    "contentHash": "b782577cb9f60d30b4d8c28c3eaa8eb372d853d3b20079b0624d1a407be7c97f"
+  }
+}

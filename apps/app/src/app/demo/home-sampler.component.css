@@ -1,0 +1,155 @@
+:host {
+    display: block;
+    min-width: 0;
+    container-type: inline-size;
+}
+
+.home-card {
+    gap: clamp(1.25rem, 6.5cqi, 1.875rem);
+}
+
+.variants,
+.samples,
+.checks,
+.badges,
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.variants a,
+.actions [uiButton] {
+    height: 2.375rem;
+    font-size: 0.875rem;
+    border-radius: 2rem;
+}
+
+.variants a {
+    flex: 1;
+    min-width: 0;
+}
+
+.actions [uiButton]:not([size='icon']) {
+    padding-inline: 1.25rem;
+}
+
+.fields {
+    display: grid;
+    gap: 1.25rem;
+}
+
+.fields ui-input-group,
+.fields textarea {
+    border-color: transparent;
+    background: var(--muted);
+    border-radius: 0.875rem;
+    box-shadow: none;
+}
+
+.fields ui-input-group {
+    min-height: 2.625rem;
+    padding-inline: 0.25rem;
+}
+
+.fields textarea {
+    min-height: 4.625rem;
+    padding: 0.75rem 1rem;
+    resize: none;
+}
+
+.fields input,
+.fields textarea {
+    font-size: 1rem;
+}
+
+.badges > span {
+    font-size: 0.8125rem;
+    border-radius: 2rem;
+    padding: 0.25rem 0.6875rem;
+}
+
+.checks,
+.checks ui-radio-group {
+    gap: 0.875rem;
+}
+
+#group-links:not([hidden]) {
+    display: flex;
+    justify-content: end;
+    flex-wrap: wrap;
+}
+
+@container (width >= 25rem) {
+    .variants {
+        gap: 0.875rem;
+    }
+
+    .variants a,
+    .actions [uiButton] {
+        font-size: 0.9375rem;
+        height: 2.5rem;
+    }
+
+    .variants a:last-child {
+        flex: 0.65;
+    }
+
+    .badges > span {
+        min-height: 1.75rem;
+        padding-inline: 0.875rem;
+        font-size: 0.8125rem;
+    }
+
+    .checks,
+    .checks ui-radio-group {
+        gap: 1.125rem;
+    }
+}
+
+@container (width < 25rem) {
+    .variants a,
+    .actions [uiButton] {
+        font-size: 0.8125rem;
+        height: 2.25rem;
+    }
+
+    .variants a,
+    .actions [uiButton]:not([size='icon']) {
+        padding-inline: 0.75rem;
+    }
+
+    .badges > span {
+        font-size: 0.75rem;
+        padding-inline: 0.5rem;
+    }
+
+    .checks,
+    .checks ui-radio-group {
+        gap: 0.75rem;
+    }
+}
+
+@container (width < 21rem) {
+    .badges,
+    .variants {
+        gap: 0.25rem;
+    }
+
+    .variants a,
+    .actions [uiButton]:not([size='icon']) {
+        padding-inline: 0.5rem;
+        font-size: 0.75rem;
+    }
+
+    .badges > span {
+        padding-inline: 0.375rem;
+        font-size: 0.6875rem;
+    }
+
+    .checks,
+    .checks ui-radio-group {
+        gap: 0.5625rem;
+    }
+}

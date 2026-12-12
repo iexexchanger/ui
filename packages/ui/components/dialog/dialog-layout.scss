@@ -1,0 +1,177 @@
+/**
+ * Share layout rules across both portals, including scrolling, available height, and sticky element
+ * insets. Angular scopes these styles to each component so unrelated dialogs are unaffected.
+ */
+
+:host {
+    display: contents;
+}
+
+.ui-dialog-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-overlay, 1000);
+    background: color-mix(in srgb, black 42%, transparent);
+    backdrop-filter: blur(1.5px);
+    transition:
+        opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+        backdrop-filter 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-dialog-overlay[data-state="open"] {
+    opacity: 1;
+}
+
+.ui-dialog-overlay[data-state="closed"] {
+    opacity: 0;
+    backdrop-filter: blur(0);
+}
+
+.ui-dialog-viewport {
+    /* A nested portal uses its own viewport dimensions. */
+    --ui-dialog-visual-width: initial;
+    --ui-dialog-visual-height: initial;
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-dialog, 1100);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ui-dialog-viewport[data-visual-viewport] {
+    inset: var(--ui-dialog-visual-top) auto auto var(--ui-dialog-visual-left);
+    width: var(--ui-dialog-visual-width);
+    height: var(--ui-dialog-visual-height);
+}
+
+.ui-dialog-positioner {
+    --ui-dialog-padding: var(--ui-dialog-viewport-padding, clamp(1rem, 3vw, 2rem));
+    --ui-dialog-available-width: max(0px, calc(var(--ui-dialog-visual-width, 100vw) - var(--ui-dialog-padding) * 2));
+    display: flex;
+    width: 100%;
+    min-height: 100vh;
+    min-height: var(--ui-dialog-visual-height, 100dvh);
+    justify-content: center;
+    padding: var(--ui-dialog-padding);
+    pointer-events: none;
+}
+
+.ui-dialog-positioner[data-placement="center"] {
+    align-items: stretch;
+}
+
+.ui-dialog-positioner[data-placement="center"] .ui-dialog-panel {
+    margin-block: auto;
+}
+
+.ui-dialog-positioner[data-placement="top"] {
+    align-items: flex-start;
+    padding-top: calc(
+        var(--ui-dialog-padding) +
+        var(--ui-dialog-top-offset, 0px)
+    );
+}
+
+.ui-dialog-positioner[data-placement="top"] .ui-dialog-panel {
+    margin-block: 0;
+}
+
+.ui-dialog-panel {
+    width: min(var(--ui-dialog-width, 100%), var(--ui-dialog-available-width));
+    max-width: min(var(--ui-dialog-max-width, 32rem), var(--ui-dialog-available-width));
+    pointer-events: auto;
+    transition:
+        opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ui-dialog-panel[data-state="open"] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+}
+
+.ui-dialog-panel[data-state="closed"] {
+    opacity: 0;
+    filter: blur(6px);
+}
+
+.ui-dialog-panel[data-placement="center"][data-state="closed"] {
+    transform: translateY(10px) scale(0.975);
+}
+
+.ui-dialog-panel[data-placement="top"][data-state="closed"] {
+    transform: translateY(-8px) scale(0.985);
+}
+
+.ui-dialog-panel > [data-slot="dialog-header"]:first-child,
+.ui-dialog-panel > [data-slot="dialog-scrollable"]:first-child {
+    padding-inline-end: max(var(--ui-dialog-close-slot, 0px), 0px);
+}
+
+.ui-dialog-panel[data-content-scroll="true"] {
+    display: flex;
+    min-height: 0;
+    max-height: min(
+        var(--ui-dialog-max-height, 100dvh),
+        max(0px, calc(var(--ui-dialog-visual-height, 100dvh) - var(--ui-dialog-padding) * 2))
+    );
+    flex-direction: column;
+}
+
+.ui-dialog-panel[data-content-scroll="true"] > [data-slot="dialog-scrollable"] {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ui-dialog-panel[data-content-scroll="true"][data-sticky-header="true"] > [data-slot="dialog-scrollable"] > [data-slot="dialog-header"]:first-child {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: inherit;
+    padding-inline-end: max(var(--ui-dialog-close-slot, 0px), 0px);
+    padding-bottom: 0.25rem;
+}
+
+.ui-dialog-panel[data-content-scroll="true"][data-sticky-footer="true"] > [data-slot="dialog-scrollable"] > [data-slot="dialog-footer"]:last-child {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    margin-top: auto;
+    background: inherit;
+    padding-top: 0.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-dialog-overlay,
+    .ui-dialog-panel {
+        transition: none !important;
+    }
+}
+
+/* Let the decorative icon inherit the button color, including in high-contrast mode. */
+.ui-dialog-close-glyph {
+    pointer-events: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+}
+
+.ui-dialog-close-glyph::before,
+.ui-dialog-close-glyph::after {
+    content: '';
+    grid-area: 1 / 1;
+    inline-size: 0.875rem;
+    border-block-start: 1.5px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.ui-dialog-close-glyph::after {
+    transform: rotate(-45deg);
+}

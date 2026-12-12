@@ -1,0 +1,109 @@
+{
+  "name": "table",
+  "type": "registry:ui",
+  "title": "Table",
+  "description": "Present rows and columns in a native HTML table.",
+  "files": [
+    {
+      "path": "packages/ui/components/table/README.md",
+      "type": "registry:ui",
+      "target": "components/table/README.md"
+    },
+    {
+      "path": "packages/ui/components/table/index.ts",
+      "type": "registry:ui",
+      "target": "components/table/index.ts"
+    },
+    {
+      "path": "packages/ui/components/table/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/table/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table-body.directive.ts",
+      "type": "registry:ui",
+      "target": "components/table/table-body.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table-caption.directive.ts",
+      "type": "registry:ui",
+      "target": "components/table/table-caption.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table-cell.directive.ts",
+      "type": "registry:ui",
+      "target": "components/table/table-cell.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table-container.component.ts",
+      "type": "registry:ui",
+      "target": "components/table/table-container.component.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table-footer.directive.ts",
+      "type": "registry:ui",
+      "target": "components/table/table-footer.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table-head.directive.ts",
+      "type": "registry:ui",
+      "target": "components/table/table-head.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table-header.directive.ts",
+      "type": "registry:ui",
+      "target": "components/table/table-header.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table-row.directive.ts",
+      "type": "registry:ui",
+      "target": "components/table/table-row.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table.directive.ts",
+      "type": "registry:ui",
+      "target": "components/table/table.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table.types.ts",
+      "type": "registry:ui",
+      "target": "components/table/table.types.ts"
+    },
+    {
+      "path": "packages/ui/components/table/table.variants.ts",
+      "type": "registry:ui",
+      "target": "components/table/table.variants.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/table",
+    "selectors": [
+      "caption[uiTableCaption]",
+      "table[uiTable]",
+      "tbody[uiTableBody]",
+      "td[uiTableCell]",
+      "tfoot[uiTableFooter]",
+      "th[uiTableHead]",
+      "thead[uiTableHeader]",
+      "tr[uiTableRow]",
+      "ui-table-container"
+    ],
+    "aliases": [
+      "таблица",
+      "табличные данные",
+      "grid"
+    ],
+    "alternatives": [
+      "item"
+    ],
+    "framework": "angular",
+    "contentHash": "97ccf9b4f051bd6516854acf486a27baee593fa633a7baab3774af38f97f6f79"
+  }
+}

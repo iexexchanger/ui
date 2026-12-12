@@ -1,0 +1,68 @@
+{
+  "name": "toggle-group",
+  "type": "registry:ui",
+  "title": "Toggle Group",
+  "description": "Group toggle buttons and allow one or more active choices.",
+  "files": [
+    {
+      "path": "packages/ui/components/toggle-group/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/toggle-group/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/toggle-group/README.md",
+      "type": "registry:ui",
+      "target": "components/toggle-group/README.md"
+    },
+    {
+      "path": "packages/ui/components/toggle-group/index.ts",
+      "type": "registry:ui",
+      "target": "components/toggle-group/index.ts"
+    },
+    {
+      "path": "packages/ui/components/toggle-group/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/toggle-group/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/toggle-group/toggle-group-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/toggle-group/toggle-group-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toggle-group/toggle-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/toggle-group/toggle-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toggle-group/toggle-group.types.ts",
+      "type": "registry:ui",
+      "target": "components/toggle-group/toggle-group.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms"
+  ],
+  "registryDependencies": [
+    "toggle",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/toggle-group",
+    "selectors": [
+      "ui-toggle-group",
+      "ui-toggle-group-item"
+    ],
+    "aliases": [
+      "группа переключателей",
+      "multiple toggle"
+    ],
+    "alternatives": [
+      "button-group",
+      "segmented-control"
+    ],
+    "framework": "angular",
+    "contentHash": "5ea7346546e46783e96c86e3c96c5f8d9bdb27b364325315517a00d23623f8a0"
+  }
+}

@@ -1,0 +1,323 @@
+/**
+ * A user-visible change. Entries within each status run from newest to oldest. The date records
+ * when the source became available in the repository, independently of npm releases. Stable IDs
+ * preserve links across title changes.
+ */
+export interface ChangelogEntry {
+    readonly id: string;
+    readonly date: string;
+    readonly status: 'unreleased' | 'published';
+    readonly category: 'feature' | 'improvement' | 'fix' | 'breaking';
+    readonly title: string;
+    readonly description: string;
+    readonly details: readonly string[];
+    readonly components: readonly string[];
+    readonly links: readonly { readonly title: string; readonly path: string }[];
+    readonly migration?: string;
+}
+
+export const CHANGELOG: readonly ChangelogEntry[] = [
+    {
+        id: 'local-registry-namespace',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Use the same component names in the CLI and the exported catalog',
+        description:
+            'The CLI accepts both button and @iex-ui/button. Switching between them keeps your installation history intact.',
+        details: [
+            'New Angular projects read the catalog from the local checkout. You can list components and check their source files offline.',
+            'Running init again preserves existing registry settings. The static export now uses @iex-ui for component, example, and block dependencies.',
+            'You can verify the files in each exported item after imports are rewritten. Both installation and export now report circular dependencies before writing files.',
+        ],
+        components: [],
+        links: [{ title: 'CLI and Registry', path: '/docs/cli#registry' }],
+    },
+    {
+        id: 'english-component-guides',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Read the component guides in English',
+        description:
+            'Each guide now links to the Angular source for the component and its example.',
+        details: [
+            'The guides cover all 85 component families. Each one includes a formatted example you can copy into your own template.',
+            'The CLI shows component and block descriptions in English. You can still search for components in Russian.',
+        ],
+        components: [],
+        links: [
+            { title: 'Browse components', path: '/components' },
+            { title: 'Install iEX UI', path: '/docs/installation' },
+        ],
+    },
+    {
+        id: 'lucide-icons',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'breaking',
+        title: 'Use Lucide icons by default',
+        description:
+            'Install components from the public npm registry. No paid icon subscription is required.',
+        details: [
+            'Accordion, Select and other controls now use individual Lucide icons.',
+            'Pass a Font Awesome Pro definition to a single icon or use provideUiIcons to override named icons across a component tree.',
+        ],
+        migration:
+            'Install @lucide/icons with the updated component sources. Import UiIconComponent from @ui/utils for custom icons. Keep your existing icon packages if your own templates still need them.',
+        components: ['accordion', 'select', 'spinner'],
+        links: [
+            { title: 'Try Accordion', path: '/components/accordion' },
+            { title: 'Explore Spinner', path: '/components/spinner' },
+        ],
+    },
+    {
+        id: 'number-field-steps',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Adjust numbers without losing your place',
+        description:
+            'Number Field centers the value between equal step buttons. With buttons hidden, text starts at the edge of the input.',
+        details: [
+            'Try the localized decimal example. Paste 12, and press ArrowUp to get 12,01.',
+            'End and PageUp stop at the last valid step. Hold Shift with Home or End to select text without changing the number.',
+            'Compare sizes, currency and percentage formats, or try validation and reset in the form examples.',
+        ],
+        components: ['number-field'],
+        links: [
+            { title: 'Try Number Field', path: '/components/number-field' },
+            { title: 'Compare formats', path: '/components/number-field#examples' },
+        ],
+    },
+    {
+        id: 'radio-group-examples',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Try Radio Group with labels and keyboard navigation',
+        description:
+            'Choose a display density by clicking the label or moving with the arrow keys. The controls and labels stay aligned on narrow screens.',
+        details: [
+            'Try the delivery options to see how a valid choice clears an error and navigation skips disabled options.',
+            'The keyboard guide explains focus, selection and how left and right work in RTL.',
+        ],
+        components: ['radio-group'],
+        links: [
+            { title: 'Try Radio Group', path: '/components/radio-group' },
+            { title: 'Keyboard guide', path: '/components/radio-group#keyboard' },
+        ],
+    },
+    {
+        id: 'docs-layout',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Keep the component menu in place',
+        description:
+            'The desktop sidebar stays below the header as you switch pages or scroll to the footer. Guides, components and examples share a centered layout.',
+        details: [
+            'Open a component near the bottom of the menu. The list scrolls only as far as needed to show the selected link.',
+            'The Payments example in Data Table uses the width of the preview. On phones, you can scroll the table without moving the page sideways.',
+        ],
+        components: ['data-table'],
+        links: [
+            { title: 'Browse components', path: '/components' },
+            { title: 'Explore Data Table', path: '/components/data-table' },
+        ],
+    },
+    {
+        id: 'showcase-navigation',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'fix',
+        title: 'Share a filtered component list',
+        description:
+            'Choose a section in Components and copy the address. The same section opens when you follow the link, reload the page or use Back and Forward.',
+        details: [
+            'Choose All to clear the section from the address. Other query parameters stay in place.',
+            'Links from Changelog now open the intended example on the component page.',
+            'When you host the docs in a subdirectory, the logo, tab icon and links in examples use that same directory.',
+        ],
+        components: ['breadcrumb', 'pagination'],
+        links: [{ title: 'Browse form components', path: '/components#forms' }],
+    },
+    {
+        id: 'home-gallery',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Try components together on the home page',
+        description:
+            'Explore a chart, change team roles and try form controls side by side. On phones the examples stack in a single column.',
+        details: [
+            'The header and card labels stay compact on wide screens. Links and buttons keep their original hit areas.',
+            'The component directory loads on demand. Open the mobile menu or use the search shortcut to find a component.',
+        ],
+        components: ['chart', 'select', 'button'],
+        links: [{ title: 'Try the examples', path: '/' }],
+    },
+    {
+        id: 'color-picker-panel',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'feature',
+        title: 'Pick a color without leaving the form',
+        description:
+            'Use the new inline Color Picker to adjust hue and opacity, choose a saved swatch or enter exact HEX, RGB and HSL values.',
+        details: [
+            'Move the marker with the arrow keys. In supported browsers, the eyedropper can sample a color from your screen.',
+            'If you start typing a value or pick another swatch, a delayed eyedropper result keeps your latest edit intact.',
+            'Resetting the form clears unfinished input and stops any drag in progress, even when the color value stays the same.',
+            'Place the panel in a popover to save space. Existing input[uiColorPicker] fields still open the system picker.',
+        ],
+        components: ['color-picker', 'popover'],
+        links: [{ title: 'Try Color Picker', path: '/components/color-picker' }],
+    },
+    {
+        id: 'context-menu-touch',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Open a context menu by touch',
+        description:
+            'Press and hold to open the same menu you get with a right-click or Shift+F10.',
+        details: [
+            'Moving your finger to scroll cancels the gesture. Lifting your finger after the menu opens leaves it ready for selection.',
+            'Try the formatting example to change alignment in a submenu and toggle several text styles.',
+            'If the open submenu becomes unavailable, focus returns to an available action in its parent menu.',
+        ],
+        components: ['context-menu'],
+        links: [{ title: 'Try Context Menu', path: '/components/context-menu' }],
+    },
+    {
+        id: 'responsive-tables',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Read tables on a smaller screen',
+        description:
+            'The invoice example moves the payment method below the invoice number to keep the amount in view.',
+        details: [
+            'Select invoices to see their total. The selection follows each invoice when you sort the table.',
+            'In Data Table, collapse column filters without clearing them. Clear column filters without losing your search text.',
+            'Sending the same empty filter again keeps your page and avoids a duplicate request.',
+        ],
+        components: ['table', 'data-table'],
+        links: [
+            { title: 'View invoices', path: '/components/table' },
+            { title: 'Filter documents', path: '/components/data-table#examples' },
+        ],
+    },
+    {
+        id: 'typography-samples',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Read one typography sample at a time',
+        description:
+            'Choose from seven samples in Typography. Each gets the full reading column, even when the sidebar is open.',
+        details: [
+            'Compare Default, Compact and Reading across articles, tables and right-to-left text.',
+            'Invert the sample theme independently to check contrast without changing the rest of the page.',
+        ],
+        components: ['typography'],
+        links: [{ title: 'View Typography', path: '/components/typography' }],
+    },
+    {
+        id: 'create-angular-design',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'feature',
+        title: 'Design an Angular project in Create',
+        description:
+            'Try a palette, typeface and corner radius on working components before choosing a theme.',
+        details: [
+            'Try 12 interactive cards on Dashboard. Pick a date in the calendar to see meeting times, write a note or change the storage plan.',
+            'Switch to Styles to compare buttons and badges or search for an individual component. Your theme stays in place.',
+            'Lock the settings you want to keep, then shuffle the others. Undo takes you back to the previous combination.',
+            'Share a link, copy CSS, or download a starter project as an Angular app or workspace.',
+            'In Create and Typeset, an empty preset leaves your work intact. Reset removes invalid design settings from the link and keeps unrelated parameters.',
+        ],
+        components: ['badge', 'button', 'calendar', 'chart', 'radio-group', 'select'],
+        links: [{ title: 'Open Create', path: '/create' }],
+    },
+    {
+        id: 'typeset-reading',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'feature',
+        title: 'Test typography on a real page',
+        description:
+            'Typeset shows how your headings, paragraphs and code look together in articles, notes and documentation.',
+        details: [
+            'Choose from eight samples, all visible on phones. Switch documents without losing your settings.',
+            'Adjust the fonts and line length. Preview line height and paragraph spacing in pixels before applying a change.',
+            'Open Get code to copy the CSS and Angular markup. If the browser blocks copying, select the code in the text field.',
+        ],
+        components: ['typography'],
+        links: [
+            { title: 'Open Typeset', path: '/typeset' },
+            { title: 'Typography', path: '/components/typography' },
+        ],
+    },
+    {
+        id: 'edit-component-examples',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Edit and format component examples',
+        description:
+            'Open Code to edit an Angular template or TypeScript file and copy the result with syntax-aware formatting.',
+        details: [
+            'Each file keeps its own draft while you switch tabs. Preview still runs the original example.',
+            'Reset restores the selected file. Leaving the component clears both drafts.',
+        ],
+        components: ['alert', 'code-block'],
+        links: [{ title: 'Try the Alert example', path: '/components/alert' }],
+    },
+    {
+        id: 'data-table-keyboard-focus',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'fix',
+        title: 'Keep focused table controls in view',
+        description:
+            'On narrow screens, a pinned column could cover the sort button when you pressed Tab.',
+        details: [
+            'Data Table now scrolls horizontally to reveal the focused control between pinned columns. The rest of the page stays in place.',
+            'In Table, Shift+Tab moves the focused row below the sticky header so you can see which control is active.',
+            'In virtual tables, Page Up and Page Down now move by the number of rows visible below the header.',
+        ],
+        components: ['data-table', 'table'],
+        links: [{ title: 'Explore Data Table', path: '/components/data-table' }],
+    },
+    {
+        id: 'charts-series-and-polar',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'feature',
+        title: 'Compare series and explore polar charts',
+        description: 'Chart supports multiple data series as well as pie, radial and radar views.',
+        details: [
+            'Use the same series configuration for labels and colors. Switch views without losing the selected observation.',
+            'For precise values, move through the data with the keyboard or open the table.',
+        ],
+        components: ['chart'],
+        links: [{ title: 'Explore Chart', path: '/components/chart' }],
+    },
+    {
+        id: 'carousel-layout',
+        date: '2026-12-12',
+        status: 'published',
+        category: 'improvement',
+        title: 'Choose how many slides to show',
+        description: 'Carousel displays full slides by default in horizontal and vertical layouts.',
+        details: [
+            'Set slidesPerView and gap to control the number of visible items and the space between them.',
+            'To hint that more slides are available, set peek to the visible portion of the next slide in pixels.',
+        ],
+        components: ['carousel'],
+        links: [{ title: 'Explore Carousel', path: '/components/carousel' }],
+    },
+];

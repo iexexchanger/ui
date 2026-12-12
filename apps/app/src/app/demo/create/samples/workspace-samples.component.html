@@ -1,0 +1,184 @@
+@let library = design().iconLibrary;
+<div class="sample-board">
+    <article uiCard class="overview">
+        <iex-sample-analytics [design]="design()" />
+    </article>
+
+    <article uiCard>
+        <header class="checklist">
+            <h3>Launch checklist</h3>
+            <p aria-live="polite">
+                <bdi>{{ completed() }} of {{ tasks.length }} complete</bdi>
+                <bdi dir="ltr">{{ (completed() * 100) / tasks.length }}%</bdi>
+            </p>
+            <ui-progress
+                size="sm"
+                label="Launch progress"
+                [value]="completed()"
+                [max]="tasks.length"
+            />
+        </header>
+        <div class="tasks">
+            @for (task of tasks; track task.name) {
+                <label class="task">
+                    <ui-checkbox [(checked)]="task.done" [aria-label]="task.name" />
+                    <span [class.done]="task.done()">{{ task.name }}</span>
+                </label>
+            }
+        </div>
+        <button type="button" uiButton (click)="toggleTasks()">
+            {{ completed() === tasks.length ? 'Reset checklist' : 'Complete all' }}
+        </button>
+    </article>
+
+    <article uiCard>
+        <header>
+            <h3>Team members</h3>
+            <p>Manage access to your workspace.</p>
+        </header>
+        <ul class="rows team">
+            @for (member of members; track member.name) {
+                <li>
+                    <ui-avatar size="sm" aria-hidden="true" class="member grayscale">
+                        <ui-avatar-image
+                            [src]="'demo-data/avatars/' + member.photo + '.jpg'"
+                            alt=""
+                            keepMounted
+                        />
+                        <ui-avatar-fallback [text]="member.name" />
+                    </ui-avatar>
+                    <span class="font-medium">{{ member.name }}</span>
+                    <iex-sample-select
+                        size="sm"
+                        [label]="'Role for ' + member.name"
+                        [base]="design().base"
+                        [options]="roles"
+                        [(value)]="member.role"
+                    />
+                </li>
+            }
+        </ul>
+    </article>
+
+    <article uiCard class="workspace">
+        <header>
+            <h3>Workspace</h3>
+            <div role="group" aria-label="Filter files">
+                @for (entry of sections; track entry.name) {
+                    <button
+                        #filter
+                        uiButton
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        [attr.aria-label]="entry.name"
+                        [attr.aria-pressed]="entry.name === section()"
+                        (click)="section.set(entry.name)"
+                    >
+                        <iex-sample-icon [name]="entry.icon" [library]="library" />
+                        {{ entry.name }}
+                    </button>
+                }
+            </div>
+        </header>
+        <ul class="rows documents" aria-live="polite">
+            @for (file of documents(); track file.name) {
+                <li>
+                    <iex-sample-icon name="file" [library]="library" class="file-icon" />
+                    <div>
+                        <span class="font-medium">{{ file.name }}</span>
+                        <div class="text-xs text-muted-foreground">
+                            <bdi>{{ file.size }}</bdi>
+                        </div>
+                    </div>
+                    <button
+                        uiButton
+                        variant="ghost"
+                        size="icon-sm"
+                        type="button"
+                        class="save-file"
+                        [attr.aria-label]="'Star ' + file.name"
+                        [attr.aria-pressed]="file.starred()"
+                        (click)="toggleStar(file.starred)"
+                    >
+                        <iex-sample-icon name="star" [library]="library" />
+                    </button>
+                </li>
+            } @empty {
+                <li class="text-muted-foreground">No starred files</li>
+            }
+        </ul>
+    </article>
+
+    <article uiCard class="calendar">
+        <ui-calendar
+            locale="en-US"
+            firstDayOfWeek="mon"
+            aria-label="Choose a meeting date"
+            [defaultMonth]="date"
+            required
+            [value]="meetingDate()"
+            (valueChange)="chooseDay($event)"
+            [showOutsideDays]="false"
+            class="bg-transparent p-0"
+        />
+    </article>
+
+    <article uiCard>
+        <iex-sample-schedule [design]="design()" [date]="meetingDate()" />
+    </article>
+
+    <article uiCard>
+        <iex-sample-storage [design]="design()" />
+    </article>
+
+    <article uiCard>
+        <iex-sample-chat [design]="design()" />
+    </article>
+
+    <article uiCard>
+        <iex-sample-notes [design]="design()" />
+    </article>
+
+    <article uiCard>
+        <iex-sample-activity [design]="design()" />
+    </article>
+
+    <article uiCard>
+        <iex-sample-access [design]="design()" />
+    </article>
+
+    <article uiCard class="notifications">
+        <header>
+            <h3>Notifications</h3>
+            <button
+                type="button"
+                uiButton
+                variant="outline"
+                class="shadow-none"
+                (click)="toggleNotifications()"
+            >
+                <iex-sample-icon name="bell" [library]="library" />
+                {{ muted() ? 'Enable all' : 'Mute all' }}
+            </button>
+        </header>
+        <ul class="preferences">
+            @for (preference of preferences; track preference.name) {
+                <li>
+                    <iex-sample-icon
+                        [name]="preference.icon"
+                        [library]="library"
+                        class="text-muted-foreground"
+                    />
+                    <label class="preference">
+                        {{ preference.name }}
+                        <ui-switch
+                            [(checked)]="preference.enabled"
+                            [aria-label]="preference.name"
+                        />
+                    </label>
+                </li>
+            }
+        </ul>
+    </article>
+</div>

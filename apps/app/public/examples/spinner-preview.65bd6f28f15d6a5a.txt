@@ -1,0 +1,11 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiSpinnerComponent } from '@ui/components/spinner';
+import { UiButtonComponent } from '@ui/components/button';
+@Component({
+    selector: 'iex-spinner-preview',
+    imports: [UiSpinnerComponent, UiButtonComponent],
+    templateUrl: './spinner-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SpinnerPreviewComponent {}

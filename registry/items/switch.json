@@ -1,0 +1,63 @@
+{
+  "name": "switch",
+  "type": "registry:ui",
+  "title": "Switch",
+  "description": "Turn a setting on or off.",
+  "files": [
+    {
+      "path": "packages/ui/components/switch/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/switch/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/switch/README.md",
+      "type": "registry:ui",
+      "target": "components/switch/README.md"
+    },
+    {
+      "path": "packages/ui/components/switch/index.ts",
+      "type": "registry:ui",
+      "target": "components/switch/index.ts"
+    },
+    {
+      "path": "packages/ui/components/switch/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/switch/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/switch/switch.component.ts",
+      "type": "registry:ui",
+      "target": "components/switch/switch.component.ts"
+    },
+    {
+      "path": "packages/ui/components/switch/switch.types.ts",
+      "type": "registry:ui",
+      "target": "components/switch/switch.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms"
+  ],
+  "registryDependencies": [
+    "form",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/switch",
+    "selectors": [
+      "ui-switch"
+    ],
+    "aliases": [
+      "переключатель",
+      "тумблер",
+      "on off"
+    ],
+    "alternatives": [
+      "checkbox",
+      "toggle"
+    ],
+    "framework": "angular",
+    "contentHash": "e28791eb29ec9c54531d7cdbf45f145994f84d6d6613e95b6106216d6aa7f814"
+  }
+}

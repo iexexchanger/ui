@@ -1,0 +1,133 @@
+{
+  "name": "spinner",
+  "keys": [],
+  "example": "<div\n            [class.dark]=\"dark()\"\n            class=\"min-w-0 rounded-xl bg-background p-3 text-foreground sm:p-4\"\n        >\n            <div class=\"grid min-w-0 gap-8 md:grid-cols-2\">\n                <section class=\"space-y-3\" data-example=\"spinner-basic\">\n                    <h3 class=\"text-sm font-medium\">Default indicator</h3>\n                    <ui-spinner />\n                    <p class=\"text-sm text-muted-foreground\">\n                        16 px, inherited text color and continuous linear rotation.\n                    </p>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"spinner-sizes\">\n                    <h3 class=\"text-sm font-medium\">Sizes</h3>\n                    <div class=\"flex flex-wrap items-center gap-5\">\n                        @for (sizeClass of sizeClasses; track sizeClass) {\n                            <ui-spinner\n                                [class]=\"sizeClass\"\n                                [aria-label]=\"'Loading: ' + sizeClass\"\n                            />\n                        }\n                    </div>\n                    <p class=\"text-xs text-muted-foreground\">12 · 16 · 24 · 32 px</p>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"spinner-button\">\n                    <h3 class=\"text-sm font-medium\">In buttons</h3>\n                    <div class=\"flex flex-wrap gap-3\">\n                        <button uiButton disabled>\n                            <ui-spinner decorative data-icon=\"inline-start\" />\n                            Sending\n                        </button>\n                        <button uiButton variant=\"outline\" disabled>\n                            Saving\n                            <ui-spinner decorative data-icon=\"inline-end\" />\n                        </button>\n                        <button\n                            uiButton\n                            variant=\"outline\"\n                            size=\"icon\"\n                            disabled\n                            aria-label=\"Loading\"\n                        >\n                            <ui-spinner decorative />\n                        </button>\n                    </div>\n                    <div class=\"flex flex-wrap items-center gap-3\">\n                        <button uiButton size=\"xs\" variant=\"outline\" disabled>\n                            <ui-spinner size=\"xs\" decorative data-icon=\"inline-start\" />\n                            Small\n                        </button>\n                        <button uiButton size=\"sm\" variant=\"outline\" disabled>\n                            <ui-spinner class=\"size-3.5\" decorative data-icon=\"inline-start\" />\n                            Compact\n                        </button>\n                        <button uiButton size=\"lg\" variant=\"outline\" disabled>\n                            <ui-spinner decorative data-icon=\"inline-start\" />\n                            Large\n                        </button>\n                    </div>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"spinner-badge\">\n                    <h3 class=\"text-sm font-medium\">In a Badge</h3>\n                    <div class=\"flex flex-wrap gap-3\">\n                        <ui-badge>\n                            <ui-spinner size=\"xs\" decorative data-icon=\"inline-start\" />\n                            Sync\n                        </ui-badge>\n                        <ui-badge variant=\"secondary\">\n                            <ui-spinner size=\"xs\" decorative data-icon=\"inline-start\" />\n                            Processing\n                        </ui-badge>\n                        <ui-badge variant=\"outline\">\n                            Loading\n                            <ui-spinner size=\"xs\" decorative data-icon=\"inline-end\" />\n                        </ui-badge>\n                    </div>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"spinner-input-group\">\n                    <h3 class=\"text-sm font-medium\">In an Input Group</h3>\n                    <ui-input-group>\n                        <input\n                            uiInputGroupInput\n                            placeholder=\"Search documents…\"\n                            aria-label=\"Search documents\"\n                        />\n                        <ui-input-group-addon>\n                            <ui-spinner label=\"Search documents\" />\n                        </ui-input-group-addon>\n                    </ui-input-group>\n                    <ui-input-group>\n                        <input\n                            uiInputGroupInput\n                            value=\"September report\"\n                            aria-label=\"Document name\"\n                            readonly\n                        />\n                        <ui-input-group-addon align=\"inline-end\">\n                            <ui-spinner label=\"Saving document\" />\n                        </ui-input-group-addon>\n                    </ui-input-group>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"spinner-item\">\n                    <h3 class=\"text-sm font-medium\">Status row</h3>\n                    <div class=\"flex min-w-0 items-center gap-3 rounded-xl border p-4\">\n                        <ui-spinner label=\"Report preparation\" />\n                        <div class=\"min-w-0 space-y-1\">\n                            <p class=\"text-sm font-medium\">Preparing your report</p>\n                            <p class=\"text-xs text-muted-foreground\">\n                                This may take a few seconds.\n                            </p>\n                        </div>\n                    </div>\n                </section>\n\n                <section class=\"space-y-3 md:col-span-2\" data-example=\"spinner-empty\">\n                    <h3 class=\"text-sm font-medium\">In an Empty state</h3>\n                    <ui-empty class=\"rounded-xl border border-dashed\">\n                        <ui-empty-header>\n                            <ui-empty-media variant=\"icon\">\n                                <ui-spinner class=\"size-6\" label=\"File processing\" />\n                            </ui-empty-media>\n                            <ui-empty-title>Processing files</ui-empty-title>\n                            <ui-empty-description>\n                                Please wait while we prepare your documents.\n                            </ui-empty-description>\n                        </ui-empty-header>\n                    </ui-empty>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"spinner-custom\">\n                    <h3 class=\"text-sm font-medium\">Icon and color</h3>\n                    <div class=\"flex flex-wrap items-center gap-5\">\n                        <ui-spinner [icon]=\"refreshIcon\" label=\"Updating\" />\n                        <ui-spinner class=\"size-6 text-primary\" label=\"Loading the main section\" />\n                        <ui-spinner tone=\"muted\" label=\"Background loading\" />\n                        <ui-spinner tone=\"destructive\" label=\"Retry\" />\n                    </div>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"spinner-rtl\" dir=\"rtl\">\n                    <h3 class=\"text-sm font-medium\">Right to left</h3>\n                    <div class=\"flex flex-wrap gap-3\">\n                        <button uiButton disabled>\n                            <ui-spinner decorative data-icon=\"inline-start\" />\n                            جارٍ التحميل\n                        </button>\n                        <ui-badge variant=\"outline\">\n                            <ui-spinner size=\"xs\" decorative data-icon=\"inline-start\" />\n                            تحديث\n                        </ui-badge>\n                    </div>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"spinner-progress\">\n                    <h3 class=\"text-sm font-medium\">Measurable progress</h3>\n                    <div class=\"flex flex-wrap items-center gap-5\">\n                        <ui-spinner\n                            size=\"xl\"\n                            [percent]=\"progress()\"\n                            showValue\n                            label=\"Report upload\"\n                        />\n                        <ui-spinner\n                            size=\"2xl\"\n                            [percent]=\"progress()\"\n                            labelPosition=\"overlay\"\n                            showValue\n                            label=\"Processing report\"\n                        />\n                    </div>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <button uiButton variant=\"outline\" (click)=\"advanceProgress()\">+25%</button>\n                        <button uiButton variant=\"ghost\" (click)=\"progress.set(0)\">Reset</button>\n                    </div>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"spinner-additional\">\n                    <h3 class=\"text-sm font-medium\">Additional variants</h3>\n                    <div class=\"flex flex-wrap items-center gap-5\">\n                        <ui-spinner variant=\"dots\" size=\"lg\" label=\"Loading\" />\n                        <ui-spinner variant=\"bars\" size=\"lg\" label=\"Sync\" />\n                        <ui-spinner variant=\"pulse\" label=\"Waiting\" />\n                        <ui-spinner size=\"lg\" showLabel label=\"Saving…\" />\n                    </div>\n                </section>\n            </div>\n            <div class=\"mt-6 flex flex-wrap gap-3 border-t pt-4\">\n                <button uiToggle variant=\"outline\" [(pressed)]=\"dark\">Dark theme</button>\n                <p class=\"self-center text-xs text-muted-foreground\">\n                    The system reduced-motion setting disables animation.\n                </p>\n            </div>\n        </div>",
+  "preview": "<div class=\"example-row\">\n    <ui-spinner />\n    <button uiButton variant=\"outline\" disabled>\n        <ui-spinner data-icon=\"inline-start\" />\n        Loading\n    </button>\n</div>",
+  "parts": [
+    {
+      "name": "UiSpinnerComponent",
+      "selector": "ui-spinner",
+      "members": [
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiSpinnerSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "tone",
+          "binding": "tone",
+          "kind": "input",
+          "valueType": "UiSpinnerTone",
+          "defaultValue": "\"current\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiSpinnerVariant",
+          "defaultValue": "\"circle\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "icon",
+          "binding": "icon",
+          "kind": "input",
+          "valueType": "UiIcon",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "max",
+          "binding": "max",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "100"
+        },
+        {
+          "name": "percent",
+          "binding": "percent",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Loading"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "decorative",
+          "binding": "decorative",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaHidden",
+          "binding": "aria-hidden",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "labelPosition",
+          "binding": "labelPosition",
+          "kind": "input",
+          "valueType": "UiSpinnerLabelPosition",
+          "defaultValue": "\"right\""
+        },
+        {
+          "name": "showLabel",
+          "binding": "showLabel",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "showValue",
+          "binding": "showValue",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "valueFormatter",
+          "binding": "valueFormatter",
+          "kind": "input",
+          "valueType": "UiSpinnerValueFormatter | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "showTrack",
+          "binding": "showTrack",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        }
+      ]
+    }
+  ]
+}

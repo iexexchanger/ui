@@ -1,0 +1,265 @@
+{
+  "name": "command",
+  "keys": [
+    "ArrowDown",
+    "ArrowUp",
+    "End",
+    "Enter",
+    "Home"
+  ],
+  "example": "<ui-command class=\"rounded-xl border border-border\">\n                <ui-command-input placeholder=\"Search commands\" />\n                <ui-command-list>\n                    <ui-command-empty>Command not found</ui-command-empty>\n                    <ui-command-group heading=\"Navigation\">\n                        <ui-command-item value=\"Open settings\" (selected)=\"commandResult = $event\">\n                            Open settings\n                        </ui-command-item>\n                        <ui-command-item\n                            value=\"Show transactions\"\n                            (selected)=\"commandResult = $event\"\n                        >\n                            Show transactions\n                        </ui-command-item>\n                        <ui-command-item value=\"Delete archive\" disabled>\n                            Delete archive\n                        </ui-command-item>\n                    </ui-command-group>\n                </ui-command-list>\n            </ui-command>\n            <p role=\"status\">{{ commandResult || 'Choose a command' }}</p>\n            <section class=\"min-w-0 space-y-3\">\n                <h3 class=\"text-sm font-medium\">Virtual list</h3>\n                <p class=\"text-sm text-muted-foreground\">\n                    Jump to the last action with End, or search by name or alias.\n                </p>\n                @if (showCommands()) {\n                    <ui-command\n                        virtualScroll\n                        [items]=\"commands()\"\n                        (selected)=\"chosen.set($event)\"\n                        class=\"h-auto rounded-xl border border-border\"\n                    >\n                        <ui-command-input aria-label=\"Virtual command search\" />\n                        <ui-command-list>\n                            <ui-command-empty>No actions found</ui-command-empty>\n                        </ui-command-list>\n                    </ui-command>\n                    <p role=\"status\" data-testid=\"virtual-command-result\">{{ chosen() }}</p>\n                } @else {\n                    <button\n                        uiButton\n                        type=\"button\"\n                        variant=\"outline\"\n                        (click)=\"showCommands.set(true)\"\n                    >\n                        Try 5000 command options\n                    </button>\n                }\n            </section>",
+  "preview": "<ui-command class=\"w-full max-w-sm rounded-xl border\">\n    <ui-command-input placeholder=\"Type a command or search...\" />\n    <ui-command-list>\n        <ui-command-empty text=\"No results found.\" />\n        <ui-command-group heading=\"Suggestions\">\n            <ui-command-item value=\"Calendar\">Calendar</ui-command-item>\n            <ui-command-item value=\"Search\">Search</ui-command-item>\n            <ui-command-item value=\"Settings\">Settings</ui-command-item>\n        </ui-command-group>\n    </ui-command-list>\n</ui-command>",
+  "parts": [
+    {
+      "name": "UiCommandComponent",
+      "selector": "ui-command",
+      "members": [
+        {
+          "name": "shouldFilter",
+          "binding": "shouldFilter",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "loop",
+          "binding": "loop",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "filter",
+          "binding": "filter",
+          "kind": "input",
+          "valueType": "UiCommandFilterFn | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "search",
+          "binding": "search",
+          "kind": "model",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "items",
+          "binding": "items",
+          "kind": "input",
+          "valueType": "readonly UiCommandOption[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "virtualScroll",
+          "binding": "virtualScroll",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "selected",
+          "binding": "selected",
+          "kind": "output",
+          "valueType": "string",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiCommandInputComponent",
+      "selector": "ui-command-input",
+      "members": [
+        {
+          "name": "placeholder",
+          "binding": "placeholder",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Type a command or search"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiInputSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        }
+      ]
+    },
+    {
+      "name": "UiCommandGroupComponent",
+      "selector": "ui-command-group",
+      "members": [
+        {
+          "name": "heading",
+          "binding": "heading",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCommandItemComponent",
+      "selector": "ui-command-item",
+      "members": [
+        {
+          "name": "optionId",
+          "binding": "optionId",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "optionPosition",
+          "binding": "optionPosition",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "optionSetSize",
+          "binding": "optionSetSize",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "keywords",
+          "binding": "keywords",
+          "kind": "input",
+          "valueType": "readonly string[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "selected",
+          "binding": "selected",
+          "kind": "output",
+          "valueType": "string",
+          "defaultValue": "—"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCommandListComponent",
+      "selector": "ui-command-list",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCommandEmptyComponent",
+      "selector": "ui-command-empty",
+      "members": [
+        {
+          "name": "text",
+          "binding": "text",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "No results found"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCommandSeparatorComponent",
+      "selector": "ui-command-separator",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCommandShortcutComponent",
+      "selector": "ui-command-shortcut",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

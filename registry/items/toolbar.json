@@ -1,0 +1,81 @@
+{
+  "name": "toolbar",
+  "type": "registry:ui",
+  "title": "Toolbar",
+  "description": "Group tools and commands with keyboard navigation.",
+  "files": [
+    {
+      "path": "packages/ui/components/toolbar/index.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/index.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/toolbar-actions.component.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar-actions.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/toolbar-brand.component.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar-brand.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/toolbar-main.component.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar-main.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/toolbar-nav.component.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar-nav.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/toolbar-shell.component.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar-shell.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/toolbar-topbar.component.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar-topbar.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/toolbar.component.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/toolbar",
+    "selectors": [
+      "ui-toolbar",
+      "ui-toolbar-actions",
+      "ui-toolbar-brand",
+      "ui-toolbar-main",
+      "ui-toolbar-nav",
+      "ui-toolbar-shell",
+      "ui-toolbar-topbar"
+    ],
+    "aliases": [
+      "панель инструментов",
+      "панель действий",
+      "tools"
+    ],
+    "alternatives": [
+      "button-group"
+    ],
+    "framework": "angular",
+    "contentHash": "a793d51246ef903c0f43b3da2717e741ca5475c5b960a1399d76bf8552c06624"
+  }
+}

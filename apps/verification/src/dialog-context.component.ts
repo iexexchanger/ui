@@ -1,0 +1,149 @@
+import {
+    ChangeDetectionStrategy,
+    Component,
+    DestroyRef,
+    InjectionToken,
+    ViewContainerRef,
+    inject,
+    viewChild,
+} from '@angular/core';
+import {
+    UI_DIALOG_DATA,
+    UiDialogCloseDirective,
+    UiDialogComponent,
+    UiDialogContentComponent,
+    UiDialogService,
+    UiDialogTitleComponent,
+    UiDialogTriggerDirective,
+} from '@ui/components/dialog';
+import type { UiDialogRef } from '@ui/components/dialog';
+import { UiPopoverComponent, UiPopoverContentComponent, UiPopoverTriggerDirective } from '@ui/components/popover';
+
+const DIALOG_OWNER_LABEL = new InjectionToken<string>('VERIFICATION_DIALOG_OWNER_LABEL');
+
+/**
+ * Lets the top window act on the window beneath it without looking up components in the DOM.
+ */
+interface DialogFocusActions {
+    readonly closeLower: () => void;
+}
+
+/**
+ * Displays the dependency that the programmatic dialog inherited from its local owner.
+ */
+@Component({
+    imports: [UiDialogTitleComponent, UiDialogCloseDirective],
+    template: `
+        <ui-dialog-title>Локальные зависимости</ui-dialog-title>
+        <p role="status" aria-label="Область DI диалога">{{ ownerLabel }}</p>
+        <button uiDialogClose>Закрыть окно зависимостей</button>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class DialogOwnerContextContent {
+    protected readonly ownerLabel = inject(DIALOG_OWNER_LABEL);
+}
+
+/**
+ * Closes the lower window through a user action while keeping the top window open.
+ */
+@Component({
+    imports: [UiDialogTitleComponent, UiDialogCloseDirective],
+    template: `
+        <ui-dialog-title>Верхнее окно</ui-dialog-title>
+        <button (click)="actions.closeLower()">Закрыть нижнее окно</button>
+        <button uiDialogClose>Закрыть верхнее окно</button>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class UpperDialogContextContent {
+    protected readonly actions = inject<DialogFocusActions>(UI_DIALOG_DATA);
+}
+
+/**
+ * Checks local dependency injection and focus ownership across CDK portals. User actions open
+ * windows after hydration. Leaving the route releases its references without affecting other
+ * windows.
+ */
+@Component({
+    selector: 'verification-dialog-context',
+    imports: [
+        UiDialogComponent,
+        UiDialogContentComponent,
+        UiDialogTitleComponent,
+        UiDialogTriggerDirective,
+        UiPopoverComponent,
+        UiPopoverContentComponent,
+        UiPopoverTriggerDirective,
+    ],
+    providers: [{ provide: DIALOG_OWNER_LABEL, useValue: 'Локальная область владельца' }],
+    template: `
+        <h1>Контекст диалогов</h1>
+        <button (click)="openOwnerDialog()">Проверить локальные зависимости</button>
+        <ui-dialog id="context-lower-dialog">
+            <button uiDialogTrigger>Открыть нижнее окно</button>
+            <ui-dialog-content>
+                <ui-dialog-title>Нижнее окно</ui-dialog-title>
+                <button (click)="openUpperDialog()">Открыть верхнее окно</button>
+                <ui-popover>
+                    <button uiPopoverTrigger>Открыть дочерний Popover</button>
+                    <ui-popover-content aria-label="Дочерний Popover">
+                        <button (click)="closeLowerDialog()">Закрыть нижнее из Popover</button>
+                    </ui-popover-content>
+                </ui-popover>
+            </ui-dialog-content>
+        </ui-dialog>
+    `,
+    styles: [':host { display: grid; justify-items: start; gap: 1rem; padding: 2rem; }'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DialogContextComponent {
+    private readonly service = inject(UiDialogService);
+    private readonly viewContainerRef = inject(ViewContainerRef);
+    private readonly lowerDialog = viewChild.required(UiDialogComponent);
+    private ownerDialog: UiDialogRef | null = null;
+    private upperDialog: UiDialogRef<unknown, DialogFocusActions> | null = null;
+
+    /**
+     * Closes only the windows owned by this fixture when the route is destroyed.
+     */
+    constructor() {
+        inject(DestroyRef).onDestroy(() => {
+            this.upperDialog?.dispose();
+            this.ownerDialog?.dispose();
+        });
+    }
+
+    /**
+     * Opens a component with a local provider through ViewContainerRef without passing an
+     * injector.
+     */
+    protected openOwnerDialog(): void {
+        this.ownerDialog?.dispose();
+        this.ownerDialog = this.service.open(DialogOwnerContextContent, {
+            id: 'owner-context-dialog',
+            viewContainerRef: this.viewContainerRef,
+        });
+    }
+
+    /**
+     * Closes the parent Dialog while its child portal holds focus.
+     */
+    protected closeLowerDialog(): void {
+        this.lowerDialog().closeDialog();
+    }
+
+    /**
+     * Opens an independent top window with an accessible control for closing the lower window.
+     */
+    protected openUpperDialog(): void {
+        this.upperDialog?.dispose();
+        this.upperDialog = this.service.open<UpperDialogContextContent, unknown, DialogFocusActions>(
+            UpperDialogContextContent,
+            {
+                id: 'upper-context-dialog',
+                data: { closeLower: () => this.lowerDialog().closeDialog() },
+            },
+        );
+    }
+}

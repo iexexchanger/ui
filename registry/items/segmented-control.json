@@ -1,0 +1,54 @@
+{
+  "name": "segmented-control",
+  "type": "registry:ui",
+  "title": "Segmented Control",
+  "description": "Pick a value from a compact row of options.",
+  "files": [
+    {
+      "path": "packages/ui/components/segmented-control/index.ts",
+      "type": "registry:ui",
+      "target": "components/segmented-control/index.ts"
+    },
+    {
+      "path": "packages/ui/components/segmented-control/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/segmented-control/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/segmented-control/segmented-control.component.ts",
+      "type": "registry:ui",
+      "target": "components/segmented-control/segmented-control.component.ts"
+    },
+    {
+      "path": "packages/ui/components/segmented-control/segmented-control.types.ts",
+      "type": "registry:ui",
+      "target": "components/segmented-control/segmented-control.types.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "button",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/segmented-control",
+    "selectors": [
+      "ui-segmented-control"
+    ],
+    "aliases": [
+      "сегменты",
+      "переключатель вида",
+      "segments"
+    ],
+    "alternatives": [
+      "radio-group",
+      "toggle-group"
+    ],
+    "framework": "angular",
+    "contentHash": "cc1ea42a358e262109caf8cf4661e99f7eebca1fca84aa74e03a3f4a57a8e5f1"
+  }
+}

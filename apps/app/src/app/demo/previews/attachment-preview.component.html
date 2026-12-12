@@ -1,0 +1,20 @@
+<div class="w-full min-w-0">
+    @if (!removed()) {
+        <article uiAttachment (removeRequested)="removed.set(true)">
+            <ui-attachment-media>
+                <span class="text-xs font-semibold">PDF</span>
+            </ui-attachment-media>
+            <ui-attachment-content>
+                <ui-attachment-title>Report.pdf</ui-attachment-title>
+                <ui-attachment-description>PDF · 245 KB</ui-attachment-description>
+            </ui-attachment-content>
+            <ui-attachment-actions>
+                <button uiAttachmentAction action="remove">Remove</button>
+            </ui-attachment-actions>
+        </article>
+    } @else {
+        <button type="button" class="text-sm underline" (click)="removed.set(false)">
+            Restore file
+        </button>
+    }
+</div>

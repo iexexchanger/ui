@@ -1,0 +1,20 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+    UiAccordionComponent,
+    UiAccordionItemComponent,
+    UiAccordionTriggerComponent,
+    UiAccordionContentComponent,
+} from '@ui/components/accordion';
+@Component({
+    selector: 'iex-accordion-preview',
+    imports: [
+        UiAccordionComponent,
+        UiAccordionItemComponent,
+        UiAccordionTriggerComponent,
+        UiAccordionContentComponent,
+    ],
+    templateUrl: './accordion-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AccordionPreviewComponent {}

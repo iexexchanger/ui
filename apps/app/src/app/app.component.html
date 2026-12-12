@@ -1,0 +1,246 @@
+<a class="skip-link" iexPageFragment="main-content">Skip to content</a>
+<header class="site-header">
+    <div class="site-header__inner">
+        <button
+            class="mobile-menu-trigger"
+            type="button"
+            (click)="openMenu($event.currentTarget)"
+            aria-label="Open menu"
+            aria-haspopup="dialog"
+            [attr.aria-controls]="menuOpen() ? 'demo-menu-content' : null"
+            [attr.aria-expanded]="menuOpen()"
+        >
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" class="demo-icon">
+                <path d="M3 8h18M3 16h18" />
+            </svg>
+        </button>
+        <a
+            class="site-brand"
+            routerLink="/"
+            aria-label="iEX UI — Home"
+            [attr.aria-current]="isHome() ? 'page' : null"
+        >
+            <svg class="brand-mark" aria-hidden="true" viewBox="0 0 108 32">
+                <use href="brand/logo.svg#iex-ui" />
+            </svg>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+            @for (link of mainLinks; track link.path) {
+                <a
+                    [routerLink]="link.path"
+                    [class.is-active]="isNavigationActive(link.path)"
+                    [attr.aria-current]="isNavigationActive(link.path) ? 'page' : null"
+                >
+                    {{ link.title }}
+                </a>
+            }
+        </nav>
+        <nav class="site-nav site-tools" aria-label="Design tools">
+            @for (link of designLinks; track link.path) {
+                <a
+                    [routerLink]="link.path"
+                    [class.is-active]="isNavigationActive(link.path)"
+                    [attr.aria-current]="isNavigationActive(link.path) ? 'page' : null"
+                >
+                    {{ link.title }}
+                </a>
+            }
+        </nav>
+        <div class="site-header__actions">
+            <button
+                class="site-search"
+                type="button"
+                (click)="openSearch($event.currentTarget)"
+                aria-label="Search documentation"
+                aria-keyshortcuts="Control+k Meta+k"
+                aria-haspopup="dialog"
+                [attr.aria-controls]="searchOpen() ? 'demo-search-content' : null"
+                [attr.aria-expanded]="searchOpen()"
+            >
+                <span>Search docs...</span>
+                <kbd>⌘K</kbd>
+            </button>
+            <button
+                class="icon-button mobile-search-trigger"
+                type="button"
+                (click)="openSearch($event.currentTarget)"
+                aria-label="Find a component"
+                aria-keyshortcuts="Control+k Meta+k"
+                aria-haspopup="dialog"
+                [attr.aria-controls]="searchOpen() ? 'demo-search-content' : null"
+                [attr.aria-expanded]="searchOpen()"
+            >
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" class="demo-icon">
+                    <circle cx="10.5" cy="10.5" r="7.5" />
+                    <path d="m16 16 5 5" />
+                </svg>
+            </button>
+            <span class="site-divider" aria-hidden="true"></span>
+            <a
+                class="icon-button repository-link"
+                href="https://github.com/iexexchanger/ui"
+                aria-label="iEX UI on GitHub"
+                title="iEX UI on GitHub"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="currentColor">
+                    <path
+                        d="M12 .3a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.41-4.04-1.41-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.21.09 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.66-.3-5.46-1.33-5.46-5.93 0-1.31.47-2.38 1.24-3.22-.13-.31-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.4 11.4 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.66 1.65.25 2.87.12 3.18a4.62 4.62 0 0 1 1.24 3.22c0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 12 .3Z"
+                    />
+                </svg>
+            </a>
+            <span class="site-divider" aria-hidden="true"></span>
+            <button
+                class="icon-button"
+                type="button"
+                (click)="theme.toggleBetweenLightAndDark()"
+                aria-label="Toggle theme"
+                title="Toggle theme"
+                [attr.aria-pressed]="theme.isDarkTheme()"
+            >
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" class="demo-icon">
+                    <circle cx="12" cy="12" r="9.5" />
+                    <path d="M12 2.5v19M12 9l5-5m-5 10 8-8m-8 13 9-9m-6 11 6-6" />
+                </svg>
+            </button>
+            <a class="demo-button header-start" routerLink="/docs/installation">Get started</a>
+        </div>
+    </div>
+</header>
+<div
+    class="site-body"
+    [class.site-body--home]="isHome()"
+    [class.site-body--designer]="isDesigner()"
+>
+    @if (hasSidebar()) {
+        <aside class="site-sidebar">
+            @defer (on immediate) {
+                <iex-demo-sidebar />
+            } @error {
+                <a routerLink="/components" class="text-sm underline">Browse components</a>
+            }
+        </aside>
+    }
+    <main id="main-content" class="site-main" tabindex="-1">
+        <ui-tooltip-provider><router-outlet /></ui-tooltip-provider>
+    </main>
+</div>
+@if (!isDesigner()) {
+    <footer class="site-footer">
+        <a class="site-brand" routerLink="/" aria-label="iEX UI">
+            <svg class="brand-mark" aria-hidden="true" viewBox="0 0 108 32">
+                <use href="brand/logo.svg#iex-ui" />
+            </svg>
+        </a>
+        <p lang="en" dir="ltr">
+            Built by
+            <a href="https://iexexchanger.com/" target="_blank" rel="noopener noreferrer">
+                iEXExchanger
+            </a>
+            specifically for Angular.
+        </p>
+    </footer>
+}
+<ui-dialog #searchDialog id="demo-search" [(open)]="searchOpen">
+    <ui-dialog-content
+        class="demo-search-dialog"
+        placement="top"
+        topOffset="6rem"
+        viewportPadding="0.5rem"
+        width="32rem"
+        maxWidth="calc(100vw - 2rem)"
+        [showCloseButton]="false"
+    >
+        <ui-dialog-title class="sr-only">Search documentation</ui-dialog-title>
+        @if (searchOpen()) {
+            @defer (when searchOpen()) {
+                <iex-catalog-search (navigate)="navigate($event)" />
+            } @loading {
+                <p role="status" class="p-4 text-sm text-muted-foreground">Loading search…</p>
+            } @error {
+                <p role="alert" class="p-4 text-sm">
+                    Search failed to load. Reload this page to retry.
+                </p>
+            }
+        }
+    </ui-dialog-content>
+</ui-dialog>
+<ui-dialog #menuDialog id="demo-menu" [(open)]="menuOpen">
+    <ui-dialog-content
+        #menuContent
+        class="demo-menu-dialog"
+        placement="top"
+        topOffset="0px"
+        viewportPadding="0px"
+        width="100vw"
+        maxWidth="100vw"
+        maxHeight="100dvh"
+        [showCloseButton]="false"
+    >
+        <div class="mobile-menu-header">
+            <ui-dialog-title>iEX UI navigation</ui-dialog-title>
+            <button
+                class="mobile-menu-trigger"
+                type="button"
+                (click)="closeMenu()"
+                aria-label="Close menu"
+            >
+                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" class="demo-icon">
+                    <path d="m5 5 14 14M19 5 5 19" />
+                </svg>
+            </button>
+        </div>
+        @if (menuContent.mounted()) {
+            <div class="mobile-menu-body">
+                <button
+                    type="button"
+                    class="site-search"
+                    aria-label="Search documentation"
+                    aria-haspopup="dialog"
+                    aria-keyshortcuts="Control+k Meta+k"
+                    (click)="openSearch($event.currentTarget)"
+                >
+                    <svg class="demo-icon" aria-hidden="true" viewBox="0 0 24 24">
+                        <circle cx="10.5" cy="10.5" r="7.5" />
+                        <path d="m16 16 5 5" />
+                    </svg>
+                    Search docs…
+                </button>
+                <nav class="mobile-primary-nav" aria-label="Main navigation">
+                    @for (link of mobileLinks; track link.path) {
+                        <a
+                            [routerLink]="link.path"
+                            (click)="menuOpen.set(false)"
+                            [attr.aria-current]="isNavigationActive(link.path) ? 'page' : null"
+                        >
+                            {{ link.title }}
+                        </a>
+                    }
+                </nav>
+                <nav class="mobile-design-tools" aria-label="Design tools">
+                    @for (link of designLinks; track link.path) {
+                        <a
+                            [routerLink]="link.path"
+                            (click)="menuOpen.set(false)"
+                            [attr.aria-current]="isNavigationActive(link.path) ? 'page' : null"
+                        >
+                            {{ link.title }}
+                        </a>
+                    }
+                </nav>
+                @defer (on immediate) {
+                    <iex-demo-sidebar [mobile]="true" (navigate)="menuOpen.set(false)" />
+                } @loading (after 150ms) {
+                    <p role="status" class="p-4 text-sm text-muted-foreground">
+                        Loading components…
+                    </p>
+                } @error {
+                    <p role="alert" class="p-4 text-sm">
+                        Reload to see the full list of components.
+                    </p>
+                }
+            </div>
+        }
+    </ui-dialog-content>
+</ui-dialog>

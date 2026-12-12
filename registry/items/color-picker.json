@@ -1,0 +1,95 @@
+{
+  "name": "color-picker",
+  "type": "registry:ui",
+  "title": "Color Picker",
+  "description": "Choose a color from a palette, enter HEX, RGB, or HSL values, or open the system picker.",
+  "files": [
+    {
+      "path": "packages/ui/components/color-picker/color-picker-color.ts",
+      "type": "registry:ui",
+      "target": "components/color-picker/color-picker-color.ts"
+    },
+    {
+      "path": "packages/ui/components/color-picker/color-picker-eyedropper.ts",
+      "type": "registry:ui",
+      "target": "components/color-picker/color-picker-eyedropper.ts"
+    },
+    {
+      "path": "packages/ui/components/color-picker/color-picker.component.css",
+      "type": "registry:ui",
+      "target": "components/color-picker/color-picker.component.css"
+    },
+    {
+      "path": "packages/ui/components/color-picker/color-picker.component.html",
+      "type": "registry:ui",
+      "target": "components/color-picker/color-picker.component.html"
+    },
+    {
+      "path": "packages/ui/components/color-picker/color-picker.component.ts",
+      "type": "registry:ui",
+      "target": "components/color-picker/color-picker.component.ts"
+    },
+    {
+      "path": "packages/ui/components/color-picker/color-picker.directive.ts",
+      "type": "registry:ui",
+      "target": "components/color-picker/color-picker.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/color-picker/color-picker.labels.ts",
+      "type": "registry:ui",
+      "target": "components/color-picker/color-picker.labels.ts"
+    },
+    {
+      "path": "packages/ui/components/color-picker/color-picker.types.ts",
+      "type": "registry:ui",
+      "target": "components/color-picker/color-picker.types.ts"
+    },
+    {
+      "path": "packages/ui/components/color-picker/color-picker.variants.ts",
+      "type": "registry:ui",
+      "target": "components/color-picker/color-picker.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/color-picker/index.ts",
+      "type": "registry:ui",
+      "target": "components/color-picker/index.ts"
+    },
+    {
+      "path": "packages/ui/components/color-picker/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/color-picker/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize",
+    "rxjs"
+  ],
+  "registryDependencies": [
+    "input-primitive",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/color-picker",
+    "selectors": [
+      "input[uiColorPicker][type=color]",
+      "ui-color-picker"
+    ],
+    "aliases": [
+      "цвет",
+      "палитра",
+      "пипетка",
+      "прозрачность",
+      "color input",
+      "opacity",
+      "swatches"
+    ],
+    "alternatives": [
+      "input"
+    ],
+    "framework": "angular",
+    "contentHash": "fbdf8e54afde8adb2f5c1280533c06b8595c3130b5a8b10241c5591f9adb08ed"
+  }
+}

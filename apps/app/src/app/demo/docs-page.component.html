@@ -1,0 +1,302 @@
+<div class="docs-layout">
+    <div class="docs-topline">
+        <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a routerLink="/docs/introduction">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>
+                {{
+                    name() === 'introduction' || name() === 'installation'
+                        ? 'Getting started'
+                        : 'Guides'
+                }}
+            </span>
+        </nav>
+        <iex-table-of-contents [entries]="toc()" />
+    </div>
+    <article class="docs-article">
+        <header class="docs-page-header">
+            <h1>{{ page().title }}</h1>
+            <nav class="component-pager" aria-label="Previous and next guides">
+                @if (previous(); as guide) {
+                    <a
+                        class="icon-button"
+                        [routerLink]="guide.path"
+                        [attr.aria-label]="'Previous: ' + guide.title"
+                        [title]="guide.title"
+                    >
+                        <ui-icon [icon]="icons.previous" aria-hidden="true" />
+                    </a>
+                }
+                @if (next(); as guide) {
+                    <a
+                        class="icon-button"
+                        [routerLink]="guide.path"
+                        [attr.aria-label]="'Next: ' + guide.title"
+                        [title]="guide.title"
+                    >
+                        <ui-icon [icon]="icons.next" aria-hidden="true" />
+                    </a>
+                }
+            </nav>
+        </header>
+        <p class="docs-lead">{{ page().description }}</p>
+        @switch (name()) {
+            @case ('introduction') {
+                <section id="open-code" class="docs-section">
+                    <h2>Open Code</h2>
+                    <p>
+                        The CLI copies the Angular source files into your application. Review the
+                        changes in Git, adjust the templates and styles, and adapt the behavior to
+                        your product.
+                    </p>
+                    <div class="doc-notice doc-notice--icon">
+                        <ui-icon [icon]="icons.layers" aria-hidden="true" />
+                        <p>
+                            Choose from
+                            <strong>{{ count }} component families</strong>
+                            . The CLI includes the shared dependencies each component needs.
+                        </p>
+                    </div>
+                </section>
+                <section id="composition" class="docs-section">
+                    <h2>Composition</h2>
+                    <p>
+                        Combine buttons, inputs, menus and dialogs through their public Angular
+                        APIs. Each standalone component uses typed inputs and signals to keep state
+                        changes easy to follow.
+                    </p>
+                    <a class="demo-button demo-button--outline" routerLink="/examples">
+                        Explore Examples
+                        <ui-icon [icon]="icons.arrow" aria-hidden="true" />
+                    </a>
+                </section>
+                <section id="design-system" class="docs-section">
+                    <h2>Design System</h2>
+                    <p>
+                        Semantic tokens connect colors, spacing, typography and states. Tailwind CSS
+                        4 utilities let you customize the layout without replacing the underlying
+                        components.
+                    </p>
+                    <p>
+                        Explore native form controls, calendar systems, right-to-left layouts,
+                        layered overlays and streaming conversations in the live demos.
+                    </p>
+                    <a class="demo-button demo-button--outline" routerLink="/components">
+                        View Components
+                        <ui-icon [icon]="icons.arrow" aria-hidden="true" />
+                    </a>
+                </section>
+                <section id="get-started" class="docs-section">
+                    <h2>Get Started</h2>
+                    <p>
+                        Initialize your application, add a component and build your first
+                        composition.
+                    </p>
+                    <a class="demo-button" routerLink="/docs/installation">
+                        Installation
+                        <ui-icon [icon]="icons.arrow" aria-hidden="true" />
+                    </a>
+                </section>
+            }
+            @case ('installation') {
+                <section id="requirements" class="docs-section">
+                    <h2>Requirements</h2>
+                    <p>
+                        The current library targets Angular 22, TypeScript 6 and Tailwind CSS 4. Use
+                        an Angular application with standalone components and a compatible Node.js
+                        runtime.
+                    </p>
+                    <aside class="doc-notice doc-notice--icon">
+                        <ui-icon [icon]="icons.info" aria-hidden="true" />
+                        <p>
+                            Run these commands from the iEX UI source checkout. The workspace
+                            packages are private, so the examples use the local CLI.
+                        </p>
+                    </aside>
+                </section>
+                <section id="initialize" class="docs-section">
+                    <h2>Initialize</h2>
+                    <p>
+                        On a fresh checkout, create a local lockfile before installing the workspace
+                        dependencies. Use
+                        <code>--dry-run</code>
+                        to preview the changes before initializing your target application.
+                    </p>
+                    <iex-code-block [code]="commands.install" language="terminal" />
+                    <p>
+                        Replace
+                        <code>../my-angular-app</code>
+                        with the path to your application. Initialization creates the UI
+                        configuration and import aliases.
+                    </p>
+                </section>
+                <section id="add-components" class="docs-section">
+                    <h2>Add Components</h2>
+                    <p>
+                        Add the components you need. The CLI resolves registry dependencies and
+                        copies the source into the target application.
+                    </p>
+                    <iex-code-block [code]="commands.add" language="terminal" />
+                    <p>
+                        Install the dependencies listed in your application's
+                        <code>package.json</code>
+                        and use the
+                        <code>&#64;ui/components/...</code>
+                        alias to import each component.
+                    </p>
+                </section>
+                <section id="styles" class="docs-section">
+                    <h2>Styles</h2>
+                    <p>
+                        Import the generated foundation tokens into the application stylesheet and
+                        make the UI directory available to Tailwind’s source scanner. Use the paths
+                        created by your configuration.
+                    </p>
+                    <iex-code-block
+                        [code]="commands.styles"
+                        language="css"
+                        label="Application stylesheet"
+                    />
+                    <p>
+                        Keep the shared SCSS entry point generated by initialization for component
+                        styles.
+                    </p>
+                    <a class="demo-button demo-button--outline" routerLink="/components/button">
+                        Try Button
+                    </a>
+                </section>
+            }
+            @case ('theming') {
+                <section id="preview-theme" class="docs-section">
+                    <h2>Preview</h2>
+                    <p>Choose a mode to preview every component in the catalog.</p>
+                    <div class="docs-theme-modes" role="group" aria-label="Theme mode">
+                        @for (mode of themeModes; track mode.value) {
+                            <button
+                                type="button"
+                                (click)="theme.setMode(mode.value)"
+                                [attr.aria-pressed]="theme.mode() === mode.value"
+                            >
+                                <ui-icon [icon]="mode.icon" aria-hidden="true" />
+                                {{ mode.label }}
+                            </button>
+                        }
+                    </div>
+                    <div class="theme-swatches mt-6">
+                        @for (token of tokenColors; track token) {
+                            <div class="theme-swatch">
+                                <div
+                                    [style.background]="'var(--' + token + ')'"
+                                    aria-hidden="true"
+                                ></div>
+                                <p>{{ token }}</p>
+                            </div>
+                        }
+                    </div>
+                </section>
+                <section id="tokens" class="docs-section">
+                    <h2>Semantic Tokens</h2>
+                    <p>
+                        Use
+                        <code>background</code>
+                        and
+                        <code>foreground</code>
+                        to pair surfaces with readable text. The
+                        <code>primary</code>
+                        token sets the color for primary actions across components.
+                    </p>
+                    <iex-code-block [code]="commands.tokens" language="css" />
+                </section>
+                <section id="dark-mode" class="docs-section">
+                    <h2>Dark Mode</h2>
+                    <p>
+                        ThemeService keeps the selected mode and resolved theme in sync. It supports
+                        light, dark and system preferences.
+                    </p>
+                    <iex-code-block [code]="commands.theme" language="typescript" />
+                </section>
+                <section id="customization" class="docs-section">
+                    <h2>Customization</h2>
+                    <p>
+                        This demo uses a neutral palette and Geist typography. Components installed
+                        in your application use your own tokens and styles.
+                    </p>
+                    <p>
+                        Apply Tailwind utilities to adjust dimensions, density, spacing or corners
+                        while preserving the component’s interaction behavior. Open the
+                        <a routerLink="/docs/theme-builder">Theme Builder</a>
+                        to adjust light and dark palettes, check contrast and export CSS, SCSS or
+                        JSON.
+                    </p>
+                    <iex-code-block [code]="commands.themeTools" language="terminal" />
+                </section>
+            }
+            @case ('cli') {
+                <section id="discover" class="docs-section">
+                    <h2>Discover</h2>
+                    <p>
+                        Search by name, Angular selector or task in English or Russian. Compare
+                        dependencies and inspect the available blocks before installing.
+                    </p>
+                    <iex-code-block [code]="commands.discover" language="terminal" />
+                </section>
+                <section id="install" class="docs-section">
+                    <h2>Install</h2>
+                    <p>
+                        Use
+                        <code>add</code>
+                        with a target application. Preview the changes first to review the files and
+                        dependencies.
+                    </p>
+                    <iex-code-block [code]="commands.add" language="terminal" />
+                </section>
+                <section id="workspace" class="docs-section">
+                    <h2>Angular workspace</h2>
+                    <p>
+                        In a workspace with several applications, pass the application name from
+                        <code>angular.json</code>
+                        to
+                        <code dir="ltr">--project</code>
+                        . This command previews the configuration for the
+                        <code>web</code>
+                        app. Remove
+                        <code dir="ltr">--dry-run</code>
+                        to apply it.
+                    </p>
+                    <iex-code-block [code]="commands.workspace" language="terminal" />
+                </section>
+                <section id="registry" class="docs-section">
+                    <h2>Registry</h2>
+                    <p>
+                        Use
+                        <code>button</code>
+                        or
+                        <code>&#64;iex-ui/button</code>
+                        to install the same component from your checkout. Both names share one
+                        lockfile entry. In Angular, import the component from
+                        <code>&#64;ui/components/button</code>
+                        .
+                    </p>
+                    <p>
+                        By default, the CLI checks the local catalog and its source files offline.
+                        You can also configure an HTTPS source and fetch a snapshot. Downloading a
+                        snapshot leaves your installed components and their update source unchanged.
+                    </p>
+                    <iex-code-block [code]="commands.registry" language="terminal" />
+                </section>
+                <section id="validate" class="docs-section">
+                    <h2>Validate</h2>
+                    <p>
+                        Check configuration, registry structure and generated file freshness before
+                        sharing changes.
+                    </p>
+                    <iex-code-block [code]="commands.validate" language="terminal" />
+                </section>
+            }
+        }
+        <div class="docs-bottom-note">
+            Ready to build?
+            <a routerLink="/components">Explore the component catalog.</a>
+        </div>
+    </article>
+</div>

@@ -1,0 +1,110 @@
+/*
+ * Rows, the header, and the column picker share one checkbox style. The native input remains the
+ * only focus target and supplies the mixed state.
+ */
+.table-check {
+    appearance: none;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1rem;
+    block-size: 1rem;
+    flex-shrink: 0;
+    margin: 0;
+    border: 1px solid color-mix(in srgb, var(--foreground) 12%, var(--input));
+    border-radius: min(var(--radius), 0.3rem);
+    background: var(--input-background, var(--background));
+    vertical-align: middle;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.table-check:enabled:hover {
+    border-color: var(--primary);
+}
+
+.table-check:is(:checked, :indeterminate) {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.table-check:checked::before {
+    content: '';
+    width: 0.32rem;
+    height: 0.6rem;
+    margin-top: -0.09rem;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+}
+
+.table-check:indeterminate::before {
+    content: '';
+    width: 0.55rem;
+    height: 2px;
+    margin: 0;
+    border: none;
+    background: currentColor;
+    transform: none;
+}
+
+.table-choice {
+    position: relative;
+    display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+}
+
+.table-choice select {
+    appearance: none;
+    width: 100%;
+    min-width: 0;
+    height: 2rem;
+    padding-inline: 0.625rem 1.875rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius-md, var(--radius));
+    color: var(--foreground);
+    background: var(--input-background, var(--background));
+    font: inherit;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.table-choice::after {
+    position: absolute;
+    inset-inline-end: 0.75rem;
+    width: 0.425rem;
+    height: 0.425rem;
+    content: '';
+    transform: translateY(-0.125rem) rotate(45deg);
+    border: solid var(--muted-foreground);
+    border-width: 0 1.5px 1.5px 0;
+    pointer-events: none;
+}
+
+.table-choice select:enabled:hover {
+    border-color: var(--muted-foreground);
+}
+
+:where(button, input, select):disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+:where(button, input, summary, select):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    .table-check,
+    .table-choice select {
+        appearance: auto;
+    }
+
+    .table-check::before,
+    .table-choice::after {
+        display: none;
+    }
+}

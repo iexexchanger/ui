@@ -1,0 +1,101 @@
+# Install and update iEX UI
+
+The CLI copies Angular component source files into your application. You can edit the files, track them in Git, and compare your changes with later versions of the library.
+
+## Install your first components
+
+Use Node.js 24.15.0 or later in the 24.x line and pnpm 12.21.0 for the iEX UI repository. Check that your application supports Angular `^22.2.6`, CDK `^22.2.2`, and TypeScript `~6.0.3`. See [package.json](../package.json) for the full version ranges.
+
+The repository keeps `pnpm-lock.yaml` local. On a fresh checkout, generate it once with `--lockfile-only`, then install the resolved versions with `--frozen-lockfile`. Separate checkouts can resolve different versions within the ranges in `package.json`.
+
+Replace `../my-app` with the directory containing your application’s `angular.json` and `package.json`. Run all `pnpm run cli` commands from the root of the iEX UI repository. Use `--dry-run` to review the proposed changes before writing files.
+
+```sh
+git clone --branch 1.x https://github.com/iexexchanger/ui.git
+cd ui
+pnpm install --lockfile-only --ignore-scripts
+pnpm install --frozen-lockfile
+pnpm run cli init --cwd ../my-app --dry-run
+pnpm run cli init --cwd ../my-app
+pnpm run cli add button dialog select --cwd ../my-app --dry-run
+pnpm run cli add button dialog select --cwd ../my-app
+```
+
+The CLI adds missing dependencies to `package.json`. In your application directory, run your usual install command (`npm install`, `pnpm install`, `yarn install`, or `bun install`) to install the packages and update your lockfile.
+
+Import each component from its own entry point. To make a [Button](components/button.md) submit its parent form, set `type="submit"`.
+
+```ts
+import { Component } from '@angular/core';
+import { UiButtonComponent } from '@ui/components/button';
+
+/**
+ * Submits the enclosing form. The component that owns the form
+ * validates its fields and handles the save.
+ */
+@Component({
+    selector: 'app-save',
+    imports: [UiButtonComponent],
+    template: '<button uiButton type="submit">Save</button>',
+})
+export class SaveComponent {}
+```
+
+The default icon set is Lucide (`@lucide/icons@1.90.0`). The [icon guide](icons.md) explains how to use Font Awesome Pro with `provideUiIcons` from `@ui/utils`.
+
+## What `init` configures
+
+The [application template](../templates/angular-app/iex-ui.config.json) places components in `src/ui/components` and global styles in `src/tailwind.css`. If `angular.json` lists multiple projects, specify the target with `--project`. For shared sources in `packages/ui` and styles in `apps/web/src/tailwind.css`, use the [workspace template](../templates/angular-workspace/iex-ui.config.json) by passing `--template angular-workspace` on the first run.
+
+- `iex-ui.config.json` defines source and style paths. Editors can use the JSON Schema in `.iex-ui/config.schema.json`. Running `init` again respects existing settings. If `angular.json` is missing, the CLI writes only the configuration and schema. Run `init` again after creating the application.
+- The CLI configures CDK Overlay and iEX UI styles, Tailwind CSS, PostCSS, and Angular localization. Use a single JSON file for PostCSS, either `.postcssrc.json` or `postcss.config.json`. If the CLI finds an executable PostCSS configuration, it stops before writing files.
+- Set `tailwind.css` to a dedicated application stylesheet and `tailwind.cssVariables` to `true`. See [Themes and blocks](themes-and-blocks.md) for customization options.
+- Configure `aliases.components`, `aliases.core`, `aliases.utils`, and `aliases.styles` independently. The CLI updates the selected build’s `tsconfig` and its variants. If tests use a separate configuration, check that it inherits the same `@ui/*` paths.
+
+## Choose components
+
+```sh
+pnpm run cli search "select"
+pnpm run cli compare native-select select combobox
+pnpm run cli explain select
+pnpm run cli check-compatibility select --cwd ../my-app --json
+pnpm run cli doctor --cwd ../my-app
+```
+
+Use `search` to find components by name or selector, `compare` to identify shared dependencies, and `explain` to inspect installed files and CSS variables. Both `doctor` and `check-compatibility` check declared version ranges. Build your application after installation to verify the result.
+
+## Update without losing local changes
+
+Track the installed sources, `iex-ui.config.json`, and `iex-ui.lock.json` in Git. The lockfile records the registry revision and checksums of installed files. In the iEX UI checkout, switch to the revision you want and run `pnpm install --frozen-lockfile` again before comparing versions.
+
+```sh
+pnpm run cli status --cwd ../my-app
+pnpm run cli outdated --cwd ../my-app --json
+pnpm run cli diff --cwd ../my-app
+pnpm run cli update --cwd ../my-app --dry-run
+pnpm run cli update --cwd ../my-app
+```
+
+With no names, the CLI checks the entire recorded installation. To update one component family and its dependencies, pass its name after `update`. The `status` command lists every file. The `outdated` command skips identical files.
+
+| Status | What happens on update |
+| --- | --- |
+| `create` | The CLI creates a new file. |
+| `unchanged` | The local file already matches the proposed version. |
+| `update` | Only the library changed. The CLI writes the new version. |
+| `preserve-local` | Only the local file changed. The CLI keeps your edits. |
+| `conflict` | Both versions changed, the local file was deleted, or a differing file has no recorded checksum. The CLI stops the entire update. |
+| `removed-upstream` | The file or component left the registry. You decide whether to remove the local copy. |
+
+The CLI writes source files, `package.json` changes, and the installation lockfile in one transaction. On a conflict, inspect `diff` and save your changes. Use `--force` only when you intend to replace conflicting files.
+
+To start tracking files you copied manually, run `pnpm run cli migrate button --cwd ../my-app --dry-run`, then repeat the command without `--dry-run`. Migration records matching files in the installation lockfile. It does not support `--force`.
+
+## Forms, focus, and accessibility
+
+- In Signal Forms, `[formField]` supplies the field name. Omit a separate `[name]` binding. To keep names stable across server rendering and hydration, name the form, for example `form(data, schema, { name: 'profile' })`.
+- [Form](components/form.md) uses `uiFormControl` to associate the label, description, and error state with the focusable element. Use `UI_FORM_CONTROL_BRIDGE` for composite fields with multiple focus targets. Increment `errorRevision` if the server returns the same error after the user dismisses it.
+- In [Select](components/select.md), [Tabs](components/tabs.md), Toggle, and Toggle Group, an explicit model or form value takes precedence over the initial value. This includes `null` and `false`. [Number Field](components/number-field.md) keeps its model typed as `number | null` regardless of the display format.
+- Put `uiTooltipTrigger` on the button that opens the [Tooltip](components/tooltip.md). With nested overlays, Escape closes the top layer. [Dialog](components/dialog.md) keeps the first result passed to `close(result)`. Even late subscribers receive that result through `afterClosed()`.
+
+For more options, see the [registry](../registry/README.md), [named sources](registry-sources.md), and [UI SDK](ui-sdk.md) guides.

@@ -1,0 +1,93 @@
+{
+  "name": "message",
+  "keys": [],
+  "example": "<div\n            class=\"space-y-6 rounded-xl bg-background p-3 text-foreground sm:p-4\"\n            [class.dark]=\"dark()\"\n            [dir]=\"rtl() ? 'rtl' : 'ltr'\"\n            data-example=\"message-showcase\"\n        >\n            <div class=\"flex flex-wrap gap-2\">\n                <button\n                    uiButton\n                    size=\"sm\"\n                    variant=\"outline\"\n                    [attr.aria-pressed]=\"dark()\"\n                    (click)=\"toggleTheme()\"\n                >\n                    Dark message theme\n                </button>\n                <button\n                    uiButton\n                    size=\"sm\"\n                    variant=\"outline\"\n                    [attr.aria-pressed]=\"rtl()\"\n                    (click)=\"toggleDirection()\"\n                >\n                    RTL messages\n                </button>\n            </div>\n            <div class=\"grid min-w-0 items-start gap-8 lg:grid-cols-2\">\n                <section class=\"min-w-0 space-y-5 lg:col-span-2\">\n                    <h3 class=\"text-sm font-medium\">Team conversation</h3>\n                    <div\n                        class=\"rounded-xl py-2 sm:border sm:border-border sm:bg-card sm:px-6 sm:py-8\"\n                    >\n                        <ui-message-group\n                            class=\"mx-auto w-full max-w-lg gap-6\"\n                            aria-label=\"Team conversation\"\n                        >\n                            <ui-message>\n                                <ui-message-avatar>\n                                    <ui-avatar>\n                                        <ui-avatar-fallback>AS</ui-avatar-fallback>\n                                    </ui-avatar>\n                                </ui-message-avatar>\n                                <ui-message-content>\n                                    <ui-message-header>Anna Smirnova</ui-message-header>\n                                    <ui-bubble variant=\"secondary\">\n                                        <ui-bubble-content>\n                                            The mockup is ready. Please review the new screen.\n                                        </ui-bubble-content>\n                                    </ui-bubble>\n                                    <ui-message-footer><time>10:24</time></ui-message-footer>\n                                </ui-message-content>\n                            </ui-message>\n                            <ui-message align=\"end\">\n                                <ui-message-avatar>\n                                    <ui-avatar>\n                                        <ui-avatar-fallback>YOU</ui-avatar-fallback>\n                                    </ui-avatar>\n                                </ui-message-avatar>\n                                <ui-message-content>\n                                    <ui-message-header>You</ui-message-header>\n                                    <ui-bubble>\n                                        <ui-bubble-content>\n                                            Thanks! I’m reviewing it now. The spacing and icons look\n                                            consistent.\n                                        </ui-bubble-content>\n                                    </ui-bubble>\n                                    <ui-message-footer>\n                                        <time>10:25</time>\n                                        <ui-icon\n                                            [icon]=\"icons.read\"\n                                            class=\"inline-flex text-[0.75rem]\"\n                                            aria-hidden=\"true\"\n                                        />\n                                        <span class=\"sr-only\">Read</span>\n                                    </ui-message-footer>\n                                </ui-message-content>\n                            </ui-message>\n                            <ui-marker variant=\"separator\">\n                                <ui-marker-content>Today</ui-marker-content>\n                            </ui-marker>\n                            <ui-message>\n                                <ui-message-avatar>\n                                    <ui-avatar>\n                                        <ui-avatar-fallback>AS</ui-avatar-fallback>\n                                    </ui-avatar>\n                                </ui-message-avatar>\n                                <ui-message-content>\n                                    <ui-message-header>Anna Smirnova</ui-message-header>\n                                    <ui-bubble variant=\"outline\">\n                                        <ui-bubble-content>\n                                            Looks good. Ready for development.\n                                        </ui-bubble-content>\n                                        <ui-bubble-reactions align=\"start\">\n                                            <button\n                                                uiButton\n                                                size=\"xs\"\n                                                variant=\"ghost\"\n                                                class=\"rounded-full\"\n                                                [attr.aria-pressed]=\"liked()\"\n                                                [attr.aria-label]=\"\n                                                    'Like message, ' +\n                                                    (liked() ? 4 : 3) +\n                                                    ' reactions'\n                                                \"\n                                                (click)=\"toggleReaction()\"\n                                            >\n                                                <ui-icon [icon]=\"icons.like\" aria-hidden=\"true\" />\n                                                {{ liked() ? 4 : 3 }}\n                                            </button>\n                                        </ui-bubble-reactions>\n                                    </ui-bubble>\n                                    <ui-message-footer class=\"pt-3\">\n                                        <time>10:26</time>\n                                        <button\n                                            uiButton\n                                            size=\"icon-xs\"\n                                            variant=\"ghost\"\n                                            aria-label=\"Reply to Anna\"\n                                            (click)=\"reply()\"\n                                        >\n                                            <ui-icon [icon]=\"icons.reply\" />\n                                        </button>\n                                        @if (replying()) {\n                                            <span role=\"status\">Answer selected</span>\n                                        }\n                                    </ui-message-footer>\n                                </ui-message-content>\n                            </ui-message>\n                        </ui-message-group>\n                    </div>\n                </section>\n                <section id=\"message-bubble-examples\" class=\"min-w-0 space-y-5\">\n                    <h3 class=\"text-sm font-medium\">Bubble · surface variants</h3>\n                    <ui-bubble-group\n                        class=\"flex-row flex-wrap gap-2\"\n                        aria-label=\"Message surface variants\"\n                    >\n                        @for (variant of variants; track variant) {\n                            <ui-bubble [variant]=\"variant\">\n                                <ui-bubble-content>{{ variant }}</ui-bubble-content>\n                            </ui-bubble>\n                        }\n                    </ui-bubble-group>\n                    <ui-bubble variant=\"tinted\">\n                        <button\n                            uiBubbleContent\n                            type=\"button\"\n                            class=\"flex items-center gap-3\"\n                            (click)=\"openAttachment()\"\n                        >\n                            <ui-icon\n                                [icon]=\"icons.attachment\"\n                                class=\"text-[0.875rem]\"\n                                aria-hidden=\"true\"\n                            />\n                            <span class=\"min-w-0\">\n                                <span class=\"block font-medium\">Project overview.pdf</span>\n                                <span class=\"block text-xs text-muted-foreground\">\n                                    PDF · 240 KB\n                                </span>\n                            </span>\n                            <ui-icon\n                                [icon]=\"icons.download\"\n                                class=\"text-[0.75rem]\"\n                                aria-hidden=\"true\"\n                            />\n                        </button>\n                    </ui-bubble>\n                    @if (attachmentOpened()) {\n                        <p class=\"text-xs text-muted-foreground\" role=\"status\">\n                            Attachment selected — example action.\n                        </p>\n                    }\n                </section>\n                <section class=\"min-w-0 space-y-5\">\n                    <h3 class=\"text-sm font-medium\">Grouping and multiline actions</h3>\n                    <ui-message-group\n                        class=\"gap-2 sm:rounded-xl sm:border sm:border-border sm:bg-card sm:p-5\"\n                    >\n                        <ui-message>\n                            <ui-message-avatar />\n                            <ui-message-content>\n                                <ui-bubble variant=\"secondary\">\n                                    <ui-bubble-content>\n                                        I’ll start with a short overview.\n                                    </ui-bubble-content>\n                                </ui-bubble>\n                            </ui-message-content>\n                        </ui-message>\n                        <ui-message data-example=\"message-wrapped-footer\">\n                            <ui-message-avatar>\n                                <ui-avatar><ui-avatar-fallback>MK</ui-avatar-fallback></ui-avatar>\n                            </ui-message-avatar>\n                            <ui-message-content>\n                                <ui-bubble variant=\"secondary\">\n                                    <ui-bubble-content>\n                                        Then all project resources. Actions wrap on narrow screens\n                                        onto the next line.\n                                    </ui-bubble-content>\n                                </ui-bubble>\n                                <ui-message-footer>\n                                    <span>Michael · 10:28</span>\n                                    <button uiButton size=\"sm\" variant=\"ghost\" (click)=\"reply()\">\n                                        Reply\n                                    </button>\n                                    <button\n                                        uiButton\n                                        size=\"sm\"\n                                        variant=\"ghost\"\n                                        (click)=\"openAttachment()\"\n                                    >\n                                        Attachments\n                                    </button>\n                                </ui-message-footer>\n                            </ui-message-content>\n                        </ui-message>\n                    </ui-message-group>\n                </section>\n                <section class=\"min-w-0 space-y-5\">\n                    <h3 class=\"text-sm font-medium\">Reply without a background</h3>\n                    <ui-message>\n                        <ui-message-content>\n                            <ui-message-header>Alex</ui-message-header>\n                            <ui-bubble variant=\"ghost\">\n                                <ui-bubble-content>\n                                    <p class=\"mb-3\">Done. This update includes:</p>\n                                    <ul class=\"list-disc space-y-2 ps-5\">\n                                        <li>Clear spacing and readable text.</li>\n                                        <li>Support for narrow screens and RTL.</li>\n                                        <li>Actions with accessible labels.</li>\n                                    </ul>\n                                </ui-bubble-content>\n                            </ui-bubble>\n                            <ui-message-footer><time>Just now</time></ui-message-footer>\n                        </ui-message-content>\n                    </ui-message>\n                    <details class=\"rounded-lg border border-border px-4 py-3 text-sm\">\n                        <summary class=\"cursor-pointer font-medium\">\n                            Long text without spaces\n                        </summary>\n                        <ui-message align=\"end\" class=\"mt-4\">\n                            <ui-message-content>\n                                <ui-bubble variant=\"outline\">\n                                    <ui-bubble-content>\n                                        AVeryLongMessageIdentifierWithoutSpacesThatShouldNotCauseHorizontalScrolling\n                                    </ui-bubble-content>\n                                </ui-bubble>\n                            </ui-message-content>\n                        </ui-message>\n                    </details>\n                </section>\n            </div>\n        </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiMessageAvatarComponent",
+      "selector": "ui-message-avatar, [uiMessageAvatar]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiMessageHeaderComponent",
+      "selector": "ui-message-header, [uiMessageHeader]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiMessageFooterComponent",
+      "selector": "ui-message-footer, [uiMessageFooter]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiMessageContentComponent",
+      "selector": "ui-message-content, [uiMessageContent]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiMessageGroupComponent",
+      "selector": "ui-message-group, [uiMessageGroup]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiMessageComponent",
+      "selector": "ui-message, [uiMessage]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiMessageAlign",
+          "defaultValue": "\"start\""
+        }
+      ]
+    }
+  ]
+}

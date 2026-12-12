@@ -1,0 +1,446 @@
+<div class="docs-layout">
+    @if (entry()) {
+        <div class="docs-topline">
+            <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+                <a routerLink="/components">Components</a>
+                @if (category(); as group) {
+                    <span aria-hidden="true">/</span>
+                    <a [routerLink]="['/', group.path]">{{ group.title }}</a>
+                }
+            </nav>
+            @if (current()) {
+                <iex-table-of-contents
+                    [entries]="toc()"
+                    navigationLabel="Component page sections"
+                    (navigate)="revealExample($event)"
+                />
+            }
+        </div>
+    }
+    <article class="docs-article">
+        @if (entry(); as component) {
+            <header class="docs-page-header">
+                <h1>{{ component.title }}</h1>
+                <nav class="component-pager" aria-label="Previous and next components">
+                    @if (previous(); as prev) {
+                        <a
+                            class="icon-button"
+                            [routerLink]="['/components', prev.name]"
+                            [attr.aria-label]="'Previous: ' + prev.title"
+                            [title]="prev.title"
+                        >
+                            <ui-icon [icon]="previousIcon" aria-hidden="true" />
+                        </a>
+                    }
+                    @if (next(); as nextEntry) {
+                        <a
+                            class="icon-button"
+                            [routerLink]="['/components', nextEntry.name]"
+                            [attr.aria-label]="'Next: ' + nextEntry.title"
+                            [title]="nextEntry.title"
+                        >
+                            <ui-icon [icon]="followingIcon" aria-hidden="true" />
+                        </a>
+                    }
+                </nav>
+            </header>
+            <p class="docs-lead">{{ component.description }}</p>
+        }
+        @if (current(); as doc) {
+            <section
+                id="preview"
+                class="component-preview-frame"
+                [attr.data-family]="doc.name"
+                aria-label="Interactive preview"
+            >
+                <div class="component-preview-toolbar">
+                    <div class="component-views" role="group" aria-label="Example view">
+                        <button
+                            type="button"
+                            [attr.aria-pressed]="!expanded()"
+                            aria-controls="component-demo"
+                            (click)="expanded.set(false)"
+                        >
+                            Preview
+                        </button>
+                        <button
+                            type="button"
+                            [attr.aria-expanded]="expanded()"
+                            [attr.aria-controls]="expanded() ? 'component-source' : null"
+                            [attr.aria-label]="expanded() ? 'Collapse Code' : 'View Code'"
+                            [title]="expanded() ? 'Collapse Code' : 'View Code'"
+                            (click)="expanded.set(!expanded())"
+                        >
+                            Code
+                        </button>
+                    </div>
+                    @if (expanded()) {
+                        <div class="component-source-tabs" role="group" aria-label="Source view">
+                            <button
+                                type="button"
+                                aria-label="Template"
+                                [attr.aria-pressed]="sourceTab() === 'template'"
+                                (click)="sourceTab.set('template')"
+                            >
+                                <span>Template</span>
+                                <span aria-hidden="true">HTML</span>
+                            </button>
+                            <button
+                                type="button"
+                                aria-label="TypeScript"
+                                [attr.aria-pressed]="sourceTab() === 'typescript'"
+                                (click)="showTypeScript()"
+                            >
+                                <span>TypeScript</span>
+                                <span aria-hidden="true">TS</span>
+                            </button>
+                        </div>
+                    } @else {
+                        <div
+                            class="component-preview-settings"
+                            role="group"
+                            aria-label="Preview settings"
+                        >
+                            <button
+                                type="button"
+                                aria-label="Compact preview"
+                                title="Compact preview"
+                                [attr.aria-pressed]="compact()"
+                                (click)="compact.set(!compact())"
+                            >
+                                <ui-icon [icon]="mobileIcon" aria-hidden="true" />
+                                <span>360 px</span>
+                            </button>
+                            <button
+                                type="button"
+                                aria-label="Right-to-left preview"
+                                title="Right-to-left preview"
+                                [attr.aria-pressed]="rtl()"
+                                (click)="rtl.set(!rtl())"
+                            >
+                                <ui-icon [icon]="directionIcon" aria-hidden="true" />
+                                <span>RTL</span>
+                            </button>
+                        </div>
+                    }
+                </div>
+                @if (expanded()) {
+                    <div id="component-source" class="component-source">
+                        @if (sourceTab() === 'template') {
+                            <iex-example-editor
+                                [source]="previewCode()"
+                                language="html"
+                                [(draft)]="templateDraft"
+                            />
+                        } @else if (
+                            sourceState().status === 'loading' || sourceState().status === 'idle'
+                        ) {
+                            <p class="p-6 text-sm text-muted-foreground" role="status">
+                                Loading source…
+                            </p>
+                        } @else if (sourceState().status === 'error') {
+                            <div class="p-6 text-sm" role="status">
+                                Unable to load this example.
+                                <button type="button" class="underline" (click)="retrySource()">
+                                    Try again
+                                </button>
+                                .
+                            </div>
+                        } @else {
+                            <iex-example-editor
+                                [source]="sourceState().value ?? ''"
+                                language="typescript"
+                                [(draft)]="typescriptDraft"
+                            />
+                        }
+                    </div>
+                }
+                <div id="component-demo" [hidden]="expanded()">
+                    <div
+                        data-preview-viewport
+                        class="component-preview-stage"
+                        [class.is-compact]="compact()"
+                        [style.max-width.px]="compact() ? 360 : null"
+                        [attr.dir]="rtl() ? 'rtl' : null"
+                    >
+                        @if (hasPreview()) {
+                            <iex-component-preview [name]="doc.name" />
+                        } @else {
+                            <div id="examples" class="doc-full-examples">
+                                <ng-container [ngTemplateOutlet]="liveExamples" />
+                            </div>
+                        }
+                    </div>
+                </div>
+            </section>
+            <section id="installation" class="docs-section">
+                <h2>Installation</h2>
+                <div class="installation-methods" role="group" aria-label="Installation method">
+                    <button
+                        type="button"
+                        [attr.aria-pressed]="installationMode() === 'command'"
+                        (click)="installationMode.set('command')"
+                    >
+                        <ui-icon [icon]="commandIcon" aria-hidden="true" />
+                        Command
+                    </button>
+                    <button
+                        type="button"
+                        [attr.aria-pressed]="installationMode() === 'manual'"
+                        (click)="installationMode.set('manual')"
+                    >
+                        <ui-icon [icon]="manualIcon" aria-hidden="true" />
+                        Manual
+                    </button>
+                </div>
+                @if (installationMode() === 'command') {
+                    <div class="installation-command">
+                        <div class="package-manager-tabs" role="group" aria-label="Package manager">
+                            @for (packageManager of managers; track packageManager) {
+                                <button
+                                    type="button"
+                                    [attr.aria-pressed]="manager() === packageManager"
+                                    (click)="manager.set(packageManager)"
+                                >
+                                    {{ packageManager }}
+                                </button>
+                            }
+                        </div>
+                        <iex-code-block [code]="command()" language="terminal" />
+                    </div>
+                } @else {
+                    <p>
+                        Copy this component’s source and dependencies into your configured UI
+                        directory. Keep the public entry points and styles together.
+                    </p>
+                    <iex-code-block
+                        [code]="'@ui/components/' + doc.name"
+                        label="Component entry point"
+                    />
+                    <p>
+                        Preview the required files with
+                        <code>pnpm run cli add {{ doc.name }} --dry-run</code>
+                    </p>
+                }
+                <div class="component-installation-links">
+                    @if (installation(); as summary) {
+                        <details
+                            aria-label="Installation details"
+                            class="component-installation-details"
+                        >
+                            <summary class="cursor-pointer font-medium">
+                                Installation details
+                            </summary>
+                            <p class="mt-2 text-muted-foreground">
+                                Run the local CLI from your iEX UI checkout. Use
+                                <code>--cwd</code>
+                                to target your application.
+                            </p>
+                            <dl class="mt-3 grid gap-3 [overflow-wrap:anywhere]">
+                                <div>
+                                    <dt>Source files</dt>
+                                    <dd>
+                                        {{ summary.files }} files · {{ summary.bytes }} bytes before
+                                        bundling
+                                    </dd>
+                                </div>
+                                @if (summary.direct.length) {
+                                    <div>
+                                        <dt>Direct dependencies</dt>
+                                        <dd>{{ summary.direct.join(', ') }}</dd>
+                                    </div>
+                                }
+                                @if (summary.transitive.length) {
+                                    <div>
+                                        <dt>Transitive dependencies</dt>
+                                        <dd>{{ summary.transitive.join(', ') }}</dd>
+                                    </div>
+                                }
+                                @if (summary.packages.length) {
+                                    <div>
+                                        <dt>Packages</dt>
+                                        <dd>{{ summary.packages.join(', ') }}</dd>
+                                    </div>
+                                }
+                            </dl>
+                        </details>
+                    }
+                    <a routerLink="/docs/installation">Setup guide</a>
+                </div>
+            </section>
+            <section id="usage" class="docs-section">
+                <h2>Usage</h2>
+                <p>Import the parts you need into your standalone component.</p>
+                <iex-code-block [code]="importsCode()" language="typescript" label="Imports" />
+            </section>
+            @if (hasPreview()) {
+                <section id="examples" class="docs-section">
+                    <h2>Examples</h2>
+                    <div class="doc-full-examples">
+                        <ng-container [ngTemplateOutlet]="liveExamples" />
+                    </div>
+                </section>
+            }
+            <ng-template #liveExamples>
+                @if (exampleComponent(); as examples) {
+                    <div class="example-grid">
+                        <ng-container [ngComponentOutlet]="examples" />
+                    </div>
+                } @else if (exampleState().status === 'error') {
+                    <p class="demo-loading" role="status">
+                        Unable to load the examples.
+                        <button type="button" class="underline" (click)="retryExamples()">
+                            Try again
+                        </button>
+                    </p>
+                } @else {
+                    <p class="demo-loading" role="status">Loading examples…</p>
+                }
+            </ng-template>
+            <section id="keyboard" class="docs-section">
+                <h2>Keyboard</h2>
+                @if (keyboardGuide(); as guide) {
+                    <dl class="divide-y divide-border text-sm">
+                        @for (action of guide; track action.keys) {
+                            <div
+                                class="grid items-baseline gap-2 py-3 sm:grid-cols-[13rem_minmax(0,1fr)]"
+                            >
+                                <dt class="flex flex-wrap gap-1.5">
+                                    @for (key of action.keys; track key) {
+                                        <kbd class="rounded-md border bg-muted px-2 py-0.5 text-xs">
+                                            {{ key }}
+                                        </kbd>
+                                    }
+                                </dt>
+                                <dd class="leading-relaxed text-muted-foreground">
+                                    {{ action.description }}
+                                </dd>
+                            </div>
+                        }
+                    </dl>
+                } @else {
+                    <p>
+                        @if (doc.keys.length) {
+                            <span class="mb-2 flex flex-wrap gap-1.5">
+                                @for (key of doc.keys; track key) {
+                                    <kbd class="rounded-md border bg-muted px-2 py-0.5 text-xs">
+                                        {{ key }}
+                                    </kbd>
+                                }
+                            </span>
+                        } @else {
+                            This component follows its native element’s keyboard behavior.
+                        }
+                        Use Tab to navigate focusable elements and test the examples directly.
+                    </p>
+                }
+            </section>
+            <section id="api-reference" class="docs-section">
+                <h2>API Reference</h2>
+                <p class="text-muted-foreground">
+                    Public inputs, two-way bindings and events from the current component source.
+                </p>
+                @for (part of doc.parts; track part.name) {
+                    <div class="doc-component-part">
+                        <h3>{{ part.name }}</h3>
+                        <code class="doc-selector">{{ part.selector }}</code>
+                        @if (part.members.length) {
+                            <div class="doc-api-table-wrap">
+                                <table class="doc-api-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Property</th>
+                                            <th scope="col">Type</th>
+                                            <th scope="col">Default</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (member of part.members; track member.name) {
+                                            <tr>
+                                                <td>
+                                                    <code>{{ member.binding }}</code>
+                                                    <div class="mt-1">
+                                                        <span class="api-kind">
+                                                            {{
+                                                                member.kind === 'model'
+                                                                    ? 'two-way'
+                                                                    : member.kind === 'output'
+                                                                      ? 'event'
+                                                                      : 'input'
+                                                            }}
+                                                        </span>
+                                                    </div>
+                                                </td>
+                                                <td>
+                                                    <code>{{ member.valueType }}</code>
+                                                </td>
+                                                <td>
+                                                    <code>{{ member.defaultValue }}</code>
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        } @else {
+                            <p class="text-muted-foreground">
+                                Content slot with inherited HTML attributes.
+                            </p>
+                        }
+                    </div>
+                }
+            </section>
+            @if (related().length) {
+                <nav
+                    aria-label="Related components"
+                    class="mt-8 flex flex-wrap items-center gap-3 text-sm"
+                >
+                    <span class="text-muted-foreground">Related components</span>
+                    @for (component of related(); track component.name) {
+                        <a [routerLink]="['/components', component.name]">
+                            {{ component.title }}
+                        </a>
+                    }
+                </nav>
+            }
+            <nav class="docs-next-prev" aria-label="Component navigation">
+                @if (previous(); as prev) {
+                    <a [routerLink]="['/components', prev.name]">
+                        <ui-icon [icon]="backIcon" />
+                        <div>
+                            <span>Previous</span>
+                            {{ prev.title }}
+                        </div>
+                    </a>
+                } @else {
+                    <span></span>
+                }
+                @if (next(); as nextEntry) {
+                    <a class="text-right" [routerLink]="['/components', nextEntry.name]">
+                        <div>
+                            <span>Next</span>
+                            {{ nextEntry.title }}
+                        </div>
+                        <ui-icon [icon]="nextIcon" />
+                    </a>
+                }
+            </nav>
+        } @else if (entry()) {
+            @if (referenceState().status === 'error') {
+                <p class="doc-notice" role="status">
+                    Unable to load the component reference.
+                    <button type="button" class="underline" (click)="retryReference()">
+                        Try again
+                    </button>
+                    .
+                </p>
+            } @else {
+                <p class="demo-loading" role="status">Loading component reference…</p>
+            }
+        } @else {
+            <header class="docs-page-header"><h1>Component not found</h1></header>
+            <p class="docs-lead">This component is not part of the current catalog.</p>
+            <a class="demo-button" routerLink="/components">View Components</a>
+        }
+    </article>
+</div>

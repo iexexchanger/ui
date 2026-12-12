@@ -1,0 +1,49 @@
+iex-sample-analytics {
+    h3 {
+        font: 600 1.0625rem/1.35 var(--font-heading, var(--font-sans));
+        letter-spacing: -0.025em;
+    }
+    .range-button {
+        padding-inline: 0.625rem;
+        color: var(--muted-foreground);
+        font-size: 0.75rem;
+    }
+    .range-button[aria-pressed='true'] {
+        background: var(--background);
+        color: var(--foreground);
+    }
+
+    [data-slot='chart-grid'] {
+        stroke-dasharray: 3 3;
+        stroke-opacity: 1;
+    }
+
+    [data-slot='chart-area'] {
+        opacity: 0.2;
+    }
+
+    /* ui-chart has a fixed 2:1 viewBox. Compress only the plot vertically so tooltips keep
+       the original SVG and x-axis coordinates. Using tan(atan2()) computes the height ratio
+       in browsers without CSS length division. Counter-scale labels for the 320 × 160
+       viewBox. */
+    @container sample (width > 28rem) {
+        ui-chart-cartesian {
+            --plot-height: clamp(14rem, 30cqi, 17rem);
+            --plot-scale: tan(atan2(var(--plot-height), 50cqi));
+            height: var(--plot-height);
+            overflow: clip;
+        }
+
+        ui-chart-cartesian svg > :is(path, line, g) {
+            scale: 1 var(--plot-scale);
+            transform-origin: top;
+        }
+
+        ui-chart-cartesian svg text[data-slot] {
+            font-size: calc(13px * tan(atan2(160px, var(--plot-height))));
+            scale: var(--plot-scale) 1;
+            transform-box: view-box;
+            transform-origin: var(--chart-text-x) 0;
+        }
+    }
+}

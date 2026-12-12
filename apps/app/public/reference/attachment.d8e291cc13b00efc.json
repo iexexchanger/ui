@@ -1,0 +1,250 @@
+{
+  "name": "attachment",
+  "keys": [],
+  "example": "<div class=\"w-full space-y-4\">\n            <ui-attachment-group>\n                @if (attached()) {\n                    <article\n                        uiAttachment\n                        [state]=\"state()\"\n                        [progress]=\"progress()\"\n                        (removeRequested)=\"attached.set(false)\"\n                        (retryRequested)=\"restart()\"\n                    >\n                        <ui-attachment-media>\n                            <span class=\"text-xs font-semibold\">PDF</span>\n                        </ui-attachment-media>\n                        <ui-attachment-content>\n                            <ui-attachment-title>Annual report.pdf</ui-attachment-title>\n                            <ui-attachment-description>\n                                PDF document · 245 KB\n                            </ui-attachment-description>\n                        </ui-attachment-content>\n                        <ui-attachment-actions>\n                            <button uiAttachmentAction action=\"retry\">Retry</button>\n                            <button uiAttachmentAction action=\"remove\">Remove</button>\n                        </ui-attachment-actions>\n                    </article>\n                }\n            </ui-attachment-group>\n            <div class=\"flex flex-wrap gap-2\">\n                <button uiButton variant=\"outline\" (click)=\"advance()\">Advance progress</button>\n                <button uiButton variant=\"outline\" (click)=\"state.set('error')\">Show error</button>\n                <button uiButton variant=\"outline\" (click)=\"restart()\">Restore file</button>\n            </div>\n        </div>",
+  "preview": "@if (!removed()) {\n    <article uiAttachment (removeRequested)=\"removed.set(true)\">\n        <ui-attachment-media>\n            <span class=\"text-xs font-semibold\">PDF</span>\n        </ui-attachment-media>\n        <ui-attachment-content>\n            <ui-attachment-title>Report.pdf</ui-attachment-title>\n            <ui-attachment-description>PDF · 245 KB</ui-attachment-description>\n        </ui-attachment-content>\n        <ui-attachment-actions>\n            <button uiAttachmentAction action=\"remove\">Remove</button>\n        </ui-attachment-actions>\n    </article>\n} @else {\n    <button type=\"button\" class=\"text-sm underline\" (click)=\"removed.set(false)\">\n        Restore file\n    </button>\n}",
+  "parts": [
+    {
+      "name": "UiAttachmentComponent",
+      "selector": "ui-attachment, [uiAttachment]",
+      "members": [
+        {
+          "name": "state",
+          "binding": "state",
+          "kind": "input",
+          "valueType": "UiAttachmentState",
+          "defaultValue": "\"done\""
+        },
+        {
+          "name": "progress",
+          "binding": "progress",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiAttachmentSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiAttachmentOrientation",
+          "defaultValue": "\"horizontal\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "progressLabel",
+          "binding": "progressLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "File progress"
+        },
+        {
+          "name": "removeRequested",
+          "binding": "removeRequested",
+          "kind": "output",
+          "valueType": "MouseEvent",
+          "defaultValue": "—"
+        },
+        {
+          "name": "retryRequested",
+          "binding": "retryRequested",
+          "kind": "output",
+          "valueType": "MouseEvent",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiAttachmentActionDirective",
+      "selector": "button[uiAttachmentAction]",
+      "members": [
+        {
+          "name": "action",
+          "binding": "action",
+          "kind": "input",
+          "valueType": "UiAttachmentAction",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAttachmentPreviewComponent",
+      "selector": "ui-attachment-preview",
+      "members": [
+        {
+          "name": "src",
+          "binding": "src",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "file",
+          "binding": "file",
+          "kind": "input",
+          "valueType": "Blob | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "alt",
+          "binding": "alt",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAttachmentTriggerDirective",
+      "selector": "a[uiAttachmentTrigger], button[uiAttachmentTrigger]",
+      "members": [
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "type",
+          "binding": "type",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "tabIndex",
+          "binding": "tabIndex",
+          "kind": "input",
+          "valueType": "number | null | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAttachmentGroupComponent",
+      "selector": "ui-attachment-group, div[uiAttachmentGroup]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAttachmentMediaComponent",
+      "selector": "ui-attachment-media, [uiAttachmentMedia]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAttachmentContentComponent",
+      "selector": "ui-attachment-content, [uiAttachmentContent]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAttachmentTitleComponent",
+      "selector": "ui-attachment-title, [uiAttachmentTitle]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAttachmentDescriptionComponent",
+      "selector": "ui-attachment-description, [uiAttachmentDescription]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiAttachmentActionsComponent",
+      "selector": "ui-attachment-actions, [uiAttachmentActions]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

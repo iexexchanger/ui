@@ -1,0 +1,87 @@
+{
+  "name": "carousel",
+  "type": "registry:ui",
+  "title": "Carousel",
+  "description": "Browse slides by scrolling or using navigation buttons.",
+  "files": [
+    {
+      "path": "packages/ui/components/carousel/carousel-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/carousel-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/carousel/carousel-control.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/carousel-control.ts"
+    },
+    {
+      "path": "packages/ui/components/carousel/carousel-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/carousel-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/carousel/carousel-next.component.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/carousel-next.component.ts"
+    },
+    {
+      "path": "packages/ui/components/carousel/carousel-previous.component.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/carousel-previous.component.ts"
+    },
+    {
+      "path": "packages/ui/components/carousel/carousel-resize-observer.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/carousel-resize-observer.ts"
+    },
+    {
+      "path": "packages/ui/components/carousel/carousel.component.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/carousel.component.ts"
+    },
+    {
+      "path": "packages/ui/components/carousel/carousel.types.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/carousel.types.ts"
+    },
+    {
+      "path": "packages/ui/components/carousel/index.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/index.ts"
+    },
+    {
+      "path": "packages/ui/components/carousel/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/carousel/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize",
+    "embla-carousel"
+  ],
+  "registryDependencies": [
+    "button",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/carousel",
+    "selectors": [
+      "ui-carousel",
+      "ui-carousel-content",
+      "ui-carousel-item",
+      "ui-carousel-next",
+      "ui-carousel-previous"
+    ],
+    "aliases": [
+      "карусель",
+      "слайды",
+      "slides"
+    ],
+    "alternatives": [
+      "horizontal-scroll"
+    ],
+    "framework": "angular",
+    "contentHash": "0cc1c409e641774d9463ae740f597ad2e251ad5a651e43deeb283d468a514dd4"
+  }
+}

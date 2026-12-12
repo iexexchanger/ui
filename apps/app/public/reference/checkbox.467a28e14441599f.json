@@ -1,0 +1,154 @@
+{
+  "name": "checkbox",
+  "keys": [],
+  "example": "<div [class.dark]=\"dark()\" class=\"min-w-0 rounded-xl bg-background text-foreground\">\n            <div class=\"grid min-w-0 gap-8 md:grid-cols-2\">\n                <section class=\"space-y-4\">\n                    <h3 class=\"text-sm font-medium\">Default checkbox with description</h3>\n                    <ui-field-group>\n                        <ui-field orientation=\"horizontal\">\n                            <ui-checkbox id=\"checkbox-terms\" name=\"terms\" [(checked)]=\"terms\" />\n                            <label uiLabel for=\"checkbox-terms\" class=\"leading-4\">\n                                I accept the terms\n                            </label>\n                        </ui-field>\n                        <ui-field orientation=\"horizontal\">\n                            <ui-checkbox\n                                id=\"checkbox-description\"\n                                defaultChecked\n                                aria-describedby=\"checkbox-description-text\"\n                            />\n                            <ui-field-content>\n                                <label uiFieldLabel for=\"checkbox-description\">\n                                    Order notifications\n                                </label>\n                                <ui-field-description id=\"checkbox-description-text\">\n                                    Notify me about status changes and important events.\n                                </ui-field-description>\n                            </ui-field-content>\n                        </ui-field>\n                    </ui-field-group>\n                </section>\n\n                <section class=\"space-y-4\">\n                    <h3 class=\"text-sm font-medium\">States</h3>\n                    <ui-field orientation=\"horizontal\" disabled>\n                        <ui-checkbox id=\"checkbox-disabled\" disabled />\n                        <label uiFieldLabel for=\"checkbox-disabled\">Disabled checkbox</label>\n                    </ui-field>\n                    <ui-field orientation=\"horizontal\" disabled>\n                        <ui-checkbox id=\"checkbox-disabled-checked\" disabled defaultChecked />\n                        <label uiFieldLabel for=\"checkbox-disabled-checked\">\n                            Disabled and selected\n                        </label>\n                    </ui-field>\n                    <ui-field orientation=\"horizontal\" invalid>\n                        <ui-checkbox\n                            id=\"checkbox-invalid\"\n                            aria-invalid=\"true\"\n                            aria-describedby=\"checkbox-invalid-hint\"\n                        />\n                        <ui-field-content>\n                            <label uiFieldLabel for=\"checkbox-invalid\">Consent required</label>\n                            <ui-field-description id=\"checkbox-invalid-hint\">\n                                Accept the terms to continue.\n                            </ui-field-description>\n                        </ui-field-content>\n                    </ui-field>\n                    <ui-field orientation=\"horizontal\">\n                        <ui-checkbox id=\"checkbox-readonly\" readonly defaultChecked />\n                        <label uiFieldLabel for=\"checkbox-readonly\">Read only</label>\n                    </ui-field>\n                </section>\n\n                <section class=\"space-y-4\">\n                    <h3 class=\"text-sm font-medium\">Select the entire card</h3>\n                    <label uiFieldLabel class=\"cursor-pointer\">\n                        <ui-field orientation=\"horizontal\">\n                            <ui-checkbox\n                                id=\"checkbox-card\"\n                                aria-labelledby=\"checkbox-card-title\"\n                                aria-describedby=\"checkbox-card-description\"\n                            />\n                            <ui-field-content>\n                                <ui-field-title id=\"checkbox-card-title\">\n                                    Enable notifications\n                                </ui-field-title>\n                                <ui-field-description id=\"checkbox-card-description\">\n                                    Click anywhere on the card to change the setting.\n                                </ui-field-description>\n                            </ui-field-content>\n                        </ui-field>\n                    </label>\n                </section>\n\n                <section class=\"space-y-4\">\n                    <h3 class=\"text-sm font-medium\">Sizes and padding</h3>\n                    <div class=\"flex flex-wrap items-center gap-6\">\n                        <label\n                            class=\"flex cursor-pointer flex-col items-center gap-3 text-xs text-muted-foreground\"\n                        >\n                            <ui-checkbox\n                                class=\"size-3\"\n                                defaultChecked\n                                aria-label=\"Small checkbox\"\n                            />\n                            12 px\n                        </label>\n                        <label\n                            class=\"flex cursor-pointer flex-col items-center gap-3 text-xs text-muted-foreground\"\n                        >\n                            <ui-checkbox defaultChecked aria-label=\"Standard checkbox\" />\n                            16 px\n                        </label>\n                        <label\n                            class=\"flex cursor-pointer flex-col items-center gap-3 text-xs text-muted-foreground\"\n                        >\n                            <ui-checkbox\n                                class=\"size-5\"\n                                defaultChecked\n                                aria-label=\"Large checkbox\"\n                            />\n                            20 px\n                        </label>\n                    </div>\n                    <ui-field-description>\n                        The checkmark keeps its padding as the checkbox size changes.\n                    </ui-field-description>\n                </section>\n\n                <section class=\"space-y-4\">\n                    <fieldset uiFieldSet>\n                        <legend uiFieldLegend>Show on desktop</legend>\n                        <ui-field-description>Choose the sections you need.</ui-field-description>\n                        <ui-field-group class=\"gap-4\">\n                            @for (item of sections; track item.id) {\n                                <ui-field orientation=\"horizontal\">\n                                    <ui-checkbox\n                                        [id]=\"'checkbox-section-' + item.id\"\n                                        [name]=\"item.id\"\n                                        [defaultChecked]=\"item.checked\"\n                                    />\n                                    <label\n                                        uiFieldLabel\n                                        [for]=\"'checkbox-section-' + item.id\"\n                                        class=\"font-normal\"\n                                    >\n                                        {{ item.label }}\n                                    </label>\n                                </ui-field>\n                            }\n                        </ui-field-group>\n                    </fieldset>\n                </section>\n\n                <section class=\"min-w-0 space-y-4 md:col-span-2\">\n                    <h3 class=\"text-sm font-medium\">Table and indeterminate selection</h3>\n                    <div class=\"min-w-0 overflow-x-auto rounded-lg border\">\n                        <table class=\"w-full text-sm\">\n                            <thead class=\"border-b\">\n                                <tr>\n                                    <th class=\"w-10 p-3 text-start\">\n                                        <ui-checkbox\n                                            aria-label=\"Select all rows\"\n                                            [checked]=\"allSelected()\"\n                                            [indeterminate]=\"partiallySelected()\"\n                                            (checkedChange)=\"selectAll($event)\"\n                                        />\n                                    </th>\n                                    <th class=\"p-3 text-start font-medium\">Name</th>\n                                    <th class=\"hidden p-3 text-start font-medium md:table-cell\">\n                                        Email\n                                    </th>\n                                    <th class=\"p-3 text-start font-medium\">Role</th>\n                                </tr>\n                            </thead>\n                            <tbody>\n                                @for (row of rows; track row.id) {\n                                    <tr\n                                        class=\"border-b last:border-0 data-[state=selected]:bg-muted/50\"\n                                        [attr.data-state]=\"\n                                            selected().has(row.id) ? 'selected' : null\n                                        \"\n                                    >\n                                        <td class=\"p-3\">\n                                            <ui-checkbox\n                                                [aria-label]=\"'Select ' + row.name\"\n                                                [checked]=\"selected().has(row.id)\"\n                                                (checkedChange)=\"selectRow(row.id, $event)\"\n                                            />\n                                        </td>\n                                        <td class=\"break-words p-3\">{{ row.name }}</td>\n                                        <td\n                                            class=\"hidden break-all p-3 text-muted-foreground md:table-cell\"\n                                        >\n                                            {{ row.email }}\n                                        </td>\n                                        <td class=\"break-words p-3 text-muted-foreground\">\n                                            {{ row.role }}\n                                        </td>\n                                    </tr>\n                                }\n                            </tbody>\n                        </table>\n                    </div>\n                    <p class=\"text-sm text-muted-foreground\" role=\"status\">\n                        Selected rows: {{ selected().size }} of {{ rows.length }}\n                    </p>\n                </section>\n\n                <section class=\"space-y-4\">\n                    <h3 class=\"text-sm font-medium\">Native form and reset</h3>\n                    <form #nativeForm (submit)=\"submitNative($event, nativeForm)\" class=\"space-y-4\">\n                        <ui-field orientation=\"horizontal\">\n                            <ui-checkbox\n                                id=\"checkbox-native\"\n                                name=\"notifications\"\n                                value=\"enabled\"\n                                uncheckedValue=\"disabled\"\n                                defaultChecked\n                            />\n                            <label uiFieldLabel for=\"checkbox-native\">Receive notifications</label>\n                        </ui-field>\n                        <ui-field orientation=\"horizontal\">\n                            <ui-checkbox\n                                id=\"checkbox-required\"\n                                name=\"consent\"\n                                value=\"accepted\"\n                                required\n                            />\n                            <label uiFieldLabel for=\"checkbox-required\">Required consent</label>\n                        </ui-field>\n                        <div class=\"flex flex-wrap gap-2\">\n                            <button uiButton type=\"submit\">Validate form</button>\n                            <button uiButton variant=\"outline\" type=\"reset\">\n                                Reset checkboxes\n                            </button>\n                        </div>\n                    </form>\n                </section>\n\n                <section class=\"space-y-4\">\n                    <h3 class=\"text-sm font-medium\">Angular Forms</h3>\n                    <ui-field\n                        orientation=\"horizontal\"\n                        [invalid]=\"consent.invalid && consent.touched\"\n                    >\n                        <ui-checkbox\n                            id=\"checkbox-reactive\"\n                            [formControl]=\"consent\"\n                            [invalid]=\"consent.invalid && consent.touched\"\n                        />\n                        <label uiFieldLabel for=\"checkbox-reactive\">Consent with FormControl</label>\n                    </ui-field>\n                    <ui-field orientation=\"horizontal\">\n                        <ui-checkbox id=\"checkbox-signal\" [formField]=\"preferences.news\" />\n                        <label uiFieldLabel for=\"checkbox-signal\">\n                            Newsletter with Signal Forms\n                        </label>\n                    </ui-field>\n                    <p class=\"text-sm text-muted-foreground\">\n                        Consent: {{ consent.value ? 'yes' : 'no' }}. Newsletter:\n                        {{ model().news ? 'yes' : 'no' }}.\n                    </p>\n                    <button uiButton variant=\"outline\" (click)=\"consent.markAsTouched()\">\n                        Validate consent\n                    </button>\n                </section>\n\n                <section class=\"space-y-4\">\n                    <h3 class=\"text-sm font-medium\">Change canceled</h3>\n                    <ui-field orientation=\"horizontal\">\n                        <ui-checkbox\n                            id=\"checkbox-cancel\"\n                            defaultChecked\n                            (checkedChangeDetails)=\"keepEnabled($event)\"\n                        />\n                        <label uiFieldLabel for=\"checkbox-cancel\">Protected setting</label>\n                    </ui-field>\n                    <ui-field-description>\n                        Example handler that prevents the checkbox from being cleared.\n                    </ui-field-description>\n                </section>\n\n                <section class=\"space-y-4\" dir=\"rtl\">\n                    <h3 class=\"text-sm font-medium\">اتجاه من اليمين إلى اليسار</h3>\n                    <ui-field orientation=\"horizontal\">\n                        <ui-checkbox\n                            id=\"checkbox-rtl\"\n                            defaultChecked\n                            aria-describedby=\"checkbox-rtl-hint\"\n                        />\n                        <ui-field-content>\n                            <label uiFieldLabel for=\"checkbox-rtl\">تفعيل الإشعارات</label>\n                            <ui-field-description id=\"checkbox-rtl-hint\">\n                                يمكنك تغيير هذا الاختيار في أي وقت.\n                            </ui-field-description>\n                        </ui-field-content>\n                    </ui-field>\n                </section>\n            </div>\n            <div class=\"mt-8 flex flex-wrap items-center gap-3\">\n                <button\n                    uiButton\n                    variant=\"outline\"\n                    [attr.aria-pressed]=\"dark()\"\n                    (click)=\"dark.set(!dark())\"\n                >\n                    Dark Checkbox theme\n                </button>\n                <p class=\"min-w-0 text-sm text-muted-foreground\" role=\"status\">{{ status() }}</p>\n            </div>\n        </div>",
+  "preview": "<div class=\"example-row\">\n    <ui-checkbox id=\"preview-checkbox\" defaultChecked />\n    <label uiLabel for=\"preview-checkbox\">Accept terms and conditions</label>\n</div>",
+  "parts": [
+    {
+      "name": "UiCheckboxComponent",
+      "selector": "ui-checkbox",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "checked",
+          "binding": "checked",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "defaultChecked",
+          "binding": "defaultChecked",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "indeterminate",
+          "binding": "indeterminate",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "submissionValue",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"on\""
+        },
+        {
+          "name": "uncheckedValue",
+          "binding": "uncheckedValue",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "form",
+          "binding": "form",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "required",
+          "binding": "required",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "readonly",
+          "binding": "readonly",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "touched",
+          "binding": "touched",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "touch",
+          "binding": "touch",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        },
+        {
+          "name": "checkedChangeDetails",
+          "binding": "checkedChangeDetails",
+          "kind": "output",
+          "valueType": "UiCheckboxChangeEvent",
+          "defaultValue": "—"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabelledBy",
+          "binding": "aria-labelledby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaDescribedBy",
+          "binding": "aria-describedby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaInvalid",
+          "binding": "aria-invalid",
+          "kind": "input",
+          "valueType": "UiCheckboxAriaInvalid | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "name": "table",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Home",
+    "PageDown",
+    "PageUp"
+  ],
+  "example": "<div class=\"grid min-w-0 gap-12\">\n            <section class=\"min-w-0 space-y-4\">\n                <h3 class=\"text-xl font-semibold tracking-tight\">Row actions</h3>\n                <iex-table-actions />\n            </section>\n            <section class=\"min-w-0 space-y-4\">\n                <h3 id=\"table-demo-heading\" class=\"text-xl font-semibold tracking-tight\">\n                    Sticky header and row selection\n                </h3>\n\n                <div class=\"flex flex-wrap items-center justify-between gap-4\">\n                    <div\n                        class=\"inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-xl border p-1\"\n                        role=\"group\"\n                        aria-label=\"Table density\"\n                    >\n                        @for (option of densities; track option) {\n                            <button\n                                uiButton\n                                type=\"button\"\n                                variant=\"ghost\"\n                                class=\"flex-1 px-2 text-xs capitalize text-muted-foreground aria-pressed:bg-muted aria-pressed:text-foreground\"\n                                size=\"sm\"\n                                [attr.aria-pressed]=\"density() === option\"\n                                (click)=\"density.set(option)\"\n                            >\n                                {{ option }}\n                            </button>\n                        }\n                    </div>\n                    <label class=\"inline-flex items-center gap-3 px-1 py-1 text-sm\">\n                        <ui-switch [(checked)]=\"sticky\" size=\"sm\" aria-label=\"Sticky header\" />\n                        Sticky header\n                    </label>\n                </div>\n                <ui-table-container\n                    aria-labelledby=\"table-demo-heading\"\n                    class=\"rounded-xl border\"\n                    [style.max-height.rem]=\"viewportHeight[density()]\"\n                >\n                    <table\n                        uiTable\n                        [density]=\"density()\"\n                        [stickyHeader]=\"sticky()\"\n                        class=\"min-w-[24rem] whitespace-nowrap\"\n                    >\n                        <caption uiTableCaption class=\"sr-only p-0\">\n                            October invoices in USD\n                        </caption>\n                        <thead uiTableHeader>\n                            <tr uiTableRow>\n                                <th uiTableHead scope=\"col\" class=\"w-12\">\n                                    <ui-checkbox\n                                        aria-label=\"Select all invoices\"\n                                        [checked]=\"selected().length === invoices.length\"\n                                        [indeterminate]=\"\n                                            selected().length > 0 &&\n                                            selected().length < invoices.length\n                                        \"\n                                        (checkedChange)=\"selectAll($event)\"\n                                    />\n                                </th>\n                                <th uiTableHead scope=\"col\">Invoice</th>\n                                <th uiTableHead scope=\"col\">Method</th>\n                                <th\n                                    uiTableHead\n                                    scope=\"col\"\n                                    align=\"numeric\"\n                                    [attr.aria-sort]=\"sort()\"\n                                >\n                                    <button\n                                        uiButton\n                                        variant=\"ghost\"\n                                        size=\"sm\"\n                                        type=\"button\"\n                                        class=\"-me-2\"\n                                        (click)=\"toggleSort()\"\n                                        aria-label=\"Sort invoices by amount\"\n                                    >\n                                        Amount\n                                        <ui-icon [icon]=\"sortArrow()\" aria-hidden=\"true\" />\n                                    </button>\n                                </th>\n                            </tr>\n                        </thead>\n                        <tbody uiTableBody>\n                            @for (invoice of sortedInvoices(); track invoice.id) {\n                                <tr uiTableRow [selected]=\"selected().includes(invoice.id)\">\n                                    <td uiTableCell>\n                                        <ui-checkbox\n                                            [aria-label]=\"'Select invoice ' + invoice.id\"\n                                            [checked]=\"selected().includes(invoice.id)\"\n                                            (checkedChange)=\"selectInvoice(invoice.id, $event)\"\n                                        />\n                                    </td>\n                                    <th uiTableHead scope=\"row\" class=\"whitespace-nowrap\">\n                                        {{ invoice.id }}\n                                    </th>\n                                    <td uiTableCell>{{ invoice.method }}</td>\n                                    <td uiTableCell align=\"numeric\">\n                                        {{ currency.format(invoice.amount) }}\n                                    </td>\n                                </tr>\n                            }\n                        </tbody>\n                        <tfoot uiTableFooter>\n                            <tr uiTableRow>\n                                <td uiTableCell colspan=\"3\">Total</td>\n                                <td uiTableCell align=\"numeric\">{{ currency.format(total) }}</td>\n                            </tr>\n                        </tfoot>\n                    </table>\n                </ui-table-container>\n                <div class=\"flex min-h-8 flex-wrap items-center justify-between gap-2 text-sm\">\n                    <p role=\"status\" class=\"text-muted-foreground\">\n                        {{ selected().length }} of {{ invoices.length }} selected\n                        <span class=\"ms-2 font-medium text-foreground tabular-nums\">\n                            {{ currency.format(selectedAmount()) }}\n                        </span>\n                    </p>\n                    <button\n                        type=\"button\"\n                        uiButton\n                        variant=\"ghost\"\n                        size=\"sm\"\n                        [disabled]=\"selected().length === 0\"\n                        (click)=\"selectAll(false)\"\n                    >\n                        Clear selection\n                    </button>\n                </div>\n            </section>\n            <section class=\"min-w-0 space-y-4\">\n                <h3 class=\"text-xl font-semibold tracking-tight\">Right to left</h3>\n                <iex-table-preview lang=\"ar\" [arabic]=\"true\" />\n            </section>\n            <section class=\"min-w-0 space-y-4\">\n                <h3 class=\"text-xl font-semibold tracking-tight\">Wrapping long text</h3>\n                <table uiTable class=\"table-fixed\">\n                    <caption uiTableCaption>\n                        Long filenames wrap within the available space.\n                    </caption>\n                    <tbody uiTableBody>\n                        <tr uiTableRow>\n                            <th uiTableHead scope=\"row\" class=\"w-20\">File</th>\n                            <td uiTableCell class=\"wrap-anywhere whitespace-normal\">\n                                october-invoices-archive-2026-0000123456789-final-revision-03.csv\n                            </td>\n                        </tr>\n                    </tbody>\n                </table>\n            </section>\n        </div>",
+  "preview": "<ui-table-container\n    class=\"@container/invoices rounded-xl border px-px\"\n    [aria-label]=\"labels().region\"\n    [attr.dir]=\"arabic() ? 'rtl' : null\"\n>\n    <table uiTable density=\"comfortable\" class=\"min-w-72 whitespace-nowrap\">\n        <caption uiTableCaption class=\"sr-only p-0\">{{ labels().caption }}</caption>\n        <thead uiTableHeader class=\"bg-muted/50\">\n            <tr uiTableRow>\n                <th uiTableHead scope=\"col\">{{ labels().invoice }}</th>\n                <th uiTableHead scope=\"col\">{{ labels().status }}</th>\n                <th uiTableHead scope=\"col\" class=\"hidden @md/invoices:table-cell\">\n                    {{ labels().method }}\n                </th>\n                <th uiTableHead scope=\"col\" align=\"numeric\">{{ labels().amount }}</th>\n            </tr>\n        </thead>\n        <tbody uiTableBody>\n            @for (invoice of invoices; track invoice.id) {\n                <tr uiTableRow>\n                    <th uiTableHead scope=\"row\" class=\"py-2 @md/invoices:py-3\">\n                        <bdi dir=\"ltr\">{{ invoice.id }}</bdi>\n                        <span\n                            class=\"block text-xs font-normal text-muted-foreground @md/invoices:hidden\"\n                        >\n                            {{ labels()[invoice.method] }}\n                        </span>\n                    </th>\n                    <td uiTableCell>\n                        <span class=\"flex items-center gap-1.5\">\n                            <ui-icon\n                                [icon]=\"statusIcons[invoice.status]\"\n                                aria-hidden=\"true\"\n                                class=\"hidden text-muted-foreground @xs/invoices:inline-flex\"\n                            />\n                            {{ labels()[invoice.status] }}\n                        </span>\n                    </td>\n                    <td\n                        uiTableCell\n                        class=\"hidden text-muted-foreground @md/invoices:table-cell\"\n                    >\n                        {{ labels()[invoice.method] }}\n                    </td>\n                    <td uiTableCell align=\"numeric\" class=\"font-medium\">\n                        <bdi dir=\"ltr\">{{ dollars.format(invoice.amount) }}</bdi>\n                    </td>\n                </tr>\n            }\n        </tbody>\n        <tfoot uiTableFooter>\n            <tr uiTableRow>\n                <td uiTableCell colspan=\"2\">{{ labels().total }}</td>\n                <td uiTableCell class=\"hidden @md/invoices:table-cell\"></td>\n                <td uiTableCell align=\"numeric\" class=\"font-semibold\">\n                    <bdi dir=\"ltr\">{{ dollars.format(total) }}</bdi>\n                </td>\n            </tr>\n        </tfoot>\n    </table>\n</ui-table-container>",
+  "parts": [
+    {
+      "name": "UiTableDirective",
+      "selector": "table[uiTable]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "density",
+          "binding": "density",
+          "kind": "input",
+          "valueType": "UiTableDensity",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "stickyHeader",
+          "binding": "stickyHeader",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiTableHeaderDirective",
+      "selector": "thead[uiTableHeader]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTableBodyDirective",
+      "selector": "tbody[uiTableBody]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTableFooterDirective",
+      "selector": "tfoot[uiTableFooter]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTableRowDirective",
+      "selector": "tr[uiTableRow]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "selected",
+          "binding": "selected",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiTableHeadDirective",
+      "selector": "th[uiTableHead]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiTableAlign",
+          "defaultValue": "\"start\""
+        }
+      ]
+    },
+    {
+      "name": "UiTableCellDirective",
+      "selector": "td[uiTableCell]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiTableAlign",
+          "defaultValue": "\"start\""
+        }
+      ]
+    },
+    {
+      "name": "UiTableCaptionDirective",
+      "selector": "caption[uiTableCaption]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTableContainerComponent",
+      "selector": "ui-table-container",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabelledBy",
+          "binding": "aria-labelledby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        }
+      ]
+    }
+  ]
+}

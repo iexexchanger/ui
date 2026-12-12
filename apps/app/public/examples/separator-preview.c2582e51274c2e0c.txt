@@ -1,0 +1,10 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiSeparatorComponent } from '@ui/components/separator';
+@Component({
+    selector: 'iex-separator-preview',
+    imports: [UiSeparatorComponent],
+    templateUrl: './separator-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class SeparatorPreviewComponent {}

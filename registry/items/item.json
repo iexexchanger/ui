@@ -1,0 +1,108 @@
+{
+  "name": "item",
+  "type": "registry:ui",
+  "title": "Item",
+  "description": "Arrange content and secondary actions in a list row.",
+  "files": [
+    {
+      "path": "packages/ui/components/item/index.ts",
+      "type": "registry:ui",
+      "target": "components/item/index.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item-actions.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item-actions.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item-footer.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item-footer.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item-header.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item-header.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item-media.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item-media.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item-separator.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item-separator.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item.component.ts",
+      "type": "registry:ui",
+      "target": "components/item/item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/item/item.types.ts",
+      "type": "registry:ui",
+      "target": "components/item/item.types.ts"
+    },
+    {
+      "path": "packages/ui/components/item/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/item/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/item",
+    "selectors": [
+      "a[uiItem]",
+      "button[uiItem]",
+      "div[uiItem]",
+      "li[uiItem]",
+      "ui-item",
+      "ui-item-actions",
+      "ui-item-content",
+      "ui-item-description",
+      "ui-item-footer",
+      "ui-item-group",
+      "ui-item-header",
+      "ui-item-media",
+      "ui-item-separator",
+      "ui-item-title"
+    ],
+    "aliases": [
+      "строка списка",
+      "list item"
+    ],
+    "alternatives": [
+      "card",
+      "table"
+    ],
+    "framework": "angular",
+    "contentHash": "146b8275848f1bd8aa3ccec9245fb99e862c06e6f5004f23adeda3a9386acd85"
+  }
+}

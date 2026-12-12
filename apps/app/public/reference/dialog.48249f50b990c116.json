@@ -1,0 +1,273 @@
+{
+  "name": "dialog",
+  "keys": [
+    "ArrowDown",
+    "Enter",
+    "Space"
+  ],
+  "example": "<ui-dialog>\n                <button uiButton uiDialogTrigger>Open dialog</button>\n                <ui-dialog-content size=\"lg\" scrollMode=\"content\" stickyFooter>\n                    <ui-dialog-header>\n                        <ui-dialog-title>Direction settings</ui-dialog-title>\n                        <ui-dialog-description>\n                            Runtime focus and scroll-lock behavior can be checked here.\n                        </ui-dialog-description>\n                    </ui-dialog-header>\n                    <ui-dialog-scrollable>\n                        <div class=\"example-stack\">\n                            <p class=\"text-sm text-muted-foreground\">\n                                The dialog uses primitive composition and returns focus to the\n                                trigger after closing.\n                            </p>\n                            <div class=\"example-muted-panel text-sm\">Scrollable content slot</div>\n                        </div>\n                    </ui-dialog-scrollable>\n                    <ui-dialog-footer>\n                        <button uiButton variant=\"outline\" uiDialogClose>Cancel</button>\n                        <button uiButton uiDialogClose>Save</button>\n                    </ui-dialog-footer>\n                </ui-dialog-content>\n            </ui-dialog>",
+  "preview": "<ui-dialog>\n    <button uiButton uiDialogTrigger variant=\"outline\">Edit profile</button>\n    <ui-dialog-content>\n        <ui-dialog-title>Edit profile</ui-dialog-title>\n        <ui-dialog-description>Make changes to your profile here.</ui-dialog-description>\n        <label uiLabel for=\"preview-name\">Name</label>\n        <input id=\"preview-name\" uiInput value=\"Anna Demina\" />\n    </ui-dialog-content>\n</ui-dialog>",
+  "parts": [
+    {
+      "name": "UiDialogComponent",
+      "selector": "ui-dialog",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiDialogTriggerDirective",
+      "selector": "[uiDialogTrigger]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiDialogCloseDirective",
+      "selector": "[uiDialogClose]",
+      "members": []
+    },
+    {
+      "name": "UiDialogScrollableComponent",
+      "selector": "ui-dialog-scrollable",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogContentComponent",
+      "selector": "ui-dialog-content",
+      "members": [
+        {
+          "name": "showCloseButton",
+          "binding": "showCloseButton",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnOutsideClick",
+          "binding": "closeOnOutsideClick",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnEscape",
+          "binding": "closeOnEscape",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "lockBodyScroll",
+          "binding": "lockBodyScroll",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "scrollMode",
+          "binding": "scrollMode",
+          "kind": "input",
+          "valueType": "UiDialogScrollMode",
+          "defaultValue": "\"viewport\""
+        },
+        {
+          "name": "placement",
+          "binding": "placement",
+          "kind": "input",
+          "valueType": "UiDialogPlacement",
+          "defaultValue": "\"center\""
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiDialogSize",
+          "defaultValue": "\"md\""
+        },
+        {
+          "name": "width",
+          "binding": "width",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "maxWidth",
+          "binding": "maxWidth",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "maxHeight",
+          "binding": "maxHeight",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "viewportPadding",
+          "binding": "viewportPadding",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "fitVisualViewport",
+          "binding": "fitVisualViewport",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "topOffset",
+          "binding": "topOffset",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "stickyHeader",
+          "binding": "stickyHeader",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "stickyFooter",
+          "binding": "stickyFooter",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogHeaderComponent",
+      "selector": "ui-dialog-header",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogFooterComponent",
+      "selector": "ui-dialog-footer",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogTitleComponent",
+      "selector": "ui-dialog-title",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogDescriptionComponent",
+      "selector": "ui-dialog-description",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogOverlayContainerComponent",
+      "selector": "ui-dialog-overlay-container",
+      "members": []
+    }
+  ]
+}

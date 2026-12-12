@@ -1,0 +1,63 @@
+<section class="ui-horizontal-scroll relative w-full min-w-0 overflow-hidden">
+    @if (canScrollLeft()) {
+        <button
+            uiButton
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            class="ui-horizontal-scroll__arrow ui-horizontal-scroll__arrow--left absolute left-0 top-1/2 z-10 size-7 rounded-full"
+            animate.enter="ui-horizontal-scroll-arrow-enter"
+            animate.leave="ui-horizontal-scroll-arrow-leave"
+            (click)="scrollLeftPage()"
+            [attr.aria-label]="resolvedScrollLeftLabel()"
+        >
+            <ui-icon
+                [icon]="chevronLeftIcon"
+                class="text-[11px]"
+                aria-hidden="true"
+            />
+        </button>
+    }
+
+    @if (canScrollRight()) {
+        <button
+            uiButton
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            class="ui-horizontal-scroll__arrow ui-horizontal-scroll__arrow--right absolute right-0 top-1/2 z-10 size-7 rounded-full"
+            animate.enter="ui-horizontal-scroll-arrow-enter"
+            animate.leave="ui-horizontal-scroll-arrow-leave"
+            (click)="scrollRightPage()"
+            [attr.aria-label]="resolvedScrollRightLabel()"
+        >
+            <ui-icon
+                [icon]="chevronRightIcon"
+                class="text-[11px]"
+                aria-hidden="true"
+            />
+        </button>
+    }
+
+    <div
+        #scroller
+        class="ui-horizontal-scroll__scroller ui-no-scrollbar w-full min-w-0 overflow-x-auto"
+        tabindex="0"
+        (scroll)="updateScrollStateFromTemplate()"
+        (click)="revealClickedItemFromTemplateEvent($event)"
+        (focusin)="revealFocusedItemFromTemplateEvent($event)"
+        (keydown)="navigateByKeyboard($event)"
+        (wheel)="cancelPendingScrollCorrection()"
+        (pointerdown)="handlePointerDownFromTemplateEvent($event)"
+        (touchstart)="cancelPendingScrollCorrection()"
+    >
+        <div
+            #track
+            [class]="resolvedTrackClass()"
+            role="group"
+            [attr.aria-label]="ariaLabel()"
+        >
+            <ng-content></ng-content>
+        </div>
+    </div>
+</section>

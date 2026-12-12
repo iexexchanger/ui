@@ -1,0 +1,240 @@
+import { UiIdGenerator } from '../../utils';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    booleanAttribute,
+    computed,
+    inject,
+    input,
+    viewChild,
+} from '@angular/core';
+import type { AfterViewInit, OnDestroy } from '@angular/core';
+import { UiControlGlyphComponent } from '../../utils/control-glyph.component';
+import { ChevronDown, X } from '@lucide/icons';
+import {
+    UiInputGroupComponent,
+    UiInputGroupAddonComponent,
+    UiInputGroupInputDirective,
+    UiInputGroupButtonDirective,
+} from '../input-group';
+import type { UiInputSize } from '../input/input.types';
+import { mergeIds } from '../form/form.utils';
+import { UI_COMBOBOX_CONTEXT, UI_COMBOBOX_POPUP } from './combobox.tokens';
+import { handleComboboxKeydown } from './combobox-keyboard';
+
+/**
+ * Search field built on Input Group primitives. A native toggle button gives way to a clear button
+ * when clearing is available. Both icons follow the field size and stay out of the accessible name.
+ * Custom add-ons share the frame and spacing. Mirror the current label to the native input's
+ * `defaultValue` so a form reset preserves it when the CVA owner keeps the selected value.
+ */
+@Component({
+    selector: 'ui-combobox-input',
+    imports: [
+        UiControlGlyphComponent,
+        UiInputGroupComponent,
+        UiInputGroupAddonComponent,
+        UiInputGroupInputDirective,
+        UiInputGroupButtonDirective,
+    ],
+    template: `
+        <ui-input-group #group [size]="size()" [class]="className()">
+            <input
+                #inputElement
+                uiInputGroupInput
+                type="text"
+                role="combobox"
+                autocomplete="off"
+                spellcheck="false"
+                [id]="resolvedId()"
+                [attr.aria-label]="ariaLabel()"
+                [attr.aria-labelledby]="ariaLabelledBy()"
+                [attr.aria-describedby]="describedBy()"
+                [attr.aria-invalid]="combobox.isInvalid?.() ? 'true' : null"
+                [attr.aria-required]="combobox.isRequired?.() ? 'true' : null"
+                [disabled]="combobox.isDisabled()"
+                [readOnly]="combobox.isReadonly?.() ?? false"
+                [attr.aria-expanded]="combobox.isOpen()"
+                [attr.aria-controls]="ariaControls()"
+                aria-autocomplete="list"
+                aria-haspopup="listbox"
+                [attr.aria-activedescendant]="combobox.isOpen() ? activeDescendant() : null"
+                [placeholder]="
+                    placeholder() ??
+                    (insidePopup ? combobox.getSearchPlaceholder() : combobox.getPlaceholder())
+                "
+                [attr.value]="displayValue()"
+                [value]="displayValue()"
+                (focus)="open()"
+                (click)="open()"
+                (input)="onInput($event)"
+                (keydown)="onKeydown($event)"
+            />
+            <ng-content />
+            @if (showClearButton() || showTrigger()) {
+                <ui-input-group-addon align="inline-end">
+                    @if (showClearButton()) {
+                        <button
+                            uiInputGroupButton
+                            size="icon"
+                            type="button"
+                            aria-label="Очистить выбор" i18n-aria-label="@@ui.combobox.clear"
+                            [disabled]="combobox.isDisabled() || (combobox.isReadonly?.() ?? false)"
+                            (pointerdown)="$event.preventDefault()"
+                            (click)="clear($event)"
+                        >
+                            <svg [uiControlGlyph]="clearIcon" class="size-[var(--ui-input-icon-size,0.75rem)]" />
+                        </button>
+                    } @else if (showTrigger()) {
+                        <button
+                            uiInputGroupButton
+                            size="icon"
+                            type="button"
+                            aria-label="Показать варианты" i18n-aria-label="@@ui.combobox.showOptions"
+                            tabindex="-1"
+                            [disabled]="combobox.isDisabled() || (combobox.isReadonly?.() ?? false)"
+                            [attr.aria-expanded]="combobox.isOpen()"
+                            [attr.aria-controls]="ariaControls()"
+                            (pointerdown)="$event.preventDefault()"
+                            (click)="toggle($event)"
+                        >
+                            <svg
+                                [uiControlGlyph]="chevronIcon"
+                                class="size-[var(--ui-input-icon-size,0.75rem)] opacity-50 transition-transform duration-150 motion-reduce:transition-none"
+                                [class.rotate-180]="combobox.isOpen()"
+                            />
+                        </button>
+                    }
+                </ui-input-group-addon>
+            }
+        </ui-input-group>
+    `,
+    styles: [':host { display: block; width: 100%; min-width: 0; }'],
+    host: {
+        'data-slot': 'combobox-input',
+        '[attr.id]': 'null',
+        '[attr.aria-label]': 'null',
+        '[attr.aria-labelledby]': 'null',
+        '[attr.aria-describedby]': 'null',
+    },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class UiComboboxInputComponent implements AfterViewInit, OnDestroy {
+    protected readonly combobox = inject(UI_COMBOBOX_CONTEXT);
+    protected readonly insidePopup = inject(UI_COMBOBOX_POPUP, { optional: true }) ?? false;
+    private readonly groupElement = viewChild.required('group', { read: ElementRef<HTMLElement> });
+    private readonly inputElement = viewChild.required<ElementRef<HTMLInputElement>>('inputElement');
+    private readonly fallbackId = inject(UiIdGenerator).getId('ui-combobox-input-');
+    protected readonly chevronIcon = ChevronDown;
+    protected readonly clearIcon = X;
+    protected readonly ariaControls = computed(() =>
+        this.combobox.getAriaControls
+            ? this.combobox.getAriaControls()
+            : this.combobox.isOpen() ? this.combobox.getContentId() : null,
+    );
+
+    /**
+     * Forward accessible labels to the native input. The shared Input size scale covers both
+     * buttons and their icons.
+     */
+    readonly id = input<string | null>(null);
+    readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+    readonly ariaLabelledBy = input<string | null>(null, { alias: 'aria-labelledby' });
+    readonly ariaDescribedBy = input<string | null>(null, { alias: 'aria-describedby' });
+    readonly placeholder = input<string | null>(null);
+    readonly size = input<UiInputSize>('default');
+    readonly className = input('', { alias: 'class' });
+    readonly showTrigger = input(true, { transform: booleanAttribute });
+    readonly showClear = input(false, { transform: booleanAttribute });
+    readonly clearable = input<boolean | null>(null);
+    /** Give portal search a separate ID so the external label stays associated with the trigger. */
+    protected readonly resolvedId = computed(() => {
+        const rootId = this.combobox.getRootId?.() || this.fallbackId;
+        return this.id() ?? (this.insidePopup ? `${rootId}-search` : rootId);
+    });
+    protected readonly describedBy = computed(() =>
+        mergeIds(this.ariaDescribedBy(), this.combobox.getDescribedBy?.()),
+    );
+    protected readonly showClearButton = computed(
+        () =>
+            (this.showClear() || (this.clearable() ?? this.combobox.isClearable())) &&
+            this.combobox.hasSelection(),
+    );
+    protected readonly activeDescendant = computed<string | null>(() => {
+        if (this.combobox.getActiveDescendantId) {
+            return this.combobox.getActiveDescendantId();
+        }
+        return this.combobox.getVisibleItems().find((item) =>
+            this.combobox.isItemHighlighted(item.id),
+        )?.id ?? null;
+    });
+    protected readonly displayValue = computed(() =>
+        this.insidePopup
+            ? this.combobox.getSearchValue()
+            : (this.combobox.getDisplayValue?.() ?? this.combobox.getSearchValue()),
+    );
+
+    /**
+     * Separates the positioning anchor from the keyboard target. A search input inside the panel
+     * never replaces the external trigger as its anchor.
+     */
+    ngAfterViewInit(): void {
+        this.combobox.registerInput?.(this.inputElement().nativeElement, this.insidePopup);
+        if (!this.insidePopup) {
+            this.combobox.registerTrigger(this.groupElement().nativeElement);
+        }
+    }
+
+    /**
+     * Releases references to the field and its anchor on destruction.
+     */
+    ngOnDestroy(): void {
+        this.combobox.registerInput?.(null);
+        if (!this.insidePopup) {
+            this.combobox.unregisterTrigger(this.groupElement().nativeElement);
+        }
+    }
+
+    /**
+     * Opens the list on intentional focus or another click inside the field.
+     */
+    protected open(): void {
+        this.combobox.openCombobox({ focus: 'input' });
+    }
+
+    /**
+     * Updates the search model after narrowing the event target type.
+     */
+    protected onInput(event: Event): void {
+        if (event.target instanceof HTMLInputElement) {
+            this.open();
+            this.combobox.setSearchValue(event.target.value);
+        }
+    }
+
+    /**
+     * Shares keyboard behavior across both input layouts.
+     */
+    protected onKeydown(event: KeyboardEvent): void {
+        handleComboboxKeydown(event, this.combobox, true);
+    }
+
+    /**
+     * Toggles the list from the arrow button without reopening it on focus.
+     */
+    protected toggle(event: MouseEvent): void {
+        event.stopPropagation();
+        this.combobox.toggleCombobox({ focus: 'input' });
+    }
+
+    /**
+     * Clears the selection and focuses the input without scrolling the page.
+     */
+    protected clear(event: MouseEvent): void {
+        event.stopPropagation();
+        this.combobox.clearSelection();
+        this.combobox.clearSearch();
+        this.inputElement().nativeElement.focus({ preventScroll: true });
+    }
+}

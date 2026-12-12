@@ -1,0 +1,119 @@
+<div class="docs-layout">
+    <div class="docs-topline">
+        <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a routerLink="/docs/introduction">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Changelog</span>
+        </nav>
+        @if (entries().length) {
+            <iex-table-of-contents [entries]="entries()" />
+        }
+    </div>
+    <article class="docs-article">
+        <header class="docs-page-header"><h1>Changelog</h1></header>
+        <p class="docs-lead">New features, improvements and fixes in iEX UI.</p>
+        @let selected = filters();
+        <div class="filters" role="search" aria-label="Filter changes">
+            <ui-input-group>
+                <input
+                    #query
+                    uiInputGroupInput
+                    type="search"
+                    placeholder="Search changes"
+                    dir="auto"
+                    aria-label="Search changelog"
+                    [value]="selected.q"
+                    (input)="change('q', query.value, $event)"
+                    (compositionend)="change('q', query.value, $event)"
+                />
+                <ui-input-group-addon>
+                    <ui-icon [icon]="icons.search" aria-hidden="true" />
+                </ui-input-group-addon>
+            </ui-input-group>
+            @for (group of groups; track group.key) {
+                @let value = selected[group.key];
+                <select
+                    #picker
+                    uiNativeSelect
+                    [attr.aria-label]="'Filter by ' + group.key"
+                    (change)="change(group.key, picker.value)"
+                >
+                    <option value="" [selected]="!value">{{ group.all }}</option>
+                    @for (item of group.options; track item.name) {
+                        <option [value]="item.name" [selected]="value === item.name">
+                            {{ item.title }}
+                        </option>
+                    }
+                </select>
+            }
+        </div>
+        <div class="results">
+            <p role="status">
+                {{ entries().length }} {{ entries().length === 1 ? 'change' : 'changes' }}
+            </p>
+            @if (selected.q || selected.type || selected.status || selected.component) {
+                <button uiButton variant="ghost" size="sm" type="button" (click)="reset(query)">
+                    Reset filters
+                </button>
+            }
+        </div>
+        @for (entry of entries(); track entry.id) {
+            <section
+                class="change"
+                [id]="entry.id"
+                [attr.aria-labelledby]="entry.id + '-title'"
+                tabindex="-1"
+            >
+                <div class="meta">
+                    <time [attr.datetime]="entry.date">
+                        {{ entry.date + 'T00:00:00Z' | date: 'MMM d, y' : 'UTC' }}
+                    </time>
+                    <span uiBadge variant="secondary">{{ labels.status[entry.status] }}</span>
+                </div>
+                <div class="note">
+                    <div class="note-label">
+                        <span>{{ labels.type[entry.category] }}</span>
+                        <a
+                            class="icon-button"
+                            [iexPageFragment]="entry.id"
+                            [attr.aria-label]="'Link to ' + entry.title"
+                            title="Link to this change"
+                        >
+                            <ui-icon [icon]="icons.link" aria-hidden="true" />
+                        </a>
+                    </div>
+                    <h2 [id]="entry.id + '-title'">{{ entry.title }}</h2>
+                    <p>{{ entry.description }}</p>
+                    @if (entry.details.length) {
+                        <ul>
+                            @for (detail of entry.details; track detail) {
+                                <li>{{ detail }}</li>
+                            }
+                        </ul>
+                    }
+                    @if (entry.migration) {
+                        <aside>
+                            <h3>Migration</h3>
+                            <p>{{ entry.migration }}</p>
+                        </aside>
+                    }
+                    @if (entry.links.length) {
+                        <div class="links">
+                            @for (link of entry.links; track link.path) {
+                                <a [routerLink]="link.target">
+                                    {{ link.title }}
+                                    <ui-icon [icon]="icons.arrow" aria-hidden="true" />
+                                </a>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+        } @empty {
+            <section class="empty">
+                <h2>No matching changes</h2>
+                <p>Try another keyword or reset your filters.</p>
+            </section>
+        }
+    </article>
+</div>

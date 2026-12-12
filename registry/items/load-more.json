@@ -1,0 +1,48 @@
+{
+  "name": "load-more",
+  "type": "registry:ui",
+  "title": "Load More",
+  "description": "Let users request the next batch of results.",
+  "files": [
+    {
+      "path": "packages/ui/components/load-more/index.ts",
+      "type": "registry:ui",
+      "target": "components/load-more/index.ts"
+    },
+    {
+      "path": "packages/ui/components/load-more/load-more.component.ts",
+      "type": "registry:ui",
+      "target": "components/load-more/load-more.component.ts"
+    },
+    {
+      "path": "packages/ui/components/load-more/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/load-more/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "button",
+    "spinner",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/load-more",
+    "selectors": [
+      "ui-load-more"
+    ],
+    "aliases": [
+      "загрузить ещё",
+      "дозагрузка",
+      "infinite scroll"
+    ],
+    "alternatives": [
+      "pagination"
+    ],
+    "framework": "angular",
+    "contentHash": "d247efd78f0c6137a96a5a765b1b92405931d9846170a80f11967665696465b3"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "name": "pagination",
+  "type": "registry:ui",
+  "title": "Pagination",
+  "description": "Move between pages of results.",
+  "files": [
+    {
+      "path": "packages/ui/components/pagination/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/pagination/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/pagination/README.md",
+      "type": "registry:ui",
+      "target": "components/pagination/README.md"
+    },
+    {
+      "path": "packages/ui/components/pagination/index.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/index.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination-ellipsis.component.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination-ellipsis.component.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination-first.component.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination-first.component.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination-last.component.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination-last.component.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination-link.component.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination-link.component.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination-next.component.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination-next.component.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination-previous.component.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination-previous.component.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination.component.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination.component.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination.types.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination.types.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/pagination.utils.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/pagination.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/pagination/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/pagination/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize",
+    "@lucide/icons"
+  ],
+  "registryDependencies": [
+    "button",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/pagination",
+    "selectors": [
+      "ui-pagination",
+      "ui-pagination-content",
+      "ui-pagination-ellipsis",
+      "ui-pagination-first",
+      "ui-pagination-item",
+      "ui-pagination-last",
+      "ui-pagination-link",
+      "ui-pagination-next",
+      "ui-pagination-previous"
+    ],
+    "aliases": [
+      "пагинация",
+      "страницы",
+      "pager"
+    ],
+    "alternatives": [
+      "load-more"
+    ],
+    "framework": "angular",
+    "contentHash": "d11306352ef3b77e2fa82c0f53aee5029e39ef133f431869ca7a04b8d54b91c1"
+  }
+}

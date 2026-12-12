@@ -1,0 +1,101 @@
+{
+  "name": "avatar",
+  "type": "registry:ui",
+  "title": "Avatar",
+  "description": "Display a profile photo with initials as a fallback.",
+  "files": [
+    {
+      "path": "packages/ui/components/avatar/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/avatar/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/avatar/README.md",
+      "type": "registry:ui",
+      "target": "components/avatar/README.md"
+    },
+    {
+      "path": "packages/ui/components/avatar/avatar-badge.component.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/avatar-badge.component.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/avatar-fallback.component.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/avatar-fallback.component.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/avatar-group-count.component.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/avatar-group-count.component.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/avatar-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/avatar-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/avatar-image.component.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/avatar-image.component.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/avatar.component.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/avatar.component.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/avatar.tokens.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/avatar.tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/avatar.types.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/avatar.types.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/avatar.utils.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/avatar.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/index.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/index.ts"
+    },
+    {
+      "path": "packages/ui/components/avatar/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/avatar/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/avatar",
+    "selectors": [
+      "ui-avatar",
+      "ui-avatar-badge",
+      "ui-avatar-fallback",
+      "ui-avatar-group",
+      "ui-avatar-group-count",
+      "ui-avatar-image"
+    ],
+    "aliases": [
+      "аватар",
+      "фотография",
+      "initials"
+    ],
+    "alternatives": [
+      "badge"
+    ],
+    "framework": "angular",
+    "contentHash": "dbd4f146ca5518484208a68d53123487e711760bddfbe815e4cfe087bbbcfa9c"
+  }
+}

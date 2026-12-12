@@ -1,0 +1,96 @@
+{
+  "name": "code-block",
+  "type": "registry:ui",
+  "title": "Code Block",
+  "description": "Display formatted source code with a copy action.",
+  "files": [
+    {
+      "path": "packages/ui/components/code-block/README.md",
+      "type": "registry:ui",
+      "target": "components/code-block/README.md"
+    },
+    {
+      "path": "packages/ui/components/code-block/code-block-highlight-cache.ts",
+      "type": "registry:ui",
+      "target": "components/code-block/code-block-highlight-cache.ts"
+    },
+    {
+      "path": "packages/ui/components/code-block/code-block-line.component.scss",
+      "type": "registry:ui",
+      "target": "components/code-block/code-block-line.component.scss"
+    },
+    {
+      "path": "packages/ui/components/code-block/code-block-line.component.ts",
+      "type": "registry:ui",
+      "target": "components/code-block/code-block-line.component.ts"
+    },
+    {
+      "path": "packages/ui/components/code-block/code-block-parts.directive.ts",
+      "type": "registry:ui",
+      "target": "components/code-block/code-block-parts.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/code-block/code-block.component.html",
+      "type": "registry:ui",
+      "target": "components/code-block/code-block.component.html"
+    },
+    {
+      "path": "packages/ui/components/code-block/code-block.component.scss",
+      "type": "registry:ui",
+      "target": "components/code-block/code-block.component.scss"
+    },
+    {
+      "path": "packages/ui/components/code-block/code-block.component.ts",
+      "type": "registry:ui",
+      "target": "components/code-block/code-block.component.ts"
+    },
+    {
+      "path": "packages/ui/components/code-block/code-block.types.ts",
+      "type": "registry:ui",
+      "target": "components/code-block/code-block.types.ts"
+    },
+    {
+      "path": "packages/ui/components/code-block/code-block.utils.ts",
+      "type": "registry:ui",
+      "target": "components/code-block/code-block.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/code-block/index.ts",
+      "type": "registry:ui",
+      "target": "components/code-block/index.ts"
+    },
+    {
+      "path": "packages/ui/components/code-block/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/code-block/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "clipboard",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/code-block",
+    "selectors": [
+      "[uiCodeBlockActions]",
+      "[uiCodeBlockFooter]",
+      "[uiCodeBlockHeader]",
+      "ui-code-block"
+    ],
+    "aliases": [
+      "код",
+      "сниппет",
+      "snippet"
+    ],
+    "alternatives": [
+      "clipboard",
+      "typography"
+    ],
+    "framework": "angular",
+    "contentHash": "00bd223f9c0892969443071a405baabe0ec7ce6f8969e4cdf90c89feb269603f"
+  }
+}

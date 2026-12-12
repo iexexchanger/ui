@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "outDir": "./dist/test-ui",
+    "rootDir": "./packages/ui",
+    "types": [
+      "node",
+      "@angular/localize"
+    ],
+    "declaration": true
+  },
+  "include": [
+    "packages/ui/**/*.ts"
+  ],
+  "exclude": [
+    "**/*.spec.ts"
+  ]
+}

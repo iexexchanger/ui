@@ -1,0 +1,87 @@
+{
+  "name": "bubble",
+  "type": "registry:ui",
+  "title": "Bubble",
+  "description": "Style an individual message in a conversation.",
+  "files": [
+    {
+      "path": "packages/ui/components/bubble/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/bubble/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/bubble/README.md",
+      "type": "registry:ui",
+      "target": "components/bubble/README.md"
+    },
+    {
+      "path": "packages/ui/components/bubble/bubble-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/bubble/bubble-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/bubble/bubble-group.component.ts",
+      "type": "registry:ui",
+      "target": "components/bubble/bubble-group.component.ts"
+    },
+    {
+      "path": "packages/ui/components/bubble/bubble-reactions.component.ts",
+      "type": "registry:ui",
+      "target": "components/bubble/bubble-reactions.component.ts"
+    },
+    {
+      "path": "packages/ui/components/bubble/bubble.component.ts",
+      "type": "registry:ui",
+      "target": "components/bubble/bubble.component.ts"
+    },
+    {
+      "path": "packages/ui/components/bubble/bubble.types.ts",
+      "type": "registry:ui",
+      "target": "components/bubble/bubble.types.ts"
+    },
+    {
+      "path": "packages/ui/components/bubble/bubble.variants.ts",
+      "type": "registry:ui",
+      "target": "components/bubble/bubble.variants.ts"
+    },
+    {
+      "path": "packages/ui/components/bubble/index.ts",
+      "type": "registry:ui",
+      "target": "components/bubble/index.ts"
+    },
+    {
+      "path": "packages/ui/components/bubble/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/bubble/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/bubble",
+    "selectors": [
+      "[uiBubbleContent]",
+      "[uiBubbleGroup]",
+      "[uiBubbleReactions]",
+      "[uiBubble]",
+      "ui-bubble",
+      "ui-bubble-content",
+      "ui-bubble-group",
+      "ui-bubble-reactions"
+    ],
+    "aliases": [
+      "облако",
+      "реплика",
+      "chat bubble"
+    ],
+    "alternatives": [
+      "message"
+    ],
+    "framework": "angular",
+    "contentHash": "61e884bff8bf9c09bbb44adbfa26d16ec96bd6c02c15e43ed1566e45256d3c07"
+  }
+}

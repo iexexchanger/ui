@@ -1,0 +1,122 @@
+{
+  "name": "toast",
+  "type": "registry:ui",
+  "title": "Toast",
+  "description": "Show a brief notification with an optional action.",
+  "files": [
+    {
+      "path": "packages/ui/components/toast/index.ts",
+      "type": "registry:ui",
+      "target": "components/toast/index.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/toast/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast-deadline-queue.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast-deadline-queue.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast-item/toast-item.component.html",
+      "type": "registry:ui",
+      "target": "components/toast/toast-item/toast-item.component.html"
+    },
+    {
+      "path": "packages/ui/components/toast/toast-item/toast-item.component.scss",
+      "type": "registry:ui",
+      "target": "components/toast/toast-item/toast-item.component.scss"
+    },
+    {
+      "path": "packages/ui/components/toast/toast-item/toast-item.component.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast-item/toast-item.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast-progress-index.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast-progress-index.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast-record.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast-record.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast-requests.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast-requests.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast.icons.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast.icons.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast.service.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast.service.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast.swipe.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast.swipe.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast.types.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast.types.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toast.utils.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toast.utils.ts"
+    },
+    {
+      "path": "packages/ui/components/toast/toaster/toaster.component.html",
+      "type": "registry:ui",
+      "target": "components/toast/toaster/toaster.component.html"
+    },
+    {
+      "path": "packages/ui/components/toast/toaster/toaster.component.scss",
+      "type": "registry:ui",
+      "target": "components/toast/toaster/toaster.component.scss"
+    },
+    {
+      "path": "packages/ui/components/toast/toaster/toaster.component.ts",
+      "type": "registry:ui",
+      "target": "components/toast/toaster/toaster.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/common",
+    "@angular/core",
+    "@angular/localize",
+    "@lucide/icons",
+    "rxjs"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/toast",
+    "selectors": [
+      "ui-toast-item",
+      "ui-toaster"
+    ],
+    "aliases": [
+      "тост",
+      "всплывающее уведомление",
+      "snackbar"
+    ],
+    "alternatives": [
+      "sonner",
+      "alert"
+    ],
+    "framework": "angular",
+    "contentHash": "e3640f060942c44139b571e7447cbdbcb4f725eaeb536f41817d1d617b83be6e"
+  }
+}

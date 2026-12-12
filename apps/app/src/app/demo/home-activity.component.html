@@ -1,0 +1,97 @@
+<article uiCard class="home-card" [attr.aria-labelledby]="id">
+    <header>
+        <h2 class="gallery-title" [id]="id">Activity</h2>
+        <p class="gallery-subtitle">Last 7 days</p>
+    </header>
+    <div class="activity-chart">
+        <div class="scale" aria-hidden="true">
+            @for (tick of ticks; track tick) {
+                <span>{{ tick }}</span>
+            }
+        </div>
+        <div class="plot">
+            @let point = selected();
+            <svg [attr.viewBox]="viewBox" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <pattern
+                        [attr.id]="id + '-hatch'"
+                        width="8"
+                        height="8"
+                        patternUnits="userSpaceOnUse"
+                    >
+                        <rect width="8" height="8" fill="currentColor" fill-opacity="0.035" />
+                        <path
+                            d="M-1 1 1 -1 M0 8 8 0 M7 9 9 7"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-opacity="0.14"
+                            stroke-width="0.75"
+                        />
+                    </pattern>
+                </defs>
+                <path [attr.d]="area" [attr.fill]="'url(#' + id + '-hatch)'" />
+                <path
+                    [attr.d]="curve"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.75"
+                    vector-effect="non-scaling-stroke"
+                />
+                @if (visible()) {
+                    <circle
+                        [attr.cx]="point.x"
+                        [attr.cy]="point.y"
+                        r="4"
+                        fill="var(--card)"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                    />
+                }
+            </svg>
+            <input
+                #cursor
+                uiSlider
+                class="activity-cursor"
+                type="range"
+                aria-label="Activity by day"
+                min="0"
+                [max]="last"
+                step="1"
+                [value]="index()"
+                [attr.aria-valuetext]="point.name + ' — ' + point.value"
+                (pointermove)="hover($event, cursor)"
+                (pointerdown)="visible.set(true)"
+                (pointerleave)="leave($event)"
+                (pointercancel)="visible.set(false)"
+                (focus)="visible.set(true)"
+                (input)="select(cursor.valueAsNumber)"
+                (keydown.escape)="visible.set(false)"
+                (blur)="visible.set(false)"
+            />
+            @if (visible()) {
+                <div role="tooltip" [class.high]="point.high" [style.--position]="point.position">
+                    {{ point.name }}
+                    <strong>{{ point.value }}</strong>
+                </div>
+            }
+        </div>
+        <div class="days" aria-hidden="true">
+            @for (day of days; track day.label) {
+                <span>{{ day.label }}</span>
+            }
+        </div>
+    </div>
+    <dl>
+        <div>
+            <dt>Today</dt>
+            <dd>{{ today }}</dd>
+        </div>
+        <div>
+            <dt>This week</dt>
+            <dd>{{ total }}</dd>
+        </div>
+    </dl>
+    <a uiButton size="lg" class="view-chart" routerLink="/components/chart" fragment="preview">
+        View chart
+    </a>
+</article>

@@ -1,0 +1,56 @@
+<header>
+    <h3>Team chat</h3>
+    <iex-sample-icon
+        name="message"
+        [library]="design().iconLibrary"
+        class="text-muted-foreground"
+    />
+</header>
+<div
+    #transcript
+    role="log"
+    aria-label="Team messages"
+    aria-relevant="additions"
+    tabindex="0"
+    class="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+>
+    <div class="incoming">
+        <ui-avatar size="sm" class="size-7 grayscale" aria-hidden="true">
+            <ui-avatar-image src="demo-data/avatars/emma.jpg" alt="" keepMounted />
+            <ui-avatar-fallback text="Emma" />
+        </ui-avatar>
+        <div>
+            <span class="author">Emma</span>
+            <p dir="auto">Is the design ready?</p>
+        </div>
+    </div>
+    @for (message of replies(); track $index) {
+        <div class="outgoing">
+            <span class="author" [class.sr-only]="!$first">You</span>
+            <p dir="auto">{{ message }}</p>
+        </div>
+    }
+</div>
+<form (submit)="send($event, field)">
+    <input
+        #field
+        uiInput
+        class="min-w-0 shadow-none"
+        aria-label="Chat message"
+        autocomplete="off"
+        dir="auto"
+        maxlength="240"
+        placeholder="Message…"
+        [value]="draft()"
+        (input)="draft.set(field.value)"
+    />
+    <button
+        uiButton
+        type="submit"
+        class="shadow-none"
+        aria-label="Send message"
+        [disabled]="!draft().trim()"
+    >
+        Send
+    </button>
+</form>

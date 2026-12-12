@@ -1,0 +1,55 @@
+{
+  "name": "label",
+  "type": "registry:ui",
+  "title": "Label",
+  "description": "Give a form control a visible label.",
+  "files": [
+    {
+      "path": "packages/ui/components/label/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/label/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/label/README.md",
+      "type": "registry:ui",
+      "target": "components/label/README.md"
+    },
+    {
+      "path": "packages/ui/components/label/index.ts",
+      "type": "registry:ui",
+      "target": "components/label/index.ts"
+    },
+    {
+      "path": "packages/ui/components/label/label.directive.ts",
+      "type": "registry:ui",
+      "target": "components/label/label.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/label/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/label/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/label",
+    "selectors": [
+      "label[uiLabel]"
+    ],
+    "aliases": [
+      "подпись",
+      "название поля",
+      "caption"
+    ],
+    "alternatives": [
+      "field"
+    ],
+    "framework": "angular",
+    "contentHash": "91862b2717a2363c3ced59d77f2718715d192b90d0bcc2871c437848068f228f"
+  }
+}

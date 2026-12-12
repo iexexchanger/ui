@@ -1,0 +1,146 @@
+{
+  "name": "dialog",
+  "type": "registry:ui",
+  "title": "Dialog",
+  "description": "Open a modal window that manages keyboard focus.",
+  "files": [
+    {
+      "path": "packages/ui/components/dialog/dialog-close.directive.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-close.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-context.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-context.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-description.component.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-description.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-footer.component.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-footer.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-header.component.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-header.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-layout.scss",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-layout.scss"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-layout.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-layout.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-overlay-container.component.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-overlay-container.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-ref.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-ref.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-scrollable.component.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-scrollable.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-title.component.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-title.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-tokens.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-viewport.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-viewport.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog.component.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog.service.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog.service.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog.types.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog.types.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/index.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/index.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/dialog/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/common",
+    "@angular/core",
+    "rxjs"
+  ],
+  "registryDependencies": [
+    "button",
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/dialog",
+    "selectors": [
+      "[uiDialogClose]",
+      "[uiDialogTrigger]",
+      "ui-dialog",
+      "ui-dialog-content",
+      "ui-dialog-description",
+      "ui-dialog-footer",
+      "ui-dialog-header",
+      "ui-dialog-overlay-container",
+      "ui-dialog-scrollable",
+      "ui-dialog-title"
+    ],
+    "aliases": [
+      "диалог",
+      "модальное окно",
+      "modal"
+    ],
+    "alternatives": [
+      "alert-dialog",
+      "drawer",
+      "sheet"
+    ],
+    "framework": "angular",
+    "contentHash": "43dc3e096cd3efce3a1d6ba88d002a7b3bdac7ee13e7bc6205a80d5796ae2298"
+  }
+}

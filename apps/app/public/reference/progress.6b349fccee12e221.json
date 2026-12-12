@@ -1,0 +1,140 @@
+{
+  "name": "progress",
+  "keys": [],
+  "example": "<ui-progress label=\"Build progress\" [value]=\"64\" showValue />\n            <ui-progress\n                label=\"Upload buffer\"\n                [value]=\"38\"\n                [bufferValue]=\"78\"\n                tone=\"info\"\n                showValue\n            />\n            <ui-progress label=\"Waiting\" tone=\"warning\" />",
+  "preview": "<ui-progress [value]=\"66\" class=\"w-full max-w-xs\" label=\"Task progress\" />",
+  "parts": [
+    {
+      "name": "UiProgressComponent",
+      "selector": "ui-progress",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "max",
+          "binding": "max",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "100"
+        },
+        {
+          "name": "percent",
+          "binding": "percent",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "bufferValue",
+          "binding": "bufferValue",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "bufferPercent",
+          "binding": "bufferPercent",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiProgressSize",
+          "defaultValue": "\"md\""
+        },
+        {
+          "name": "tone",
+          "binding": "tone",
+          "kind": "input",
+          "valueType": "UiProgressTone",
+          "defaultValue": "\"primary\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiProgressVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiProgressOrientation",
+          "defaultValue": "\"horizontal\""
+        },
+        {
+          "name": "radius",
+          "binding": "radius",
+          "kind": "input",
+          "valueType": "UiProgressRadius",
+          "defaultValue": "\"full\""
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Progress"
+        },
+        {
+          "name": "labelPosition",
+          "binding": "labelPosition",
+          "kind": "input",
+          "valueType": "UiProgressLabelPosition",
+          "defaultValue": "\"none\""
+        },
+        {
+          "name": "showLabel",
+          "binding": "showLabel",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "showValue",
+          "binding": "showValue",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "striped",
+          "binding": "striped",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "animated",
+          "binding": "animated",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "valueFormatter",
+          "binding": "valueFormatter",
+          "kind": "input",
+          "valueType": "UiProgressValueFormatter | null",
+          "defaultValue": "null"
+        }
+      ]
+    }
+  ]
+}

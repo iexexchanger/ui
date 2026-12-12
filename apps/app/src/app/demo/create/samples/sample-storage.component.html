@@ -1,0 +1,46 @@
+@let capacity = plan().capacity;
+<header>
+    <h3>Storage usage</h3>
+    <iex-sample-select
+        size="sm"
+        label="Storage plan"
+        [base]="design().base"
+        [options]="options"
+        [value]="plan().name"
+        (valueChange)="choosePlan($event)"
+    />
+</header>
+<div class="usage">
+    <p class="total" dir="ltr">
+        <strong>{{ used }} GB</strong>
+        of {{ capacity }} GB
+    </p>
+    <div
+        role="meter"
+        aria-label="Storage used"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="capacity"
+        [attr.aria-valuenow]="used"
+        [attr.aria-valuetext]="used + ' GB of ' + capacity + ' GB used'"
+    >
+        @for (category of categories; track category.name) {
+            <span
+                [style.background]="category.color"
+                [style.width.%]="(category.size / capacity) * 100"
+            ></span>
+        }
+    </div>
+    <p class="summary" aria-live="polite" aria-atomic="true">
+        <bdi>{{ share() }} used</bdi>
+        <bdi>{{ capacity - used }} GB free</bdi>
+    </p>
+</div>
+<ul>
+    @for (category of categories; track category.name) {
+        <li>
+            <span class="dot" [style.background]="category.color" aria-hidden="true"></span>
+            {{ category.name }}
+            <bdi>{{ category.size }} GB</bdi>
+        </li>
+    }
+</ul>

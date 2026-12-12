@@ -1,0 +1,80 @@
+{
+  "name": "hover-card",
+  "type": "registry:ui",
+  "title": "Hover Card",
+  "description": "Preview details next to an item on hover.",
+  "files": [
+    {
+      "path": "packages/ui/components/hover-card/LICENSE.upstream.md",
+      "type": "registry:ui",
+      "target": "components/hover-card/LICENSE.upstream.md"
+    },
+    {
+      "path": "packages/ui/components/hover-card/README.md",
+      "type": "registry:ui",
+      "target": "components/hover-card/README.md"
+    },
+    {
+      "path": "packages/ui/components/hover-card/hover-card-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/hover-card/hover-card-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/hover-card/hover-card-position.ts",
+      "type": "registry:ui",
+      "target": "components/hover-card/hover-card-position.ts"
+    },
+    {
+      "path": "packages/ui/components/hover-card/hover-card-trigger.directive.ts",
+      "type": "registry:ui",
+      "target": "components/hover-card/hover-card-trigger.directive.ts"
+    },
+    {
+      "path": "packages/ui/components/hover-card/hover-card.component.ts",
+      "type": "registry:ui",
+      "target": "components/hover-card/hover-card.component.ts"
+    },
+    {
+      "path": "packages/ui/components/hover-card/hover-card.types.ts",
+      "type": "registry:ui",
+      "target": "components/hover-card/hover-card.types.ts"
+    },
+    {
+      "path": "packages/ui/components/hover-card/index.ts",
+      "type": "registry:ui",
+      "target": "components/hover-card/index.ts"
+    },
+    {
+      "path": "packages/ui/components/hover-card/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/hover-card/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/cdk",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/hover-card",
+    "selectors": [
+      "[uiHoverCardTrigger]",
+      "ui-hover-card",
+      "ui-hover-card-content"
+    ],
+    "aliases": [
+      "предпросмотр",
+      "наведение",
+      "preview"
+    ],
+    "alternatives": [
+      "popover",
+      "tooltip"
+    ],
+    "framework": "angular",
+    "contentHash": "c911ce732a5d1aacbbf89e1744a8a32c9a1193cfe6b9fa5af1b3780921233a17"
+  }
+}
