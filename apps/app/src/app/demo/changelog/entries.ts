@@ -18,9 +18,27 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'server-rendered-documentation',
+        date: '2026-12-12',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Read component guides before JavaScript loads',
+        description:
+            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
+        details: [
+            'Each component page has its own title, description and permanent link.',
+            'Previous reference links still work, and missing pages return a 404.',
+        ],
+        components: ['button'],
+        links: [
+            { title: 'Button API', path: '/components/button#api-reference' },
+            { title: 'Installation', path: '/docs/installation' },
+        ],
+    },
+    {
         id: 'dialog-header-and-footer',
         date: '2026-12-15',
-        status: 'unreleased',
+        status: 'published',
         category: 'improvement',
         title: 'A lighter backdrop and a full-width footer for Dialog',
         description:
@@ -38,8 +56,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'toolbar-navigation-spacing',
-        date: '2026-12-13',
-        status: 'unreleased',
+        date: '2026-12-15',
+        status: 'published',
         category: 'improvement',
         title: 'Consistent menu spacing and a smoother compact toolbar',
         description:
@@ -53,24 +71,6 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         links: [
             { title: 'Toolbar', path: '/components/toolbar' },
             { title: 'Navigation Menu', path: '/components/navigation-menu' },
-        ],
-    },
-    {
-        id: 'server-rendered-documentation',
-        date: '2026-12-12',
-        status: 'unreleased',
-        category: 'improvement',
-        title: 'Read component guides before JavaScript loads',
-        description:
-            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
-        details: [
-            'Each component page has its own title, description and permanent link.',
-            'Previous reference links still work, and missing pages return a 404.',
-        ],
-        components: ['button'],
-        links: [
-            { title: 'Button API', path: '/components/button#api-reference' },
-            { title: 'Installation', path: '/docs/installation' },
         ],
     },
     {
