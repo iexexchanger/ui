@@ -19,6 +19,7 @@ import {
     CdkVirtualForOf,
     CdkVirtualScrollViewport,
 } from '@angular/cdk/scrolling';
+import { selectScrollInsets } from './select-scroll';
 import { UiSelectItemComponent } from './select-item.component';
 import { UiSelectComponent } from './select.component';
 import type { UiSelectVirtualController, UiSelectVirtualOption } from './select.types';
@@ -141,7 +142,7 @@ interface ViewportGeometry {
             flex-shrink: 1;
             overscroll-behavior: contain;
             scrollbar-width: none;
-            scroll-padding-block: 1.5rem;
+            scroll-padding-block: var(--ui-select-scroll-padding, var(--ui-select-scroll-height));
             outline: none;
         }
         .ui-select-virtual-list::-webkit-scrollbar {
@@ -475,14 +476,13 @@ export class UiSelectVirtualViewportComponent implements UiSelectVirtualControll
             const size = viewport.getViewportSize();
             const top = index * this.rowPitch();
             const bottom = top + this.rowPitch();
-            const topInset = this.scrollAffordanceInset('up');
-            const bottomInset = this.scrollAffordanceInset('down');
+            const insets = selectScrollInsets(element);
             const maximum = Math.max(0, this.options().length * this.rowPitch() - size);
-            if (top < offset + topInset) {
-                viewport.scrollToOffset(Math.max(0, Math.min(maximum, top - topInset)), 'auto');
-            } else if (bottom > offset + size - bottomInset) {
+            if (top < offset + insets.top) {
+                viewport.scrollToOffset(Math.max(0, Math.min(maximum, top - insets.top)), 'auto');
+            } else if (bottom > offset + size - insets.bottom) {
                 viewport.scrollToOffset(
-                    Math.max(0, Math.min(maximum, bottom + bottomInset - size)),
+                    Math.max(0, Math.min(maximum, bottom + insets.bottom - size)),
                     'auto',
                 );
             }
@@ -579,36 +579,6 @@ export class UiSelectVirtualViewportComponent implements UiSelectVirtualControll
         this.retryFrame = null;
         this.confirmationFrame = null;
         this.confirmedRevision = 0;
-    }
-
-    /**
-     * Reserves space for an overlaid scroll button. Measure even a hidden button because scrolling
-     * can reveal it. When the panel is too short, Content disables both buttons and reserves no
-     * inset regardless of their CSS height. At either end, clamp the offset to the full CDK extent
-     * so the last row clears the indicator.
-     *
-     * @param direction Top or bottom scroll indicator.
-     * @returns Overlap in CSS pixels, or zero if no space is needed.
-     */
-    private scrollAffordanceInset(direction: 'up' | 'down'): number {
-        const panel = this.host.closest('[data-ui-select-overlay]');
-        if (panel?.getAttribute('data-ui-select-scroll-controls') === 'hidden') return 0;
-        const indicator = panel?.querySelector<HTMLElement>(
-            `[data-slot="select-scroll-${direction}-button"]`,
-        );
-        const view = this.host.ownerDocument.defaultView;
-        if (!indicator || !view) return 0;
-        const height = view.getComputedStyle(indicator).height;
-        const numericHeight = Number.parseFloat(height);
-        if (height.endsWith('px') && Number.isFinite(numericHeight))
-            return Math.max(0, numericHeight);
-        const fontSize = Number.parseFloat(
-            view.getComputedStyle(this.host.ownerDocument.documentElement).fontSize,
-        );
-        const rootFontSize = Number.isFinite(fontSize) && fontSize > 0 ? fontSize : 16;
-        return height.endsWith('rem') && Number.isFinite(numericHeight)
-            ? Math.max(0, numericHeight * rootFontSize)
-            : 1.5 * rootFontSize;
     }
 
     /**

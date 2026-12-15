@@ -17,6 +17,7 @@ import { UiControlGlyphComponent } from '../../utils/control-glyph.component';
 import { cn, UiIdGenerator } from '../../utils';
 import { observeContentChanges } from '../../utils/dom';
 import { UI_SELECT_ITEM_CHECK_ICON } from './select.icons';
+import { selectScrollInsets } from './select-scroll';
 import { UiSelectComponent } from './select.component';
 
 /**
@@ -363,10 +364,11 @@ export class UiSelectItemComponent implements OnDestroy {
     }
 
     /**
-     * Scrolls the item into view inside the popup without moving DOM focus.
+     * Reveals the whole option between the scroll arrows without moving the surrounding page
+     * or taking focus from a search field.
      */
     private scrollIntoView(): void {
-        revealListItem(this.buttonRef().nativeElement, 'select-list');
+        revealListItem(this.buttonRef().nativeElement, 'select-list', selectScrollInsets);
     }
 
     /**

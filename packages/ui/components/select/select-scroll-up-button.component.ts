@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { UiControlGlyphComponent } from '../../utils/control-glyph.component';
 import { ChevronUp } from '@lucide/icons';
 import { cn } from '../../utils';
-import { UI_SELECT_SCROLL_CONTROLLER } from './select-scroll';
+import { SELECT_SCROLL_BUTTON_CLASSES, UI_SELECT_SCROLL_CONTROLLER } from './select-scroll';
 
 /**
  * Indicates that more options are available above. Hovering scrolls the list, while touch input
@@ -12,7 +12,7 @@ import { UI_SELECT_SCROLL_CONTROLLER } from './select-scroll';
     selector: 'ui-select-scroll-up-button',
     imports: [UiControlGlyphComponent],
     template: `
-        <svg [uiControlGlyph]="icon" class="size-3" />
+        <svg [uiControlGlyph]="icon" class="size-3.5 data-[provider=fontawesome]:size-3" />
     `,
     host: {
         'data-slot': 'select-scroll-up-button',
@@ -34,10 +34,7 @@ export class UiSelectScrollUpButtonComponent {
      */
     readonly className = input<string>('', { alias: 'class' });
     protected readonly hostClass = computed(() =>
-        cn(
-            'absolute inset-x-0 top-0 z-10 flex h-6 cursor-default items-center justify-center bg-popover text-popover-foreground',
-            this.className(),
-        ),
+        cn(SELECT_SCROLL_BUTTON_CLASSES, 'top-0', this.className()),
     );
 
     /**

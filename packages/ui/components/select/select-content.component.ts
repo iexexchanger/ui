@@ -28,7 +28,11 @@ import type { UiInputSize } from '../input/input.types';
 import { UI_SELECT_SEARCH_ICON } from './select.icons';
 import { UiSelectComponent } from './select.component';
 import type { UiSelectAlign, UiSelectSide } from './select.types';
-import { UI_SELECT_SCROLL_CONTROLLER } from './select-scroll';
+import {
+    UI_SELECT_SCROLL_CONTROLLER,
+    measureSelectHeight,
+    measureSelectScrollButtons,
+} from './select-scroll';
 import type { UiSelectScrollController } from './select-scroll';
 import { UiSelectScrollUpButtonComponent } from './select-scroll-up-button.component';
 import { UiSelectScrollDownButtonComponent } from './select-scroll-down-button.component';
@@ -39,9 +43,9 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
  * controller manages geometry, exit, and overlay resources. This component aligns selected text and
  * provides scroll arrows.
  *
- * In short viewports a virtual row takes priority over indicators. If neither side of the anchor
- * fits a row, the panel uses the visible viewport height. Retains the list DOM through exit so
- * quick reopening reuses existing elements.
+ * In short panels, a full option takes priority over the arrows. If neither side of the anchor
+ * fits a virtual row, the panel uses the visible viewport height. The list stays mounted
+ * through the exit transition so a quick reopen can reuse the same elements.
  */
 @Component({
     selector: 'ui-select-content',
@@ -127,13 +131,14 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
                         }
                     } @else {
                         <div
+                            #list
                             [id]="select.getContentId()"
                             data-slot="select-list"
                             class="ui-select-list flex min-h-0 flex-col gap-[var(--ui-list-gap)] overflow-x-hidden overflow-y-auto overscroll-contain p-[var(--ui-list-padding)]"
                             role="listbox"
                             [attr.aria-labelledby]="labelledBy()"
                             [attr.aria-multiselectable]="select.multiple() ? 'true' : null"
-                            (scroll)="updateScrollState()"
+                            (scroll)="updateScrollEdges(list)"
                         >
                             <ng-content />
                             @if (!select.hasVisibleItems()) {
@@ -160,6 +165,11 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
                 display: contents;
             }
             .ui-select-content {
+                --ui-select-scroll-height: clamp(
+                    1.875rem,
+                    var(--ui-option-height, 2.25rem) - 0.125rem,
+                    2.25rem
+                );
                 transform-origin: var(--transform-origin);
             }
             .ui-select-content[data-align-trigger='false'][data-state='open'] {
@@ -220,16 +230,13 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
             }
             .ui-select-list {
                 scrollbar-width: none;
-                scroll-padding-block: 1.5rem;
+                scroll-padding-block: var(--ui-select-scroll-padding, var(--ui-select-scroll-height));
             }
             .ui-select-list::-webkit-scrollbar {
                 display: none;
             }
-            .ui-select-content[data-ui-select-scroll-controls='hidden']
-                [data-slot='select-scroll-up-button'],
-            .ui-select-content[data-ui-select-scroll-controls='hidden']
-                [data-slot='select-scroll-down-button'] {
-                display: none !important;
+            .ui-select-content[data-ui-select-scroll-controls='hidden'] {
+                --ui-select-scroll-padding: 0px;
             }
         `,
     ],
@@ -564,25 +571,35 @@ export class UiSelectContentComponent implements UiSelectScrollController {
     }
 
     /**
-     * Publishes only changed flags so scrolling never recreates the portal. Hides virtual scroll
-     * indicators when they would leave less than one full row. The same flag removes their keyboard
-     * scroll inset.
+     * Checks the available height after placement or a virtual range change. The list must
+     * still fit a full row when scrolling reveals both arrows.
      */
     public updateScrollState(): void {
-        const list = this.panel?.querySelector<HTMLElement>('[data-slot="select-list"]');
-        if (list && this.select.virtualScroll()) {
-            const controls = this.panel?.querySelectorAll<HTMLElement>(
-                '[data-slot="select-scroll-up-button"], [data-slot="select-scroll-down-button"]',
-            );
-            let requiredHeight = this.virtualRowPitch(list);
-            for (const control of controls ?? []) requiredHeight += this.cssHeight(control, 24);
-            this.scrollControlsAvailable.set(list.clientHeight >= Math.ceil(requiredHeight));
-        } else {
-            this.scrollControlsAvailable.set(true);
+        const panel = this.panel;
+        const list = panel?.querySelector<HTMLElement>('[data-slot="select-list"]');
+        if (!panel || !list) {
+            return;
         }
-        this.canScrollUp.set(Boolean(list && list.scrollTop > 1));
+        const buttons = measureSelectScrollButtons(panel);
+        const rowHeight = this.select.virtualScroll()
+            ? this.virtualRowPitch(list)
+            : list.querySelector<HTMLElement>('ui-select-item:not([data-hidden])')?.offsetHeight ?? 0;
+        const requiredHeight = Math.ceil(buttons.top + rowHeight + buttons.bottom);
+        this.scrollControlsAvailable.set(list.clientHeight >= requiredHeight);
+        this.updateScrollEdges(list);
+    }
+
+    /**
+     * Updates only the visible edges during native and hover scrolling. The button heights
+     * stay constant as the list moves, so each frame only needs the scroll position.
+     *
+     * @param list Current listbox inside this panel.
+     */
+    protected updateScrollEdges(list: HTMLElement): void {
+        const available = this.scrollControlsAvailable();
+        this.canScrollUp.set(available && list.scrollTop > 1);
         this.canScrollDown.set(
-            Boolean(list && list.scrollTop + list.clientHeight < list.scrollHeight - 1),
+            available && list.scrollTop + list.clientHeight < list.scrollHeight - 1,
         );
     }
 
@@ -626,30 +643,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
         const probe = host?.querySelector<HTMLElement>('.ui-select-virtual-row-probe');
         const first = list.querySelector<HTMLElement>('.ui-select-virtual-row');
         const fallback = Number.parseFloat(first?.style.height ?? '') || 38;
-        return probe ? this.cssHeight(probe, fallback) : fallback;
-    }
-
-    /**
-     * Measures untransformed CSS height, including a hidden indicator. The stored `display: none`
-     * height is needed before scrolling reveals both arrows.
-     *
-     * @param element Element to measure in this panel.
-     * @param fallback Height without CSS layout, for example in jsdom.
-     * @returns Finite, nonnegative height in CSS pixels.
-     */
-    private cssHeight(element: HTMLElement, fallback: number): number {
-        const view = element.ownerDocument.defaultView;
-        const height = view?.getComputedStyle(element).height ?? '';
-        const value = Number.parseFloat(height);
-        if (!Number.isFinite(value) || value < 0) return fallback;
-        if (height.endsWith('px')) return value;
-        if (height.endsWith('rem') && view) {
-            const fontSize = Number.parseFloat(
-                view.getComputedStyle(element.ownerDocument.documentElement).fontSize,
-            );
-            return value * (Number.isFinite(fontSize) && fontSize > 0 ? fontSize : 16);
-        }
-        return fallback;
+        return probe ? measureSelectHeight(probe, fallback) : fallback;
     }
 
     /**
@@ -671,7 +665,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
             }
             list.scrollTop += direction * Math.min(32, time - previous) * 0.3;
             previous = time;
-            this.updateScrollState();
+            this.updateScrollEdges(list);
             if (direction === -1 ? this.canScrollUp() : this.canScrollDown()) {
                 this.scrollFrame = view.requestAnimationFrame(advance);
             }

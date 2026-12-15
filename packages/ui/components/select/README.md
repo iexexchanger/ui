@@ -42,9 +42,9 @@ Standard opening and closing transitions take 100 ms. `prefers-reduced-motion` d
 
 `modal=true` intercepts outside presses with a transparent backdrop. Mouse and keyboard interaction also lock document scrolling. Touch users can still scroll the page. `[modal]="false"` keeps the page interactive.
 
-Scroll arrows appear automatically based on the list's measured dimensions. Customize them with `ui-select-scroll-up-button` and `ui-select-scroll-down-button` inside Content. The arrows add no tab stops. Hover scrolls the list, while touch uses native gestures.
+Scroll arrows appear only when more options are available in that direction. Each arrow is centered in a strip whose height follows list density. At the default font size, the strip is 30 px high for compact lists, 34 px for default lists, and 36 px for comfortable lists. Hover to scroll or swipe the list on a touch screen. The arrows add no tab stops.
 
-In a short viewport, virtual mode hides arrows if they would obscure a full row. When neither side of the trigger has room for the search field and one row, the panel uses the full available height while preserving edge padding. Gesture, wheel, and keyboard scrolling remain available.
+Use `ui-select-scroll-up-button` and `ui-select-scroll-down-button` inside Content to customize the arrows. Keyboard navigation accounts for each control's height. If there is too little room for a full row between the arrows, both disappear. Gesture, wheel, and keyboard scrolling remain available. In virtual mode, the panel uses the full available height with edge padding when neither side of the trigger has room for the search field and one row.
 
 Long lists scroll inside a panel constrained to the available viewport height. A list of 300 items therefore does not stretch the page to fit all rows. Standard mode creates every Item. `virtualScroll` creates the visible rows plus a buffer. The virtual viewport is capped at `20rem` (up to 320 px with a 16 px root font) and shrinks as needed. Search and panel padding take additional space.
 
