@@ -18,21 +18,6 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
-        id: 'dialog-preserve-opening-focus',
-        date: '2026-12-15',
-        status: 'unreleased',
-        category: 'fix',
-        title: 'Dialog keeps the control you focus while it opens',
-        description:
-            'Moving to a link or field during the opening animation keeps focus there. A second dialog can also take focus without the first one pulling it back.',
-        details: [
-            'The default focus still moves to the first available control when nothing else has received focus.',
-            'On a narrow screen, open the menu and focus Installation. Press Ctrl+K to search, then Escape to return to the menu button.',
-        ],
-        components: ['dialog'],
-        links: [{ title: 'Dialog keyboard controls', path: '/components/dialog#keyboard' }],
-    },
-    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',
@@ -49,6 +34,21 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             { title: 'Button API', path: '/components/button#api-reference' },
             { title: 'Installation', path: '/docs/installation' },
         ],
+    },
+    {
+        id: 'dialog-preserve-opening-focus',
+        date: '2026-12-15',
+        status: 'published',
+        category: 'fix',
+        title: 'Dialog keeps the control you focus while it opens',
+        description:
+            'Moving to a link or field during the opening animation keeps focus there. A second dialog can also take focus without the first one pulling it back.',
+        details: [
+            'The default focus still moves to the first available control when nothing else has received focus.',
+            'On a narrow screen, open the menu and focus Installation. Press Ctrl+K to search, then Escape to return to the menu button.',
+        ],
+        components: ['dialog'],
+        links: [{ title: 'Dialog keyboard controls', path: '/components/dialog#keyboard' }],
     },
     {
         id: 'dialog-header-and-footer',
