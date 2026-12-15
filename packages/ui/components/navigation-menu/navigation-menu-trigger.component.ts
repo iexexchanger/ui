@@ -17,8 +17,8 @@ import { UiNavigationMenuComponent } from './navigation-menu.component';
 import { UiNavigationMenuItemComponent } from './navigation-menu-item.component';
 
 /**
- * Opens a panel and moves keyboard focus to its actions. In a sidebar, the arrow points toward the
- * inline end, including in RTL.
+ * Opens a submenu and moves keyboard focus into its panel. Horizontal triggers share
+ * the toolbar's link spacing. Vertical triggers point toward the panel in LTR and RTL.
  */
 @Component({
     selector: 'ui-navigation-menu-trigger',
@@ -45,7 +45,10 @@ import { UiNavigationMenuItemComponent } from './navigation-menu-item.component'
             (keydown)="onKeydown($event)"
         >
             <span
-                class="inline-flex min-w-0 items-center gap-1.5"
+                class="inline-flex min-w-0 items-center"
+                [class]="
+                    vertical() ? 'gap-1.5' : 'gap-[var(--ui-navigation-menu-chevron-gap,0.375rem)]'
+                "
                 [class.w-full]="vertical()"
                 [class.justify-between]="vertical()"
             >
@@ -56,7 +59,12 @@ import { UiNavigationMenuItemComponent } from './navigation-menu-item.component'
                 @if (showChevron()) {
                     <ui-icon
                         [icon]="chevronDownIcon"
-                        class="shrink-0 text-[0.75em] opacity-70 transition-transform duration-200 motion-reduce:transition-none"
+                        class="shrink-0 opacity-70 transition-transform duration-200 motion-reduce:transition-none"
+                        [class]="
+                            vertical()
+                                ? 'text-[0.75em]'
+                                : 'text-[length:var(--ui-navigation-menu-chevron-size,0.75em)]'
+                        "
                         [class.rotate-180]="!vertical() && root.isActive(item.value())"
                         [class.-rotate-90]="vertical()"
                         [class.rtl:rotate-90]="vertical()"
@@ -147,15 +155,18 @@ export class UiNavigationMenuTriggerComponent implements AfterViewInit, OnDestro
     });
 
     /**
-     * Computes trigger styles from the active state and surrounding color scheme.
+     * Aligns a horizontal trigger with its neighboring links. Vertical menus keep a
+     * full-width target so the user can open a panel from anywhere on the row.
      */
     protected readonly buttonClass = computed<string>(() => {
         return cn(
             /**
              * Inherit the header font size to keep buttons and plain links visually consistent.
              */
-            'group inline-flex h-9 min-w-0 max-w-full items-center justify-center rounded-lg px-2',
-            this.vertical() && 'w-full justify-start px-3',
+            'group inline-flex min-w-0 max-w-full items-center rounded-lg',
+            this.vertical()
+                ? 'h-9 w-full justify-start px-3'
+                : 'min-h-[var(--ui-navigation-menu-item-height,2.25rem)] justify-center px-[var(--ui-navigation-menu-item-padding,0.5rem)]',
             'text-[inherit] font-medium leading-5',
             'transition-[background-color,color,transform] duration-200 motion-reduce:transition-none',
             'bg-transparent text-[var(--ui-navigation-menu-resolved-foreground)]',

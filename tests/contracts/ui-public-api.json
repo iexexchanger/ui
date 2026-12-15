@@ -1104,6 +1104,7 @@
     "UiDialogDescriptionComponent selector ui-dialog-description",
     "UiDialogFooterComponent class",
     "UiDialogFooterComponent input class (className)",
+    "UiDialogFooterComponent input showCloseButton (showCloseButton)",
     "UiDialogFooterComponent selector ui-dialog-footer",
     "UiDialogHandle interface",
     "UiDialogHeaderComponent class",

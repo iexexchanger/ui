@@ -9,13 +9,23 @@ import {
 import { cn } from '../../utils';
 
 /**
- * Preserves the navigation width between equal side areas. The toolbar handles layout while the
- * nested menu manages focus.
+ * Sets the hit target, padding and chevron spacing for horizontal navigation.
+ * Both toolbar modes use the same measurements so the menu stays usable while
+ * the shell changes width. Side padding contracts on narrow screens.
  */
 @Component({
     selector: 'ui-toolbar-nav',
     template: `
         <ng-content />
+    `,
+    styles: `
+        :host {
+            --ui-navigation-menu-item-height: 2.5rem;
+            --ui-navigation-menu-item-padding: clamp(0.5rem, 1.125vw, 0.875rem);
+            --ui-navigation-menu-item-gap: 0.375rem;
+            --ui-navigation-menu-chevron-gap: 0.5rem;
+            --ui-navigation-menu-chevron-size: 0.75rem;
+        }
     `,
     host: {
         'data-slot': 'toolbar-nav',

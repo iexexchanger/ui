@@ -7,17 +7,25 @@ import {
     inject,
     viewChild,
 } from '@angular/core';
+import { UiButtonComponent } from '@ui/components/button';
 import {
     UI_DIALOG_DATA,
     UiDialogCloseDirective,
     UiDialogComponent,
     UiDialogContentComponent,
+    UiDialogFooterComponent,
+    UiDialogHeaderComponent,
+    UiDialogScrollableComponent,
     UiDialogService,
     UiDialogTitleComponent,
     UiDialogTriggerDirective,
 } from '@ui/components/dialog';
 import type { UiDialogRef } from '@ui/components/dialog';
-import { UiPopoverComponent, UiPopoverContentComponent, UiPopoverTriggerDirective } from '@ui/components/popover';
+import {
+    UiPopoverComponent,
+    UiPopoverContentComponent,
+    UiPopoverTriggerDirective,
+} from '@ui/components/popover';
 
 const DIALOG_OWNER_LABEL = new InjectionToken<string>('VERIFICATION_DIALOG_OWNER_LABEL');
 
@@ -61,6 +69,34 @@ class UpperDialogContextContent {
 }
 
 /**
+ * Uses an ordinary component host so the dialog must constrain the projected scroll region
+ * through the extra element that CDK creates for a component portal.
+ */
+@Component({
+    imports: [
+        UiDialogFooterComponent,
+        UiDialogHeaderComponent,
+        UiDialogScrollableComponent,
+        UiDialogTitleComponent,
+    ],
+    template: `
+        <ui-dialog-scrollable role="region" aria-label="Sections" tabindex="0">
+            <ui-dialog-header>
+                <ui-dialog-title>Review sections</ui-dialog-title>
+            </ui-dialog-header>
+            @for (section of sections; track section) {
+                <p>Section {{ section }}</p>
+            }
+            <ui-dialog-footer showCloseButton />
+        </ui-dialog-scrollable>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+class ScrollableDialogContent {
+    protected readonly sections = Array.from({ length: 32 }, (_, index) => index + 1);
+}
+
+/**
  * Checks local dependency injection and focus ownership across CDK portals. User actions open
  * windows after hydration. Leaving the route releases its references without affecting other
  * windows.
@@ -68,8 +104,11 @@ class UpperDialogContextContent {
 @Component({
     selector: 'verification-dialog-context',
     imports: [
+        UiButtonComponent,
+        UiDialogCloseDirective,
         UiDialogComponent,
         UiDialogContentComponent,
+        UiDialogFooterComponent,
         UiDialogTitleComponent,
         UiDialogTriggerDirective,
         UiPopoverComponent,
@@ -91,6 +130,22 @@ class UpperDialogContextContent {
                         <button (click)="closeLowerDialog()">Закрыть нижнее из Popover</button>
                     </ui-popover-content>
                 </ui-popover>
+            </ui-dialog-content>
+        </ui-dialog>
+        <button (click)="openSections()">Review sections</button>
+        <ui-dialog>
+            <button uiDialogTrigger>Open compact form</button>
+            <ui-dialog-content maxWidth="18rem">
+                <ui-dialog-title>Delivery preferences</ui-dialog-title>
+                <form>
+                    <input aria-label="Destination" />
+                    <ui-dialog-footer>
+                        <button uiButton uiDialogClose variant="outline">Cancel</button>
+                        <button uiButton uiDialogClose>
+                            Save and continue with the recommended settings
+                        </button>
+                    </ui-dialog-footer>
+                </form>
             </ui-dialog-content>
         </ui-dialog>
     `,
@@ -127,6 +182,21 @@ export class DialogContextComponent {
     }
 
     /**
+     * Constrains the panel independently of the viewport. The owner releases this portal
+     * through its view container when the route changes.
+     */
+    protected openSections(): void {
+        this.service.open(ScrollableDialogContent, {
+            viewContainerRef: this.viewContainerRef,
+            size: 'sm',
+            maxHeight: '18rem',
+            scrollMode: 'content',
+            stickyHeader: true,
+            stickyFooter: true,
+        });
+    }
+
+    /**
      * Closes the parent Dialog while its child portal holds focus.
      */
     protected closeLowerDialog(): void {
@@ -138,12 +208,13 @@ export class DialogContextComponent {
      */
     protected openUpperDialog(): void {
         this.upperDialog?.dispose();
-        this.upperDialog = this.service.open<UpperDialogContextContent, unknown, DialogFocusActions>(
+        this.upperDialog = this.service.open<
             UpperDialogContextContent,
-            {
-                id: 'upper-context-dialog',
-                data: { closeLower: () => this.lowerDialog().closeDialog() },
-            },
-        );
+            unknown,
+            DialogFocusActions
+        >(UpperDialogContextContent, {
+            id: 'upper-context-dialog',
+            data: { closeLower: () => this.lowerDialog().closeDialog() },
+        });
     }
 }

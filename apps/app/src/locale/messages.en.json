@@ -110,6 +110,7 @@
     "uiCommand.empty": "No results found",
     "uiCommand.searchPlaceholder": "Type a command or search",
     "ui.dialog.close": "Close dialog",
+    "ui.dialog.footerClose": "Close",
     "ui.drawer.close": "Close panel",
     "form.validation.required": "This field is required.",
     "form.validation.email": "Enter a valid email address.",

@@ -1,7 +1,3 @@
-import { dialogCloseButtonClass, dialogPanelClass, resolveDialogLayout } from './dialog-layout';
-import { bindDialogViewport } from './dialog-viewport';
-import { focusFirstUiTabStopOrPanel } from '../../utils/focus';
-import { registerUiLayer, uiLayerOwnsEvent, UiPortalContext } from '../../core/overlay';
 import { isPlatformBrowser } from '@angular/common';
 import {
     ChangeDetectionStrategy,
@@ -19,23 +15,33 @@ import {
     viewChild,
     untracked,
 } from '@angular/core';
-import type {AfterRenderRef, AfterViewInit, OnDestroy, Signal} from '@angular/core';
-import {CdkTrapFocus} from '@angular/cdk/a11y';
-import {Overlay} from '@angular/cdk/overlay';
-import type {OverlayRef} from '@angular/cdk/overlay';
-import {CdkPortal} from '@angular/cdk/portal';
-import {Subscription, filter, fromEvent, timer} from 'rxjs';
+import type { AfterRenderRef, AfterViewInit, OnDestroy, Signal } from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { Overlay } from '@angular/cdk/overlay';
+import type { OverlayRef } from '@angular/cdk/overlay';
+import { CdkPortal } from '@angular/cdk/portal';
+import { filter, fromEvent, timer } from 'rxjs';
+import type { Subscription } from 'rxjs';
 
-import { isDomNode } from '../../utils';
-import {acquireBodyScrollLock} from '../../core/overlay';
-import {UiDialogContext} from './dialog-context';
-import {UiDialogComponent} from './dialog.component';
-import type {UiDialogScrollableComponent} from './dialog-scrollable.component';
 import {
-    type UiDialogPlacement,
-    type UiDialogScrollMode,
-    type UiDialogSize,
-} from './dialog.types';
+    UiPortalContext,
+    acquireBodyScrollLock,
+    registerUiLayer,
+    uiLayerOwnsEvent,
+} from '../../core/overlay';
+import { isDomNode } from '../../utils';
+import { focusFirstUiTabStopOrPanel } from '../../utils/focus';
+import { UiDialogComponent } from './dialog.component';
+import { UiDialogContext } from './dialog-context';
+import {
+    dialogCloseButtonClass,
+    dialogExitDelay,
+    dialogPanelClass,
+    resolveDialogLayout,
+} from './dialog-layout';
+import type { UiDialogScrollableComponent } from './dialog-scrollable.component';
+import type { UiDialogPlacement, UiDialogScrollMode, UiDialogSize } from './dialog.types';
+import { bindDialogViewport } from './dialog-viewport';
 
 /**
  * Renders the dialog overlay and positions the panel at `center` or `top`. Supports `viewport` and
@@ -45,74 +51,73 @@ import {
  */
 @Component({
     selector: 'ui-dialog-content',
-    imports: [
-        CdkPortal,
-        CdkTrapFocus,
-    ],
+    imports: [CdkPortal, CdkTrapFocus],
     template: `
         <ng-template cdkPortal>
-        @if (isMounted()) {
-            <div
-                class="ui-dialog-overlay"
-                [attr.data-state]="animationState()"
-                aria-hidden="true"
-            ></div>
-
-            <div
-                #viewport
-                class="ui-dialog-viewport no-scrollbar"
-                [attr.data-state]="animationState()"
-                [attr.data-scroll-mode]="scrollMode()"
-                [attr.data-placement]="placement()"
-                (pointerdown)="closeFromOutsidePointer($event)"
-            >
+            @if (isMounted()) {
                 <div
-                    class="ui-dialog-positioner"
+                    class="ui-dialog-overlay"
+                    [attr.data-state]="animationState()"
+                    aria-hidden="true"
+                ></div>
+
+                <div
+                    #viewport
+                    class="ui-dialog-viewport no-scrollbar"
+                    [attr.data-state]="animationState()"
+                    [attr.data-scroll-mode]="scrollMode()"
                     [attr.data-placement]="placement()"
-                    [style.--ui-dialog-viewport-padding]="resolvedViewportPadding()"
-                    [style.--ui-dialog-top-offset]="resolvedTopOffset()"
+                    (pointerdown)="closeFromOutsidePointer($event)"
                 >
                     <div
-                        #panel
-                        [cdkTrapFocus]="dialog.isOpen()"
-                        [cdkTrapFocusAutoCapture]="false"
-                        [id]="dialog.getContentId()"
-                        [class]="panelClass()"
-                        role="dialog"
-                        aria-modal="true"
-                        tabindex="-1"
-                        [attr.aria-labelledby]="dialog.getRegisteredTitleId()"
-                        [attr.aria-describedby]="dialog.getRegisteredDescriptionId()"
-                        [attr.data-state]="animationState()"
-                        [attr.inert]="dialog.isOpen() ? null : ''"
-                        [attr.aria-hidden]="dialog.isOpen() ? null : 'true'"
-                        [attr.data-scroll-mode]="scrollMode()"
+                        class="ui-dialog-positioner"
                         [attr.data-placement]="placement()"
-                        [attr.data-content-scroll]="contentScrollEnabled() ? 'true' : 'false'"
-                        [attr.data-sticky-header]="stickyHeader() ? 'true' : 'false'"
-                        [attr.data-sticky-footer]="stickyFooter() ? 'true' : 'false'"
-                        [style.--ui-dialog-width]="layout().width"
-                        [style.--ui-dialog-max-width]="layout().maxWidth"
-                        [style.--ui-dialog-max-height]="layout().maxHeight"
-                        [style.--ui-dialog-close-slot.px]="showCloseButton() ? 44 : 0"
+                        [style.--ui-dialog-viewport-padding]="resolvedViewportPadding()"
+                        [style.--ui-dialog-top-offset]="resolvedTopOffset()"
                     >
-                        <ng-content />
+                        <div
+                            #panel
+                            [cdkTrapFocus]="dialog.isOpen()"
+                            [cdkTrapFocusAutoCapture]="false"
+                            [id]="dialog.getContentId()"
+                            [class]="panelClass()"
+                            role="dialog"
+                            aria-modal="true"
+                            tabindex="-1"
+                            [attr.aria-labelledby]="dialog.getRegisteredTitleId()"
+                            [attr.aria-describedby]="dialog.getRegisteredDescriptionId()"
+                            [attr.data-state]="animationState()"
+                            [attr.inert]="dialog.isOpen() ? null : ''"
+                            [attr.aria-hidden]="dialog.isOpen() ? null : 'true'"
+                            [attr.data-scroll-mode]="scrollMode()"
+                            [attr.data-placement]="placement()"
+                            [attr.data-content-scroll]="contentScrollEnabled() ? 'true' : 'false'"
+                            [attr.data-sticky-header]="stickyHeader() ? 'true' : 'false'"
+                            [attr.data-sticky-footer]="stickyFooter() ? 'true' : 'false'"
+                            [style.--ui-dialog-width]="layout().width"
+                            [style.--ui-dialog-max-width]="layout().maxWidth"
+                            [style.--ui-dialog-max-height]="layout().maxHeight"
+                            [style.--ui-dialog-close-slot]="
+                                showCloseButton() ? 'var(--control-height-sm, 1.75rem)' : '0px'
+                            "
+                        >
+                            <ng-content />
 
-                        @if (showCloseButton()) {
-                            <button
-                                type="button"
-                                [class]="closeButtonClass()"
-                                aria-label="Закрыть диалог"
-                                i18n-aria-label="@@ui.dialog.close"
-                                (click)="closeDialog()"
-                            >
-                                <span class="ui-dialog-close-glyph" aria-hidden="true"></span>
-                            </button>
-                        }
+                            @if (showCloseButton()) {
+                                <button
+                                    type="button"
+                                    [class]="closeButtonClass()"
+                                    aria-label="Закрыть диалог"
+                                    i18n-aria-label="@@ui.dialog.close"
+                                    (click)="closeDialog()"
+                                >
+                                    <span class="ui-dialog-close-glyph" aria-hidden="true"></span>
+                                </button>
+                            }
+                        </div>
                     </div>
                 </div>
-            </div>
-        }
+            }
         </ng-template>
     `,
     styleUrl: './dialog-layout.scss',
@@ -164,7 +169,8 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
     private readonly registeredScrollable = signal<UiDialogScrollableComponent | null>(null);
 
     /**
-     * Whether to show the built-in close button.
+     * Shows the corner close button by default. A footer can provide its own close action
+     * independently.
      */
     readonly showCloseButton = input(true, { transform: booleanAttribute });
 
@@ -184,8 +190,9 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
     readonly lockBodyScroll = input(true, { transform: booleanAttribute });
 
     /**
-     * Scroll mode. By default a tall dialog scrolls as a whole within the viewport, which works
-     * best for most forms.
+     * Defaults to `viewport`, which scrolls the whole panel. Use `content` with
+     * `ui-dialog-scrollable` for an inner scroll region. Below 16 rem of available viewport
+     * height the entire panel scrolls so pinned actions cannot cover the content.
      */
     readonly scrollMode = input<UiDialogScrollMode>('viewport');
 
@@ -195,7 +202,7 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
     readonly placement = input<UiDialogPlacement>('center');
 
     /**
-     * Preset dialog size.
+     * Maximum width preset. Defaults to `md` (32 rem). Use `sm` for a compact 24 rem form.
      */
     readonly size = input<UiDialogSize>('md');
 
@@ -231,19 +238,16 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
     readonly topOffset = input<string | null>(null);
 
     /**
-     * A sticky header must sit inside `ui-dialog-scrollable`.
+     * Pins the first header inside `ui-dialog-scrollable` in content mode. Defaults to false.
+     * A header before the scroll region stays visible during inner scrolling.
      */
     readonly stickyHeader = input(false, { transform: booleanAttribute });
 
     /**
-     * A sticky footer must sit inside `ui-dialog-scrollable`.
+     * Pins the last footer inside `ui-dialog-scrollable` in content mode. Defaults to false.
+     * A footer after the scroll region stays visible during inner scrolling.
      */
     readonly stickyFooter = input(false, { transform: booleanAttribute });
-
-    /**
-     * Exit animation duration.
-     */
-    private readonly exitDurationMs = 240;
 
     /**
      * Whether the overlay and panel are mounted in the DOM.
@@ -293,7 +297,8 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
     private readonly portalContext = new UiPortalContext();
 
     /**
-     * Classes supplied on the `<ui-dialog-content>` host.
+     * Classes applied to the panel. Set `--ui-dialog-inset` to change the default 1 rem
+     * padding together with the footer and scrollable area.
      */
     readonly className = input<string>('', { alias: 'class' });
 
@@ -307,12 +312,14 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
     /**
      * Resize without recreating the portal, refocusing the panel, or replacing projected content.
      */
-    protected readonly layout = computed(() => resolveDialogLayout({
-        width: this.width(),
-        maxWidth: this.maxWidth(),
-        maxHeight: this.maxHeight(),
-        size: this.size(),
-    }));
+    protected readonly layout = computed(() =>
+        resolveDialogLayout({
+            width: this.width(),
+            maxWidth: this.maxWidth(),
+            maxHeight: this.maxHeight(),
+            size: this.size(),
+        }),
+    );
 
     /**
      * Resolved safe viewport insets.
@@ -361,10 +368,16 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
         });
     }
 
+    /**
+     * Waits for the portal template before mounting a dialog that starts open.
+     */
     public ngAfterViewInit(): void {
         this.ready.set(true);
     }
 
+    /**
+     * Disposes the overlay and all pending work even if the owner disappears during exit.
+     */
     public ngOnDestroy(): void {
         this.destroyed = true;
         this.renderRef?.destroy();
@@ -473,7 +486,9 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
     }
 
     /**
-     * Closes the dialog on a pointer press outside the panel.
+     * Dismisses the dialog on a primary press in its own viewport. Cancel the browser's
+     * follow-up focus change only for a handled dismissal so it cannot blur the trigger
+     * immediately after focus has returned.
      *
      * @param event Pointer event from the dialog viewport.
      */
@@ -500,6 +515,7 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
             return;
         }
 
+        event.preventDefault();
         this.dialog.closeDialog();
     }
 
@@ -534,26 +550,29 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
         }
 
         this.renderRef?.destroy();
-        this.renderRef = afterNextRender(() => {
-            this.renderRef = null;
-            if (this.destroyed || !this.dialog.isOpen()) {
-                return;
-            }
-            const panel = this.panelRef()?.nativeElement;
-            if (panel) {
-                panel.inert = false;
-                this.registeredPanel = panel;
-                this.primitive?.registerContent(panel);
-                this.releaseLayer ??= registerUiLayer(panel);
-            }
-            this.resetScrollPositions();
-            this.setupOutsidePointerSubscription();
+        this.renderRef = afterNextRender(
+            () => {
+                this.renderRef = null;
+                if (this.destroyed || !this.dialog.isOpen()) {
+                    return;
+                }
+                const panel = this.panelRef()?.nativeElement;
+                if (panel) {
+                    panel.inert = false;
+                    this.registeredPanel = panel;
+                    this.primitive?.registerContent(panel);
+                    this.releaseLayer ??= registerUiLayer(panel);
+                }
+                this.resetScrollPositions();
+                this.setupOutsidePointerSubscription();
 
-            this.scheduleOpenAnimationFrame(() => {
-                this.animationState.set('open');
-                focusFirstUiTabStopOrPanel(this.panelRef()?.nativeElement);
-            });
-        }, {injector: this.injector});
+                this.scheduleOpenAnimationFrame(() => {
+                    this.animationState.set('open');
+                    focusFirstUiTabStopOrPanel(this.panelRef()?.nativeElement);
+                });
+            },
+            { injector: this.injector },
+        );
     }
 
     /**
@@ -587,8 +606,7 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
         }
         this.clearCloseAnimation();
 
-        const reduced = this.hostElement.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        this.closeAnimationSubscription = timer(reduced ? 0 : this.exitDurationMs).subscribe(() => {
+        this.closeAnimationSubscription = timer(dialogExitDelay(this.hostElement)).subscribe(() => {
             this.isMounted.set(false);
             this.releaseBodyScrollLock();
             this.closeAnimationSubscription = null;
@@ -708,7 +726,7 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
      * Scrolls to the top on every open.
      */
     private resetScrollPositions(): void {
-        this.viewportRef()?.nativeElement.scrollTo({top: 0, left: 0});
+        this.viewportRef()?.nativeElement.scrollTo({ top: 0, left: 0 });
         this.registeredScrollable()?.scrollToTop();
     }
 

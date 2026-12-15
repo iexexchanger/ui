@@ -15,11 +15,9 @@ import { cn } from '../../utils';
 import { getUiTabStops } from '../../utils/focus';
 
 /**
- * Utility bar above the main header row with an interruptible height transition.
- *
- * CSS Grid animates to the content's natural height without JavaScript measurements. On
- * collapse, `inert` removes hidden links from the tab order. Focus moves from the utility bar
- * to the main row once both rows have updated.
+ * Folds the utility row to its natural height without measuring the DOM.
+ * Collapsing the row immediately removes its links from keyboard navigation
+ * and moves any focus inside it to the primary row after rendering.
  */
 @Component({
     selector: 'ui-toolbar-topbar',
@@ -36,13 +34,14 @@ import { getUiTabStops } from '../../utils/focus';
                 grid-template-rows: 1fr;
                 opacity: 1;
                 transition:
-                    grid-template-rows 300ms ease,
-                    opacity 200ms ease;
+                    grid-template-rows var(--ui-toolbar-motion, 300ms ease),
+                    opacity var(--ui-toolbar-topbar-fade, 430ms cubic-bezier(0.64, 0, 0.36, 1));
             }
 
             :host([data-collapsed='true']) {
                 grid-template-rows: 0fr;
                 opacity: 0;
+                --ui-toolbar-topbar-fade: 140ms ease-out;
             }
 
             .ui-toolbar-topbar-clip {
@@ -55,10 +54,16 @@ import { getUiTabStops } from '../../utils/focus';
                 align-items: center;
                 padding-block: 0.5rem;
                 padding-inline: clamp(0.625rem, 3%, 1.25rem);
+                transition: transform var(--ui-toolbar-motion, 300ms ease);
+            }
+
+            :host([data-collapsed='true']) .ui-toolbar-topbar-content {
+                transform: translateY(-36%);
             }
 
             @media (prefers-reduced-motion: reduce) {
-                :host {
+                :host,
+                .ui-toolbar-topbar-content {
                     transition: none;
                 }
             }

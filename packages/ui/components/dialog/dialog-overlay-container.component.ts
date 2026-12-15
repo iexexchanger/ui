@@ -1,12 +1,6 @@
-import { dialogCloseButtonClass, dialogPanelClass, resolveDialogLayout } from './dialog-layout';
-import { bindDialogViewport } from './dialog-viewport';
-import { focusFirstUiTabStopOrPanel } from '../../utils/focus';
-import { UiLayerDirective, uiLayerContainsNode, uiLayerOwnsEvent } from '../../core/overlay';
 import {
     ChangeDetectionStrategy,
     Component,
-    ElementRef,
-    EmbeddedViewRef,
     Injector,
     afterNextRender,
     computed,
@@ -15,20 +9,33 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import type {AfterViewInit, ComponentRef, OnDestroy} from '@angular/core';
-import {CdkTrapFocus} from '@angular/cdk/a11y';
-import {
-    CdkPortalOutlet,
-    ComponentPortal,
-    TemplatePortal,
-} from '@angular/cdk/portal';
-import {Subscription, timer} from 'rxjs';
+import type {
+    AfterViewInit,
+    ComponentRef,
+    ElementRef,
+    EmbeddedViewRef,
+    OnDestroy,
+} from '@angular/core';
+import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { CdkPortalOutlet } from '@angular/cdk/portal';
+import type { ComponentPortal, TemplatePortal } from '@angular/cdk/portal';
+import { timer } from 'rxjs';
+import type { Subscription } from 'rxjs';
 
+import { UiLayerDirective, uiLayerContainsNode, uiLayerOwnsEvent } from '../../core/overlay';
 import { cn, isDomNode } from '../../utils';
-import {UiDialogContext} from './dialog-context';
-import {UI_DIALOG_CONFIG} from './dialog-tokens';
-import type {UiDialogResolvedConfig} from './dialog-tokens';
-import type {UiDialogCloseOptions} from './dialog.types';
+import { focusFirstUiTabStopOrPanel } from '../../utils/focus';
+import { UiDialogContext } from './dialog-context';
+import {
+    dialogCloseButtonClass,
+    dialogExitDelay,
+    dialogPanelClass,
+    resolveDialogLayout,
+} from './dialog-layout';
+import { UI_DIALOG_CONFIG } from './dialog-tokens';
+import type { UiDialogResolvedConfig } from './dialog-tokens';
+import type { UiDialogCloseOptions } from './dialog.types';
+import { bindDialogViewport } from './dialog-viewport';
 
 /**
  * Internal CDK Overlay container for programmatic dialogs. Use `UiDialogService` instead of placing
@@ -36,17 +43,9 @@ import type {UiDialogCloseOptions} from './dialog.types';
  */
 @Component({
     selector: 'ui-dialog-overlay-container',
-    imports: [
-        UiLayerDirective,
-        CdkPortalOutlet,
-        CdkTrapFocus,
-    ],
+    imports: [UiLayerDirective, CdkPortalOutlet, CdkTrapFocus],
     template: `
-        <div
-            [class]="overlayClass()"
-            [attr.data-state]="animationState()"
-            aria-hidden="true"
-        ></div>
+        <div [class]="overlayClass()" [attr.data-state]="animationState()" aria-hidden="true"></div>
 
         <div
             #viewport
@@ -86,7 +85,9 @@ import type {UiDialogCloseOptions} from './dialog.types';
                     [style.--ui-dialog-width]="layout().width"
                     [style.--ui-dialog-max-width]="layout().maxWidth"
                     [style.--ui-dialog-max-height]="layout().maxHeight"
-                    [style.--ui-dialog-close-slot.px]="config.showCloseButton ? 44 : 0"
+                    [style.--ui-dialog-close-slot]="
+                        config.showCloseButton ? 'var(--control-height-sm, 1.75rem)' : '0px'
+                    "
                 >
                     <ng-template cdkPortalOutlet />
 
@@ -120,7 +121,8 @@ import type {UiDialogCloseOptions} from './dialog.types';
 })
 export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknown>
     extends UiDialogContext
-    implements AfterViewInit, OnDestroy {
+    implements AfterViewInit, OnDestroy
+{
     /**
      * CDK portal outlet for the caller's component or template.
      */
@@ -187,11 +189,6 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
     private destroyed = false;
 
     /**
-     * Exit animation duration.
-     */
-    private readonly exitDurationMs = 240;
-
-    /**
      * Enable internal scrolling only in `content` mode. The service cannot inspect a dynamic portal
      * for `ui-dialog-scrollable` in advance. When selecting `content`, wrap the long section in
      * `ui-dialog-scrollable`.
@@ -230,7 +227,9 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
      * Merges settings for this opening with shared dialog classes.
      */
     protected readonly panelClass = computed(() => dialogPanelClass(this.config.panelClass));
-    protected readonly closeButtonClass = computed(() => dialogCloseButtonClass(this.config.closeButtonClass));
+    protected readonly closeButtonClass = computed(() =>
+        dialogCloseButtonClass(this.config.closeButtonClass),
+    );
 
     /**
      * Starts observing the portal and subscribes early enough to handle close requests from a
@@ -241,8 +240,9 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
         bindDialogViewport(this.viewportRef, () => this.config.fitVisualViewport);
         // Subscribe before the container's `ngAfterViewInit`. User content already exists by then
         // and may request dismissal in its constructor.
-        this.closeRequestSubscription = this.config.dialogRef.closeRequested$
-            .subscribe((result) => this.closeWithAnimation(result));
+        this.closeRequestSubscription = this.config.dialogRef.closeRequested$.subscribe((result) =>
+            this.closeWithAnimation(result),
+        );
     }
 
     /**
@@ -250,20 +250,23 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
      * focus according to native tab order.
      */
     public ngAfterViewInit(): void {
-        afterNextRender(() => {
-            if (this.closing || this.destroyed) {
-                return;
-            }
-            this.resetScrollPositions();
-
-            this.scheduleOpenAnimationFrame(() => {
-                this.animationState.set('open');
-
-                if (this.config.autoFocus) {
-                    focusFirstUiTabStopOrPanel(this.panelRef()?.nativeElement);
+        afterNextRender(
+            () => {
+                if (this.closing || this.destroyed) {
+                    return;
                 }
-            });
-        }, {injector: this.injector});
+                this.resetScrollPositions();
+
+                this.scheduleOpenAnimationFrame(() => {
+                    this.animationState.set('open');
+
+                    if (this.config.autoFocus) {
+                        focusFirstUiTabStopOrPanel(this.panelRef()?.nativeElement);
+                    }
+                });
+            },
+            { injector: this.injector },
+        );
     }
 
     /**
@@ -328,7 +331,9 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
      *
      * @param portal Component portal to mount.
      */
-    public attachComponentPortal<TComponent>(portal: ComponentPortal<TComponent>): ComponentRef<TComponent> {
+    public attachComponentPortal<TComponent>(
+        portal: ComponentPortal<TComponent>,
+    ): ComponentRef<TComponent> {
         return this.portalOutlet().attachComponentPortal(portal);
     }
 
@@ -337,7 +342,9 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
      *
      * @param portal Template portal to mount.
      */
-    public attachTemplatePortal<TContext>(portal: TemplatePortal<TContext>): EmbeddedViewRef<TContext> {
+    public attachTemplatePortal<TContext>(
+        portal: TemplatePortal<TContext>,
+    ): EmbeddedViewRef<TContext> {
         return this.portalOutlet().attachTemplatePortal(portal);
     }
 
@@ -506,8 +513,7 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
         this.cancelOpenAnimationFrame();
         this.animationState.set('closed');
         this.closeAnimationSubscription?.unsubscribe();
-        const reduced = panel?.ownerDocument.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        this.closeAnimationSubscription = timer(reduced ? 0 : this.exitDurationMs).subscribe(() => {
+        this.closeAnimationSubscription = timer(dialogExitDelay(panel)).subscribe(() => {
             this.config.dialogRef.finishClose(result);
         });
     }
@@ -516,6 +522,6 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
      * Resets the scroll position on open.
      */
     private resetScrollPositions(): void {
-        this.viewportRef()?.nativeElement.scrollTo({top: 0, left: 0});
+        this.viewportRef()?.nativeElement.scrollTo({ top: 0, left: 0 });
     }
 }

@@ -1,0 +1,60 @@
+/* Projected sections do not carry the panel's Angular view attributes. Scope the rules to
+   this family's scroll region in either portal and let consumer utilities override them. */
+@layer components {
+    /* A component portal or a form introduces a box between the panel and the scroll region.
+       Let that box shrink with the panel while keeping projected sections in document order. */
+    .ui-dialog-panel[data-content-scroll='true'] > :has(> [data-slot='dialog-scrollable']) {
+        display: flex;
+        min-width: 0;
+        min-height: 0;
+        flex-direction: column;
+        gap: inherit;
+    }
+
+    .ui-dialog-panel[data-content-scroll='true'] [data-slot='dialog-scrollable'] {
+        --dialog-body-inset: var(--ui-dialog-inset, 1rem);
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-inline: calc(-1 * var(--dialog-body-inset));
+        padding-inline: var(--dialog-body-inset);
+        overscroll-behavior: contain;
+
+        /* Match the short viewport fallback in dialog-layout.scss. The entire region
+           must expand, even when a caller gave it a smaller maximum height. */
+        @container ui-dialog-viewport (height < 16rem) {
+            min-height: min-content;
+            overscroll-behavior: auto;
+        }
+
+        /* Include the panel's bottom padding in the scroll port for an embedded action bar. */
+        &:has(> [data-slot='dialog-footer']:last-child) {
+            margin-bottom: calc(-1 * var(--dialog-body-inset));
+            border-end-start-radius: calc(var(--radius) + 4px);
+            border-end-end-radius: calc(var(--radius) + 4px);
+        }
+
+        /* The scroll region already extends to the panel edge. Counting the footer's
+           negative margin again would cut its bottom padding out of the intrinsic height. */
+        > [data-slot='dialog-footer']:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    .ui-dialog-panel[data-content-scroll='true'][data-sticky-header='true']
+        [data-slot='dialog-scrollable']
+        > [data-slot='dialog-header']:first-child {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding-bottom: var(--dialog-body-inset);
+        background: var(--popover);
+    }
+
+    .ui-dialog-panel[data-content-scroll='true'][data-sticky-footer='true']
+        [data-slot='dialog-scrollable']
+        > [data-slot='dialog-footer']:last-child {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+    }
+}

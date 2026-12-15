@@ -25,6 +25,150 @@ async function toolbarExample(page: Page, width = 1280): Promise<Locator> {
     return example;
 }
 
+/**
+ * Measures the hit target separately from the chevron so resizing the icon cannot
+ * inadvertently change the usable height or move adjacent labels.
+ */
+test('Toolbar keeps menu spacing consistent in both modes', async ({
+    page,
+}: {
+    page: Page;
+}): Promise<void> => {
+    const example = await toolbarExample(page);
+    const trigger = example.locator('ui-navigation-menu-trigger button');
+    for (const compact of [false, true]) {
+        if (compact) {
+            await example.getByRole('button', { name: 'Compact mode' }).click();
+        }
+        const bounds = await trigger.evaluate(
+            /**
+             * Measures the visible label and icon in the same coordinate system.
+             * The example has one trigger, so the list's column gap gives the item spacing.
+             */
+            (
+                button: Element,
+            ): {
+                height: number;
+                padding: number;
+                arrow: number;
+                gap: number;
+                distance: number;
+                spacing: number;
+            } => {
+                const icon = button.querySelector('ui-icon');
+                const label = icon?.previousElementSibling;
+                const list = button.closest('[role="menubar"]');
+                if (!icon?.parentElement || !label || !list) {
+                    throw new Error('Expected a menu trigger with a label and a chevron.');
+                }
+                const arrow = icon.getBoundingClientRect();
+                return {
+                    height: button.getBoundingClientRect().height,
+                    padding: parseFloat(getComputedStyle(button).paddingInlineStart),
+                    arrow: arrow.width,
+                    gap: parseFloat(getComputedStyle(icon.parentElement).columnGap),
+                    distance: arrow.left - label.getBoundingClientRect().right,
+                    spacing: parseFloat(getComputedStyle(list).columnGap),
+                };
+            },
+        );
+        // Firefox can round each viewport coordinate to a different fraction of a pixel.
+        const { distance, ...metrics } = bounds;
+        expect.soft(metrics).toEqual({ height: 40, padding: 14, arrow: 12, gap: 8, spacing: 6 });
+        expect.soft(distance).toBeCloseTo(8, 3);
+    }
+});
+
+/**
+ * Captures layout in CSS pixels at a single point on the toolbar's timeline.
+ */
+interface ToolbarFrame {
+    contacts: number;
+    padding: number;
+    width: number;
+}
+
+/**
+ * Checks that the rows move together while the shell follows on collapse and leads
+ * on expansion. Seeking the browser's own transitions avoids wall-clock timing races.
+ */
+test('Toolbar folds the rows before narrowing and widens before unfolding', async ({
+    page,
+}: {
+    page: Page;
+}): Promise<void> => {
+    const example = await toolbarExample(page);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    const frames = await example.evaluate(
+        /**
+         * Sets a relative compact width so both endpoints fit even in a narrow preview.
+         * Each frame uses the same clock for every transition in the toolbar.
+         */
+        async (root: Element): Promise<ToolbarFrame[]> => {
+            const shell = root.querySelector<HTMLElement>('ui-toolbar-shell');
+            const contacts = root.querySelector('ui-toolbar-topbar');
+            const main = root.querySelector('ui-toolbar-main');
+            const toggle = root.querySelector<HTMLButtonElement>('[aria-label="Compact mode"]');
+            if (!shell || !contacts || !main || !toggle) {
+                throw new Error('Expected a two-row toolbar with a compact mode toggle.');
+            }
+            shell.style.setProperty('--ui-toolbar-compact-width', '80%');
+
+            /**
+             * Reads the main row's padding independently of its content height.
+             */
+            const measure = (): ToolbarFrame => ({
+                contacts: contacts.getBoundingClientRect().height,
+                padding: parseFloat(getComputedStyle(main).paddingTop),
+                width: shell.getBoundingClientRect().width,
+            });
+
+            /**
+             * Samples the first third of the transition before settling at the target.
+             * The next toggle starts from that settled layout.
+             */
+            const toggleAndSample = async (): Promise<ToolbarFrame> => {
+                toggle.click();
+                await new Promise(requestAnimationFrame);
+                const transitions = shell.getAnimations({ subtree: true });
+                let duration = 0;
+                for (const transition of transitions) {
+                    transition.pause();
+                    const endTime = transition.effect?.getComputedTiming().endTime ?? 0;
+                    duration = Math.max(duration, Number(endTime));
+                }
+                for (const transition of transitions) {
+                    transition.currentTime = duration / 3;
+                }
+                const sample = measure();
+                for (const transition of transitions) {
+                    transition.finish();
+                }
+                return sample;
+            };
+
+            const start = measure();
+            const folding = await toggleAndSample();
+            const compact = measure();
+            const unfolding = await toggleAndSample();
+            return [start, folding, compact, unfolding, measure()];
+        },
+    );
+    const [start, folding, compact, unfolding, restored] = frames;
+    expect(restored).toEqual(start);
+    expect(compact.width).toBeLessThan(start.width);
+    for (const sample of [folding, unfolding]) {
+        const contacts = sample.contacts / start.contacts;
+        const padding = (sample.padding - compact.padding) / (start.padding - compact.padding);
+        const width = (sample.width - compact.width) / (start.width - compact.width);
+        expect(contacts).toBeGreaterThan(0);
+        expect(contacts).toBeLessThan(1);
+        expect(Math.abs(contacts - padding)).toBeLessThan(0.03);
+        expect(width).toBeGreaterThan(contacts + 0.15);
+        expect(width).toBeLessThan(1);
+    }
+});
+
 for (const scenario of [
     { width: 1280, narrow: false, rtl: false },
     { width: 1280, narrow: true, rtl: false },
@@ -100,9 +244,7 @@ for (const scenario of [
  * Checks focus when an external update collapses the top bar. Hiding a utility link must keep
  * keyboard navigation within the header.
  */
-test('Toolbar moves focus to the primary row when the active link collapses', async ({
-    page,
-}) => {
+test('Toolbar moves focus to the primary row when the active link collapses', async ({ page }) => {
     const example = await toolbarExample(page);
     const topbar = example.locator('ui-toolbar-topbar');
     const help = topbar.getByRole('link', { name: 'Help' });
@@ -127,7 +269,9 @@ test('Toolbar moves focus to the primary row when the active link collapses', as
  * The sticky example must not cover the documentation header or leave a blank block. Scrolling
  * within the example moves only the links.
  */
-test('Toolbar stays pinned inside its own viewport without blocking the showcase', async ({ page }) => {
+test('Toolbar stays pinned inside its own viewport without blocking the showcase', async ({
+    page,
+}) => {
     const example = await toolbarExample(page);
     const pin = example.getByRole('button', { name: 'Pin header' });
     const toolbar = example.locator('ui-toolbar');
@@ -162,12 +306,53 @@ test('Toolbar stays pinned inside its own viewport without blocking the showcase
 });
 
 /**
+ * Checks the default containment policy and a toolbar that lets wheel input reach
+ * its scrolling viewport when the open panel has no more content to scroll.
+ */
+test('Toolbar can pass wheel input through a short menu', async ({
+    page,
+}: {
+    page: Page;
+}): Promise<void> => {
+    const example = await toolbarExample(page);
+    const viewport = example.getByRole('region', { name: 'Documentation preview' });
+    await example.getByRole('button', { name: 'Pin header' }).click();
+    await example.locator('ui-navigation-menu-trigger button').hover();
+    const surface = example.locator('.ui-navigation-menu-content-surface');
+    await expect(surface).toBeVisible();
+    await expect(surface).toHaveCSS('overscroll-behavior-y', 'contain');
+    await example.locator('ui-navigation-menu-content').evaluate(
+        /**
+         * Opts this menu into vertical scroll chaining without changing other menus.
+         */
+        (panel: HTMLElement | SVGElement): void => {
+            panel.style.setProperty('--ui-navigation-menu-overscroll-y', 'auto');
+        },
+    );
+    await expect(surface).toHaveCSS('overscroll-behavior-y', 'auto');
+    await surface.getByRole('menuitem').first().hover();
+    await page.mouse.wheel(0, 90);
+    await expect
+        .poll(
+            /**
+             * Browser engines dispatch wheel events asynchronously, including with reduced motion.
+             */
+            async (): Promise<number> =>
+                viewport.evaluate(
+                    /**
+                     * Returns the viewport's scroll position in CSS pixels.
+                     */
+                    (element: Element): number => element.scrollTop,
+                ),
+        )
+        .toBeGreaterThan(0);
+});
+
+/**
  * The example links to real docs. Help must lead away from the current page, and the primary
  * action must open the installation guide.
  */
-test('Toolbar opens the installation guide and includes a separate help link', async ({
-    page,
-}) => {
+test('Toolbar opens the installation guide and includes a separate help link', async ({ page }) => {
     const example = await toolbarExample(page);
     const toolbar = example.locator('ui-toolbar');
     await expect(toolbar.getByRole('link', { name: 'Help' })).toHaveAttribute(

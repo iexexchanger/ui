@@ -9,9 +9,8 @@ import {
 import { cn } from '../../utils';
 
 /**
- * Places the logo, navigation, and actions in a single row. Spacing shrinks with the available
- * width. When the items no longer fit side by side, they wrap in source order without
- * overlapping hit targets.
+ * Arranges the brand, navigation and actions in a wrapping row. The row adjusts its
+ * padding and minimum height in step with the utility row so controls stay aligned.
  */
 @Component({
     selector: 'ui-toolbar-main',
@@ -25,8 +24,8 @@ import { cn } from '../../utils';
                 width: 100%;
                 align-items: center;
                 transition:
-                    padding 200ms ease,
-                    min-height 200ms ease;
+                    padding var(--ui-toolbar-motion, 200ms ease),
+                    min-height var(--ui-toolbar-motion, 200ms ease);
             }
 
             @media (prefers-reduced-motion: reduce) {

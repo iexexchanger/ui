@@ -1911,8 +1911,16 @@
           "type": "test"
         },
         {
+          "path": "packages/ui/components/dialog/dialog-footer.component.scss",
+          "type": "style"
+        },
+        {
           "path": "packages/ui/components/dialog/dialog-footer.component.ts",
           "type": "component"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-footer.spec.ts",
+          "type": "test"
         },
         {
           "path": "packages/ui/components/dialog/dialog-header.component.ts",
@@ -1945,6 +1953,10 @@
         {
           "path": "packages/ui/components/dialog/dialog-ref.ts",
           "type": "other"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-scrollable.component.scss",
+          "type": "style"
         },
         {
           "path": "packages/ui/components/dialog/dialog-scrollable.component.ts",

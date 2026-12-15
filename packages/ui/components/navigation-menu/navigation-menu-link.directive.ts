@@ -26,14 +26,9 @@ import { UiNavigationMenuItemComponent } from './navigation-menu-item.component'
 export type UiNavigationMenuLinkVariant = 'inline' | 'card';
 
 /**
- * A top-level link or action inside a dropdown panel. Route state follows `RouterLink`. A natively
- * disabled button drops out of keyboard navigation just like a disabled item.
- *
- * Use for top-level links without submenus, cards on the second or third level, and menu buttons.
- *
- * This directive centralizes transitions. The `isActive(...)` function from `@angular/router`
- * tracks the current route. `text-[inherit]` keeps top-level links and expansion triggers at the
- * same font size.
+ * Applies route state and keyboard navigation to links and buttons in a navigation menu.
+ * Top-level links share the trigger's hit target. Nested links and cards retain their own
+ * spacing, and disabled buttons stay out of the keyboard sequence.
  */
 @Directive({
     selector: 'a[uiNavigationMenuLink], button[uiNavigationMenuLink]',
@@ -194,9 +189,13 @@ export class UiNavigationMenuLinkDirective implements AfterViewInit, DoCheck, On
     readonly className = input<string>('', { alias: 'class' });
 
     /**
-     * Computes link styles from the variant and active state.
+     * Uses the toolbar's spacing only for horizontal top-level links. Panel actions and
+     * vertical lists need the full row for their start-aligned labels.
      */
     protected readonly hostClass = computed<string>(() => {
+        const inList =
+            this.root && (!this.isTopLevelLink() || this.root.orientation() === 'vertical');
+
         return cn(
             /**
              * Share color and transform transitions across navigation links. Avoid
@@ -209,11 +208,11 @@ export class UiNavigationMenuLinkDirective implements AfterViewInit, DoCheck, On
              * Top-level link without a nested panel.
              */
             this.variant() === 'inline' && [
-                'inline-flex min-h-9 min-w-0 items-center gap-2.5 rounded-lg px-2 py-2',
+                'inline-flex min-w-0 items-center gap-2.5 rounded-lg py-2',
                 'text-[inherit] font-medium leading-5',
-                this.root && (!this.isTopLevelLink() || this.root.orientation() === 'vertical')
-                    ? 'w-full justify-start px-3 text-start'
-                    : 'justify-center',
+                inList
+                    ? 'min-h-9 w-full justify-start px-3 text-start'
+                    : 'min-h-[var(--ui-navigation-menu-item-height,2.25rem)] justify-center px-[var(--ui-navigation-menu-item-padding,0.5rem)]',
                 'aria-disabled:opacity-50 disabled:opacity-50',
                 'text-[var(--ui-navigation-menu-resolved-foreground)]',
                 'hover:bg-[var(--ui-navigation-menu-resolved-accent)] hover:text-[var(--ui-navigation-menu-resolved-accent-foreground)]',

@@ -2,6 +2,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     ElementRef,
+    ViewEncapsulation,
     computed,
     inject,
     input,
@@ -12,18 +13,17 @@ import { cn } from '../../utils';
 import { UiDialogContentComponent } from './dialog-content.component';
 
 /**
- * Marks the scrollable section inside `ui-dialog-content`. In `scrollMode="content"` only this
- * section scrolls. If it is absent, the dialog falls back to scrolling the entire viewport.
+ * Marks the scroll region in a declarative or service-created dialog. With
+ * `scrollMode="content"`, siblings stay in view while this section scrolls. A viewport
+ * shorter than 16 rem scrolls the entire panel to keep the content reachable.
  */
 @Component({
     selector: 'ui-dialog-scrollable',
-    template: `<ng-content />`,
-    styles: [`
-        :host {
-            display: block;
-            min-width: 0;
-        }
-    `],
+    template: `
+        <ng-content />
+    `,
+    styleUrl: './dialog-scrollable.component.scss',
+    encapsulation: ViewEncapsulation.None,
     host: {
         'data-slot': 'dialog-scrollable',
         '[class]': 'hostClass()',
@@ -50,19 +50,26 @@ export class UiDialogScrollableComponent implements OnInit, OnDestroy {
     readonly className = input<string>('', { alias: 'class' });
 
     /**
-     * Classes for the scrollable region.
+     * Keeps the keyboard focus outline inside the scroll port, even when the scroll port
+     * reaches the outer edge of the panel.
      */
     protected readonly hostClass = computed<string>(() => {
         return cn(
-            'block min-w-0 no-scrollbar overflow-y-auto',
+            'block min-w-0 no-scrollbar overflow-y-auto focus-visible:-outline-offset-2',
             this.className(),
         );
     });
 
+    /**
+     * Enables content scrolling once the declarative dialog has a region to constrain.
+     */
     public ngOnInit(): void {
         this.dialogContent?.registerScrollable(this);
     }
 
+    /**
+     * Restores viewport scrolling if the caller removes the region while the dialog is open.
+     */
     public ngOnDestroy(): void {
         this.dialogContent?.unregisterScrollable(this);
     }

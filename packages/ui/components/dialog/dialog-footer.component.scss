@@ -1,0 +1,30 @@
+@layer components {
+    /* An opaque surface keeps scrolling content out of view regardless of the brand palette. */
+    ui-dialog-footer {
+        margin-bottom: calc(-1 * var(--ui-dialog-inset, 1rem));
+        background-color: var(--ui-dialog-footer-background, light-dark(#fafafa, #1e1e1e));
+        border-top-color: var(--ui-dialog-footer-border, light-dark(#f2f2f2, #292929));
+    }
+}
+
+@layer utilities {
+    /* Projected text buttons need room for wrapped labels. Preserve the minimum height of
+       each density without changing square icon buttons or actions outside the footer. */
+    ui-dialog-footer > [uiButton]:not([data-size^='icon']) {
+        height: auto;
+        min-height: var(--control-height, 2rem);
+        padding-block: 0.125rem;
+
+        &[data-size='xs'] {
+            min-height: 1.5rem;
+        }
+
+        &[data-size='sm'] {
+            min-height: var(--control-height-sm, 1.75rem);
+        }
+
+        &[data-size='lg'] {
+            min-height: var(--control-height-lg, 2.25rem);
+        }
+    }
+}

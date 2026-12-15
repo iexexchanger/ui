@@ -13,8 +13,8 @@ import { cn } from '../../utils';
 import { UiNavigationMenuComponent } from './navigation-menu.component';
 
 /**
- * Arranges items in a single row or evenly sized side navigation rows. The top level retains
- * `menubar` semantics in both orientations.
+ * Lays out the menubar and registers its list with the menu for keyboard navigation
+ * and panel positioning. A horizontal list can inherit spacing from a toolbar.
  */
 @Component({
     selector: 'ui-navigation-menu-list',
@@ -61,12 +61,13 @@ export class UiNavigationMenuListComponent implements AfterViewInit, OnDestroy {
     readonly className = input<string>('', { alias: 'class' });
 
     /**
-     * Computes the horizontal or vertical list layout.
+     * Keeps standalone menus compact while allowing a toolbar to set the horizontal gap.
+     * Classes supplied by the caller take precedence in either orientation.
      */
     protected readonly listClass = computed<string>(() => {
         return cn(
             this.root.orientation() === 'horizontal'
-                ? 'group flex min-w-0 list-none items-center justify-center gap-0.5'
+                ? 'group flex min-w-0 list-none items-center justify-center gap-[var(--ui-navigation-menu-item-gap,0.125rem)]'
                 : 'group grid w-40 max-w-full min-w-0 grid-cols-1 list-none gap-1',
             this.className(),
         );

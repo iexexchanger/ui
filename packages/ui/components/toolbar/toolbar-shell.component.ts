@@ -9,8 +9,9 @@ import {
 import { cn } from '../../utils';
 
 /**
- * Passes header color tokens to the nested menu. The compact shell limits width without scaling
- * text, focus rings, or dropdown panels.
+ * Provides the toolbar surface and its menu colors. The border occupies the same
+ * space in both modes so toggling the floating outline cannot shift the controls
+ * or their panels by a pixel.
  */
 @Component({
     selector: 'ui-toolbar-shell',
@@ -33,10 +34,11 @@ import { cn } from '../../utils';
                 display: block;
                 width: 100%;
                 transition:
-                    max-width 300ms ease,
-                    border-radius 300ms ease,
-                    background-color 200ms ease,
-                    box-shadow 200ms ease;
+                    max-width var(--ui-toolbar-shell-motion, 300ms ease),
+                    border-radius var(--ui-toolbar-shell-motion, 300ms ease),
+                    border-color var(--ui-toolbar-shell-motion, 300ms ease),
+                    background-color var(--ui-toolbar-shell-motion, 300ms ease),
+                    box-shadow var(--ui-toolbar-shell-motion, 300ms ease);
             }
 
             @media (prefers-reduced-motion: reduce) {
@@ -73,15 +75,14 @@ export class UiToolbarShellComponent {
     readonly className = input<string>('', { alias: 'class' });
 
     /**
-     * Limits width and adds blur only in compact mode. A solid background preserves readability
-     * when blur is disabled.
+     * Centers the compact surface at the configured width. A translucent background
+     * requires backdrop blur to keep the menu readable over the underlying page.
      */
     protected readonly hostClass = computed<string>(() => {
         return cn(
-            'w-full text-toolbar-foreground border-toolbar-border',
+            'w-full border text-toolbar-foreground border-toolbar-border',
             this.compact()
                 ? [
-                      'border',
                       'shadow-sm',
                       'bg-toolbar',
                       this.blurred() &&
@@ -90,7 +91,13 @@ export class UiToolbarShellComponent {
                       'lg:rounded-xl',
                       'rounded-b-xl',
                   ]
-                : ['bg-toolbar', 'border-b', 'shadow-xs', 'lg:max-w-full', 'rounded-b-xl'],
+                : [
+                      'bg-toolbar',
+                      'border-x-transparent border-t-transparent',
+                      'shadow-xs',
+                      'lg:max-w-full',
+                      'rounded-b-xl',
+                  ],
             this.className(),
         );
     });

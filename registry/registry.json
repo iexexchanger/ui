@@ -2905,6 +2905,11 @@
           "target": "components/dialog/dialog-description.component.ts"
         },
         {
+          "path": "packages/ui/components/dialog/dialog-footer.component.scss",
+          "type": "registry:ui",
+          "target": "components/dialog/dialog-footer.component.scss"
+        },
+        {
           "path": "packages/ui/components/dialog/dialog-footer.component.ts",
           "type": "registry:ui",
           "target": "components/dialog/dialog-footer.component.ts"
@@ -2933,6 +2938,11 @@
           "path": "packages/ui/components/dialog/dialog-ref.ts",
           "type": "registry:ui",
           "target": "components/dialog/dialog-ref.ts"
+        },
+        {
+          "path": "packages/ui/components/dialog/dialog-scrollable.component.scss",
+          "type": "registry:ui",
+          "target": "components/dialog/dialog-scrollable.component.scss"
         },
         {
           "path": "packages/ui/components/dialog/dialog-scrollable.component.ts",
@@ -3021,7 +3031,7 @@
           "sheet"
         ],
         "framework": "angular",
-        "contentHash": "43dc3e096cd3efce3a1d6ba88d002a7b3bdac7ee13e7bc6205a80d5796ae2298"
+        "contentHash": "fabfb4cffb7c7702b7561233a19fb4bcad9f8ac7141c3f7081b8f79ede050d38"
       }
     },
     {
@@ -4982,7 +4992,7 @@
           "tabs"
         ],
         "framework": "angular",
-        "contentHash": "1dc870b809d417c18afcd9a9f8afff57aef095b1091c3abdcc79af2bf679e479"
+        "contentHash": "2634355e45bd1b7cc6d63e8a94192d90a8242bc666990e851da81bde0ecc8dee"
       }
     },
     {
@@ -7555,7 +7565,7 @@
           "button-group"
         ],
         "framework": "angular",
-        "contentHash": "a793d51246ef903c0f43b3da2717e741ca5475c5b960a1399d76bf8552c06624"
+        "contentHash": "d072ccd35f3d5c20de4703550b00689ee3d9c57dbb511229be680d0532a2de4f"
       }
     },
     {

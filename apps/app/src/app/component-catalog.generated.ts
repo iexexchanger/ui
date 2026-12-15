@@ -650,7 +650,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
   {
     "name": "dialog",
     "title": "Dialog",
-    "description": "Open a dialog with scrollable content, then close it to return focus to the trigger.",
+    "description": "Edit a profile, choose how to close the dialog, or keep actions visible as you scroll.",
     "selectors": [
       "ui-dialog",
       "[uiDialogTrigger]",
@@ -675,8 +675,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 10,
-    "referenceAsset": "reference/dialog.48249f50b990c116.json",
-    "sourceAsset": "examples/dialog-preview.f55eb1424aaea5f0.txt"
+    "referenceAsset": "reference/dialog.a7486a344b3945e7.json",
+    "sourceAsset": "examples/dialog-preview.b1c45150a3860274.txt"
   },
   {
     "name": "drawer",

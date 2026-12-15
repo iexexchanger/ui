@@ -52,6 +52,10 @@ export type UiNavigationMenuContentOrigin = 'start' | 'center' | 'end';
  * Set the panel width through `class` and let children fit the available space. Typeahead matches
  * a single letter or prefix until focus leaves the panel. Viewport tracking runs only while the
  * panel is open.
+ *
+ * Vertical scrolling stays inside the panel by default. Set
+ * `--ui-navigation-menu-overscroll-y: auto` on the host to allow the surrounding
+ * page to scroll when the panel reaches either edge.
  */
 @Component({
     selector: 'ui-navigation-menu-content',
@@ -146,7 +150,7 @@ export type UiNavigationMenuContentOrigin = 'start' | 'center' | 'end';
                 max-height: var(--ui-navigation-menu-available-height, calc(100dvh - 2rem));
                 overflow-x: hidden;
                 overflow-y: auto;
-                overscroll-behavior: contain;
+                overscroll-behavior: contain var(--ui-navigation-menu-overscroll-y, contain);
                 /* Leave room for the item and its focus ring during arrow-key navigation. */
                 scroll-padding-block: 0.75rem;
                 scrollbar-width: thin;

@@ -10,6 +10,24 @@ interface KeyboardAction {
 /** Describes controls where a key has different native and component-specific actions. */
 export const KEYBOARD_GUIDES: ReadonlyMap<string, readonly KeyboardAction[]> = new Map([
     [
+        'dialog',
+        [
+            {
+                keys: ['Enter', 'Space', 'ArrowDown'],
+                description: 'Open the focused trigger’s dialog.',
+            },
+            {
+                keys: ['Tab'],
+                description: 'Move between controls in the dialog. Hold Shift to move backwards.',
+            },
+            {
+                keys: ['Escape'],
+                description:
+                    'Close the top dialog and return focus to its trigger unless Escape is disabled.',
+            },
+        ],
+    ],
+    [
         'number-field',
         [
             { keys: ['ArrowUp', 'ArrowDown'], description: 'Increase or decrease by one step.' },

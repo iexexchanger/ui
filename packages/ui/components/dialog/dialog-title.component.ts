@@ -12,18 +12,24 @@ import { cn } from '../../utils';
 import { UiDialogContext } from './dialog-context';
 
 /**
- * Title that provides the dialog’s accessible name.
+ * Provides the dialog’s accessible name and exposes the title as a level-two heading.
  */
 @Component({
     selector: 'ui-dialog-title',
-    template: `<ng-content />`,
-    styles: [`
-        :host {
-            display: block;
-        }
-    `],
+    template: `
+        <ng-content />
+    `,
+    styles: [
+        `
+            :host {
+                display: block;
+            }
+        `,
+    ],
     host: {
         'data-slot': 'dialog-title',
+        role: 'heading',
+        'aria-level': '2',
         '[attr.id]': 'resolvedId()',
         '[class]': 'hostClass()',
     },
@@ -53,11 +59,12 @@ export class UiDialogTitleComponent {
     });
 
     /**
-     * Classes for the title.
+     * Reserves room for the corner button on the title line only. The description below
+     * can still use the full width of the panel.
      */
     protected readonly hostClass = computed<string>(() => {
         return cn(
-            'text-lg font-semibold leading-none text-foreground',
+            'me-[var(--ui-dialog-close-slot,0px)] min-w-0 text-base leading-none font-medium wrap-anywhere',
             this.className(),
         );
     });

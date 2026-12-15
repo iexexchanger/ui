@@ -25,6 +25,11 @@
       "target": "components/dialog/dialog-description.component.ts"
     },
     {
+      "path": "packages/ui/components/dialog/dialog-footer.component.scss",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-footer.component.scss"
+    },
+    {
       "path": "packages/ui/components/dialog/dialog-footer.component.ts",
       "type": "registry:ui",
       "target": "components/dialog/dialog-footer.component.ts"
@@ -53,6 +58,11 @@
       "path": "packages/ui/components/dialog/dialog-ref.ts",
       "type": "registry:ui",
       "target": "components/dialog/dialog-ref.ts"
+    },
+    {
+      "path": "packages/ui/components/dialog/dialog-scrollable.component.scss",
+      "type": "registry:ui",
+      "target": "components/dialog/dialog-scrollable.component.scss"
     },
     {
       "path": "packages/ui/components/dialog/dialog-scrollable.component.ts",
@@ -141,6 +151,6 @@
       "sheet"
     ],
     "framework": "angular",
-    "contentHash": "43dc3e096cd3efce3a1d6ba88d002a7b3bdac7ee13e7bc6205a80d5796ae2298"
+    "contentHash": "fabfb4cffb7c7702b7561233a19fb4bcad9f8ac7141c3f7081b8f79ede050d38"
   }
 }

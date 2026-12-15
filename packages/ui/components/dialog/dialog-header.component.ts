@@ -1,23 +1,16 @@
-import {
-    ChangeDetectionStrategy,
-    Component,
-    computed,
-    input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { cn } from '../../utils';
 
 /**
- * Header slot for the dialog title and description.
+ * Groups the title and description at the start of the reading direction. Place the header
+ * before the scrollable body to keep it in view without covering any content.
  */
 @Component({
     selector: 'ui-dialog-header',
-    template: `<ng-content />`,
-    styles: [`
-        :host {
-            display: grid;
-        }
-    `],
+    template: `
+        <ng-content />
+    `,
     host: {
         'data-slot': 'dialog-header',
         '[class]': 'hostClass()',
@@ -25,19 +18,15 @@ import { cn } from '../../utils';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiDialogHeaderComponent {
-
     /**
-     * Initial classes supplied on the host.
+     * Overrides the header layout without changing the body or the footer.
      */
     readonly className = input<string>('', { alias: 'class' });
 
     /**
-     * Classes for the dialog header.
+     * Keeps the title and description closer together than the main panel sections.
      */
-    protected readonly hostClass = computed<string>(() => {
-        return cn(
-            'grid gap-2 text-center sm:text-left',
-            this.className(),
-        );
-    });
+    protected readonly hostClass = computed<string>(() =>
+        cn('flex min-w-0 shrink-0 flex-col gap-2 text-start', this.className()),
+    );
 }

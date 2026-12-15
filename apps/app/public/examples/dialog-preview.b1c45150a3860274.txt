@@ -1,0 +1,49 @@
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { UiButtonComponent } from '@ui/components/button';
+import {
+    UiDialogCloseDirective,
+    UiDialogComponent,
+    UiDialogContentComponent,
+    UiDialogDescriptionComponent,
+    UiDialogFooterComponent,
+    UiDialogHeaderComponent,
+    UiDialogTitleComponent,
+    UiDialogTriggerDirective,
+} from '@ui/components/dialog';
+import { UiFieldComponent, UiFieldGroupComponent } from '@ui/components/field';
+import { UiInputDirective } from '@ui/components/input';
+import { UiLabelDirective } from '@ui/components/label';
+@Component({
+    selector: 'iex-dialog-preview',
+    imports: [
+        UiButtonComponent,
+        UiDialogCloseDirective,
+        UiDialogComponent,
+        UiDialogContentComponent,
+        UiDialogDescriptionComponent,
+        UiDialogFooterComponent,
+        UiDialogHeaderComponent,
+        UiDialogTitleComponent,
+        UiDialogTriggerDirective,
+        UiFieldComponent,
+        UiFieldGroupComponent,
+        UiInputDirective,
+        UiLabelDirective,
+    ],
+    templateUrl: './dialog-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DialogPreviewComponent {
+    protected readonly profile = signal({ name: 'Anna Demina', username: '@anna' });
+    protected saveProfile(
+        event: SubmitEvent,
+        dialog: UiDialogComponent,
+        name: string,
+        username: string,
+    ): void {
+        event.preventDefault();
+        this.profile.set({ name, username });
+        dialog.closeDialog();
+    }
+}

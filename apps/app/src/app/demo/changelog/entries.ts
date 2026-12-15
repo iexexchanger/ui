@@ -18,6 +18,44 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'dialog-header-and-footer',
+        date: '2026-12-15',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'A lighter backdrop and a full-width footer for Dialog',
+        description:
+            'A compact heading and a softly blurred backdrop keep the form in focus. The footer stays neutral across brand palettes and stacks actions on small screens.',
+        details: [
+            'Use showCloseButton on ui-dialog-footer to add a Close button without submitting a form. The corner button has its own setting.',
+            'Long action labels wrap inside narrow forms. When the keyboard leaves too little space for pinned actions, the entire dialog scrolls.',
+            'Open the profile editor, save a change and reopen it. Try Sticky footer to see how the actions stay visible as you scroll.',
+        ],
+        components: ['dialog'],
+        links: [
+            { title: 'Profile editor', path: '/components/dialog' },
+            { title: 'Dialog examples', path: '/components/dialog#examples' },
+        ],
+    },
+    {
+        id: 'toolbar-navigation-spacing',
+        date: '2026-12-13',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Consistent menu spacing and a smoother compact toolbar',
+        description:
+            'Links and dropdown buttons share a 40 px target height. The utility row folds as the toolbar narrows, then returns as the toolbar opens.',
+        details: [
+            'At the default text size, toolbar menus leave 6 px between items and 8 px between a label and its 12 px chevron.',
+            'Set --ui-navigation-menu-overscroll-y to auto on a navigation panel to let the page scroll at either edge of the list.',
+            'Toggle Compact mode in the Toolbar example to see the rows fold before the shell narrows. Toggle again during the transition to reverse it. Reduced motion skips the transition.',
+        ],
+        components: ['toolbar', 'navigation-menu'],
+        links: [
+            { title: 'Toolbar', path: '/components/toolbar' },
+            { title: 'Navigation Menu', path: '/components/navigation-menu' },
+        ],
+    },
+    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',

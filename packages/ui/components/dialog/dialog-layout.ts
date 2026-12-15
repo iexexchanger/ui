@@ -1,6 +1,19 @@
 import { cn } from '../../utils';
+import { nativeButtonClasses } from '../button/button.variants';
 import { UI_DIALOG_SIZE_MAX_WIDTH } from './dialog.types';
 import type { UiDialogSize } from './dialog.types';
+
+/**
+ * Matches the fade in dialog-layout.scss without depending on a transitionend event.
+ * Read the portal's own motion preference on each dismissal, including after a theme change.
+ *
+ * @param element Panel or host in the document that owns the overlay.
+ * @returns Milliseconds before disposal, or zero when the user requests reduced motion.
+ */
+export function dialogExitDelay(element: HTMLElement | undefined): number {
+    const view = element?.ownerDocument.defaultView;
+    return view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : 100;
+}
 
 /**
  * Shared dimensions for declarative and programmatic dialogs. The same sizing rules apply
@@ -38,28 +51,28 @@ export function resolveDialogLayout(dimensions: DialogDimensions): DialogLayout 
 }
 
 /**
- * Merges shared panel styles with the caller's classes taking precedence.
+ * Gives both portals a single, thin outline outside the panel. The footer shares the panel
+ * inset so it can reach the edges without clipping focus rings or adding another border.
  *
  * @param extra Additional classes for this dialog's content.
  */
 export function dialogPanelClass(extra: string | null): string {
     return cn(
-        'ui-dialog-panel relative flex flex-col gap-4 rounded-lg border border-border bg-background p-6 shadow-2xl',
+        'ui-dialog-panel relative flex min-w-0 flex-col gap-4 rounded-xl bg-popover',
+        'p-[var(--ui-dialog-inset,1rem)] text-sm text-popover-foreground ring-1 ring-foreground/10 outline-none',
         extra,
     );
 }
 
 /**
- * Keeps close button sizing, contrast, and focus rings consistent.
+ * Uses the compact ghost button at the inline end of the panel, including in RTL portals.
  *
  * @param extra Optional button classes for a programmatic dialog.
  */
 export function dialogCloseButtonClass(extra?: string | null): string {
     return cn(
-        'absolute top-4 right-4 z-10 grid size-8 place-items-center rounded-sm bg-background/80 text-muted-foreground opacity-70 leading-none backdrop-blur-sm transition-all duration-200',
-        'hover:bg-accent hover:text-accent-foreground hover:opacity-100',
-        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
-        'disabled:pointer-events-none',
+        nativeButtonClasses({ variant: 'ghost', size: 'icon-sm' }),
+        'absolute top-2 end-2 z-10',
         extra,
     );
 }

@@ -12,16 +12,20 @@ import { cn } from '../../utils';
 import { UiDialogContext } from './dialog-context';
 
 /**
- * Description associated with the dialog for assistive technology.
+ * Links supporting text to the dialog and keeps inline links visible against muted text.
  */
 @Component({
     selector: 'ui-dialog-description',
-    template: `<ng-content />`,
-    styles: [`
-        :host {
-            display: block;
-        }
-    `],
+    template: `
+        <ng-content />
+    `,
+    styles: [
+        `
+            :host {
+                display: block;
+            }
+        `,
+    ],
     host: {
         'data-slot': 'dialog-description',
         '[attr.id]': 'resolvedId()',
@@ -57,7 +61,8 @@ export class UiDialogDescriptionComponent {
      */
     protected readonly hostClass = computed<string>(() => {
         return cn(
-            'text-sm leading-relaxed text-muted-foreground',
+            'min-w-0 text-sm wrap-anywhere text-muted-foreground',
+            '[&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground',
             this.className(),
         );
     });

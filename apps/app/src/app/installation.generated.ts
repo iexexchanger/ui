@@ -477,8 +477,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "dialog": {
-    "files": 58,
-    "bytes": 270051,
+    "files": 60,
+    "bytes": 276810,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -857,7 +857,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "navigation-menu": {
     "files": 46,
-    "bytes": 244472,
+    "bytes": 245519,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1457,7 +1457,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "toolbar": {
     "files": 32,
-    "bytes": 93367,
+    "bytes": 95280,
     "packages": [
       "@angular/common",
       "@angular/core",
