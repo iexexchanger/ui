@@ -18,21 +18,6 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
-        id: 'select-scroll-arrow-spacing',
-        date: '2026-12-15',
-        status: 'unreleased',
-        category: 'fix',
-        title: 'More space around Select scroll arrows',
-        description:
-            'The arrows now have more room above and below them. Keyboard navigation keeps the focused option clear of both arrows.',
-        details: [
-            'Arrow spacing follows the list density. Short panels hide the arrows to leave room for a full option.',
-            'Open the time zone list in the Select examples. Hover over the lower arrow to scroll, then press Home and End to check the first and last options.',
-        ],
-        components: ['select'],
-        links: [{ title: 'Select examples', path: '/components/select#examples' }],
-    },
-    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',
@@ -49,6 +34,21 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             { title: 'Button API', path: '/components/button#api-reference' },
             { title: 'Installation', path: '/docs/installation' },
         ],
+    },
+    {
+        id: 'select-scroll-arrow-spacing',
+        date: '2026-12-15',
+        status: 'published',
+        category: 'fix',
+        title: 'More space around Select scroll arrows',
+        description:
+            'The arrows now have more room above and below them. Keyboard navigation keeps the focused option clear of both arrows.',
+        details: [
+            'Arrow spacing follows the list density. Short panels hide the arrows to leave room for a full option.',
+            'Open the time zone list in the Select examples. Hover over the lower arrow to scroll, then press Home and End to check the first and last options.',
+        ],
+        components: ['select'],
+        links: [{ title: 'Select examples', path: '/components/select#examples' }],
     },
     {
         id: 'local-registry-namespace',
