@@ -1911,6 +1911,10 @@
           "type": "test"
         },
         {
+          "path": "packages/ui/components/dialog/dialog-focus.ts",
+          "type": "other"
+        },
+        {
           "path": "packages/ui/components/dialog/dialog-footer.component.scss",
           "type": "style"
         },

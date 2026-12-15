@@ -477,8 +477,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "dialog": {
-    "files": 60,
-    "bytes": 276810,
+    "files": 61,
+    "bytes": 278181,
     "packages": [
       "@angular/cdk",
       "@angular/common",

@@ -60,7 +60,12 @@ class PrimitiveDialogFocusHost {}
 /**
  * Provide a separate focus target in the topmost programmatic dialog.
  */
-@Component({ template: '<button id="upper-dialog-action">Действие верхнего окна</button>' })
+@Component({
+    template: `
+        <button id="upper-dialog-action">Действие верхнего окна</button>
+        <button id="upper-dialog-next">Next section</button>
+    `,
+})
 class UpperDialogFocusContent {}
 
 /**
@@ -100,6 +105,63 @@ describe('Primitive Dialog focus restoration', () => {
         TestBed.resetTestingModule();
         vi.useRealTimers();
     });
+    /**
+     * A user can already reach the second control between the panel mount and its
+     * opening frame. A delayed default must not replace their chosen focus target.
+     */
+    it('keeps an early focus choice in the declarative panel', async (): Promise<void> => {
+        const fixture = TestBed.createComponent(PrimitiveDialogFocusHost);
+        await fixture.whenStable();
+        const selected = focusButton('#primitive-popover-trigger');
+        selected.focus();
+        expect(document.activeElement).toBe(selected);
+        await vi.advanceTimersToNextFrame();
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(selected);
+    });
+
+    /**
+     * A service dialog can also receive focus from its content before the first frame.
+     */
+    it('keeps an early focus choice in the service panel', async (): Promise<void> => {
+        const fixture = await createFocusFixture();
+        const upper = TestBed.inject(UiDialogService).open(UpperDialogFocusContent);
+        try {
+            await fixture.whenStable();
+            const selected = focusButton('#upper-dialog-next');
+            selected.focus();
+            expect(document.activeElement).toBe(selected);
+            await vi.advanceTimersToNextFrame();
+            await fixture.whenStable();
+            expect(document.activeElement).toBe(selected);
+        } finally {
+            upper.dispose();
+        }
+    });
+
+    /**
+     * A second dialog may open before the first animation frame runs. The lower dialog
+     * must respect the focus chosen in the newer window even if it disables autofocus.
+     */
+    it('leaves focus in a newer window during the opening frame', async (): Promise<void> => {
+        const fixture = TestBed.createComponent(PrimitiveDialogFocusHost);
+        await fixture.whenStable();
+        const upper = TestBed.inject(UiDialogService).open(UpperDialogFocusContent, {
+            autoFocus: false,
+        });
+        try {
+            await fixture.whenStable();
+            const selected = focusButton('#upper-dialog-action');
+            selected.focus();
+            expect(document.activeElement).toBe(selected);
+            await vi.advanceTimersToNextFrame();
+            await fixture.whenStable();
+            expect(document.activeElement).toBe(selected);
+        } finally {
+            upper.dispose();
+        }
+    });
+
     it('keeps focus in the top service dialog when the lower dialog closes', async () => {
         const fixture = await createFocusFixture();
         const lower = fixture.debugElement

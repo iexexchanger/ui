@@ -30,9 +30,9 @@ import {
     uiLayerOwnsEvent,
 } from '../../core/overlay';
 import { isDomNode } from '../../utils';
-import { focusFirstUiTabStopOrPanel } from '../../utils/focus';
 import { UiDialogComponent } from './dialog.component';
 import { UiDialogContext } from './dialog-context';
+import { focusDialogOnOpen } from './dialog-focus';
 import {
     dialogCloseButtonClass,
     dialogExitDelay,
@@ -520,7 +520,8 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
     }
 
     /**
-     * Opens the dialog with its entrance animation.
+     * Reuses a portal during a reversed exit. Keep the initial focus choice until the next
+     * frame so a control focused while the dialog mounts can retain keyboard input.
      */
     private openWithAnimation(): void {
         if (this.wasOpen && this.overlayRef?.hasAttached()) {
@@ -566,9 +567,10 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
                 this.resetScrollPositions();
                 this.setupOutsidePointerSubscription();
 
+                const previousFocus = panel?.ownerDocument.activeElement ?? null;
                 this.scheduleOpenAnimationFrame(() => {
                     this.animationState.set('open');
-                    focusFirstUiTabStopOrPanel(this.panelRef()?.nativeElement);
+                    focusDialogOnOpen(panel, previousFocus);
                 });
             },
             { injector: this.injector },

@@ -24,8 +24,8 @@ import type { Subscription } from 'rxjs';
 
 import { UiLayerDirective, uiLayerContainsNode, uiLayerOwnsEvent } from '../../core/overlay';
 import { cn, isDomNode } from '../../utils';
-import { focusFirstUiTabStopOrPanel } from '../../utils/focus';
 import { UiDialogContext } from './dialog-context';
+import { focusDialogOnOpen } from './dialog-focus';
 import {
     dialogCloseButtonClass,
     dialogExitDelay,
@@ -246,8 +246,8 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
     }
 
     /**
-     * Opens the panel in the frame after attaching the portal. When `autoFocus` is enabled, moves
-     * focus according to native tab order.
+     * Opens the panel in the frame after attaching the portal. With `autoFocus` enabled,
+     * use native tab order unless a control has already received focus.
      */
     public ngAfterViewInit(): void {
         afterNextRender(
@@ -257,11 +257,13 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
                 }
                 this.resetScrollPositions();
 
+                const panel = this.panelRef()?.nativeElement;
+                const previousFocus = panel?.ownerDocument.activeElement ?? null;
                 this.scheduleOpenAnimationFrame(() => {
                     this.animationState.set('open');
 
                     if (this.config.autoFocus) {
-                        focusFirstUiTabStopOrPanel(this.panelRef()?.nativeElement);
+                        focusDialogOnOpen(panel, previousFocus);
                     }
                 });
             },

@@ -117,12 +117,17 @@ test('Collapsible switches the local order language without collapsing or overfl
     ).toBeLessThanOrEqual(1);
 });
 
+/**
+ * Measure both states in RTL. A click can finish before Angular updates the preview
+ * direction, which would compare the closed LTR layout with the expanded RTL layout.
+ */
 test('Collapsible keeps the order button in place on expansion and preserves address digit order in RTL', async ({
     page,
-}) => {
+}): Promise<void> => {
     const preview = await openOrder(page);
     const button = preview.getByRole('button', { name: 'Toggle details' });
     await preview.getByRole('button', { name: 'Right-to-left preview' }).click();
+    await expect(preview.locator('ui-collapsible')).toHaveCSS('direction', 'rtl');
     const closed = await button.boundingBox();
     expect(closed).not.toBeNull();
     await button.click();
@@ -139,7 +144,9 @@ test('Collapsible keeps the order button in place on expansion and preserves add
     );
 });
 
-test('Collapsible respects reduced motion, search, and canceled close requests', async ({ page }) => {
+test('Collapsible respects reduced motion, search, and canceled close requests', async ({
+    page,
+}) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openOrder(page);
     const examples = page.locator('#examples');
