@@ -254,7 +254,7 @@ describe('Checkbox native behavior and forms', () => {
         const fixture = TestBed.createComponent(UiCheckboxComponent);
         fixture.componentRef.setInput('id', 'own');
         fixture.componentRef.setInput('aria-describedby', 'hint');
-        fixture.componentInstance.setUiFormControlState({ id: 'form-id', describedBy: 'hint error', invalid: true, required: true, disabled: true });
+        fixture.componentInstance.setUiFormControlState({ id: 'form-id', labelledBy: null, describedBy: 'hint error', invalid: true, required: true, disabled: true });
         await fixture.whenStable();
         const input = element<HTMLInputElement>(fixture.nativeElement, 'input');
         expect(input.id).toBe('form-id');

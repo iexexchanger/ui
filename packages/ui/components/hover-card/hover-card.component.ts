@@ -3,7 +3,6 @@ import {
     ChangeDetectionStrategy,
     Component,
     DestroyRef,
-    ElementRef,
     booleanAttribute,
     computed,
     effect,
@@ -46,7 +45,6 @@ import { isDomNode } from '../../utils';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiHoverCardComponent implements OnInit, OnDestroy {
-    private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly destroyRef = inject(DestroyRef);
     private readonly contentId = inject(UiIdGenerator).getId('ui-hover-card-content-');
     private readonly internalOpen = signal(false);
@@ -121,13 +119,6 @@ export class UiHoverCardComponent implements OnInit, OnDestroy {
      */
     getContentId(): string {
         return this.contentId;
-    }
-
-    /**
-     * Exposes the root host for compatibility with existing integrations.
-     */
-    getHostElement(): HTMLElement {
-        return this.hostElement;
     }
 
     /**

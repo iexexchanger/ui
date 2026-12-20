@@ -277,7 +277,7 @@ describe('Switch native behavior, forms, and cleanup', () => {
         fixture.componentRef.setInput('ariaLabel', 'Прежнее имя');
         fixture.componentRef.setInput('aria-label', 'Стандартное имя');
         fixture.componentRef.setInput('aria-describedby', 'hint');
-        fixture.componentInstance.setUiFormControlState({ id: 'form-switch', describedBy: 'hint error', required: true, disabled: true, invalid: true });
+        fixture.componentInstance.setUiFormControlState({ id: 'form-switch', labelledBy: null, describedBy: 'hint error', required: true, disabled: true, invalid: true });
         await fixture.whenStable();
         const input = element<HTMLInputElement>(fixture.nativeElement, 'input');
         expect(input.id).toBe('form-switch');

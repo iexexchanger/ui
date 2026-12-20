@@ -31,6 +31,29 @@ async function pauseHydration(page: Page): Promise<() => void> {
 }
 
 /**
+ * Exercises the early click path separately from the listeners installed after hydration.
+ */
+test('a toggle pressed before hydration changes once and accepts the next click', async ({ page }) => {
+    const errors = observeErrors(page);
+    const release = await pauseHydration(page);
+    try {
+        await page.goto('/ssr', { waitUntil: 'commit' });
+        const toggle = page.getByRole('button', { name: 'SSR second toggle', exact: true });
+        await toggle.press('Enter');
+        await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+        release();
+        await expect(page.locator('#ssr-fixture')).toHaveAttribute('data-hydrated', 'ready');
+        await page.getByRole('button', { name: 'Close SSR dialog', exact: true }).click();
+        await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+        await toggle.click();
+        await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+        expect(errors).toEqual([]);
+    } finally {
+        release();
+    }
+});
+
+/**
  * Pressing the server-rendered button must open exactly one Popover when Angular replays queued
  * events. No portal should exist before the modules start.
  */

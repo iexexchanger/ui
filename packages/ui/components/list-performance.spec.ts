@@ -23,19 +23,22 @@ function commandItem(id: string, onIdRead: () => void = () => undefined): Comman
 }
 
 /**
- * Create a Combobox entry with a static group ID. Reuse shared data from Command but omit its
- * reactive group getter because Combobox does not require it. Track ID reads independently.
+ * Track ID reads independently of group lookup when navigating a projected combobox.
  */
 function comboboxItem(id: string, onIdRead: () => void = () => undefined): ComboboxItem {
     return {
         ...commandItem(id),
         get id() { onIdRead(); return id; },
-        groupId: 'group',
+        getGroupId: () => 'group',
+        scrollIntoView: () => undefined,
         label: () => id,
         focus: () => undefined,
     };
 }
 
+/**
+ * Count lookups without introducing layout work into the select navigation benchmark.
+ */
 function selectItem(id: string, order: number, onIdRead: () => void = () => undefined): SelectItem {
     return {
         get id() { onIdRead(); return id; },
@@ -43,6 +46,7 @@ function selectItem(id: string, order: number, onIdRead: () => void = () => unde
         value: id,
         label: id,
         isDisabled: () => false,
+        scrollIntoView: () => undefined,
         focus: () => undefined,
     };
 }

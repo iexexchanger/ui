@@ -15,7 +15,6 @@ import type { UiDrawerController } from './drawer-controller';
 import { UiDrawerChangeEvent } from './drawer.types';
 import type {
     UiDrawerChangeReason,
-    UiDrawerDirection,
     UiDrawerModal,
     UiDrawerSnapPoint,
     UiDrawerSwipeDirection,
@@ -49,8 +48,8 @@ export class UiDrawerComponent {
     private readonly triggers = new Set<HTMLElement>();
     private activeTrigger: HTMLElement | null = null;
     private controller: UiDrawerController | null = null;
-    private readonly titleId = signal<string | (() => string) | null>(null);
-    private readonly descriptionId = signal<string | (() => string) | null>(null);
+    private readonly titleId = signal<(() => string) | null>(null);
+    private readonly descriptionId = signal<(() => string) | null>(null);
 
     /**
      * Common base for content, title, and description IDs. Defaults to an ID from the current
@@ -68,11 +67,9 @@ export class UiDrawerComponent {
     readonly variant = input<UiDrawerVariant>('inset');
 
     /**
-     * Retains the legacy side input for template compatibility. An explicit `swipeDirection`
-     * takes precedence and determines the dismissal gesture.
+     * Dismissal gesture and panel edge. Defaults to a bottom drawer that swipes down.
      */
-    readonly direction = input<UiDrawerDirection>('bottom');
-    readonly swipeDirection = input<UiDrawerSwipeDirection | null>(null);
+    readonly swipeDirection = input<UiDrawerSwipeDirection>('down');
     readonly modal = input<UiDrawerModal>(true);
     /**
      * Shows the drag handle. Hidden by default on all sides.
@@ -108,13 +105,7 @@ export class UiDrawerComponent {
             ? (this.defaultSnapPoint() ?? this.snapPoints()[0] ?? null)
             : (this.snapPoint() ?? null),
     );
-    readonly resolvedSwipeDirection = computed<UiDrawerSwipeDirection>(() => {
-        const direction = this.swipeDirection() ?? this.direction();
-        if (direction === 'bottom') {
-            return 'down';
-        }
-        return direction === 'top' ? 'up' : direction;
-    });
+    readonly resolvedSwipeDirection = computed<UiDrawerSwipeDirection>(() => this.swipeDirection());
 
     /**
      * Returns the ID base using the current `id` input. All related ARIA attributes derive from
@@ -160,8 +151,7 @@ export class UiDrawerComponent {
      * opening.
      */
     getRegisteredTitleId(): string | null {
-        const value = this.titleId();
-        return typeof value === 'function' ? value() : value;
+        return this.titleId()?.() ?? null;
     }
 
     /**
@@ -169,19 +159,7 @@ export class UiDrawerComponent {
      * description is removed.
      */
     getRegisteredDescriptionId(): string | null {
-        const value = this.descriptionId();
-        return typeof value === 'function' ? value() : value;
-    }
-
-    /**
-     * Converts swipe direction to the legacy side value for existing consumers.
-     */
-    getDirection(): UiDrawerDirection {
-        const direction = this.resolvedSwipeDirection();
-        if (direction === 'down') {
-            return 'bottom';
-        }
-        return direction === 'up' ? 'top' : direction;
+        return this.descriptionId()?.() ?? null;
     }
 
     /**
@@ -215,12 +193,11 @@ export class UiDrawerComponent {
     }
 
     /**
-     * Registers the title without copying its reactive value. A string argument remains
-     * supported for compatibility.
+     * Registers the title without copying its reactive value.
      *
-     * @param id Title ID or getter for the current ID.
+     * @param id Getter for the current title ID.
      */
-    registerTitle(id: string | (() => string)): void {
+    registerTitle(id: () => string): void {
         this.titleId.set(id);
     }
 
@@ -228,9 +205,9 @@ export class UiDrawerComponent {
      * Removes only the matching title registration. Late teardown of an old title leaves its
      * replacement intact.
      *
-     * @param id Value or getter supplied at registration.
+     * @param id Getter supplied at registration.
      */
-    unregisterTitle(id: string | (() => string)): void {
+    unregisterTitle(id: () => string): void {
         if (this.titleId() === id) {
             this.titleId.set(null);
         }
@@ -240,9 +217,9 @@ export class UiDrawerComponent {
      * Registers the drawer description for assistive technology. Reading the getter tracks
      * input ID changes through signals.
      *
-     * @param id Description ID or its getter.
+     * @param id Getter for the current description ID.
      */
-    registerDescription(id: string | (() => string)): void {
+    registerDescription(id: () => string): void {
         this.descriptionId.set(id);
     }
 
@@ -252,7 +229,7 @@ export class UiDrawerComponent {
      *
      * @param id Value used at registration.
      */
-    unregisterDescription(id: string | (() => string)): void {
+    unregisterDescription(id: () => string): void {
         if (this.descriptionId() === id) {
             this.descriptionId.set(null);
         }

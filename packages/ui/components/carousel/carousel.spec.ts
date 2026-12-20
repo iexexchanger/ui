@@ -79,7 +79,7 @@ class CustomTrackHost {}
 class CarouselHost {
     readonly visible = signal(true);
     readonly orientation = signal<UiCarouselOrientation>('horizontal');
-    readonly options = signal<UiCarouselOptions>({ axis: 'x', duration: 35 });
+    readonly options = signal<UiCarouselOptions>({ duration: 35 });
 }
 
 describe('Carousel behavior', () => {
@@ -287,7 +287,7 @@ describe('Carousel behavior', () => {
         expect(engine.instances[1]?.destroy).toHaveBeenCalledOnce();
     });
 
-    it('applies orientation to layout, keyboard controls, and Embla even when opts.axis conflicts', async () => {
+    it('applies orientation to layout, keyboard controls, and Embla when orientation changes', async () => {
         const fixture = TestBed.createComponent(CarouselHost);
         fixture.componentInstance.orientation.set('vertical');
         await fixture.whenStable();

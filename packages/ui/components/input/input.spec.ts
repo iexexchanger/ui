@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
     UiInputDirective,
-    UiInputOverlayLabelDirective,
     UiTextInputComponent,
     inputVariants,
 } from '@ui/components/input';
@@ -41,15 +40,15 @@ class NativeInputTestHost {
  * the focusable input inside the wrapper.
  */
 @Component({
-    imports: [UiTextInputComponent, UiInputOverlayLabelDirective],
+    imports: [UiTextInputComponent],
     template: `
         <label for="wrapper">Имя</label>
         <span id="wrapper-description">Описание</span>
         <ui-text-input id="wrapper" name="username" aria-label="Текстовое имя" aria-describedby="wrapper-description"
             autocomplete="username" inputmode="text" required clearable [(value)]="value"
             [readonly]="readonly()" [disabled]="disabled()" (valueChange)="changes = changes + 1" />
-        <ui-text-input id="overlay" value="" clearable>
-            <label uiInputOverlayLabel for="overlay">Подпись внутри</label>
+        <ui-text-input id="overlay" value="" placeholder=" " clearable>
+            <label for="overlay">Подпись внутри</label>
         </ui-text-input>
     `,
 })
@@ -212,7 +211,7 @@ describe('Input attributes, values, and accessibility', () => {
         expect(root.querySelector('button')).toBeNull();
     });
 
-    it('forwards regular input to the signal model and supports an overlay label', async () => {
+    it('forwards regular input to the signal model and associates a projected native label', async () => {
         const fixture = TestBed.createComponent(TextInputTestHost);
         await fixture.whenStable();
         const root: HTMLElement = fixture.nativeElement;
@@ -222,7 +221,7 @@ describe('Input attributes, values, and accessibility', () => {
         expect(fixture.componentInstance.value()).toBe('Новое имя');
         expect(fixture.componentInstance.changes).toBe(1);
         expect(element<HTMLInputElement>(root, '#overlay').placeholder).toBe(' ');
-        expect(element<HTMLLabelElement>(root, 'label[uiInputOverlayLabel]').control?.id).toBe('overlay');
+        expect(element<HTMLLabelElement>(root, 'label[for="overlay"]').control?.id).toBe('overlay');
     });
 
     it('syncs the native field even when the model value matches', async () => {
@@ -247,7 +246,7 @@ describe('Input attributes, values, and accessibility', () => {
         fixture.componentRef.setInput('aria-describedby', 'custom shared');
         fixture.componentRef.setInput('id', 'own');
         fixture.componentInstance.setUiFormControlState({
-            id: 'form-id', describedBy: 'form-description shared', disabled: true, invalid: true, required: true,
+            id: 'form-id', labelledBy: null, describedBy: 'form-description shared', disabled: true, invalid: true, required: true,
         });
         await fixture.whenStable();
         const input = element<HTMLInputElement>(fixture.nativeElement, 'input');

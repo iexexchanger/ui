@@ -28,7 +28,7 @@ import type { UiTabsChangeEvent, UiTabsListVariant, UiTabsOrientation, UiTabsVal
                         [attr.data-test]="item.id">{{ item.label }}</button>
                 }
                 @if (custom()) {
-                    <ui-tabs-trigger value="custom" data-test="custom" (click)="onCustomClick($event)">Другая</ui-tabs-trigger>
+                    <a uiTabsTrigger value="custom" data-test="custom" (click)="onCustomClick($event)">Другая</a>
                 }
             </ui-tabs-list>
             @for (item of items(); track item.id) {

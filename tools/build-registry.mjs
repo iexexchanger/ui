@@ -2,7 +2,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { basename, dirname, extname, isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { discoveryFor } from './catalog-metadata.mjs';
 import { emitGeneratedFile } from './generation.mjs';
@@ -16,7 +16,6 @@ const uiRootDir = join(rootDir, 'packages/ui');
 const componentsDir = join(uiRootDir, 'components');
 const registryDir = join(rootDir, 'registry');
 const registryItemsDir = join(registryDir, 'items');
-const legacyRegistryPath = join(registryDir, 'components.json');
 const registryIndexPath = join(registryDir, 'index.json');
 const registryCatalogPath = join(registryDir, 'registry.json');
 const packageJsonPath = join(rootDir, 'package.json');
@@ -27,28 +26,17 @@ const overlayDir = join(coreDir, 'overlay');
 const themeDir = join(coreDir, 'theme');
 const viewportDir = join(coreDir, 'viewport');
 const stylesDir = join(uiRootDir, 'styles');
-// The Calendar compatibility entry point also exports Range Calendar. The reverse dependency needs
-// only the grid and types, so exclude that entry point from the separate layer.
-const calendarPrimitiveFiles = listSourceFiles(join(componentsDir, 'calendar')).filter((path) =>
-    !['index.ts', 'public-api.ts', 'range-calendar.component.ts'].includes(basename(path)) &&
-    isDistributableFile(path),
-);
 const inputPrimitiveFiles = [
     join(componentsDir, 'input/input.directive.ts'),
-    join(componentsDir, 'input/input-overlay-label.directive.ts'),
     join(componentsDir, 'input/input.types.ts'),
     join(componentsDir, 'input/input.variants.ts'),
     join(componentsDir, 'input/LICENSE.upstream.md'),
 ];
 
 /**
- * @typedef {import('../registry/registry.types').UiRegistry} UiRegistry
  * @typedef {import('../registry/registry.types').UiRegistryCatalog} UiRegistryCatalog
  * @typedef {import('../registry/registry.types').UiRegistryCatalogFile} UiRegistryCatalogFile
  * @typedef {import('../registry/registry.types').UiRegistryCatalogItem} UiRegistryCatalogItem
- * @typedef {import('../registry/registry.types').UiRegistryFile} UiRegistryFile
- * @typedef {import('../registry/registry.types').UiRegistryFileType} UiRegistryFileType
- * @typedef {import('../registry/registry.types').UiRegistryItem} UiRegistryItem
  */
 
 /**
@@ -123,49 +111,6 @@ function isDistributableFile(path) {
     const isTestDirectory = /(?:^|\/)(?:__tests__|__snapshots__)(?:\/|$)/.test(normalizedPath);
 
     return !isTestSource && !isTestDirectory;
-}
-
-/**
- * Identifies a file's role in the legacy registry.
- * @param {string} path Absolute file path.
- * @returns {UiRegistryFileType}
- */
-function classifyFile(path) {
-    const fileName = basename(path);
-
-    if (fileName === 'index.ts' || fileName === 'public-api.ts') {
-        return 'barrel';
-    }
-
-    if (fileName.endsWith('.component.ts')) {
-        return 'component';
-    }
-
-    if (fileName.endsWith('.directive.ts')) {
-        return 'directive';
-    }
-
-    if (fileName.endsWith('.service.ts')) {
-        return 'service';
-    }
-
-    if (fileName.endsWith('.types.ts')) {
-        return 'types';
-    }
-
-    if (fileName.endsWith('.variants.ts')) {
-        return 'variants';
-    }
-
-    if (fileName.endsWith('.spec.ts')) {
-        return 'test';
-    }
-
-    if (extname(fileName) === '.scss') {
-        return 'style';
-    }
-
-    return 'other';
 }
 
 /**
@@ -347,7 +292,8 @@ function isInputPrimitivePath(resolvedPath) {
  * stay out of base.
  * @param {string} currentComponentName Component or standalone layer being installed.
  * @param {string} resolvedPath Absolute import path.
- * @returns {string | null}
+ * @returns {string | null} Dependency name or null for a local or external import.
+ * @throws If the import does not identify an installable core layer.
  */
 function resolveRegistryDependencyName(currentComponentName, resolvedPath) {
     const integrationDirectory = integrationDirs.find((directory) =>
@@ -382,7 +328,7 @@ function resolveRegistryDependencyName(currentComponentName, resolvedPath) {
     }
 
     if (isInsideDirectory(coreDir, resolvedPath)) {
-        return 'base';
+        throw new Error('Import a specific core layer instead of the core barrel: ' + resolvedPath);
     }
 
     if (!isInsideDirectory(componentsDir, resolvedPath)) {
@@ -394,12 +340,6 @@ function resolveRegistryDependencyName(currentComponentName, resolvedPath) {
 
     if (!componentName || componentName === currentComponentName) {
         return null;
-    }
-
-    if (componentName === 'calendar' && calendarPrimitiveFiles.some((path) =>
-        resolvedPath === path || resolvedPath === path.replace(/\.ts$/, ''),
-    )) {
-        return 'calendar-primitive';
     }
 
     if (componentName === 'input' && isInputPrimitivePath(resolvedPath)) {
@@ -573,27 +513,6 @@ const baseLayerCatalogItems = [
     ),
 ];
 
-const baseLayerDependencies = baseLayerCatalogItems
-    .flatMap((item) => item.dependencies)
-    .filter((dependency, index, dependencies) => dependencies.indexOf(dependency) === index)
-    .sort();
-
-/** @type {UiRegistryCatalogItem} */
-const baseCatalogItem = {
-    name: 'base',
-    type: 'registry:base',
-    title: 'Base',
-    description: 'Install all shared layers together for compatibility with existing projects.',
-    files: [],
-    dependencies: baseLayerDependencies,
-    registryDependencies: baseLayerCatalogItems.map((item) => item.name),
-    meta: {
-        rootAlias: '@ui',
-        layer: 'base',
-        umbrella: true,
-    },
-};
-
 /**
  * Build optional integrations from their own sources. Use production imports to determine peer
  * packages and registry dependencies. Exclude test dependencies.
@@ -635,30 +554,11 @@ const inputPrimitiveCatalogItem = createCatalogItem(
     },
 );
 
-/** @type {UiRegistryItem[]} */
-const legacyItems = [];
-
 /** @type {UiRegistryCatalogItem[]} */
 const catalogItems = [
     ...baseLayerCatalogItems,
-    baseCatalogItem,
     ...integrationCatalogItems,
     inputPrimitiveCatalogItem,
-    createCatalogItem(
-        'calendar-primitive',
-        'registry:lib',
-        'Calendar Primitive',
-        'Calendar grid and types that can be used independently of Range Calendar.',
-        calendarPrimitiveFiles,
-        collectRegistryDependencies('calendar', calendarPrimitiveFiles),
-        {
-            entrypoint: '@ui/components/calendar/calendar.component',
-            selectors: calendarPrimitiveFiles.filter((path) => path.endsWith('.ts'))
-                .flatMap((path) => sourceMetadata(path).selectors).sort(),
-            framework: 'angular',
-            layer: 'primitive',
-        },
-    ),
 ];
 
 for (const componentDir of componentDirs) {
@@ -671,23 +571,8 @@ for (const componentDir of componentDirs) {
         .flatMap((path) => sourceMetadata(path).selectors)
         .sort();
 
-    /** @type {UiRegistryFile[]} */
-    const registryFiles = files.map((path) => ({
-        path: rel(path),
-        type: classifyFile(path),
-    }));
-
     const dependencies = collectPeerDependencies(files, peerDependencies);
     const { description, aliases, alternatives } = discoveryFor(name);
-    legacyItems.push({
-        name,
-        type: 'component',
-        entrypoint: `@ui/components/${name}`,
-        selectors,
-        files: registryFiles,
-        peerDependencies: dependencies,
-        description,
-    });
 
     catalogItems.push({
         name,
@@ -706,15 +591,6 @@ for (const componentDir of componentDirs) {
         },
     });
 }
-
-/** @type {UiRegistry} */
-const legacyRegistry = {
-    name: packageJson.name,
-    version: packageJson.version,
-    rootAlias: '@ui',
-    componentCount: legacyItems.length,
-    items: legacyItems,
-};
 
 /** @type {Map<string, number>} Source size before the CLI rewrites imports. */
 const fileSizes = new Map();
@@ -750,7 +626,6 @@ const registryCatalog = {
  */
 /** @type {Map<string, string>} */
 const outputs = new Map([
-    [legacyRegistryPath, `${JSON.stringify(legacyRegistry, null, 2)}\n`],
     [registryIndexPath, `${JSON.stringify(versionedCatalogItems, null, 2)}\n`],
     [registryCatalogPath, `${JSON.stringify(registryCatalog, null, 2)}\n`],
 ]);
@@ -822,5 +697,5 @@ for (const [path, contents] of outputs) {
     emitGeneratedFile(path, contents, checkOnly, 'pnpm run registry:build');
 }
 process.stdout.write(
-    `${checkOnly ? 'Verified' : 'Built'} the registry with ${legacyItems.length} components and ${catalogItems.length} items.\n`,
+    `${checkOnly ? 'Verified' : 'Built'} the registry with ${componentDirs.length} components and ${catalogItems.length} items.\n`,
 );

@@ -504,9 +504,7 @@ for (const directory of ['examples', 'reference']) {
             directory === 'examples'
                 ? /^[a-z][a-z0-9-]*\.[a-f0-9]{16}\.txt$/.test(name)
                 : /^[a-z][a-z0-9-]*\.[a-f0-9]{16}\.json$/.test(name);
-        const legacyExample =
-            directory === 'examples' && families.some((family) => name === `${family}.txt`);
-        if (!hashedAsset && !legacyExample) {
+        if (!hashedAsset) {
             continue;
         }
         const asset = `${path}/${name}`;

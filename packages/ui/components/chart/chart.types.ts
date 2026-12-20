@@ -15,17 +15,8 @@ export type UiChartPolarVariant = 'pie' | 'donut' | 'radar' | 'radial';
 export type UiChartVariant = UiChartCartesianVariant | UiChartPolarVariant;
 
 /**
- * Single-series observation in the legacy format. A `null` value preserves a gap. Row colors apply
- * to individual bars and sectors.
- */
-export interface UiChartDatum {
-    readonly label: string;
-    readonly value: number | null;
-    readonly color?: string;
-}
-
-/**
- * Multi-series observation. Keys in `values` match `config` entries. A missing key represents a
+ * One observation with one or more named series.
+ * Keys in `values` match `config` entries. A missing key represents a
  * gap, distinct from a zero sample.
  */
 export interface UiChartMultiDatum {
@@ -33,11 +24,6 @@ export interface UiChartMultiDatum {
     readonly values: Readonly<Record<string, number | null>>;
     readonly color?: string;
 }
-
-/**
- * Supported input row. Single-series observations use the `value` key.
- */
-export type UiChartInput = UiChartDatum | UiChartMultiDatum;
 
 /**
  * Formats a finite number as a label with units.

@@ -46,7 +46,7 @@ interface GestureSession {
 }
 
 const INTERACTIVE_SELECTOR =
-    'button,a,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="button"],[role="slider"],[data-drawer-no-swipe],[data-base-ui-swipe-ignore]';
+    'button,a,input,textarea,select,[contenteditable]:not([contenteditable="false"]),[role="button"],[role="slider"],[data-base-ui-swipe-ignore]';
 
 /**
  * Distinguishes drawer gestures from text selection and native scrolling. Touch Events on iOS

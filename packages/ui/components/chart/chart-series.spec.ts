@@ -129,8 +129,8 @@ it('plots both series on one axis and carries the selection into the pie chart',
     expect(bars).toHaveLength(2);
     expect(bars[0].getAttribute('fill')).toBe('#00ccee');
     const values = [
-        { label: 'a', value: 40 },
-        { label: 'b', value: 60, color: '#0088ff' },
+        { label: 'a', values: { value: 40 } },
+        { label: 'b', values: { value: 60 }, color: '#0088ff' },
     ];
     fixture.componentRef.setInput('data', values);
     fixture.componentRef.setInput('legend', true);
@@ -160,9 +160,9 @@ it('distinguishes zero on an axis from a pie with no positive slices', async () 
     const fixture = TestBed.createComponent(UiChartComponent);
     const root: HTMLElement = fixture.nativeElement;
     fixture.componentRef.setInput('data', [
-        { label: 'Пн', value: 0 },
-        { label: 'Вт', value: -10 },
-        { label: 'Ср', value: null },
+        { label: 'Пн', values: { value: 0 } },
+        { label: 'Вт', values: { value: -10 } },
+        { label: 'Ср', values: { value: null } },
     ]);
     for (const variant of ['pie', 'donut', 'radial']) {
         fixture.componentRef.setInput('variant', variant);
@@ -179,10 +179,10 @@ it('distinguishes zero on an axis from a pie with no positive slices', async () 
 it('keeps the zero radial track accessible between positive values', async () => {
     const fixture = TestBed.createComponent(UiChartComponent);
     const data = [
-        { label: 'Первая', value: 25 },
-        { label: 'Пустая', value: 0 },
-        { label: 'Пропуск', value: null },
-        { label: 'Последняя', value: 10 },
+        { label: 'Первая', values: { value: 25 } },
+        { label: 'Пустая', values: { value: 0 } },
+        { label: 'Пропуск', values: { value: null } },
+        { label: 'Последняя', values: { value: 10 } },
     ];
     fixture.componentRef.setInput('variant', 'radial');
     fixture.componentRef.setInput('data', data);

@@ -47,7 +47,7 @@ Give every item a unique value within its group. The group tracks changes to `id
 
 ## Labels and keyboard controls
 
-The item's `id` appears only on the native input. Use an external `label[for]`, a wrapping label, `aria-label`, `aria-labelledby`, or `aria-describedby`. The legacy `ariaLabel` input remains available. Give the group its own accessible name on `ui-radio-group`.
+The item's `id` appears only on the native input. Use an external `label[for]`, a wrapping label, `aria-label`, `aria-labelledby`, or `aria-describedby`. Give the group its own accessible name on `ui-radio-group`.
 
 Tab and Space retain native behavior. Arrow keys wrap between enabled items. Home and End select the first and last enabled items. Horizontal arrows respect RTL. Changing the selection keeps the page from scrolling to the input.
 

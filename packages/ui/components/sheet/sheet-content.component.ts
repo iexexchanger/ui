@@ -8,7 +8,7 @@ import {
     input,
 } from '@angular/core';
 import { UiDrawerContentComponent } from '../drawer';
-import type { UiDrawerFocusTarget, UiDrawerScrollMode } from '../drawer';
+import type { UiDrawerFocusTarget } from '../drawer';
 import { cn } from '../../utils';
 import { UiSheetComponent } from './sheet.component';
 import type { UiSheetSide } from './sheet.types';
@@ -34,7 +34,7 @@ import type { UiSheetSide } from './sheet.types';
             [closeOnOutsideClick]="closeOnOutsideClick()"
             [closeOnEscape]="closeOnEscape()"
             [lockBodyScroll]="lockBodyScroll()"
-            [scrollMode]="scrollMode()"
+            [scrollable]="scrollable()"
             [initialFocus]="initialFocus()"
             [finalFocus]="finalFocus()"
             [keepMounted]="keepMounted()"
@@ -63,10 +63,10 @@ export class UiSheetContentComponent {
     readonly closeOnEscape = input(true, { transform: booleanAttribute });
     readonly lockBodyScroll = input(true, { transform: booleanAttribute });
     /**
-     * Scrolls the entire sheet by default, including the header and footer. Use `content` only for
+     * Scrolls the entire sheet by default, including the header and footer. Set to false for
      * a dedicated inner scroll region.
      */
-    readonly scrollMode = input<UiDrawerScrollMode>('viewport');
+    readonly scrollable = input(true, { transform: booleanAttribute });
     /**
      * Focuses the first available control on open. Set `false` to leave focus in place, or provide
      * an element or callback to choose a target.

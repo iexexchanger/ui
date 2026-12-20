@@ -67,8 +67,7 @@ interface UiAccordionRegisteredTrigger {
     host: {
         'data-slot': 'accordion',
         '[attr.data-type]': 'type()',
-        '[attr.data-variant]': 'resolvedVariant()',
-        '[attr.data-bordered]': 'isBordered() ? "true" : null',
+        '[attr.data-variant]': 'variant()',
         '[class]': 'hostClass()',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -96,13 +95,6 @@ export class UiAccordionComponent {
      * Expands every registered item when enabled with `type="multiple"`.
      */
     readonly expandAll = input(false, {
-        transform: booleanAttribute,
-    });
-
-    /**
-     * Wraps the accordion in a shared border. Retained for backward compatibility.
-     */
-    readonly bordered = input(false, {
         transform: booleanAttribute,
     });
 
@@ -142,10 +134,9 @@ export class UiAccordionComponent {
     private readonly accordionId = inject(UiIdGenerator).getId('ui-accordion-');
 
     /**
-     * Strings represent manual registrations. Each item owns a signal whose identity stays stable
-     * as its value changes.
+     * Each item keeps its registration when its key changes during a render.
      */
-    private readonly items = new Set<string | Signal<string>>();
+    private readonly items = new Set<Signal<string>>();
     private readonly itemsRevision = signal(0);
 
     /**
@@ -156,11 +147,9 @@ export class UiAccordionComponent {
         this.itemsRevision();
         const values = new Set<string>();
         for (const item of this.items) {
-            if (typeof item === 'string') {
-                values.add(item);
-            } else {
-                const value = item();
-                if (value) values.add(value);
+            const value = item();
+            if (value) {
+                values.add(value);
             }
         }
         return [...values];
@@ -175,17 +164,6 @@ export class UiAccordionComponent {
      * Whether the accordion has initialized its selection from `defaultValue` or `expandAll`.
      */
     private hasInitializedValue = false;
-
-    /**
-     * Effective variant, including the legacy `bordered` input.
-     */
-    protected readonly resolvedVariant = computed<UiAccordionVariant>(() => {
-        if (this.bordered()) {
-            return 'bordered';
-        }
-
-        return this.variant();
-    });
 
     /**
      * CSS classes for the root element.
@@ -250,7 +228,7 @@ export class UiAccordionComponent {
      * Returns the root's visual style.
      */
     public getVariant(): UiAccordionVariant {
-        return this.resolvedVariant();
+        return this.variant();
     }
 
     /**
@@ -318,12 +296,12 @@ export class UiAccordionComponent {
     }
 
     /**
-     * Registers a fixed key or a projected item's key signal. Registering the same source again
+     * Registers a projected item's key signal. Registering the same source again
      * preserves the current order and snapshot.
      *
-     * @param value A fixed key or the signal owned by an item instance.
+     * @param value The key signal owned by an item instance.
      */
-    public registerItem(value: string | Signal<string>): void {
+    public registerItem(value: Signal<string>): void {
         if (!this.items.has(value)) {
             this.items.add(value);
             this.itemsRevision.update((revision) => revision + 1);
@@ -331,22 +309,12 @@ export class UiAccordionComponent {
     }
 
     /**
-     * Unregisters only the item that owns the given signal. A string removes all registrations
-     * with that current value, including those made by components.
+     * Removes only the departing item, even when another item now has the same key.
      *
-     * @param value The item's key signal or its current string value.
+     * @param value The signal used to register the item.
      */
-    public unregisterItem(value: string | Signal<string>): void {
-        const previousSize = this.items.size;
-        this.items.delete(value);
-        if (typeof value === 'string') {
-            for (const item of this.items) {
-                if (typeof item !== 'string' && item() === value) {
-                    this.items.delete(item);
-                }
-            }
-        }
-        if (this.items.size !== previousSize) {
+    public unregisterItem(value: Signal<string>): void {
+        if (this.items.delete(value)) {
             this.itemsRevision.update((revision) => revision + 1);
         }
     }
@@ -422,17 +390,10 @@ export class UiAccordionComponent {
     }
 
     /**
-     * Reports whether the legacy bordered container is enabled.
-     */
-    public isBordered(): boolean {
-        return this.resolvedVariant() === 'bordered';
-    }
-
-    /**
      * Root classes for the selected variant.
      */
     private rootVariantClass(): string {
-        switch (this.resolvedVariant()) {
+        switch (this.variant()) {
             case 'plain':
                 return '';
 

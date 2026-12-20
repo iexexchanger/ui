@@ -119,7 +119,7 @@ function geometry(design: CreateDesign) {
         '--radius-lg': radius + 'rem',
         '--radius-xl': (radius ? radius + 0.25 : 0) + 'rem',
         '--radius-2xl': (radius ? radius + 0.5 : 0) + 'rem',
-        '--input-border-radius': radius + 'rem',
+        '--field-container-radius': radius + 'rem',
         '--control-height-sm': style.control - 0.25 + 'rem',
         '--control-height': style.control + 'rem',
         '--control-height-lg': style.control + 0.25 + 'rem',

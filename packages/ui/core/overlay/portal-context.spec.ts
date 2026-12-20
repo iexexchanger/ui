@@ -187,7 +187,7 @@ describe('UiPortalContext local theme, language, and cleanup', () => {
         }
     });
 
-    it('supports legacy MediaQueryList and removes the original callback exactly once', async () => {
+    it('avoids obsolete media subscriptions when EventTarget is unavailable', async () => {
         const { context, source, target } = createContext();
         contexts.push(context);
         const media = { addListener: vi.fn(), removeListener: vi.fn() };
@@ -195,14 +195,13 @@ describe('UiPortalContext local theme, language, and cleanup', () => {
         try {
             const changed = vi.fn();
             context.connect(source, target, changed);
-            expect(media.addListener).toHaveBeenCalledTimes(1);
-            const callback = media.addListener.mock.calls[0]![0] as () => void;
-            callback();
+            expect(media.addListener).not.toHaveBeenCalled();
+            source.style.setProperty('--accent', 'blue');
             await flushMutations();
             expect(changed).toHaveBeenCalledTimes(1);
             context.disconnect();
             context.disconnect();
-            expect(media.removeListener).toHaveBeenCalledExactlyOnceWith(callback);
+            expect(media.removeListener).not.toHaveBeenCalled();
         } finally {
             vi.unstubAllGlobals();
         }

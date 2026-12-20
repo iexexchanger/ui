@@ -77,14 +77,6 @@ export class UiCollapsibleComponent implements OnInit {
     }
 
     /**
-     * Returns the first mounted trigger's ID. Retained for callers that add their own ARIA
-     * relationships.
-     */
-    getTriggerId(): string {
-        return this.triggers.keys().next().value?.id ?? `${this.getRootId()}-trigger`;
-    }
-
-    /**
      * Returns the panel's actual ID, including custom values. A stable fallback supports external
      * references before registration.
      */
@@ -97,14 +89,6 @@ export class UiCollapsibleComponent implements OnInit {
      */
     getDefaultContentId(): string {
         return `${this.getRootId()}-content`;
-    }
-
-    /**
-     * Preserves the existing root disabled check. Programmatic control remains available when user
-     * activation is disabled.
-     */
-    isDisabled(): boolean {
-        return this.disabled();
     }
 
     /**

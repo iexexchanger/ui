@@ -79,7 +79,6 @@ export class UiToastService {
 
     /** Each reason for pausing must remain independent of the others. */
     private readonly positionPauses = new Map<string, Map<symbol, Set<'hover' | 'focus'>>>();
-    private readonly legacyPauseOwner = Symbol();
     private readonly manualPauses = new Set<UiToastId>();
     private readonly interactionPauses = new Map<UiToastId, Set<symbol>>();
     private readonly pendingPromises = new ToastRequests(
@@ -546,8 +545,8 @@ export class UiToastService {
         position: UiToastPosition,
         paused: boolean,
         reason: 'hover' | 'focus',
-        toasterId = '',
-        owner = this.legacyPauseOwner,
+        toasterId: string,
+        owner: symbol,
     ): void {
         const key = JSON.stringify([toasterId, position]);
         const owners = this.positionPauses.get(key) ?? new Map<symbol, Set<'hover' | 'focus'>>();

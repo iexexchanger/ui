@@ -21,7 +21,6 @@ Import from `@ui/components/accordion`.
 | type | input | import("@angular/core").InputSignal&lt;UiAccordionType&gt; | Whether one or multiple items can be open at once. |
 | collapsible | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Allows the active item to close in single mode. |
 | expandAll | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Expands every registered item when enabled with `type="multiple"`. |
-| bordered | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Wraps the accordion in a shared border. Retained for backward compatibility. |
 | variant | input | import("@angular/core").InputSignal&lt;UiAccordionVariant&gt; | Visual style of the accordion. |
 | size | input | import("@angular/core").InputSignal&lt;UiAccordionSize&gt; | Default trigger size. |
 | iconMode | input | import("@angular/core").InputSignal&lt;UiAccordionIconMode&gt; | Default indicator type. |
@@ -42,7 +41,6 @@ Import from `@ui/components/accordion`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| showChevron | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Controls icon visibility. Retained for compatibility with the original API. |
 | variant | input | import("@angular/core").InputSignal&lt;UiAccordionTriggerVariant&gt; | Visual style of the trigger. |
 | size | input | import("@angular/core").InputSignal&lt;UiAccordionSize \| null&gt; | Size of the trigger. |
 | iconMode | input | import("@angular/core").InputSignal&lt;UiAccordionIconMode \| null&gt; | Type of indicator to display. |
@@ -75,7 +73,7 @@ Keys handled by this component family include `ArrowDown`, `ArrowUp`, `End`, `Ho
 Open `/data-display` in the gallery to try this example. See the [Angular source](../../apps/app/src/app/demo/examples/accordion-examples.component.ts) for imports, state, and event handlers.
 
 ```html
-<ui-accordion type="single" defaultValue="install" collapsible bordered>
+<ui-accordion type="single" defaultValue="install" collapsible variant="bordered">
     <ui-accordion-item value="install">
         <ui-accordion-trigger>Install component</ui-accordion-trigger>
         <ui-accordion-content>

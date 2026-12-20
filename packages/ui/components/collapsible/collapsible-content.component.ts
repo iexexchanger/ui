@@ -288,13 +288,11 @@ export class UiCollapsibleContentComponent implements OnInit {
     }
 
     /**
-     * Exposes measured dimensions to custom transitions and keyframes. Retains the old height
-     * variable for existing styles.
+     * Exposes measured dimensions to custom transitions and keyframes.
      */
     private setDimensions(dimensions: UiCollapsibleDimensions): void {
         this.element.style.setProperty('--collapsible-panel-height', `${dimensions.height}px`);
         this.element.style.setProperty('--collapsible-panel-width', `${dimensions.width}px`);
-        this.element.style.setProperty('--ui-collapsible-content-height', `${dimensions.height}px`);
     }
 
     /**
@@ -305,7 +303,6 @@ export class UiCollapsibleContentComponent implements OnInit {
         for (const property of [
             '--collapsible-panel-height',
             '--collapsible-panel-width',
-            '--ui-collapsible-content-height',
         ]) {
             this.element.style.setProperty(property, 'auto');
         }

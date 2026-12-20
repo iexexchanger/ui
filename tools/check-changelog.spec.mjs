@@ -82,6 +82,7 @@ describe('Changelog validation', () => {
         '/components/data-table/extra',
         '/components/data-table/../data-table',
         '/reference/not-in-registry',
+        '/reference/data-table',
         '/missing-page',
         '/create?q=%ZZ',
         '/typeset#%ff',
@@ -92,7 +93,6 @@ describe('Changelog validation', () => {
 
     it.each([
         ['/components/data-table', '/components/data-table/'],
-        ['/components/data-table', '/reference/data-table'],
         ['/docs', '/docs/introduction'],
         ['/components/data-table#examples', '/components/data-table#%65xamples'],
         ['/typeset?body=serif&scale=15', '/typeset?scale=15&body=serif'],
@@ -114,7 +114,7 @@ describe('Changelog validation', () => {
             '/components',
             '/components/data-table#preview',
             '/components/data-table#examples',
-            '/reference/data-table',
+            '/components/data-table',
             '/docs',
             '/docs/theming',
             '/data-display',
@@ -207,7 +207,7 @@ describe('Manual changelog review', () => {
             'apps/app/public/reference/button.json',
             'packages/cli/src/core.test.ts',
             'tools/check-changelog.mjs',
-            'registry/components.json',
+            'registry/index.json',
             'registry/items/button.json',
         ];
         const git = vi

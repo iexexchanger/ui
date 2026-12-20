@@ -24,7 +24,7 @@ import { observeDomListeners } from '../../../../tools/testing/dom-resources';
                     @for (item of options(); track item.key) {
                         <div>
                             <ui-radio-group-item [id]="item.id" [value]="item.value" [disabled]="item.disabled"
-                                [ariaLabel]="item.key" [attr.data-key]="item.key" />
+                                [aria-label]="item.key" [attr.data-key]="item.key" />
                             <label [for]="item.id">{{ item.key }}</label>
                         </div>
                     }
@@ -381,7 +381,7 @@ describe('Radio Group selection, forms, keyboard, and cleanup', () => {
         const fixture = TestBed.createComponent(RadioHost);
         await fixture.whenStable();
         group(fixture).setUiFormControlState({
-            id: 'radio-bridge', describedBy: 'error hint', invalid: true, required: true, disabled: true,
+            id: 'radio-bridge', labelledBy: null, describedBy: 'error hint', invalid: true, required: true, disabled: true,
         });
         await fixture.whenStable();
         for (const input of (fixture.nativeElement as HTMLElement).querySelectorAll('input')) {

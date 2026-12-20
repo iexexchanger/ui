@@ -58,10 +58,10 @@ import {
                             </ui-alert-dialog-description>
                         </ui-alert-dialog-header>
                         <ui-alert-dialog-footer>
-                            <ui-alert-dialog-cancel>Cancel</ui-alert-dialog-cancel>
-                            <ui-alert-dialog-action (click)="status.set('Action confirmed')">
+                            <button uiAlertDialogCancel>Cancel</button>
+                            <button uiAlertDialogAction (click)="status.set('Action confirmed')">
                                 Continue
-                            </ui-alert-dialog-action>
+                            </button>
                         </ui-alert-dialog-footer>
                     </ui-alert-dialog-content>
                 </ui-alert-dialog>

@@ -65,7 +65,7 @@ function createValidRegistry(): Record<string, unknown> {
                     },
                 ],
                 dependencies: ['@angular/core'],
-                registryDependencies: ['base'],
+                registryDependencies: ['utils'],
             },
         ],
     };

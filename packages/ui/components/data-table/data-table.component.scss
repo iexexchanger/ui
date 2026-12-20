@@ -30,7 +30,7 @@ input[type='search'] {
     min-width: 0;
     height: 2.25rem;
     padding-inline: 2.125rem 0.625rem;
-    border-radius: var(--input-border-radius, var(--radius-md, var(--radius)));
+    border-radius: var(--field-container-radius, var(--radius-md, var(--radius)));
     border: 1px solid var(--input);
     background: var(--input-background, var(--background));
     color: var(--foreground);

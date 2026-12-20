@@ -69,7 +69,7 @@ describe('Alert semantics and composition', () => {
         const alert: HTMLElement = fixture.nativeElement.querySelector('ui-alert');
         expect(alert.getAttribute('role')).toBe('status');
         expect(alert.getAttribute('data-variant')).toBe('destructive');
-        expect(alert.classList.contains('text-[color:var(--error-foreground,var(--destructive))]')).toBe(true);
+        expect(alert.classList.contains('text-[color:var(--error-foreground)]')).toBe(true);
         expect(alert.textContent).toContain('Попробуйте ещё раз.');
     });
 

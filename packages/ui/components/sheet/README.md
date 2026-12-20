@@ -48,7 +48,7 @@ Place one `ui-sheet-content` per root. Give separate or nested sheets their own 
 | `initialFocus` | `true` | Focuses the first eligible element. `false` disables focus transfer. Also accepts a DOM element or a callback returning `HTMLElement \| null`. |
 | `finalFocus` | `undefined` | Returns focus to the trigger after closing. Also accepts an element, a callback, or `false`. |
 | `keepMounted` | `false` | Keeps closed content mounted and noninteractive. Can also be set on Portal. |
-| `scrollMode` | `'viewport'` | Scrolls all content natively, including Header and Footer. Use `content` for a custom inner scroll region. |
+| `scrollable` | `true` | Scrolls the entire sheet. Set to false for an inner scroll region. |
 | `width`, `height` | `null` | CSS panel dimensions. `null` keeps Drawer's standard size. |
 | `maxHeight` | `'100dvh'` | Maximum panel height in CSS units. |
 

@@ -7,7 +7,6 @@ import {
     inject,
     booleanAttribute,
     computed,
-    contentChild,
     forwardRef,
     input,
     model,
@@ -27,7 +26,6 @@ import { mergeIds } from '../form/form.utils';
 import { cn } from '../../utils';
 import { UiInputDirective } from './input.directive';
 import { inputSizeVariants } from './input.variants';
-import { UiInputOverlayLabelDirective } from './input-overlay-label.directive';
 import type { UiInputSize, UiTextInputMode, UiTextInputType } from './input.types';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 
@@ -60,7 +58,6 @@ export class UiTextInputComponent implements UiFormControlBridge, FormValueContr
     private readonly nativeReset = new UiNativeResetScheduler();
     protected readonly formControlState = signal<UiFormControlState | null>(null);
     private readonly inputElement = viewChild<ElementRef<HTMLInputElement>>('inputElement');
-    private readonly overlayLabel = contentChild(UiInputOverlayLabelDirective);
     protected readonly closeIcon = X;
 
     /**
@@ -205,14 +202,6 @@ export class UiTextInputComponent implements UiFormControlBridge, FormValueContr
      */
     protected readonly describedBy = computed<string | null>(() => {
         return mergeIds(this.formControlState()?.describedBy, this.ariaDescribedBy());
-    });
-
-    /**
-     * Enables `:placeholder-shown` for a projected overlay label. A regular placeholder is
-     * displayed unchanged.
-     */
-    protected readonly resolvedPlaceholder = computed<string>(() => {
-        return this.overlayLabel() ? ' ' : this.placeholder();
     });
 
     /**

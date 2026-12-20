@@ -41,7 +41,6 @@
     }
   ],
   "dependencies": [
-    "@angular/common",
     "@angular/core",
     "@angular/forms"
   ],
@@ -52,8 +51,7 @@
   "meta": {
     "entrypoint": "@ui/components/toggle",
     "selectors": [
-      "button[uiToggle]",
-      "ui-toggle"
+      "button[uiToggle]"
     ],
     "aliases": [
       "кнопка переключатель",
@@ -64,6 +62,6 @@
       "toggle-group"
     ],
     "framework": "angular",
-    "contentHash": "65cbbae672a0cc047c64417421b7d386aea102bda0755f7ed9adadb91cbe1cca"
+    "contentHash": "34b9fa16c87dd1ed287c6c03321e7cc18d58c6c17de177e757b48ec1c0c06c27"
   }
 }

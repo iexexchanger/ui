@@ -22,13 +22,12 @@ Import from `@ui/components/sheet`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| direction | input | import("@angular/core").InputSignal&lt;UiDrawerDirection&gt; | The sheet defaults to the right edge when the content omits its side. |
+| swipeDirection | input | import("@angular/core").InputSignal&lt;UiDrawerSwipeDirection&gt; | The sheet defaults to the right edge when the content omits its side. |
 | variant | input | import("@angular/core").InputSignal&lt;UiDrawerVariant&gt; | Align the default sheet flush with the edge, without the Drawer inset. |
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Common base for content, title, and description IDs. Defaults to an ID from the current Angular application. |
 | defaultOpen | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | open | model | import("@angular/core").ModelSignal&lt;boolean \| null&gt; |  |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| swipeDirection | input | import("@angular/core").InputSignal&lt;UiDrawerSwipeDirection \| null&gt; |  |
 | modal | input | import("@angular/core").InputSignal&lt;UiDrawerModal&gt; |  |
 | showSwipeHandle | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Shows the drag handle. Hidden by default on all sides.  Can change while the drawer is open. Hiding the handle leaves content gestures enabled. Configure `swipeToClose` on `UiDrawerContentComponent` to disable swipes or use `data-base-ui-swipe-ignore` on a specific region. |
 | disablePointerDismissal | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
@@ -52,7 +51,7 @@ Import from `@ui/components/sheet`.
 | closeOnOutsideClick | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | closeOnEscape | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | lockBodyScroll | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| scrollMode | input | import("@angular/core").InputSignal&lt;UiDrawerScrollMode&gt; | Scrolls the entire sheet by default, including the header and footer. Use `content` only for a dedicated inner scroll region. |
+| scrollable | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Scrolls the entire sheet by default, including the header and footer. Set to false for a dedicated inner scroll region. |
 | initialFocus | input | import("@angular/core").InputSignal&lt;UiDrawerFocusTarget \| undefined&gt; | Focuses the first available control on open. Set `false` to leave focus in place, or provide an element or callback to choose a target. |
 | finalFocus | input | import("@angular/core").InputSignal&lt;UiDrawerFocusTarget \| undefined&gt; | Sets the focus restoration target. Defaults to the root trigger. |
 | keepMounted | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |

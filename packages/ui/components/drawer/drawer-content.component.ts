@@ -30,7 +30,7 @@ import type { UiDrawerControllerOptions } from './drawer-controller';
 import { UiDrawerPortalComponent } from './drawer-portal.component';
 import { UiDrawerOverlayComponent } from './drawer-overlay.component';
 import { UiDrawerSwipeHandleComponent } from './drawer-swipe-handle.component';
-import type { UiDrawerFocusTarget, UiDrawerScrollMode } from './drawer.types';
+import type { UiDrawerFocusTarget } from './drawer.types';
 
 /**
  * Creates a client-side portal and connects Angular inputs to the drawer controller.
@@ -82,7 +82,7 @@ import type { UiDrawerFocusTarget, UiDrawerScrollMode } from './drawer.types';
                         class="ui-drawer-body flex min-h-0 min-w-0 flex-1 flex-col"
                         data-slot="drawer-content"
                         data-base-ui-drawer-content
-                        [attr.data-scroll-mode]="scrollMode()"
+                        [attr.data-scrollable]="scrollable() ? '' : null"
                     >
                         <ng-content />
                         @if (bodyTemplate(); as body) {
@@ -151,10 +151,10 @@ export class UiDrawerContentComponent {
     readonly lockBodyScroll = input(true, { transform: booleanAttribute });
 
     /**
-     * Allow scrolling in the entire content area or in `UiDrawerScrollable`. A separate region
+     * Enable scrolling for the entire panel. By default, a separate scroll region
      * keeps the header and footer fixed without measuring heights in JavaScript.
      */
-    readonly scrollMode = input<UiDrawerScrollMode>('content');
+    readonly scrollable = input(false, { transform: booleanAttribute });
     readonly stickyHeader = input(false, { transform: booleanAttribute });
     readonly stickyFooter = input(false, { transform: booleanAttribute });
     readonly swipeToClose = input(true, { transform: booleanAttribute });

@@ -6,7 +6,7 @@ Import from `@ui/components/toggle`.
 
 ## Anatomy
 
-- `ui-toggle, button[uiToggle]` → [`UiToggleComponent`](../../packages/ui/components/toggle/toggle.component.ts)
+- `button[uiToggle]` → [`UiToggleComponent`](../../packages/ui/components/toggle/toggle.component.ts)
 
 ## API
 
@@ -16,7 +16,7 @@ Import from `@ui/components/toggle`.
 | --- | --- | --- | --- |
 | variant | input | import("@angular/core").InputSignal&lt;UiToggleVariant&gt; | Appearance and sizing. Custom classes apply directly to the button. |
 | size | input | import("@angular/core").InputSignal&lt;UiToggleSize&gt; | Sets the height to 28, 32, or 36 px and scales icons accordingly. The button keeps its dimensions when the pressed state changes. |
-| class | input | import("@angular/core").InputSignal&lt;string&gt; | Applies additional classes to the button, including inside the original wrapper. Custom utilities take precedence when `cn` resolves conflicts. |
+| class | input | import("@angular/core").InputSignal&lt;string&gt; | Applies additional classes to the button. Custom utilities take precedence when `cn` resolves conflicts. |
 | pressed | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Boolean model for two-way signal binding and classic forms. The initial `defaultPressed` applies only when no external value is supplied. |
 | defaultPressed | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Initial selection for standalone use, read once at creation. An explicit `pressed` or form value takes precedence, including `false`. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Combines the caller's disabled setting with the form state. A disabled native button leaves the tab order and ignores activation. |
@@ -24,8 +24,7 @@ Import from `@ui/components/toggle`.
 | pressedChangeDetails | output | import("@angular/core").OutputEmitterRef&lt;UiToggleChangeEvent&gt; | Request emitted before writing a new value. Call `cancel()` to keep the previous state. Programmatic form writes bypass this user request. |
 | touched | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Marks the control touched on blur. Each blur after a form reset invokes the callback again, preserving subsequent changes with `updateOn: 'blur'`. |
 | touch | output | import("@angular/core").OutputEmitterRef&lt;void&gt; | Reports each completed interaction separately from the boolean `touched` flag. Form rules that run on blur require repeated notifications. |
-| id | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Forwards the ID and ARIA labels to the focusable button. The existing `ariaLabel` name is supported, with standard `aria-label` taking precedence. |
-| ariaLabel | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Accessible label alias for existing `ui-toggle` templates. Ignored when the standard `aria-label` is also supplied. |
+| id | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Forwards the ID and ARIA labels to the focusable button. |
 | aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Primary accessible label for an icon-only toggle. Describe the action and keep the label stable as `aria-pressed` changes. |
 | aria-labelledby | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Names the button using existing text elements. Separate multiple IDs with spaces as required by ARIA. |
 | aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Combines additional description IDs with form metadata. The shared `mergeIds` helper removes duplicates. |
@@ -33,7 +32,7 @@ Import from `@ui/components/toggle`.
 
 ## Keyboard interaction
 
-No custom key handlers were detected. Keyboard behavior depends on the underlying controls.
+Keys handled by this component family include `Enter`, `Space`.
 
 ## Example
 
@@ -190,7 +189,7 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
             <h3 class="text-sm font-medium">Angular Forms</h3>
             <div class="flex flex-wrap gap-2">
                 <button uiToggle variant="outline" [formControl]="favorite">Favorites</button>
-                <ui-toggle variant="outline" [formField]="fields.pinned">Pin</ui-toggle>
+                <button uiToggle variant="outline" [formField]="fields.pinned">Pin</button>
                 <button uiButton variant="ghost" (click)="resetForms()">Reset</button>
             </div>
             <p class="text-sm text-muted-foreground">

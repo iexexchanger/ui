@@ -13,7 +13,7 @@
         @for (month of months(); track month.key; let index = $index) {
             <div
                 class="ui-calendar-month"
-                [class.ui-calendar-month--week-numbers]="hasWeekNumbers()"
+                [class.ui-calendar-month--week-numbers]="showWeekNumbers()"
                 data-slot="calendar-month"
             >
                 <div class="ui-calendar-caption">
@@ -31,12 +31,12 @@
                             <svg [uiControlGlyph]="previousIcon" />
                         </button>
                     }
-                    @if (index === 0 && resolvedCaption() !== 'label') {
+                    @if (index === 0 && captionLayout() !== 'label') {
                         <div class="ui-calendar-dropdowns">
-                            @if (resolvedCaption() === 'dropdown-years') {
+                            @if (captionLayout() === 'dropdown-years') {
                                 <span>{{ monthOptions()[month.date.month - 1]?.label }}</span>
                             }
-                            @if (resolvedCaption() !== 'dropdown-years') {
+                            @if (captionLayout() !== 'dropdown-years') {
                                 <ui-select
                                     density="compact"
                                     class="w-auto min-w-0"
@@ -63,7 +63,7 @@
                                     </ui-select-content>
                                 </ui-select>
                             }
-                            @if (resolvedCaption() !== 'dropdown-months') {
+                            @if (captionLayout() !== 'dropdown-months') {
                                 <ui-select
                                     density="compact"
                                     class="w-auto min-w-0"
@@ -90,7 +90,7 @@
                                     </ui-select-content>
                                 </ui-select>
                             }
-                            @if (resolvedCaption() === 'dropdown-months') {
+                            @if (captionLayout() === 'dropdown-months') {
                                 <span>{{ month.date.year }}</span>
                             }
                         </div>
@@ -121,7 +121,7 @@
                     [attr.aria-multiselectable]="mode() !== 'single' ? 'true' : null"
                 >
                     <div class="ui-calendar-weekdays" role="row">
-                        @if (hasWeekNumbers()) {
+                        @if (showWeekNumbers()) {
                             <div role="columnheader" [attr.aria-label]="resolvedLabels().weekNumber">
                                 <span class="sr-only">{{ resolvedLabels().weekNumber }}</span>
                             </div>
@@ -139,7 +139,7 @@
                     </div>
                     @for (week of month.weeks; track week.key) {
                         <div class="ui-calendar-week" role="row">
-                            @if (hasWeekNumbers()) {
+                            @if (showWeekNumbers()) {
                                 <div role="rowheader" class="ui-calendar-week-number">
                                     {{ week.weekNumber }}
                                 </div>

@@ -58,7 +58,6 @@ import type {
     UiCalendarExternalDate,
     UiCalendarFirstDayOfWeek,
     UiCalendarLabels,
-    UiCalendarLayout,
     UiCalendarMode,
     UiCalendarMonth,
     UiCalendarPreset,
@@ -156,13 +155,10 @@ export class UiCalendarComponent
     readonly dateSelect = output<CalendarDate>();
 
     /**
-     * `month` controls navigation independently of the selection. The legacy `placeholder` and
-     * `defaultPlaceholder` inputs remain available as initial anchors.
+     * `month` controls navigation independently of the selection.
      */
     readonly month = model<CalendarDate | null>(null);
     readonly defaultMonth = input<UiCalendarExternalDate>(null);
-    readonly placeholder = input<UiCalendarExternalDate>(null);
-    readonly defaultPlaceholder = input<UiCalendarExternalDate>(null);
     readonly minValue = input<UiCalendarExternalDate>(null);
     readonly maxValue = input<UiCalendarExternalDate>(null);
     readonly startMonth = input<UiCalendarExternalDate>(null);
@@ -186,8 +182,6 @@ export class UiCalendarComponent
     readonly disableOutsideDays = input(false, { transform: booleanAttribute });
     readonly fixedWeeks = input(false, { transform: booleanAttribute });
     readonly showWeekNumbers = input(false, { transform: booleanAttribute });
-    readonly showWeekNumber = input(false, { transform: booleanAttribute });
-    readonly layout = input<UiCalendarLayout>('buttons');
     readonly captionLayout = input<UiCalendarCaptionLayout>('label');
     readonly reverseYears = input(false, { transform: booleanAttribute });
     readonly buttonVariant = input<UiButtonVariant>('ghost');
@@ -266,9 +260,6 @@ export class UiCalendarComponent
     protected readonly isInvalid = computed(
         () => this.invalid() || Boolean(this.formState()?.invalid),
     );
-    protected readonly hasWeekNumbers = computed(
-        () => this.showWeekNumbers() || this.showWeekNumber(),
-    );
     protected readonly monthCount = computed(() =>
         Number.isFinite(this.numberOfMonths())
             ? Math.min(12, Math.max(1, Math.trunc(this.numberOfMonths())))
@@ -310,16 +301,11 @@ export class UiCalendarComponent
     protected readonly displayMonth = linkedSignal(() => {
         const initial =
             this.asDisplayDate(this.month()) ??
-            this.asDisplayDate(this.placeholder()) ??
             this.asDisplayDate(getCalendarSelectionStart(this.selection())) ??
             this.asDisplayDate(this.defaultMonth()) ??
-            this.asDisplayDate(this.defaultPlaceholder()) ??
             this.currentDay();
         return clampMonth(startOfMonth(initial), this.navigationStart(), this.navigationEnd());
     });
-    protected readonly resolvedCaption = computed(() =>
-        this.layout() === 'month-and-year' ? 'dropdown' : this.captionLayout(),
-    );
     protected readonly weekdayLabels = computed(() =>
         buildWeekdayLabels(this.locale(), this.firstDayOfWeek()),
     );

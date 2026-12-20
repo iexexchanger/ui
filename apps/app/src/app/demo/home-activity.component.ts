@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiCardComponent } from '@ui/components/card';
-import type { UiChartDatum } from '@ui/components/chart';
 import { UiSliderDirective } from '@ui/components/slider';
 import { UiIdGenerator } from '@ui/utils';
 
@@ -10,7 +9,8 @@ import { UiIdGenerator } from '@ui/utils';
  * Each day has one observation. The axis uses a short label, while keyboard navigation and
  * tooltips use the full day name.
  */
-interface ActivityDay extends UiChartDatum {
+interface ActivityDay {
+    readonly label: string;
     readonly day: string;
     readonly value: number;
 }

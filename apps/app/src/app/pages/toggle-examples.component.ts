@@ -179,7 +179,7 @@ import type { UiToggleChangeEvent, UiToggleSize } from '@ui/components/toggle';
                         <button uiToggle variant="outline" [formControl]="favorite">
                             Favorites
                         </button>
-                        <ui-toggle variant="outline" [formField]="fields.pinned">Pin</ui-toggle>
+                        <button uiToggle variant="outline" [formField]="fields.pinned">Pin</button>
                         <button uiButton variant="ghost" (click)="resetForms()">Reset</button>
                     </div>
                     <p class="text-sm text-muted-foreground">

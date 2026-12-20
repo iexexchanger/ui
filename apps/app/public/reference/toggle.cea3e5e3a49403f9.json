@@ -1,0 +1,122 @@
+{
+  "name": "toggle",
+  "keys": [
+    "Enter",
+    "Space"
+  ],
+  "example": "<div\n            [class.dark]=\"dark()\"\n            class=\"min-w-0 rounded-xl bg-background p-3 text-foreground sm:p-4\"\n        >\n            <div class=\"grid min-w-0 gap-8 md:grid-cols-2\">\n                <section class=\"space-y-3\" data-example=\"toggle-basic\">\n                    <h3 class=\"text-sm font-medium\">Formatting</h3>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <button uiToggle aria-label=\"Bold\"><ui-icon [icon]=\"boldIcon\" /></button>\n                        <button uiToggle aria-label=\"Italic\">\n                            <ui-icon [icon]=\"italicIcon\" />\n                        </button>\n                        <button uiToggle aria-label=\"Underlined\">\n                            <ui-icon [icon]=\"underlineIcon\" />\n                        </button>\n                    </div>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"toggle-outline\">\n                    <h3 class=\"text-sm font-medium\">Outline variant</h3>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <button uiToggle variant=\"outline\" aria-label=\"Outlined bold\">\n                            <ui-icon [icon]=\"boldIcon\" />\n                        </button>\n                        <button uiToggle variant=\"outline\" aria-label=\"Outlined italic\">\n                            <ui-icon [icon]=\"italicIcon\" />\n                        </button>\n                        <button uiToggle variant=\"outline\" aria-label=\"Outlined underline\">\n                            <ui-icon [icon]=\"underlineIcon\" />\n                        </button>\n                    </div>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"toggle-text\">\n                    <h3 class=\"text-sm font-medium\">Icon and text</h3>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <button uiToggle variant=\"outline\">\n                            <ui-icon [icon]=\"italicIcon\" data-icon=\"inline-start\" />\n                            Italic\n                        </button>\n                        <button uiToggle variant=\"outline\">\n                            Underline\n                            <ui-icon [icon]=\"underlineIcon\" data-icon=\"inline-end\" />\n                        </button>\n                        <button uiToggle variant=\"outline\">Text</button>\n                    </div>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"toggle-sizes\">\n                    <h3 class=\"text-sm font-medium\">Sizes</h3>\n                    <div class=\"flex flex-wrap items-center gap-3\">\n                        @for (size of sizes; track size) {\n                            <button\n                                uiToggle\n                                variant=\"outline\"\n                                [size]=\"size\"\n                                [aria-label]=\"'Italic: ' + size\"\n                            >\n                                <ui-icon [icon]=\"italicIcon\" />\n                            </button>\n                        }\n                    </div>\n                    <p class=\"text-xs text-muted-foreground\">sm · default · lg</p>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"toggle-bookmark\">\n                    <h3 class=\"text-sm font-medium\">Bookmark</h3>\n                    <button\n                        uiToggle\n                        variant=\"outline\"\n                        [(pressed)]=\"bookmarked\"\n                        class=\"gap-2 data-[state=on]:bg-transparent data-[state=on]:text-blue-500 data-[state=on]:hover:bg-muted\"\n                    >\n                        <ui-icon [icon]=\"bookmarkIcon\" data-icon=\"inline-start\" />\n                        {{ bookmarked() ? 'Bookmarked' : 'Save' }}\n                    </button>\n                    <p class=\"text-sm text-muted-foreground\">\n                        {{ bookmarked() ? 'Page saved.' : 'The page has not been saved yet.' }}\n                    </p>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"toggle-states\">\n                    <h3 class=\"text-sm font-medium\">Disabled and invalid states</h3>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <button uiToggle disabled aria-label=\"Disabled italic\">\n                            <ui-icon [icon]=\"italicIcon\" />\n                        </button>\n                        <button\n                            uiToggle\n                            variant=\"outline\"\n                            disabled\n                            defaultPressed\n                            aria-label=\"Disabled bookmark\"\n                        >\n                            <ui-icon [icon]=\"bookmarkIcon\" />\n                        </button>\n                        <button uiToggle variant=\"outline\" aria-invalid=\"true\">Invalid</button>\n                    </div>\n                </section>\n\n                <section class=\"space-y-3 md:col-span-2\" data-example=\"toggle-button-sizes\">\n                    <h3 class=\"text-sm font-medium\">Matches the Button height</h3>\n                    <div class=\"grid gap-4 sm:grid-cols-3\">\n                        @for (size of sizes; track size) {\n                            <div class=\"space-y-2 rounded-lg border p-3\">\n                                <p class=\"text-xs text-muted-foreground\">{{ size }}</p>\n                                <div class=\"flex flex-wrap items-center gap-2\">\n                                    <button uiButton variant=\"outline\" [size]=\"size\">Text</button>\n                                    <button uiToggle variant=\"outline\" [size]=\"size\">Text</button>\n                                </div>\n                                <div class=\"flex flex-wrap items-center gap-2\">\n                                    <button\n                                        uiButton\n                                        variant=\"outline\"\n                                        [size]=\"\n                                            size === 'default'\n                                                ? 'icon'\n                                                : size === 'sm'\n                                                  ? 'icon-sm'\n                                                  : 'icon-lg'\n                                        \"\n                                        aria-label=\"Italic: button\"\n                                    >\n                                        <ui-icon [icon]=\"italicIcon\" />\n                                    </button>\n                                    <button\n                                        uiToggle\n                                        variant=\"outline\"\n                                        [size]=\"size\"\n                                        aria-label=\"Italic: toggle\"\n                                    >\n                                        <ui-icon [icon]=\"italicIcon\" />\n                                    </button>\n                                </div>\n                                <div class=\"flex flex-wrap items-center gap-2\">\n                                    <button uiButton variant=\"outline\" [size]=\"size\">\n                                        <ui-icon [icon]=\"italicIcon\" data-icon=\"inline-start\" />\n                                        Italic\n                                    </button>\n                                    <button uiToggle variant=\"outline\" [size]=\"size\">\n                                        <ui-icon [icon]=\"italicIcon\" data-icon=\"inline-start\" />\n                                        Italic\n                                    </button>\n                                </div>\n                            </div>\n                        }\n                    </div>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"toggle-forms\">\n                    <h3 class=\"text-sm font-medium\">Angular Forms</h3>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <button uiToggle variant=\"outline\" [formControl]=\"favorite\">\n                            Favorites\n                        </button>\n                        <button uiToggle variant=\"outline\" [formField]=\"fields.pinned\">Pin</button>\n                        <button uiButton variant=\"ghost\" (click)=\"resetForms()\">Reset</button>\n                    </div>\n                    <p class=\"text-sm text-muted-foreground\">\n                        Favorite: {{ favorite.value ? 'yes' : 'no' }}. Pinned:\n                        {{ preferences().pinned ? 'yes' : 'no' }}.\n                    </p>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"toggle-cancel\">\n                    <h3 class=\"text-sm font-medium\">Change canceled</h3>\n                    <button\n                        uiToggle\n                        variant=\"outline\"\n                        defaultPressed\n                        (pressedChangeDetails)=\"keepPinned($event)\"\n                    >\n                        <ui-icon [icon]=\"bookmarkIcon\" data-icon=\"inline-start\" />\n                        Required bookmark\n                    </button>\n                    <p class=\"text-sm text-muted-foreground\" role=\"status\">\n                        {{ cancellationMessage() }}\n                    </p>\n                </section>\n\n                <section class=\"space-y-3\" data-example=\"toggle-rtl\" dir=\"rtl\">\n                    <h3 class=\"text-sm font-medium\">Right to left</h3>\n                    <button uiToggle variant=\"outline\">\n                        <ui-icon [icon]=\"bookmarkIcon\" data-icon=\"inline-start\" />\n                        حفظ\n                    </button>\n                </section>\n            </div>\n            <div class=\"mt-6 flex flex-wrap gap-3 border-t pt-4\">\n                <button uiToggle variant=\"outline\" [(pressed)]=\"dark\">Dark theme</button>\n                <p class=\"self-center text-xs text-muted-foreground\">\n                    Tab to focus. Enter or Space to toggle.\n                </p>\n            </div>\n        </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiToggleComponent",
+      "selector": "button[uiToggle]",
+      "members": [
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiToggleVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiToggleSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "pressed",
+          "binding": "pressed",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "defaultPressed",
+          "binding": "defaultPressed",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "pressedChangeDetails",
+          "binding": "pressedChangeDetails",
+          "kind": "output",
+          "valueType": "UiToggleChangeEvent",
+          "defaultValue": "—"
+        },
+        {
+          "name": "touched",
+          "binding": "touched",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "touch",
+          "binding": "touch",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabelAttribute",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabelledBy",
+          "binding": "aria-labelledby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaDescribedBy",
+          "binding": "aria-describedby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaInvalid",
+          "binding": "aria-invalid",
+          "kind": "input",
+          "valueType": "UiToggleAriaInvalid | null",
+          "defaultValue": "null"
+        }
+      ]
+    }
+  ]
+}

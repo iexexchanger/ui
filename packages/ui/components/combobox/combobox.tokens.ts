@@ -39,11 +39,9 @@ export interface UiComboboxRegisteredItem {
     readonly disabled: () => boolean;
 
     /**
-     * ID of the option's parent group.
+     * Reads the current group ID so renaming a group never leaves a stale registration.
      */
-    readonly groupId: string | null;
-    /** Reads the current group ID. Optional for compatibility with custom registrations. */
-    readonly getGroupId?: () => string | null;
+    readonly getGroupId: () => string | null;
 
     /**
      * Moves focus to the option.
@@ -51,10 +49,9 @@ export interface UiComboboxRegisteredItem {
     readonly focus: () => void;
 
     /**
-     * Scrolls the option into view without moving DOM focus. Optional for compatibility with custom
-     * contexts and item registrations.
+     * Scrolls the option into view without moving DOM focus.
      */
-    readonly scrollIntoView?: () => void;
+    readonly scrollIntoView: () => void;
 }
 
 /**

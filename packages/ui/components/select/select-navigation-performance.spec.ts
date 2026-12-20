@@ -451,6 +451,7 @@ describe('Select keyboard navigation cost', () => {
                     label: button.textContent,
                     isDisabled: () => index === count - 1 && lastDisabled(),
                     focus: () => button.focus(),
+                    scrollIntoView: vi.fn(),
                     getElement: () => {
                         elementReads += 1;
                         return button;

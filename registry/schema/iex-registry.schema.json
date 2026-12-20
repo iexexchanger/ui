@@ -48,7 +48,7 @@
           "pattern": "\\S"
         },
         "type": {
-          "enum": ["registry:base", "registry:ui", "registry:component", "registry:lib", "registry:style", "registry:file"]
+          "enum": ["registry:ui", "registry:component", "registry:lib", "registry:style", "registry:file"]
         },
         "title": {
           "type": "string",

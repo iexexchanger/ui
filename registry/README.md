@@ -28,11 +28,10 @@ To compare several items, run `pnpm run cli analyze button input --json`. The `s
 | [registry.json](registry.json) | Name, version, framework, and full catalog |
 | [index.json](index.json) | Flat array of catalog items |
 | [items/](items/) | Individual JSON files for components, foundation layers, and integrations |
-| [components.json](components.json) | Component index for backward compatibility |
 | [Registry schema](schema/iex-registry.schema.json) | Manifest structure |
 | [Project schema](schema/iex-ui-config.schema.json) | Supported fields in `iex-ui.config.json` |
 
-The `base` item combines `styles`, `utils`, `overlay`, `theme`, and `viewport`. You can also install each layer separately. [UI SDK](../docs/ui-sdk.md) is optional and has its own registry item.
+Install shared layers individually. Choose from styles, utils, overlay, theme and viewport. [UI SDK](../docs/ui-sdk.md) is optional and has its own registry item.
 
 ## Rebuild the registry
 

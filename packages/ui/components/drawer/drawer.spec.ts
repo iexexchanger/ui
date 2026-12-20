@@ -445,7 +445,7 @@ describe('Drawer transitions, focus, and nesting', () => {
         expect(state.close).not.toHaveBeenCalled();
     });
 
-    it.each(['data-base-ui-swipe-ignore', 'data-drawer-no-swipe'])(
+    it.each(['data-base-ui-swipe-ignore'])(
         'ignores touches in regions marked with %s',
         (attribute) => {
             const state = mount();

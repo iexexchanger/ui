@@ -1,104 +1,4 @@
 /**
- * Describes the component inventory and its entry points. The CLI uses this manifest to move
- * components between projects. Angular applications never need it at runtime.
- */
-export interface UiRegistry {
-    /**
-     * Package name on npm or GitHub.
-     */
-    readonly name: string;
-
-    /**
-     * Version from package.json.
-     */
-    readonly version: string;
-
-    /**
-     * Root alias the application uses to import UI code.
-     */
-    readonly rootAlias: '@ui';
-
-    /**
-     * Number of components in the registry.
-     */
-    readonly componentCount: number;
-
-    /**
-     * Components available for installation.
-     */
-    readonly items: readonly UiRegistryItem[];
-}
-
-/**
- * Describes one component in the registry.
- */
-export interface UiRegistryItem {
-    /**
-     * Component directory name, such as button, dialog, or select.
-     */
-    readonly name: string;
-
-    /**
-     * Identifies the entry as a component.
-     */
-    readonly type: 'component';
-
-    /**
-     * Public import path.
-     */
-    readonly entrypoint: `@ui/components/${string}`;
-
-    /**
-     * Angular component and directive selectors in this directory.
-     */
-    readonly selectors: readonly string[];
-
-    /**
-     * Files that make up the component.
-     */
-    readonly files: readonly UiRegistryFile[];
-
-    /**
-     * Peer dependencies imported by this component.
-     */
-    readonly peerDependencies: readonly string[];
-
-    /**
-     * Component summary for the docs and CLI.
-     */
-    readonly description: string;
-}
-
-/**
- * A source file that belongs to a registry entry.
- */
-export interface UiRegistryFile {
-    /**
-     * Path relative to the library root.
-     */
-    readonly path: string;
-
-    /**
-     * How the component uses the file.
-     */
-    readonly type: UiRegistryFileType;
-}
-
-/**
- * Roles a file can play in a component.
- */
-export type UiRegistryFileType =
-    | 'barrel'
-    | 'component'
-    | 'directive'
-    | 'service'
-    | 'types'
-    | 'variants'
-    | 'test'
-    | 'style'
-    | 'other';
-
-/**
  * Catalog of installable UI source files. The registry publishes a catalog and an index. Each item
  * can also ship as a separate JSON file listing its sources, npm packages, and dependencies on
  * other items.
@@ -184,7 +84,6 @@ export interface UiRegistryCatalogItem {
  * Categories of installable registry items.
  */
 export type UiRegistryCatalogItemType =
-    | 'registry:base'
     | 'registry:ui'
     | 'registry:component'
     | 'registry:lib'
@@ -203,7 +102,7 @@ export interface UiRegistryCatalogFile {
     /**
      * File category in the registry.
      */
-    readonly type: Exclude<UiRegistryCatalogItemType, 'registry:base'>;
+    readonly type: UiRegistryCatalogItemType;
 
     /**
      * Destination path in the consumer's project.
@@ -240,17 +139,12 @@ export interface UiRegistryCatalogItemMeta {
     readonly framework?: 'angular';
 
     /**
-     * Public alias for an independent layer or the entire library.
+     * Public alias for an independent layer.
      */
-    readonly rootAlias?: '@ui' | `@ui/${string}`;
+    readonly rootAlias?: `@ui/${string}`;
 
     /**
      * Architectural layer. An integration adds an optional engine when explicitly installed.
      */
-    readonly layer?: 'base' | 'component' | 'core' | 'integration' | 'primitive' | 'styles' | 'utils';
-
-    /**
-     * Marks a compatibility item that only groups dependencies.
-     */
-    readonly umbrella?: boolean;
+    readonly layer?: 'component' | 'core' | 'integration' | 'primitive' | 'styles' | 'utils';
 }

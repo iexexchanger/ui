@@ -18,7 +18,7 @@ Import from `@ui/components/switch`.
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Native input ID for an external `label[for]`. The wrapper adds no duplicate ID or extra tab stop. |
 | checked | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Boolean model for `[(checked)]`, classic forms, and Signal Forms. The separate `value` input controls the submitted string. |
 | defaultChecked | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Initial standalone state and native reset target. Applied once. An explicit `checked=false` or a form value takes precedence. |
-| name | input | import("@angular/core").InputSignalWithTransform&lt;string, unknown&gt; | Entry name in `FormData`. An empty string or `null` omits the switch from submission. Nullable names remain supported for compatibility. |
+| name | input | import("@angular/core").InputSignal&lt;string&gt; | Entry name in `FormData`. An empty string omits the switch from submission. |
 | value | input | import("@angular/core").InputSignal&lt;string&gt; | Native submission value when checked. Defaults to `"on"`. The property name `submissionValue` avoids a conflict with Signal Forms. |
 | uncheckedValue | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Optional `FormData` string for the unchecked state. Disable the hidden input when `checked=true` to avoid duplicate entries. |
 | form | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Owner form ID for a switch outside the form. Changes update both native submission and the reset listener. |
@@ -29,8 +29,7 @@ Import from `@ui/components/switch`.
 | touched | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Updates touched state on blur. Changes to `checked` preserve deferred `updateOn: 'blur'` updates. |
 | touch | output | import("@angular/core").OutputEmitterRef&lt;void&gt; | Notifies Signal Forms when interaction ends, even when the user leaves the value unchanged. |
 | checkedChangeDetails | output | import("@angular/core").OutputEmitterRef&lt;UiSwitchChangeEvent&gt; | Emits a cancelable request before updating the model and notifying the form. Programmatic `checked` updates bypass this user event. |
-| ariaLabel | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Legacy `ariaLabel` spelling retained for existing callers. |
-| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Standard `aria-label` takes precedence over `ariaLabel`. The accessible name belongs to the focusable input. |
+| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | The accessible name belongs to the focusable input. |
 | aria-labelledby | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Links the switch to its visible label, including labels inside cards. |
 | aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Adds the switch's own description to form descriptions and errors without duplicate IDs. |
 | aria-invalid | input | import("@angular/core").InputSignal&lt;UiSwitchAriaInvalid \| null&gt; | Forwards the exact ARIA error state. An explicit `false` leaves error styling off. |

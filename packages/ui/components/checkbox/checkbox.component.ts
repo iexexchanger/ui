@@ -152,7 +152,7 @@ export class UiCheckboxComponent
     readonly readonly = input(false, { transform: booleanAttribute });
 
     /**
-     * Preserves `[(touched)]` compatibility. Updates on focus loss to support `updateOn: 'blur'`.
+     * Updates on focus loss to support `updateOn: 'blur'`.
      */
     readonly touched = model(false);
 

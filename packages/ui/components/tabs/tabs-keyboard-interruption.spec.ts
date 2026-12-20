@@ -14,7 +14,7 @@ import type { UiTabsValue } from '@ui/components/tabs';
         <ui-tabs defaultValue="first" (valueChange)="changes.push($event)">
             <ui-tabs-list>
                 <button uiTabsTrigger value="first">Первая</button>
-                <ui-tabs-trigger value="second">Вторая</ui-tabs-trigger>
+                <a uiTabsTrigger value="second">Вторая</a>
             </ui-tabs-list>
         </ui-tabs>
     `,
@@ -74,7 +74,7 @@ describe('Tabs keyboard handling during composition and shortcuts', () => {
             expect(document.activeElement).toBe(first);
             expect(arrow.defaultPrevented).toBe(false);
 
-            const second = tabElement(fixture, 'ui-tabs-trigger');
+            const second = tabElement(fixture, 'a[uiTabsTrigger]');
             second.focus();
             const enter = interruptedKey(second, 'keydown', 'Enter', options);
             await fixture.whenStable();
@@ -95,7 +95,7 @@ describe('Tabs keyboard handling during composition and shortcuts', () => {
     ])('cancels a pending Space press when release becomes part of a shortcut for %j', async (options) => {
         const fixture = TestBed.createComponent(InterruptedTabsHost);
         await fixture.whenStable();
-        const second = tabElement(fixture, 'ui-tabs-trigger');
+        const second = tabElement(fixture, 'a[uiTabsTrigger]');
         second.focus();
         interruptedKey(second, 'keydown', ' ');
         const release = interruptedKey(second, 'keyup', ' ', options);
@@ -114,7 +114,7 @@ describe('Tabs keyboard handling during composition and shortcuts', () => {
         async (options) => {
             const fixture = TestBed.createComponent(InterruptedTabsHost);
             await fixture.whenStable();
-            const second = tabElement(fixture, 'ui-tabs-trigger');
+            const second = tabElement(fixture, 'a[uiTabsTrigger]');
             second.focus();
             interruptedKey(second, 'keydown', ' ');
             interruptedKey(second, 'keydown', 'Control', options);

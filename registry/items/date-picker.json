@@ -62,7 +62,6 @@
   "registryDependencies": [
     "button",
     "calendar",
-    "calendar-primitive",
     "form",
     "input",
     "input-group",

@@ -238,7 +238,7 @@ describe('UI runtime regressions', () => {
             label: () => 'USD',
             keywords: () => [],
             disabled: () => false,
-            groupId: null,
+            getGroupId: () => null,
             focus: () => first.focus(),
             scrollIntoView: firstScrollIntoView,
         });
@@ -249,7 +249,7 @@ describe('UI runtime regressions', () => {
             label: () => 'EUR',
             keywords: () => [],
             disabled: () => false,
-            groupId: null,
+            getGroupId: () => null,
             focus: () => second.focus(),
             scrollIntoView: secondScrollIntoView,
         });

@@ -73,7 +73,6 @@ function createRegistryFixture(parent: string = tmpdir()): string {
         'components/calendar/public-api.ts': "export * from './calendar.component';",
 
         'components/input/input.directive.ts': 'export {};',
-        'components/input/input-overlay-label.directive.ts': 'export {};',
         'components/input/input.types.ts': 'export type InputSize = "default";',
         'components/input/input.variants.ts': 'export const inputVariants = true;',
         'components/input/LICENSE.upstream.md': 'MIT License',
@@ -271,7 +270,6 @@ describe('Registry dependencies of installed code', () => {
         ) as UiRegistryCatalogItem;
         expect(item.files.map((file) => file.path)).toEqual([
             'packages/ui/components/input/input.directive.ts',
-            'packages/ui/components/input/input-overlay-label.directive.ts',
             'packages/ui/components/input/input.types.ts',
             'packages/ui/components/input/input.variants.ts',
             'packages/ui/components/input/LICENSE.upstream.md',
@@ -345,7 +343,8 @@ describe('Registry dependencies of installed code', () => {
         const catalog = JSON.parse(
             readFileSync(join(directory, 'registry/registry.json'), 'utf8'),
         ) as UiRegistryCatalog;
-        for (const name of ['base', 'styles', 'utils', 'overlay', 'theme', 'viewport', 'spinner']) {
+        expect(catalog.items.some((entry) => entry.name === 'base')).toBe(false);
+        for (const name of ['styles', 'utils', 'overlay', 'theme', 'viewport', 'spinner']) {
             const item = catalog.items.find((entry) => entry.name === name);
             expect(item, `Expected registry item ${name}`).toBeDefined();
             expect(item?.registryDependencies).not.toContain('ui-sdk');
@@ -355,7 +354,7 @@ describe('Registry dependencies of installed code', () => {
 
     it('excludes transitive SDK dependencies from standard base and component installs', () => {
         const registry = loadRegistry(directory);
-        for (const name of ['base', 'spinner']) {
+        for (const name of ['styles', 'utils', 'overlay', 'theme', 'viewport', 'spinner']) {
             const items = resolveRegistryItems(registry, [name]);
             expect(items.map((item) => item.name)).not.toContain('ui-sdk');
             expect(items.flatMap((item) => item.dependencies)).not.toContain('@ui-sdk/core');

@@ -12,12 +12,6 @@ export type UiTooltipSide = UiAnchoredSide;
 export type UiTooltipAlign = 'start' | 'center' | 'end';
 
 /**
- * The default hover mode supports mouse and keyboard interaction like Base UI. The click and both
- * modes preserve existing iEX UI integrations.
- */
-export type UiTooltipTriggerMode = 'hover' | 'click' | 'both';
-
-/**
  * Per-trigger delays. Omitted values inherit from the root or provider. An explicit zero allows
  * immediate action.
  */

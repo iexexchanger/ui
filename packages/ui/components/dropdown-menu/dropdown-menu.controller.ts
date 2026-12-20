@@ -70,19 +70,15 @@ export abstract class UiDropdownMenuController {
 
     /**
      * Takes one snapshot of available items in actual panel DOM order. Reordering tracked nodes
-     * requires no reregistration. Only manually registered items outside the panel use the
-     * legacy document order comparison.
+     * requires no reregistration. Until the whole collection is mounted, keep registration
+     * order to avoid comparing detached nodes.
      *
      * @returns Fresh list of available items without measuring DOM sizes or styles.
      */
     getNavigableItems(): UiDropdownMenuRegisteredItem[] {
         const items = this.items().filter((item) => this.isNavigableItem(item));
         const ordered = snapshotItemsInDomOrder(items, this.panel, (item) => item.element);
-        if (ordered) return [...ordered];
-        return items.sort((first, second) => {
-            const position = first.element.compareDocumentPosition(second.element);
-            return position & 1 ? 0 : position & 4 ? -1 : position & 2 ? 1 : 0;
-        });
+        return ordered ? [...ordered] : items;
     }
 
     /**

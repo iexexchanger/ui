@@ -7,7 +7,6 @@ import {
     UiTooltipComponent,
     UiTooltipProviderComponent,
     UiTooltipTriggerDirective,
-    UiTooltipTriggerComponent,
     UiTooltipContentComponent,
     buildTooltipPositions,
     getTooltipSideFromPosition,
@@ -104,24 +103,22 @@ class TooltipHost {
 class GroupHost {}
 
 /**
- * Exercise the compatibility wrapper, including a disabled native button.
+ * Replace a focusable button with an explicit focus target for a disabled control.
  */
 @Component({
-    imports: [UiTooltipComponent, UiTooltipTriggerComponent, UiTooltipContentComponent],
+    imports: [UiTooltipComponent, UiTooltipTriggerDirective, UiTooltipContentComponent],
     template: `
         <ui-tooltip>
-            <ui-tooltip-trigger>
-                @if (disabled()) {
-                    <button disabled>Недоступно</button>
-                } @else {
-                    <button aria-describedby="existing-description">Доступно</button>
-                }
-            </ui-tooltip-trigger>
+            @if (disabled()) {
+                <span uiTooltipTrigger tabindex="0"><button disabled>Недоступно</button></span>
+            } @else {
+                <button uiTooltipTrigger aria-describedby="existing-description">Доступно</button>
+            }
             <ui-tooltip-content>Пояснение</ui-tooltip-content>
         </ui-tooltip>
     `,
 })
-class WrapperHost {
+class ConditionalTriggerHost {
     readonly disabled = signal(false);
 }
 
@@ -237,6 +234,26 @@ describe('Tooltip states, keyboard, Provider, and cleanup', () => {
         expect(tooltip.isOpen()).toBe(false);
     });
 
+    it.each(['click', 'pointercancel', 'pointerleave'])(
+        'allows keyboard focus after %s without a previous focusout',
+        async (event) => {
+            const { fixture, tooltip } = await mountTooltip();
+            const trigger = element('#tooltip-first');
+            pointer('#tooltip-first', 'pointerdown');
+            if (event === 'click') {
+                trigger.click();
+            } else {
+                pointer('#tooltip-first', event);
+            }
+            await fixture.whenStable();
+            expect(tooltip.isOpen()).toBe(false);
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+            trigger.focus();
+            await fixture.whenStable();
+            expect(tooltip.isOpen()).toBe(true);
+        },
+    );
+
     it('stays closed during a drag with the mouse button held', async () => {
         const { fixture, tooltip } = await mountTooltip();
         pointer('#tooltip-first', 'pointerenter', 'mouse', 1);
@@ -258,6 +275,43 @@ describe('Tooltip states, keyboard, Provider, and cleanup', () => {
         expect(tooltip.isOpen()).toBe(false);
         expect(click).toHaveBeenCalledOnce();
         element('#tooltip-first').removeEventListener('click', click);
+    });
+
+    it('cancels a pending hover on press even when open panels should stay visible', async () => {
+        const { fixture, tooltip } = await mountTooltip();
+        fixture.componentInstance.closeOnClick.set(false);
+        await fixture.whenStable();
+        pointer('#tooltip-first', 'pointerenter');
+        pointer('#tooltip-first', 'pointerdown');
+        element('#tooltip-first').click();
+        await wait(30);
+        await fixture.whenStable();
+        expect(tooltip.isOpen()).toBe(false);
+        expect(fixture.componentInstance.changes).toEqual([]);
+    });
+
+    it('ignores a disabled trigger while a shared panel belongs to another trigger', async () => {
+        const { fixture, tooltip } = await mountTooltip();
+        fixture.componentInstance.triggerDisabled.set(true);
+        await fixture.whenStable();
+        element('#tooltip-second').focus();
+        await fixture.whenStable();
+        expect(tooltip.isOpen()).toBe(true);
+        pointer('#tooltip-first', 'pointerdown');
+        element('#tooltip-first').click();
+        await fixture.whenStable();
+        expect(tooltip.isOpen()).toBe(true);
+        expect(tooltip.getTriggerElement()).toBe(element('#tooltip-second'));
+    });
+
+    it('preserves a programmatic opening when popup hover is disabled', async () => {
+        const { fixture, tooltip } = await mountTooltip();
+        fixture.componentInstance.hoverable.set(false);
+        fixture.componentInstance.controlled.set(true);
+        await fixture.whenStable();
+        await wait(30);
+        expect(tooltip.isOpen()).toBe(true);
+        expect(fixture.componentInstance.changes).toEqual([]);
     });
 
     it('keeps the tooltip open after a press with closeOnClick=false', async () => {
@@ -600,22 +654,21 @@ describe('Tooltip states, keyboard, Provider, and cleanup', () => {
         expect(getTooltipSideFromPosition(null, 'inline-end', 'rtl')).toBe('left');
     });
 
-    it('preserves one tab stop and the consumer\'s description in the compatibility wrapper', async () => {
-        const fixture = TestBed.createComponent(WrapperHost);
+    it('preserves one tab stop and the consumer\'s description when replacing a native trigger', async () => {
+        const fixture = TestBed.createComponent(ConditionalTriggerHost);
         await fixture.whenStable();
         const tooltip = fixture.debugElement
             .query(By.directive(UiTooltipComponent))
             .injector.get(UiTooltipComponent);
-        const wrapper = element('ui-tooltip-trigger');
-        const button = element('ui-tooltip-trigger button');
+        const button = element('button[uiTooltipTrigger]');
         button.focus();
         await fixture.whenStable();
         expect(tooltip.isOpen()).toBe(true);
         expect(tooltip.getTriggerElement()).toBe(button);
-        expect(wrapper.hasAttribute('tabindex')).toBe(false);
         expect(button.getAttribute('aria-describedby')).toBe('existing-description');
         fixture.componentInstance.disabled.set(true);
         await fixture.whenStable();
+        const wrapper = element('span[uiTooltipTrigger]');
         expect(wrapper.tabIndex).toBe(0);
         expect(tooltip.getTriggerElement()).toBe(wrapper);
         wrapper.focus();

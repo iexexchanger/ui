@@ -436,7 +436,7 @@ import {
                     <ui-input-group [size]="selectedSize()">
                         <textarea
                             #customText
-                            data-slot="input-group-control"
+                            data-input-group-control
                             cdkTextareaAutosize
                             [cdkAutosizeMinRows]="2"
                             [cdkAutosizeMaxRows]="6"

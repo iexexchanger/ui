@@ -24,7 +24,7 @@ import { buildPaginationAriaLabel } from './pagination.utils';
             [class]="className()"
             (click)="onClick($event)"
         >
-            <span class="hidden sm:block">{{ resolvedText() }}</span>
+            <span class="hidden sm:block">{{ text() }}</span>
             <ui-icon [icon]="icon" aria-hidden="true" class="rtl:rotate-180" />
         </ui-pagination-link>
     `,
@@ -43,11 +43,9 @@ export class UiPaginationNextComponent {
     protected readonly icon = ChevronRight;
 
     /**
-     * `text` takes precedence over the legacy `label` input, which remains available for existing
-     * templates.
+     * Localized navigation text. Use an empty string for an icon-only control.
      */
-    readonly text = input<string | null>(null);
-    readonly label = input<string>($localize`:@@ui.pagination.next.label:Вперёд`);
+    readonly text = input<string>($localize`:@@ui.pagination.next.label:Вперёд`);
     readonly ariaLabel = input<string>($localize`:@@ui.pagination.next.aria:Перейти на следующую страницу`);
 
     /**
@@ -58,14 +56,12 @@ export class UiPaginationNextComponent {
     readonly size = input<UiButtonSize>('default');
     readonly className = input<string>('', { alias: 'class' });
 
-    protected readonly resolvedText = computed(() => this.text() ?? this.label());
-
     /**
      * Includes the visible label in the accessible name so voice commands match the button text
      * even when narrow layouts hide it.
      */
     protected readonly resolvedAriaLabel = computed<string>(() =>
-        buildPaginationAriaLabel(this.resolvedText(), this.ariaLabel()),
+        buildPaginationAriaLabel(this.text(), this.ariaLabel()),
     );
     protected readonly isDisabled = computed(() => {
         return (

@@ -26,7 +26,7 @@ Import from `@ui/components/checkbox`.
 | required | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Enables native required validation before form submission. `uiFormControl` metadata can also require a selection. |
 | invalid | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Flags errors outside forms. When `uiFormControl` is present, the form adapter controls when to show them. |
 | readonly | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Prevents toggling while keeping the control focusable and including its value in form submission. |
-| touched | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Preserves `[(touched)]` compatibility. Updates on focus loss to support `updateOn: 'blur'`. |
+| touched | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Updates on focus loss to support `updateOn: 'blur'`. |
 | touch | output | import("@angular/core").OutputEmitterRef&lt;void&gt; | Reports the end of an interaction to Angular Signal Forms 22. Emits on blur independently of changes to the boolean value. |
 | checkedChangeDetails | output | import("@angular/core").OutputEmitterRef&lt;UiCheckboxChangeEvent&gt; | Requests a change before updating the model or ControlValueAccessor. Call `cancel()` to preserve the existing selection. |
 | aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Accessible name for checkboxes without a visible label, such as row selectors. Use native `for` and `id` associations for visible labels. |

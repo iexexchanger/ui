@@ -29,10 +29,8 @@ The default classes are `animate-pulse rounded-md bg-muted`. The standard Tailwi
 | Input | Type | Default | Purpose |
 | --- | --- | --- | --- |
 | `class` | `string` | `''` | Dimensions, background, shape, and extra classes |
-| `animation` | `'pulse' \| 'none'` | `'pulse'` | Pulsing or static placeholder |
-| `tone` | `'default' \| 'soft' \| 'strong'` | `'default'` | `bg-muted`, `bg-muted/50`, or `bg-foreground/10` |
 
-`animation` and `tone` are iEX UI extensions retained for compatibility. Custom classes merge last. For example, `bg-primary/10` overrides the background and `rounded-full` overrides the radius. Colors follow the theme. The same animation works in RTL. `prefers-reduced-motion: reduce` disables the default pulse.
+Use `animate-none` for static content and `bg-muted/50` or `bg-foreground/10` for different tones. Custom classes merge last. For example, `bg-primary/10` overrides the background and `rounded-full` overrides the radius. Colors follow the theme. The same animation works in RTL. `prefers-reduced-motion: reduce` disables the default pulse.
 
 ## Angular and accessibility
 
@@ -44,8 +42,8 @@ Each placeholder has `data-slot="skeleton"` and `aria-hidden="true"`. It is a de
 
 `/foundations#skeleton-examples` includes eight examples covering an avatar, card, text, form, table, RTL, tones, and switching from loading to content. Shared controls toggle the theme and pulse. The form reserves 40 px for each field. The table and rows fit the available width.
 
-Standard styling replaces the earlier custom color and 2.1-second cycle. `.ui-skeleton` and `data-slot` remain available. Ordinary classes replace the internal `ui-skeleton--pulse` and `ui-skeleton--tone-*` modifiers. Use public inputs and `class` for overrides.
+Standard styling replaces the earlier custom color and 2.1-second cycle. `.ui-skeleton` and `data-slot` remain available. Ordinary classes replace the internal `ui-skeleton--pulse` and `ui-skeleton--tone-*` modifiers. Apply overrides with `class`.
 
-## Palette compatibility
+## Palette
 
-`--ui-skeleton-base` sets the standard background and the base for the soft tone. It falls back to `--muted`. Custom background classes take precedence.
+`--ui-skeleton-base` sets the standard background. It falls back to `--muted`. Custom background classes take precedence.

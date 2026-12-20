@@ -51,13 +51,15 @@ test.describe('Документация без клиентского JavaScript
             expect(html.match(/class="doc-component-part"/g)?.length, item.name).toBe(item.parts);
         }
     });
-    test('Сервер отличает опечатки от перенесённых страниц', async ({ request }) => {
+    test('returns 404 for retired reference URLs and redirects the documentation root', async ({ request }) => {
         for (const path of ['/docs/unknown', '/components/unknown', '/missing']) {
             expect((await request.get(path)).status(), path).toBe(404);
         }
-        const redirect = await request.get('/reference/button', { maxRedirects: 0 });
+        const retired = await request.get('/reference/button', { maxRedirects: 0 });
+        expect(retired.status()).toBe(404);
+        const redirect = await request.get('/docs', { maxRedirects: 0 });
         expect([301, 308]).toContain(redirect.status());
-        expect(redirect.headers()['location']).toMatch(/\/components\/button$/);
+        expect(redirect.headers()['location']).toMatch(/\/docs\/introduction$/);
     });
 });
 

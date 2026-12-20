@@ -65,7 +65,7 @@ To disable dragging altogether, set `[swipeToClose]="false"` on `ui-drawer-conte
 
 Vertical drawers span the viewport with an 8 px inset on each side. They fit their contents up to `calc(100dvh - 6rem)`. Side drawers occupy 75% of the available width, switching to 24 rem at 640 px. They leave space above, below, and along the outer edge. Custom `h-*`, `w-*`, `max-h-*`, and `max-w-*` classes on the content override these defaults.
 
-For long content, use `ui-drawer-scrollable` or a regular block with `min-h-0 flex-1 overflow-y-auto p-4`. Place the header and footer alongside the scrollable region. An auto-height drawer needs no `h-full`. Set `scrollMode="viewport"` to scroll the entire content region.
+For long content, use `ui-drawer-scrollable` or a regular block with `min-h-0 flex-1 overflow-y-auto p-4`. Place the header and footer alongside the scrollable region. An auto-height drawer needs no `h-full`. Set `scrollable` to scroll the entire content region.
 
 Apply `ui-drawer-scroll-fade` to the scrollable region to fade its edges as in the [shadcn/ui scroll fade example](https://ui.shadcn.com/docs/scroll-fade). CSS tracks the scroll position without JavaScript listeners. The top edge fades as scrolling begins, and the bottom edge clears near the end. The mask stays hidden if the content fits. Browsers without `animation-timeline` use a static fade on both edges. Set `--ui-drawer-scroll-fade-size` to control fade depth (default `min(12%, 2.5rem)`) and `--ui-drawer-scroll-fade-reveal` to control how far to scroll before the fade fully appears (default `6rem`). The delivery example applies this optional class only to the list so the heading and buttons stay sharp.
 
@@ -86,7 +86,7 @@ readonly snapPoint = signal<UiDrawerSnapPoint | null | undefined>(undefined);
 
 Numbers from 0 to 1 represent fractions of the available viewport height. Numbers above 1 represent pixels. Strings accept `px` and `rem`. Drawer merges duplicate positions and caps each point at the actual panel height. Horizontal drawers ignore snap points.
 
-A long swipe can cross multiple points even in sequential mode, which limits momentum only. If the system cancels a touch, the drawer returns to its last confirmed position. Buttons, fields, selected text, and elements with `data-base-ui-swipe-ignore` or the legacy `data-drawer-no-swipe` retain their usual behavior.
+A long swipe can cross multiple points even in sequential mode, which limits momentum only. If the system cancels a touch, the drawer returns to its last confirmed position. Buttons, fields, selected text, and elements with `data-base-ui-swipe-ignore` retain their usual behavior.
 
 The `data-slot="drawer-content"` region allows mouse text selection without starting a drag. To move the panel with a mouse, drag the handle or an empty area of the popup itself. Touch gestures inside the content first check whether native scrolling can handle the motion.
 
@@ -130,9 +130,9 @@ In [Safari on iOS 26](https://base-ui.com/react/overview/quick-start#ios-26-safa
 
 See `/overlays#drawer-examples` for shipping options, all four directions, a swipe handle, four nested levels, a nonmodal drawer, snap points, and a responsive Dialog. Browser width emulation covers layout. Test system gestures and on-screen keyboards separately on iOS and Android devices.
 
-## Compatibility
+## Handle and backdrop
 
-The legacy `direction="bottom|top|left|right"` input still works. An explicit `swipeDirection` takes precedence. The content's `showHandle` overrides the root handle setting. The updated default dimensions, hidden handle, and neutral backdrop follow the current shadcn/ui composition.
+The content's `showHandle` overrides the root handle setting. The updated default dimensions, hidden handle, and neutral backdrop follow the current shadcn/ui composition.
 
 Styling follows shadcn/ui **Base Rhea** as reviewed on September 8, 2026. The algorithms were checked against Base UI v1.8.0. See `LICENSE.upstream.md` for upstream license notices.
 

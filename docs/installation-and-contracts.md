@@ -76,6 +76,8 @@ pnpm run cli update --cwd ../my-app --dry-run
 pnpm run cli update --cwd ../my-app
 ```
 
+See the [migration guide](migration.md) for retired files and replacement imports.
+
 With no names, the CLI checks the entire recorded installation. To update one component family and its dependencies, pass its name after `update`. The `status` command lists every file. The `outdated` command skips identical files.
 
 | Status | What happens on update |

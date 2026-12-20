@@ -25,15 +25,15 @@ export class ChartPreviewComponent {
     ] as const;
     protected readonly variant = signal<UiChartCartesianVariant>('area');
     protected readonly visits = [
-        { label: 'Mon', day: 'Monday', value: 65 },
-        { label: 'Tue', day: 'Tuesday', value: 105 },
-        { label: 'Wed', day: 'Wednesday', value: 82 },
-        { label: 'Thu', day: 'Thursday', value: 141 },
-        { label: 'Fri', day: 'Friday', value: 119 },
-        { label: 'Sat', day: 'Saturday', value: 165 },
-        { label: 'Sun', day: 'Sunday', value: 148 },
+        { label: 'Mon', day: 'Monday', values: { value: 65 } },
+        { label: 'Tue', day: 'Tuesday', values: { value: 105 } },
+        { label: 'Wed', day: 'Wednesday', values: { value: 82 } },
+        { label: 'Thu', day: 'Thursday', values: { value: 141 } },
+        { label: 'Fri', day: 'Friday', values: { value: 119 } },
+        { label: 'Sat', day: 'Saturday', values: { value: 165 } },
+        { label: 'Sun', day: 'Sunday', values: { value: 148 } },
     ] as const;
-    protected readonly total = this.visits.reduce((sum, day) => sum + day.value, 0);
+    protected readonly total = this.visits.reduce((sum, day) => sum + day.values.value, 0);
     protected readonly dayIndex = signal(this.visits.length - 1);
     protected readonly currentDay = computed(() => this.visits[this.dayIndex()]);
     protected readonly showTable = signal(false);

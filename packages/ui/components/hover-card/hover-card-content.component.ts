@@ -71,9 +71,6 @@ export class UiHoverCardContentComponent implements AfterViewInit {
     protected readonly contentClass = computed(() =>
         cn(
             'ui-anchored-overlay ui-hover-card-content z-50 w-64 rounded-lg bg-popover p-2.5 text-sm text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none',
-            '[--radix-hover-card-trigger-width:var(--anchor-width)]',
-            '[--radix-hover-card-content-available-height:var(--available-height)]',
-            '[--radix-hover-card-content-transform-origin:var(--transform-origin)]',
             this.className(),
         ),
     );

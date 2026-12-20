@@ -1,13 +1,17 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
+    DestroyRef,
     ElementRef,
+    Renderer2,
     booleanAttribute,
     computed,
     inject,
     input,
 } from '@angular/core';
+import type { AfterViewInit } from '@angular/core';
+import { EventPhase } from '@angular/core/primitives/event-dispatch';
+import { bindUiAction } from '../../utils/activation';
 import { UiIconComponent } from '../../utils/icon.component';
 import { ArrowDown } from '@lucide/icons';
 import { buttonVariants, type UiButtonSize, type UiButtonVariant } from '../button';
@@ -17,32 +21,15 @@ import type { UiMessageScrollerDirection } from './message-scroller.types';
 
 /**
  * Floating button that jumps to either end of message history. Hidden buttons leave the tab order
- * and accessibility tree. The native selector uses the host button and the legacy wrapper contains
- * a single button. Only opacity and transforms animate, keeping the message layout stable.
+ * and accessibility tree. Only opacity and transforms animate, keeping the message layout stable.
  */
 @Component({
-    selector: 'ui-message-scroller-button, button[uiMessageScrollerButton]',
-    imports: [NgTemplateOutlet, UiIconComponent],
+    selector: 'button[uiMessageScrollerButton]',
+    imports: [UiIconComponent],
     template: `
-        @if (nativeButton) {
-            <ng-container [ngTemplateOutlet]="content" />
-        } @else {
-            <button
-                type="button"
-                [class]="buttonClasses()"
-                [disabled]="disabled()"
-                [attr.tabindex]="active() ? 0 : -1"
-                [attr.aria-label]="label()"
-                (click)="activate()"
-            >
-                <ng-container [ngTemplateOutlet]="content" />
-            </button>
-        }
-        <ng-template #content>
-            <ng-content>
-                <ui-icon [icon]="arrowIcon" aria-hidden="true" [class.rotate-180]="direction() === 'start'" />
-            </ng-content>
-        </ng-template>
+        <ng-content>
+            <ui-icon [icon]="arrowIcon" aria-hidden="true" [class.rotate-180]="direction() === 'start'" />
+        </ng-content>
     `,
     host: {
         'data-slot': 'message-scroller-button',
@@ -52,19 +39,20 @@ import type { UiMessageScrollerDirection } from './message-scroller.types';
         '[attr.data-size]': 'size()',
         '[attr.aria-hidden]': 'active() ? null : "true"',
         '[attr.inert]': 'active() ? null : ""',
-        '[attr.type]': 'nativeButton ? "button" : null',
-        '[attr.disabled]': 'nativeButton && disabled() ? "" : null',
-        '[attr.tabindex]': 'nativeButton ? (active() ? 0 : -1) : null',
-        '[attr.aria-label]': 'nativeButton ? label() : null',
+        '[attr.type]': '"button"',
+        '[attr.disabled]': 'disabled() ? "" : null',
+        '[attr.tabindex]': 'active() ? 0 : -1',
+        '[attr.aria-label]': 'label()',
         '[class]': 'hostClasses()',
-        '(click)': 'onHostClick()',
+        '(click)': 'onReplayClick($event)',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UiMessageScrollerButtonComponent {
-    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+export class UiMessageScrollerButtonComponent implements AfterViewInit {
     private readonly controller = inject(UiMessageScrollerController);
-    protected readonly nativeButton = this.element.tagName === 'BUTTON';
+    private readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+    private readonly renderer = inject(Renderer2);
+    private readonly destroyRef = inject(DestroyRef);
     protected readonly arrowIcon = ArrowDown;
 
     /**
@@ -110,7 +98,7 @@ export class UiMessageScrollerButtonComponent {
     });
     protected readonly hostClasses = computed(() => {
         return cn(
-            this.nativeButton ? this.buttonClasses() : 'inline-flex',
+            this.buttonClasses(),
             'absolute start-1/2 -translate-x-1/2 rtl:translate-x-1/2',
             'transition-[translate,scale,opacity] duration-200 motion-reduce:transition-none',
             'data-[active=false]:pointer-events-none data-[active=false]:scale-95 data-[active=false]:opacity-0 data-[active=false]:duration-400 data-[active=false]:ease-[cubic-bezier(0.7,0,0.84,0)]',
@@ -122,22 +110,46 @@ export class UiMessageScrollerButtonComponent {
     });
 
     /**
-     * Handles clicks only on a native button host. The wrapper's inner button already handles its
-     * own click, so bubbling must not trigger a second jump.
+     * Installs the native listener after Angular template listeners so a consumer can
+     * cancel a click before it changes the reading position.
      */
-    protected onHostClick(): void {
-        if (this.nativeButton) {
-            this.activate();
-        }
+    ngAfterViewInit(): void {
+        bindUiAction(
+            this.element,
+            this.renderer,
+            this.destroyRef,
+            false,
+            () => this.activationBlocked(),
+            () => this.activate(),
+        );
     }
 
     /**
-     * Scrolls to the chosen edge and keeps focus accessible when the button disappears.
+     * Angular only replays declarative events. Allow template listeners to cancel the
+     * replay before applying it, and leave ordinary clicks to the native listener.
      */
-    protected activate(): void {
-        if (this.disabled() || !this.active()) {
+    protected onReplayClick(event: MouseEvent): void {
+        if (event.eventPhase !== EventPhase.REPLAY || this.activationBlocked()) {
             return;
         }
+        queueMicrotask(() => {
+            if (!this.destroyRef.destroyed && !event.defaultPrevented && !this.activationBlocked()) {
+                this.activate();
+            }
+        });
+    }
+
+    /**
+     * Includes inherited fieldset restrictions, even for synthetic and replayed clicks.
+     */
+    private activationBlocked(): boolean {
+        return this.disabled() || !this.active() || this.element.matches(':disabled');
+    }
+
+    /**
+     * Scrolls to the chosen edge and moves focus into the reading area before the button hides.
+     */
+    private activate(): void {
         if (this.direction() === 'start') {
             this.controller.scrollToStart({ behavior: this.behavior() });
         } else {

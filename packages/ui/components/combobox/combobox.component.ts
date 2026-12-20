@@ -138,17 +138,16 @@ export class UiComboboxComponent
     private onTouched: () => void = () => {};
 
     /**
-     * Single selection uses a string or `null`. Multiple selection uses a string array. Keep
-     * `values` for existing templates and bind new forms to `value`.
-     */
-    /**
      * Sets row height, outer padding, and option spacing. `compact` preserves the original density
      * and `comfortable` offers larger touch targets.
      */
     readonly density = input<UiListDensity>('default');
 
+    /**
+     * Holds a string or null in single mode and an array in multiple mode.
+     * A form reset can clear either selection with null.
+     */
     readonly value = model<UiComboboxValue>(null);
-    readonly values = model<string[]>([]);
     readonly defaultValue = input<UiComboboxValue>(null);
     readonly items = input<readonly UiComboboxOption[]>([]);
     /**
@@ -193,13 +192,10 @@ export class UiComboboxComponent
     readonly canSelect = input<(value: string, query: string) => boolean>();
     private readonly selectedValues = computed<readonly string[]>(() => {
         const value = this.value();
-        return this.multiple()
-            ? Array.isArray(value)
-                ? value
-                : this.values()
-            : typeof value === 'string'
-              ? [value]
-              : [];
+        if (this.multiple()) {
+            return Array.isArray(value) ? value : [];
+        }
+        return typeof value === 'string' ? [value] : [];
     });
     private readonly selectedSet = computed(() => new Set(this.selectedValues()));
     private readonly labels = computed(() => {
@@ -273,7 +269,7 @@ export class UiComboboxComponent
     private readonly visibleIds = computed(() => new Set(this.visibleItems().map((item) => item.id)));
     private readonly visibleGroups = computed(() =>
         new Set(this.visibleItems().map((item) =>
-            'getGroupId' in item && item.getGroupId ? item.getGroupId() : item.groupId,
+            item instanceof UiVirtualListEntry ? item.groupId : item.getGroupId(),
         )),
     );
     private readonly navigableItems = computed(() => this.visibleItems().filter((item) => !item.disabled()));
@@ -339,7 +335,7 @@ export class UiComboboxComponent
         afterRenderEffect(() => {
             const id = this.highlightedId();
             if (!this.virtualScroll() && this.isOpen() && id) {
-                this.itemRegistry.get(id)?.scrollIntoView?.();
+                this.itemRegistry.get(id)?.scrollIntoView();
             }
         });
         effect(() => {
@@ -365,21 +361,13 @@ export class UiComboboxComponent
     }
 
     /**
-     * Reads explicit `value` and legacy `values` bindings before applying defaults. Model changes
+     * Reads explicit value bindings before applying defaults. Model changes
      * refresh chip labels even with the list closed. External writes never call the form change
      * handler.
      */
     ngOnChanges(changes: SimpleChanges): void {
         this.nativeFormName.onChanges(changes);
-        this.valueWasProvided ||= !!changes['value'] || !!changes['values'];
-        if (changes['value']) {
-            // An explicit `value`, including `null`, overrides `values`. Otherwise clearing the
-            // binding could restore the previous selection.
-            const value = this.value();
-            this.values.set(Array.isArray(value) ? value : []);
-        } else if (changes['values'] && this.multiple()) {
-            this.value.set([...this.values()]);
-        }
+        this.valueWasProvided ||= !!changes['value'];
         this.selectedLabels();
     }
 
@@ -409,9 +397,6 @@ export class UiComboboxComponent
               ? value
               : null;
         this.value.set(normalized);
-        // `values` mirrors the selection for compatibility. Clear it on CVA `reset(null)` too, or
-        // multiple selection will restore stale chips.
-        this.values.set(Array.isArray(normalized) ? normalized : []);
         // The template may skip reading labels between synchronous CVA writes.
         this.selectedLabels();
         this.clearSearch();
@@ -776,7 +761,6 @@ export class UiComboboxComponent
             return;
         }
         this.value.set(value);
-        this.values.set(Array.isArray(value) ? value : []);
         // Closing the portal or starting a query can remove the selected row before render.
         this.selectedLabels();
         this.onChange(value);

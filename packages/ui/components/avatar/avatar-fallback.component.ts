@@ -50,12 +50,7 @@ export class UiAvatarFallbackComponent {
      * Delay in milliseconds before the fallback first appears. Matches Base UI's `delay` and
      * defaults to 0.
      */
-    readonly delay = input<number | undefined, unknown>(undefined, { transform: optionalDelay });
-
-    /**
-     * Legacy delay used when `delay` is omitted.
-     */
-    readonly delayMs = input(0, { transform: numberAttribute });
+    readonly delay = input(0, { transform: numberAttribute });
 
     /**
      * Name to use for initials. Without `text`, the component projects the content between its
@@ -82,7 +77,7 @@ export class UiAvatarFallbackComponent {
      * Keeps negative, infinite, and excessively large delays out of the browser timer.
      */
     private readonly resolvedDelay = computed<number>(() => {
-        const delay = this.delay() ?? this.delayMs();
+        const delay = this.delay();
         return Number.isFinite(delay) ? Math.min(Math.max(0, delay), 2_147_483_647) : 0;
     });
 
@@ -139,17 +134,4 @@ export class UiAvatarFallbackComponent {
             onCleanup(() => clearTimeout(timer));
         });
     }
-}
-
-/**
- * Uses Angular's standard coercion for an explicit delay.
- *
- * An omitted value stays `undefined` so the legacy `delayMs` input still works. `resolvedDelay`
- * enforces the allowed range.
- *
- * @param value Value supplied by a binding or attribute.
- * @returns Delay as a number, or `undefined` if omitted.
- */
-function optionalDelay(value: unknown): number | undefined {
-    return value === null || value === undefined ? undefined : numberAttribute(value);
 }

@@ -152,7 +152,7 @@ export function periodVisits(days: number): ChartSample {
 export function deviceVisits(key: DeviceKey): ChartSample {
     return {
         caption: 'Page views · Apr 2 – Jun 30, 2024',
-        rows: daily.map((day) => ({ label: day.label, value: day.values[key] })),
+        rows: daily.map((day) => ({ label: day.label, values: { value: day.values[key] } })),
         config: { value: deviceConfig[key] },
     };
 }

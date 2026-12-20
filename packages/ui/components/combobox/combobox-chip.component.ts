@@ -19,7 +19,7 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
                 <ng-content />
             </span>
 
-            @if (removable() && showRemove()) {
+            @if (showRemove()) {
                 <button
                     type="button"
                     [class]="removeButtonClass()"
@@ -67,7 +67,6 @@ export class UiComboboxChipComponent {
      * Controls button visibility independently so read-only selections retain their labels.
      */
     readonly showRemove = input(true, { transform: booleanAttribute });
-    readonly removable = input(true, { transform: booleanAttribute });
 
     /**
      * Classes provided by the caller.

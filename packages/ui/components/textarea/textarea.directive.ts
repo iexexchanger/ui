@@ -32,7 +32,7 @@ import { cn } from '../../utils';
  * palette stays independent of the page background.
  */
 const TEXTAREA_BASE_CLASS = cn(
-    'flex min-h-20 w-full rounded-[var(--input-border-radius,var(--field-container-radius,var(--radius-lg)))] border border-input bg-input-background px-3 py-2 text-base shadow-xs',
+    'flex min-h-20 w-full rounded-[var(--field-container-radius,var(--radius-lg))] border border-input bg-input-background px-3 py-2 text-base shadow-xs',
     'resize-y outline-none transition-[color,box-shadow,border-color,height]',
     'placeholder:text-muted-foreground',
     'selection:bg-primary selection:text-primary-foreground',

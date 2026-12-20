@@ -1,0 +1,266 @@
+{
+  "name": "range-calendar",
+  "keys": [],
+  "example": "<ui-range-calendar ariaLabel=\"Demo range\" [numberOfMonths]=\"2\" [(value)]=\"rangeValue\" />",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiRangeCalendarComponent",
+      "selector": "ui-range-calendar",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "UiRangeCalendarRange | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "touched",
+          "binding": "touched",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "touch",
+          "binding": "touch",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "direction",
+          "binding": "dir",
+          "kind": "input",
+          "valueType": "\"ltr\" | \"rtl\" | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaDescribedBy",
+          "binding": "aria-describedby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "numberOfMonths",
+          "binding": "numberOfMonths",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "2"
+        },
+        {
+          "name": "firstDayOfWeek",
+          "binding": "firstDayOfWeek",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "1"
+        },
+        {
+          "name": "disableDaysOutsideCurrentView",
+          "binding": "disableDaysOutsideCurrentView",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "fixedWeeks",
+          "binding": "fixedWeeks",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "minValue",
+          "binding": "minValue",
+          "kind": "input",
+          "valueType": "CalendarDate | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "maxValue",
+          "binding": "maxValue",
+          "kind": "input",
+          "valueType": "CalendarDate | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "readonly",
+          "binding": "readonly",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "required",
+          "binding": "required",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "isDateUnavailable",
+          "binding": "isDateUnavailable",
+          "kind": "input",
+          "valueType": "((date: CalendarDate) => boolean) | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "timeZone",
+          "binding": "timeZone",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "locale",
+          "binding": "locale",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Range calendar"
+        },
+        {
+          "name": "calendar",
+          "binding": "calendar",
+          "kind": "input",
+          "valueType": "CalendarIdentifier",
+          "defaultValue": "\"gregory\""
+        },
+        {
+          "name": "captionLayout",
+          "binding": "captionLayout",
+          "kind": "input",
+          "valueType": "UiCalendarCaptionLayout",
+          "defaultValue": "\"label\""
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiCalendarSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "showWeekNumbers",
+          "binding": "showWeekNumbers",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "bookedDates",
+          "binding": "bookedDates",
+          "kind": "input",
+          "valueType": "readonly UiCalendarExternalDate[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "minSelection",
+          "binding": "minSelection",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "maxSelection",
+          "binding": "maxSelection",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "excludeDisabled",
+          "binding": "excludeDisabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "defaultMonth",
+          "binding": "defaultMonth",
+          "kind": "input",
+          "valueType": "UiCalendarExternalDate",
+          "defaultValue": "null"
+        },
+        {
+          "name": "startMonth",
+          "binding": "startMonth",
+          "kind": "input",
+          "valueType": "UiCalendarExternalDate",
+          "defaultValue": "null"
+        },
+        {
+          "name": "endMonth",
+          "binding": "endMonth",
+          "kind": "input",
+          "valueType": "UiCalendarExternalDate",
+          "defaultValue": "null"
+        },
+        {
+          "name": "autoFocus",
+          "binding": "autoFocus",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "pagedNavigation",
+          "binding": "pagedNavigation",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "labels",
+          "binding": "labels",
+          "kind": "input",
+          "valueType": "Partial<UiCalendarLabels>",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

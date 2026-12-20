@@ -27,7 +27,7 @@ export interface UiInputVariantsOptions {
  * fields use reduced opacity to preserve the palette and dimensions.
  */
 const INPUT_BASE_CLASS = [
-    'peer h-[var(--ui-input-height,var(--ui-input-control-height,2.5rem))] w-full min-w-0 rounded-[var(--input-border-radius,var(--field-container-radius,var(--radius-lg)))] border border-input bg-input-background px-[var(--ui-input-padding-x,0.75rem)] py-[var(--ui-input-padding-y,0.5rem)] text-base outline-none md:text-[length:var(--ui-input-font-size,0.875rem)]',
+    'peer h-[var(--ui-input-height,var(--ui-input-control-height,2.5rem))] w-full min-w-0 rounded-[var(--field-container-radius,var(--radius-lg))] border border-input bg-input-background px-[var(--ui-input-padding-x,0.75rem)] py-[var(--ui-input-padding-y,0.5rem)] text-base outline-none md:text-[length:var(--ui-input-font-size,0.875rem)]',
     'transition-colors motion-reduce:transition-none',
     'file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground',
     'placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
@@ -42,7 +42,7 @@ const INPUT_BASE_CLASS = [
  * Both names for the standard height use the same variables.
  */
 const DEFAULT_INPUT_SIZE = [
-    '[--ui-input-control-height:var(--input-container-height,var(--input-control-height,2.5rem))] [--ui-input-padding-x:0.75rem] [--ui-input-padding-y:0.5rem]',
+    '[--ui-input-control-height:var(--input-control-height,2.5rem)] [--ui-input-padding-x:0.75rem] [--ui-input-padding-y:0.5rem]',
     '[--ui-input-action-size:1.75rem] [--ui-input-action-gap:0.375rem] [--ui-input-icon-size:0.75rem] [--ui-input-svg-size:1rem]',
     '[--ui-input-font-size:0.875rem]',
 ].join(' ');
@@ -51,10 +51,8 @@ const DEFAULT_INPUT_SIZE = [
  * Size controls both height and padding. Mobile text stays at 16 px at every density to prevent
  * Safari from zooming on focus. An explicit height variable supports composition with Button
  * Group and other controls. Each size uses the `--input-control-height*` scale, which shares
- * density settings with buttons. Only `default` and `md` give priority to the theme builder's
- * legacy `--input-container-height`. An explicit `--ui-input-height` overrides the height
- * locally. Corner radii support both the legacy `--input-border-radius` and the shared
- * `--field-container-radius`, with class overrides still available.
+ * density settings with buttons. Set --ui-input-height on a single input or
+ * --field-container-radius on a group of fields to customize the theme.
  */
 const INPUT_SIZE_CLASSES: Readonly<Record<UiInputSize, string>> = {
     xs: [
@@ -140,7 +138,7 @@ export function inputButtonVariants(
 ): string {
     return cn(
         inputSizeVariants(options.size),
-        'h-[var(--ui-input-control-height)] w-full gap-2 rounded-[var(--input-border-radius,var(--field-container-radius,var(--radius-lg)))] px-[var(--ui-input-padding-x)] font-normal',
+        'h-[var(--ui-input-control-height)] w-full gap-2 rounded-[var(--field-container-radius,var(--radius-lg))] px-[var(--ui-input-padding-x)] font-normal',
         'border-input bg-input-background hover:bg-input-background aria-expanded:bg-input-background',
         'dark:border-input dark:bg-input-background dark:hover:bg-input-background',
         'text-base text-foreground md:text-[length:var(--ui-input-font-size,0.875rem)]',

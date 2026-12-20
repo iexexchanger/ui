@@ -16,7 +16,7 @@ interface UiDropdownMenuItemStyle {
  *
  * Place selection indicators at the inline end. `inset` reserves leading space to align with
  * neighboring icons. Preserve explicit SVG sizes. Destructive text uses a dedicated foreground
- * for contrast against highlighted backgrounds. Older themes fall back to `destructive`.
+ * for contrast against highlighted backgrounds.
  *
  * @param options Color variant, icon spacing, and selection indicator options.
  * @returns Menu item classes with caller styles taking precedence.
@@ -32,7 +32,7 @@ export function dropdownMenuItemClass(options: UiDropdownMenuItemStyle): string 
         options.indicator && 'pe-8',
         options.inset && 'ps-7',
         options.variant === 'destructive' &&
-            'text-[color:var(--error-foreground,var(--destructive))] data-[highlighted=true]:bg-destructive/10 data-[highlighted=true]:text-[color:var(--error-foreground,var(--destructive))] dark:data-[highlighted=true]:bg-destructive/20',
+            'text-[color:var(--error-foreground)] data-[highlighted=true]:bg-destructive/10 data-[highlighted=true]:text-[color:var(--error-foreground)] dark:data-[highlighted=true]:bg-destructive/20',
         options.className,
     );
 }

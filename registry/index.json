@@ -227,7 +227,7 @@
     "meta": {
       "rootAlias": "@ui/core/overlay",
       "layer": "core",
-      "contentHash": "7479c7b6f60c79e4d3c61cf2088a825039040e3af7e63f49ab8bc6801716de5b"
+      "contentHash": "ae036666981d4e7545530dac9db88851d21b9fb9e6c74b513717105e59cf99b8"
     }
   },
   {
@@ -282,7 +282,7 @@
     "meta": {
       "rootAlias": "@ui/core/theme",
       "layer": "core",
-      "contentHash": "eacb50d40379e1318e54d3571f2df0a9a3261895aeae67a1ed3ece97b5cd0266"
+      "contentHash": "83c6e0db4d39ea8745bcfce4a8bb5660b50c022ab08a58d1ed9382e1a30e772e"
     }
   },
   {
@@ -317,36 +317,6 @@
       "rootAlias": "@ui/core/viewport",
       "layer": "core",
       "contentHash": "360718145f6c79f3dd093df745f42ac1626ba4e290f6993edc20ad2ec4e85c2c"
-    }
-  },
-  {
-    "name": "base",
-    "type": "registry:base",
-    "title": "Base",
-    "description": "Install all shared layers together for compatibility with existing projects.",
-    "files": [],
-    "dependencies": [
-      "@angular/cdk",
-      "@angular/common",
-      "@angular/core",
-      "@angular/forms",
-      "clsx",
-      "ngx-cookie-service",
-      "rxjs",
-      "tailwind-merge"
-    ],
-    "registryDependencies": [
-      "styles",
-      "utils",
-      "overlay",
-      "theme",
-      "viewport"
-    ],
-    "meta": {
-      "rootAlias": "@ui",
-      "layer": "base",
-      "umbrella": true,
-      "contentHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },
   {
@@ -423,11 +393,6 @@
         "target": "components/input/input.directive.ts"
       },
       {
-        "path": "packages/ui/components/input/input-overlay-label.directive.ts",
-        "type": "registry:ui",
-        "target": "components/input/input-overlay-label.directive.ts"
-      },
-      {
         "path": "packages/ui/components/input/input.types.ts",
         "type": "registry:ui",
         "target": "components/input/input.types.ts"
@@ -452,84 +417,11 @@
     "meta": {
       "entrypoint": "@ui/components/input/input.directive",
       "selectors": [
-        "input[uiInput]",
-        "label[uiInputOverlayLabel]"
+        "input[uiInput]"
       ],
       "framework": "angular",
       "layer": "primitive",
-      "contentHash": "b782577cb9f60d30b4d8c28c3eaa8eb372d853d3b20079b0624d1a407be7c97f"
-    }
-  },
-  {
-    "name": "calendar-primitive",
-    "type": "registry:lib",
-    "title": "Calendar Primitive",
-    "description": "Calendar grid and types that can be used independently of Range Calendar.",
-    "files": [
-      {
-        "path": "packages/ui/components/calendar/LICENSE.upstream.md",
-        "type": "registry:ui",
-        "target": "components/calendar/LICENSE.upstream.md"
-      },
-      {
-        "path": "packages/ui/components/calendar/README.md",
-        "type": "registry:ui",
-        "target": "components/calendar/README.md"
-      },
-      {
-        "path": "packages/ui/components/calendar/calendar-day.directive.ts",
-        "type": "registry:ui",
-        "target": "components/calendar/calendar-day.directive.ts"
-      },
-      {
-        "path": "packages/ui/components/calendar/calendar.component.html",
-        "type": "registry:ui",
-        "target": "components/calendar/calendar.component.html"
-      },
-      {
-        "path": "packages/ui/components/calendar/calendar.component.scss",
-        "type": "registry:ui",
-        "target": "components/calendar/calendar.component.scss"
-      },
-      {
-        "path": "packages/ui/components/calendar/calendar.component.ts",
-        "type": "registry:ui",
-        "target": "components/calendar/calendar.component.ts"
-      },
-      {
-        "path": "packages/ui/components/calendar/calendar.types.ts",
-        "type": "registry:ui",
-        "target": "components/calendar/calendar.types.ts"
-      },
-      {
-        "path": "packages/ui/components/calendar/calendar.utils.ts",
-        "type": "registry:ui",
-        "target": "components/calendar/calendar.utils.ts"
-      }
-    ],
-    "dependencies": [
-      "@angular/common",
-      "@angular/core",
-      "@angular/forms",
-      "@angular/localize",
-      "@internationalized/date",
-      "@lucide/icons"
-    ],
-    "registryDependencies": [
-      "button",
-      "form",
-      "select",
-      "utils"
-    ],
-    "meta": {
-      "entrypoint": "@ui/components/calendar/calendar.component",
-      "selectors": [
-        "ng-template[uiCalendarDay]",
-        "ui-calendar"
-      ],
-      "framework": "angular",
-      "layer": "primitive",
-      "contentHash": "60a90b7eed66a755837a85ca526dbfd387ca0bef04f16511e4a27b4906ca7073"
+      "contentHash": "8e9d47536c303bbaf05f450b32d7624db9459aa83f02843ed30ecc5c41a074ec"
     }
   },
   {
@@ -605,7 +497,7 @@
         "tabs"
       ],
       "framework": "angular",
-      "contentHash": "48acaecd1c5ee89d6ebbedc63fc7fc0bfb656264709b7b63360d33f636aad937"
+      "contentHash": "6bdcf692e37843d0c53ec0d69ada244e7bc16de14a7934263f02c97104a4b36d"
     }
   },
   {
@@ -695,7 +587,7 @@
         "toast"
       ],
       "framework": "angular",
-      "contentHash": "ff1127747c41bff104f06b5f662adfc90e522d6e7f69bfb0ce3845b69cbe2a57"
+      "contentHash": "05b7152301640358feb7fa2c244c7cc965adfd3b68b274651f8874107ec0cd79"
     }
   },
   {
@@ -811,9 +703,7 @@
         "button[uiAlertDialogAction]",
         "button[uiAlertDialogCancel]",
         "ui-alert-dialog",
-        "ui-alert-dialog-action",
         "ui-alert-dialog-body",
-        "ui-alert-dialog-cancel",
         "ui-alert-dialog-content",
         "ui-alert-dialog-description",
         "ui-alert-dialog-footer",
@@ -832,7 +722,7 @@
         "alert"
       ],
       "framework": "angular",
-      "contentHash": "f0965b63df6e9c037629db6562e4b786c0a5c38a3b56acff6354962512359d89"
+      "contentHash": "9306bc9ba7830de6a59c87a09e360d0319dbb1abacb0c5097053e52271751b4d"
     }
   },
   {
@@ -1075,7 +965,7 @@
         "badge"
       ],
       "framework": "angular",
-      "contentHash": "dbd4f146ca5518484208a68d53123487e711760bddfbe815e4cfe087bbbcfa9c"
+      "contentHash": "5d15e0d7e3945bf4d1839b97600284c750635cd6bdd0b1ab295569b26682b318"
     }
   },
   {
@@ -1142,7 +1032,7 @@
         "alert"
       ],
       "framework": "angular",
-      "contentHash": "2a30a720c7f569f13502daefacf32868adc30e186aa9ec54348c24c568a318ee"
+      "contentHash": "ac9edb10425519cf5d1137fdddc8bc8617e519ff58fd9d02cf320e9cba17e8c2"
     }
   },
   {
@@ -1280,7 +1170,7 @@
         "message"
       ],
       "framework": "angular",
-      "contentHash": "61e884bff8bf9c09bbb44adbfa26d16ec96bd6c02c15e43ed1566e45256d3c07"
+      "contentHash": "9bc0d2f17037f20adba44fcfab83b086cf3f895bd9d67bf9f8fc0ba5fee7e492"
     }
   },
   {
@@ -1349,7 +1239,7 @@
         "toggle"
       ],
       "framework": "angular",
-      "contentHash": "91436f1f785150d7d3799b0a6df51b3d017405d3e2fd32d655635382655709d5"
+      "contentHash": "845fd861759208a91d9815e0e7ee3eeff16d182bb6c5f2d5cc3ee1594f6e6c10"
     }
   },
   {
@@ -1491,11 +1381,6 @@
         "path": "packages/ui/components/calendar/public-api.ts",
         "type": "registry:ui",
         "target": "components/calendar/public-api.ts"
-      },
-      {
-        "path": "packages/ui/components/calendar/range-calendar.component.ts",
-        "type": "registry:ui",
-        "target": "components/calendar/range-calendar.component.ts"
       }
     ],
     "dependencies": [
@@ -1509,7 +1394,6 @@
     "registryDependencies": [
       "button",
       "form",
-      "range-calendar",
       "select",
       "utils"
     ],
@@ -1529,7 +1413,7 @@
         "date-picker"
       ],
       "framework": "angular",
-      "contentHash": "fb187d4ff71425968b4274e72cf8b7f98c3972d339f10f4b2baf85b20fef25f7"
+      "contentHash": "10617b6698cde2b8538c3e2dd8165d231996f87c1e804860e25997948329a566"
     }
   },
   {
@@ -1719,7 +1603,7 @@
         "horizontal-scroll"
       ],
       "framework": "angular",
-      "contentHash": "0cc1c409e641774d9463ae740f597ad2e251ad5a651e43deeb283d468a514dd4"
+      "contentHash": "9d9dba80faffa02981a3ab039f8e7ca6c7a78e8be843b6a97233da5cf9d926af"
     }
   },
   {
@@ -1793,7 +1677,7 @@
         "combobox"
       ],
       "framework": "angular",
-      "contentHash": "796e5808c897b016e05a0786b4369456fdfccd12d02f4c0cd28afde9397bd4a7"
+      "contentHash": "3a1fc27528210298e90345f6989beeddcae4cd75204754432c2ca2818ce7442f"
     }
   },
   {
@@ -1930,7 +1814,7 @@
         "data-table"
       ],
       "framework": "angular",
-      "contentHash": "2959862eb6ea1c4956d8cc357327d5a4b30901bde3995b293762598932067a18"
+      "contentHash": "f227d0883905b02f7cd69c6dde6bb6052ffa84e97f65d4f5acee24644b672be8"
     }
   },
   {
@@ -2003,7 +1887,7 @@
         "toggle"
       ],
       "framework": "angular",
-      "contentHash": "d56044aa8c56eee199dcf7b559db8eadfc65e84176de6fecce26d51e42ddb406"
+      "contentHash": "4876b4182765a8fe0c404d65f9161844942378051134574d6b2f133383ddd32b"
     }
   },
   {
@@ -2254,7 +2138,7 @@
         "accordion"
       ],
       "framework": "angular",
-      "contentHash": "367b2dc5bd29adb190e971164775e63d313ed12f074e237e6aaa26bd6f13cae7"
+      "contentHash": "0033aae22fad46d3314c4eb08ac5836df1776bd26b0167c30cf63108e1eb7876"
     }
   },
   {
@@ -2525,7 +2409,7 @@
         "command"
       ],
       "framework": "angular",
-      "contentHash": "6f21ac3f4905786e2773df231bf4050481f9bba5ca7026a4671cc9ca250f7652"
+      "contentHash": "e3b61ca8a6af634a1b6d19f8ad8c08c33563be4e10a61fd0bdb72bd9d8756315"
     }
   },
   {
@@ -2779,7 +2663,7 @@
         "pagination"
       ],
       "framework": "angular",
-      "contentHash": "aa8bb43924841cb081f9bacacddc6e3a535be9524221729bc5a56bd5f0492597"
+      "contentHash": "5a279185f999cbacd775b1d0deac58f4f1a37076449331c94f1c36ede37f333d"
     }
   },
   {
@@ -2846,7 +2730,6 @@
     "registryDependencies": [
       "button",
       "calendar",
-      "calendar-primitive",
       "form",
       "input",
       "input-group",
@@ -3214,7 +3097,7 @@
         "responsive-overlay"
       ],
       "framework": "angular",
-      "contentHash": "c6fb03b220c59cdcd37cce4fc3d51ae7e85be72b39d21d073d14879611fbe9ea"
+      "contentHash": "395afeedbe50200ee5758a40a377bd208ea133c85061f32193b52bc9ec426837"
     }
   },
   {
@@ -3394,7 +3277,7 @@
         "popover"
       ],
       "framework": "angular",
-      "contentHash": "def1e400ef5ea3b312cef8ac77353cff653dc80bb22e91ead6d51c392397a5fe"
+      "contentHash": "cb4ab0ee764e4469e739944e113e0ac0a79ed4f8110b36baa797d26b13a342f5"
     }
   },
   {
@@ -3752,7 +3635,7 @@
         "field"
       ],
       "framework": "angular",
-      "contentHash": "ec2020fd7f4d13a51af9e86e12c2e0f95206c6ebb64bc9d19016b1291cec646a"
+      "contentHash": "ded90560721baeb596821ce372cbc72770e7ff6f2de6e16ae39f5c9b01677fdb"
     }
   },
   {
@@ -3892,7 +3775,7 @@
         "tooltip"
       ],
       "framework": "angular",
-      "contentHash": "c911ce732a5d1aacbbf89e1744a8a32c9a1193cfe6b9fa5af1b3780921233a17"
+      "contentHash": "052ac08c280abf755aec2c9094c6e6ba98a9a45ed47a3b86bea1b836a47b0ff8"
     }
   },
   {
@@ -3974,11 +3857,6 @@
         "target": "components/input/index.ts"
       },
       {
-        "path": "packages/ui/components/input/input-overlay-label.directive.ts",
-        "type": "registry:ui",
-        "target": "components/input/input-overlay-label.directive.ts"
-      },
-      {
         "path": "packages/ui/components/input/input.directive.ts",
         "type": "registry:ui",
         "target": "components/input/input.directive.ts"
@@ -4023,7 +3901,6 @@
       "entrypoint": "@ui/components/input",
       "selectors": [
         "input[uiInput]",
-        "label[uiInputOverlayLabel]",
         "ui-text-input"
       ],
       "aliases": [
@@ -4036,7 +3913,7 @@
         "textarea"
       ],
       "framework": "angular",
-      "contentHash": "f136d6ead61c509c99e2fa1ed10a67bf585e53496fb35241267239501c39f081"
+      "contentHash": "0cf02271c14510d7e842fc27a752d5fcbe0327164758f8bb4503a432c79fd5b0"
     }
   },
   {
@@ -4074,11 +3951,6 @@
         "path": "packages/ui/components/input-group/input-group-input.directive.ts",
         "type": "registry:ui",
         "target": "components/input-group/input-group-input.directive.ts"
-      },
-      {
-        "path": "packages/ui/components/input-group/input-group-overlay-label.directive.ts",
-        "type": "registry:ui",
-        "target": "components/input-group/input-group-overlay-label.directive.ts"
       },
       {
         "path": "packages/ui/components/input-group/input-group-text.component.ts",
@@ -4128,7 +4000,6 @@
         "a[uiInputGroupButton]",
         "button[uiInputGroupButton]",
         "input[uiInputGroupInput]",
-        "label[uiInputGroupOverlayLabel]",
         "textarea[uiInputGroupTextarea]",
         "ui-input-group",
         "ui-input-group-addon",
@@ -4146,7 +4017,7 @@
         "field"
       ],
       "framework": "angular",
-      "contentHash": "1afdded7c62340bf72f4b2a3ab71b03f45f7cfbf73882a1c0ddb3efe9cbec9c4"
+      "contentHash": "2e65e02ec98198a1db7f312050a1bd312339635a6ecdc9d3203747bc8c705548"
     }
   },
   {
@@ -4821,7 +4692,6 @@
         "[uiMessageScroller]",
         "button[uiMessageScrollerButton]",
         "ui-message-scroller",
-        "ui-message-scroller-button",
         "ui-message-scroller-content",
         "ui-message-scroller-item",
         "ui-message-scroller-provider",
@@ -4837,7 +4707,7 @@
         "message"
       ],
       "framework": "angular",
-      "contentHash": "821ec01505f6e41d5cb06fd54ea780de5648c11ce2b93ff0d7b8fc0edbea404f"
+      "contentHash": "08ce1208c8a1bd4e5904012e92af5317b035331a4660cef875f075dbc1899104"
     }
   },
   {
@@ -5199,7 +5069,7 @@
         "load-more"
       ],
       "framework": "angular",
-      "contentHash": "d11306352ef3b77e2fa82c0f53aee5029e39ef133f431869ca7a04b8d54b91c1"
+      "contentHash": "237c5a91e59ab1d660ced6e2dfaf6f090038a57ffe5dce8caa31bcb593aa5021"
     }
   },
   {
@@ -5255,7 +5125,7 @@
         "input"
       ],
       "framework": "angular",
-      "contentHash": "56f9c29dcb00ee8f33d6141899c52a0f8156caa2f191830d3094de1dcf10e065"
+      "contentHash": "347133e0af8e028639024b9c6c2f692e01d6bf0fb2f81235f1f8be268ed073a0"
     }
   },
   {
@@ -5371,7 +5241,7 @@
         "dialog"
       ],
       "framework": "angular",
-      "contentHash": "704a0c6429bdf50156e75963b20d24af833bb67eeddba478a540a26055542724"
+      "contentHash": "8b882bc4864cdfcc7645084d1c48755379403c0e93a404f96016dd2515514216"
     }
   },
   {
@@ -5670,7 +5540,7 @@
         "select"
       ],
       "framework": "angular",
-      "contentHash": "ea756c4f8c3a93b8524d99e418d47ffb4c61fef848228a21ab5980cac534e7b0"
+      "contentHash": "032f49989dcd7c43105d77b3159145da2ff31782d41dc49db6f289a9c4936469"
     }
   },
   {
@@ -5712,7 +5582,7 @@
       "@internationalized/date"
     ],
     "registryDependencies": [
-      "calendar-primitive",
+      "calendar",
       "form",
       "utils"
     ],
@@ -5731,7 +5601,7 @@
         "date-picker"
       ],
       "framework": "angular",
-      "contentHash": "1a3615940d9bdefa776981900a008efedc322e9f839fe82c38bc903647e8beac"
+      "contentHash": "18b4337fbd5dd9db127ce2148c5e02231dda19faedb029080c0b2ce0518a53dc"
     }
   },
   {
@@ -6209,7 +6079,7 @@
         "radio-group"
       ],
       "framework": "angular",
-      "contentHash": "94987eacb6cc212766a63049d0762deb13a478419312b1e25b443b2d53d418aa"
+      "contentHash": "07938f6990928ce4fc1c7917bdd9b3d733b95d461a9a387fec070bc435fe40d3"
     }
   },
   {
@@ -6345,7 +6215,7 @@
         "dialog"
       ],
       "framework": "angular",
-      "contentHash": "a1ceb2e90f495200f9f1b5931da0bb638bcb9750adf55b606e2836d514d996b3"
+      "contentHash": "3ea2f15ee7c48aa29310563e5c13329ecc1dde0014e95c4663eb946301f0d74e"
     }
   },
   {
@@ -6448,7 +6318,7 @@
         "sheet"
       ],
       "framework": "angular",
-      "contentHash": "afbed3fb5b1d3284bb50f0bb5582353c3f9d810de0f5b88112f6d5ec81fcc049"
+      "contentHash": "c4b95abf2179ca75e016b076d5854ad8f9054b9106e07cdb1cff57100f846fad"
     }
   },
   {
@@ -6504,7 +6374,7 @@
         "progress"
       ],
       "framework": "angular",
-      "contentHash": "5d7a410cd4888b3053bcb22e50a7ee59d0d5da47e16e41d79733c1ab59d7d647"
+      "contentHash": "33ee4120cdb036754e689f8435a95324e6b1a3ad4aa81e9d18ca4e7abf14f107"
     }
   },
   {
@@ -6627,7 +6497,7 @@
         "alert"
       ],
       "framework": "angular",
-      "contentHash": "1e64e6ad266139aff5874c8114d406fe46ef3d74f69ecae617e9eadbf31e239e"
+      "contentHash": "8ac5a3a8f9ecadd91f19fd34cd097b54a04b0a70036c3d0e02f59380eb2413d2"
     }
   },
   {
@@ -6851,7 +6721,7 @@
         "toggle"
       ],
       "framework": "angular",
-      "contentHash": "e28791eb29ec9c54531d7cdbf45f145994f84d6d6613e95b6106216d6aa7f814"
+      "contentHash": "00dec9af88a1e41a8eb9d94415d378e2214a87a2baee3661bffbd91777f7d3a2"
     }
   },
   {
@@ -7048,8 +6918,7 @@
         "button[uiTabsTrigger]",
         "ui-tabs",
         "ui-tabs-content",
-        "ui-tabs-list",
-        "ui-tabs-trigger"
+        "ui-tabs-list"
       ],
       "aliases": [
         "вкладки",
@@ -7061,7 +6930,7 @@
         "segmented-control"
       ],
       "framework": "angular",
-      "contentHash": "b7fb834a7259590d3b097e2501984c7404109bbfd6ae53fc8fd2ea3c1aef2215"
+      "contentHash": "5e46b19759055f3458c06ab4c6dff5ce294cbcf51417854c8dc9bf261bdcc921"
     }
   },
   {
@@ -7108,7 +6977,7 @@
         "input"
       ],
       "framework": "angular",
-      "contentHash": "647ac25a0a36cc01765b16784badaad29d76e2764ed2a76b6f442445800567f7"
+      "contentHash": "0513106da75140ad4d41de21092e998c2001edcb6a51f10de99ac14a435c9ba1"
     }
   },
   {
@@ -7281,7 +7150,7 @@
         "alert"
       ],
       "framework": "angular",
-      "contentHash": "e3640f060942c44139b571e7447cbdbcb4f725eaeb536f41817d1d617b83be6e"
+      "contentHash": "1e9f11014297caef66c50350e9d1506bb3c0f85fae1b296f5816afd51c99e903"
     }
   },
   {
@@ -7327,7 +7196,6 @@
       }
     ],
     "dependencies": [
-      "@angular/common",
       "@angular/core",
       "@angular/forms"
     ],
@@ -7338,8 +7206,7 @@
     "meta": {
       "entrypoint": "@ui/components/toggle",
       "selectors": [
-        "button[uiToggle]",
-        "ui-toggle"
+        "button[uiToggle]"
       ],
       "aliases": [
         "кнопка переключатель",
@@ -7350,7 +7217,7 @@
         "toggle-group"
       ],
       "framework": "angular",
-      "contentHash": "65cbbae672a0cc047c64417421b7d386aea102bda0755f7ed9adadb91cbe1cca"
+      "contentHash": "34b9fa16c87dd1ed287c6c03321e7cc18d58c6c17de177e757b48ec1c0c06c27"
     }
   },
   {
@@ -7418,7 +7285,7 @@
         "segmented-control"
       ],
       "framework": "angular",
-      "contentHash": "5ea7346546e46783e96c86e3c96c5f8d9bdb27b364325315517a00d23623f8a0"
+      "contentHash": "4f7f544f4aab6c4686374051233eb718e7d0fdec190dd2d5d8450c4232d6a15c"
     }
   },
   {
@@ -7483,7 +7350,7 @@
         "combobox"
       ],
       "framework": "angular",
-      "contentHash": "2db82297b8a5be5cf3e323df07ad0f4d1a037c3801d38ef8bcb2f58fcfce8e53"
+      "contentHash": "4568bed400405359f6f631ab94dd839302b1f35a52307f78c1f0bb8fdcd89652"
     }
   },
   {
@@ -7614,11 +7481,6 @@
         "target": "components/tooltip/tooltip-tab-stops.ts"
       },
       {
-        "path": "packages/ui/components/tooltip/tooltip-trigger.component.ts",
-        "type": "registry:ui",
-        "target": "components/tooltip/tooltip-trigger.component.ts"
-      },
-      {
         "path": "packages/ui/components/tooltip/tooltip-trigger.directive.ts",
         "type": "registry:ui",
         "target": "components/tooltip/tooltip-trigger.directive.ts"
@@ -7648,8 +7510,7 @@
         "[uiTooltipTrigger]",
         "ui-tooltip",
         "ui-tooltip-content",
-        "ui-tooltip-provider",
-        "ui-tooltip-trigger"
+        "ui-tooltip-provider"
       ],
       "aliases": [
         "подсказка",
@@ -7661,7 +7522,7 @@
         "popover"
       ],
       "framework": "angular",
-      "contentHash": "4ea4f32438ffd75f95721eab4dece4d184a328aa039c9d423c4aa2a96e05236e"
+      "contentHash": "3e42a23df003dc1a05a0365807d162aa1db1db4d9afea2db0ec85367464ec16f"
     }
   },
   {

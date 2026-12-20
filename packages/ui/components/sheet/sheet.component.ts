@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { UiDrawerComponent } from '../drawer';
-import type { UiDrawerDirection, UiDrawerSwipeDirection, UiDrawerVariant } from '../drawer';
+import type { UiDrawerSwipeDirection, UiDrawerVariant } from '../drawer';
 import type { UiSheetSide } from './sheet.types';
 
 /**
@@ -28,14 +28,14 @@ import type { UiSheetSide } from './sheet.types';
 })
 export class UiSheetComponent extends UiDrawerComponent {
     private readonly contentSide = signal<(() => UiSheetSide | null) | null>(null);
-    // Keep the base root calculation so explicit direction and swipeDirection
-    // still apply when the content omits its own side.
+    // Keep the base root calculation so the root swipe direction
+    // still applies when the content omits its own side.
     private readonly drawerDirection: Signal<UiDrawerSwipeDirection> = this.resolvedSwipeDirection;
 
     /**
      * The sheet defaults to the right edge when the content omits its side.
      */
-    override readonly direction = input<UiDrawerDirection>('right');
+    override readonly swipeDirection = input<UiDrawerSwipeDirection>('right');
     /**
      * Align the default sheet flush with the edge, without the Drawer inset.
      */

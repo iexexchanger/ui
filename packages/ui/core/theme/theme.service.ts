@@ -355,7 +355,7 @@ export class ThemeService {
 
     /**
      * Read the browser preference once. If system mode is enabled, subscribe to the same
-     * MediaQueryList. On destruction, unsubscribe with the matching modern or legacy API.
+     * MediaQueryList. Release the change listener when the theme owner is destroyed.
      */
     private initializeSystemTheme(): void {
         const mediaQueryList = this.mediaMatcher.matchMedia(ThemeService.SYSTEM_DARK_MEDIA_QUERY);
@@ -374,9 +374,6 @@ export class ThemeService {
         if (typeof mediaQueryList.addEventListener === 'function') {
             mediaQueryList.addEventListener('change', onChange);
             this.destroyRef.onDestroy(() => mediaQueryList.removeEventListener('change', onChange));
-        } else {
-            mediaQueryList.addListener(onChange);
-            this.destroyRef.onDestroy(() => mediaQueryList.removeListener(onChange));
         }
     }
 

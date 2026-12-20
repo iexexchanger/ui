@@ -47,17 +47,16 @@ const STANDARD_BORDER = 'border-transparent ' + STANDARD_FOCUS;
  * variables keep buttons independent of other brand elements and fall back to the shared primary
  * tokens. Compute the hover mix on the button using its local background, weight, and mix color. A
  * `color-mix` on `:root` would lock inherited styles to the root brand color. An explicit
- * `primary-button-hover-bg-color` wins. Without overrides, the original mix uses 80% background
- * and 20% transparency.
+ * `primary-button-hover-bg-color` overrides the theme mix.
  *
  * The soft destructive background needs contrasting text. `error-foreground` preserves the red
- * error color, and the fallback supports older themes.
+ * error color across light and dark themes.
  */
 const VARIANT_CLASSES: Readonly<Record<UiButtonVariant, string>> = {
     default: [
         STANDARD_BORDER,
         'bg-[var(--primary-button-bg-color,var(--primary))] text-[var(--primary-button-text-color,var(--primary-foreground))]',
-        'hover:bg-[var(--primary-button-hover-bg-color,color-mix(in_oklab,var(--primary-button-bg-color,var(--primary))_var(--primary-button-hover-bg-weight,80%),var(--primary-button-hover-mix-color,transparent)))]',
+        'hover:bg-[var(--primary-button-hover-bg-color,color-mix(in_oklab,var(--primary-button-bg-color,var(--primary))_var(--primary-button-hover-bg-weight),var(--primary-button-hover-mix-color)))]',
     ].join(' '),
     outline: [
         STANDARD_FOCUS,
@@ -73,7 +72,7 @@ const VARIANT_CLASSES: Readonly<Record<UiButtonVariant, string>> = {
     ghost: STANDARD_BORDER + ' hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
     destructive: [
         'border-transparent',
-        'bg-destructive/10 text-[color:var(--error-foreground,var(--destructive))] hover:bg-destructive/20',
+        'bg-destructive/10 text-[color:var(--error-foreground)] hover:bg-destructive/20',
         'focus-visible:border-destructive/40 focus-visible:ring-destructive/20',
         'dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40',
     ].join(' '),

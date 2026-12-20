@@ -31,6 +31,7 @@ import { UiTooltipComponent } from './tooltip.component';
         '(pointerleave)': 'onPointerLeave($event)',
         '(pointermove)': 'onPointerMove($event)',
         '(pointerdown)': 'onPointerDown()',
+        '(pointercancel)': 'onPointerCancel()',
         '(focusin)': 'onFocusIn($event)',
         '(focusout)': 'onFocusOut($event)',
         '(click)': 'onClick($event)',
@@ -38,7 +39,7 @@ import { UiTooltipComponent } from './tooltip.component';
     },
 })
 export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
-    protected readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly parent = inject(UiTooltipComponent, { optional: true });
     private readonly generatedId = inject(UiIdGenerator).getId('ui-tooltip-trigger-');
     private readonly target = signal<HTMLElement | null>(null);
@@ -61,7 +62,7 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
     );
 
     /**
-     * Moves registration when the root or projected button changes. Effect cleanup releases the
+     * Moves registration when the root changes. Effect cleanup releases the
      * previous element before connecting the new one.
      */
     constructor() {
@@ -84,7 +85,10 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
      * Registers the native element once Angular has set its inputs.
      */
     ngOnInit(): void {
-        this.synchronizeTarget();
+        if (!this.element.id) {
+            this.element.id = this.generatedId;
+        }
+        this.target.set(this.element);
     }
 
     /**
@@ -92,25 +96,6 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
      */
     ngOnDestroy(): void {
         this.target.set(null);
-    }
-
-    /**
-     * Returns the native element. The compatibility wrapper overrides this choice to register the
-     * projected button without adding another tab stop.
-     */
-    protected resolveTarget(): HTMLElement {
-        return this.element;
-    }
-
-    /**
-     * Updates the anchor signal and adds an ID only if the anchor lacks one.
-     */
-    protected synchronizeTarget(): void {
-        const target = this.resolveTarget();
-        if (!target.id) {
-            target.id = this.generatedId;
-        }
-        this.target.set(target);
     }
 
     /**
@@ -148,10 +133,15 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
     }
 
     /**
+     * Ends mouse focus suppression even when a drag finishes outside the trigger.
      * Passes exit coordinates so the pointer can cross the gap to the panel.
      */
     protected onPointerLeave(event: PointerEvent): void {
-        if (event.pointerType === 'mouse' && this.root()?.getTriggerElement() === this.target()) {
+        if (event.pointerType !== 'mouse') {
+            return;
+        }
+        this.pointerFocus = false;
+        if (this.root()?.getTriggerElement() === this.target()) {
             this.root()?.onTriggerPointerLeave(event);
         }
     }
@@ -162,9 +152,14 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
      */
     protected onPointerDown(): void {
         this.pointerFocus = true;
-        if (this.closeOnClick() && this.root()?.triggerMode() === 'hover') {
-            this.root()?.forceClose();
-        }
+        this.dismissOnPress();
+    }
+
+    /**
+     * A cancelled gesture produces no click to release the focus guard.
+     */
+    protected onPointerCancel(): void {
+        this.pointerFocus = false;
     }
 
     /**
@@ -199,11 +194,27 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
     }
 
     /**
-     * Changes only tooltip state, preserving native button and link actions.
+     * Release the pointer guard even for cancelled clicks. WebKit can leave a clicked
+     * button unfocused, so no focusout event precedes the next keyboard visit.
      */
     protected onClick(event: MouseEvent): void {
-        if (!this.isDisabled() && !event.defaultPrevented) {
-            this.root()?.onTriggerClick(this.target() ?? undefined, this.closeOnClick());
+        this.pointerFocus = false;
+        if (!event.defaultPrevented) {
+            this.dismissOnPress();
+        }
+    }
+
+    /**
+     * A press always cancels a pending hover. Only an already visible panel can stay open
+     * when the trigger opts out of dismissal. Disabled triggers share no press behavior.
+     */
+    private dismissOnPress(): void {
+        const root = this.root();
+        if (!root || this.isDisabled()) {
+            return;
+        }
+        if (this.closeOnClick() || !root.isOpen()) {
+            root.forceClose();
         }
     }
 
@@ -213,7 +224,7 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
      */
     protected onKeydown(event: KeyboardEvent): void {
         this.pointerFocus = false;
-        if (event.key === 'Escape' && !event.defaultPrevented) {
+        if (event.key === 'Escape' && !event.defaultPrevented && !this.isDisabled()) {
             if (this.expanded()) {
                 event.preventDefault();
                 event.stopPropagation();

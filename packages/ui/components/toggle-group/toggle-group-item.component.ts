@@ -42,7 +42,7 @@ const SIZE_CLASSES: Readonly<Record<UiToggleGroupSize, string>> = {
             [class]="buttonClass()"
             [disabled]="isDisabled()"
             [tabIndex]="group.tabIndex(value())"
-            [attr.aria-label]="ariaLabelAttribute() ?? ariaLabel()"
+            [attr.aria-label]="ariaLabelAttribute()"
             [attr.aria-pressed]="isPressed()"
             [attr.data-state]="isPressed() ? 'on' : 'off'"
             [attr.data-size]="resolvedSize()"
@@ -107,7 +107,6 @@ export class UiToggleGroupItemComponent implements OnInit, OnDestroy {
      */
     readonly value = input.required<string>();
     readonly disabled = input(false, { transform: booleanAttribute });
-    readonly ariaLabel = input<string | null>(null);
     readonly ariaLabelAttribute = input<string | null>(null, { alias: 'aria-label' });
     readonly variant = input<UiToggleVariant | null>(null);
     readonly size = input<UiToggleGroupSize | null>(null);

@@ -457,7 +457,7 @@ describe('Isolated production registry consumers', () => {
         expect(main).not.toContain('types.d');
     });
 
-    it('selects public primitive and foundation entry points with TypeScript indexes, skipping CSS and the empty umbrella', () => {
+    it('selects public primitive and foundation entry points with TypeScript indexes, skipping CSS and entries without a TypeScript index', () => {
         const catalog = {
             ...registry,
             items: [
@@ -487,11 +487,11 @@ describe('Isolated production registry consumers', () => {
                         },
                     ],
                 },
-                { ...item('base'), meta: { rootAlias: '@ui' } },
+                { ...item('no-index'), meta: { rootAlias: '@ui/no-index' } },
             ],
         };
         expect(
-            publicRegistryEntrypoints(catalog, ['primitive', 'utils', 'styles', 'base']),
+            publicRegistryEntrypoints(catalog, ['primitive', 'utils', 'styles', 'no-index']),
         ).toEqual(['@ui/components/input/input.directive', '@ui/utils']);
     });
 

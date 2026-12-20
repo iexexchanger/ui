@@ -58,7 +58,7 @@ test('hydration reuses server DOM and IDs and an open Dialog creates a browser p
             page.getByRole('button', { name: 'SSR native toggle', exact: true }),
         ).toHaveAttribute('aria-pressed', 'true');
         await expect(
-            page.getByRole('button', { name: 'SSR wrapped toggle', exact: true }),
+            page.getByRole('button', { name: 'SSR second toggle', exact: true }),
         ).toHaveAttribute('aria-pressed', 'false');
         await expect(page.locator('.cdk-overlay-container')).toHaveCount(0);
         const initialIds = await page.evaluate(() => {
@@ -134,13 +134,13 @@ test('hydration reuses server DOM and IDs and an open Dialog creates a browser p
         await expect.poll(() => fitsVisibleViewport(page, '.ui-dialog-panel')).toBe(true);
         await page.getByRole('button', { name: 'Close SSR dialog', exact: true }).click();
         await expect(dialog).toBeHidden();
-        // Verify both public component structures after hydration in addition to checking IDs.
+        // Verify independent activation of both buttons after hydration.
         const nativeToggle = page.getByRole('button', { name: 'SSR native toggle', exact: true });
-        const wrappedToggle = page.getByRole('button', { name: 'SSR wrapped toggle', exact: true });
+        const secondToggle = page.getByRole('button', { name: 'SSR second toggle', exact: true });
         await nativeToggle.click();
         await expect(nativeToggle).toHaveAttribute('aria-pressed', 'false');
-        await wrappedToggle.click();
-        await expect(wrappedToggle).toHaveAttribute('aria-pressed', 'true');
+        await secondToggle.click();
+        await expect(secondToggle).toHaveAttribute('aria-pressed', 'true');
         const cascadeTrigger = page.locator('ui-cascade-select button[aria-controls]');
         await expect(cascadeTrigger).toHaveAttribute('aria-controls', initialCascadeId!);
         await cascadeTrigger.click();

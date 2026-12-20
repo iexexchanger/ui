@@ -85,7 +85,7 @@ const weekDays: readonly UiCalendarFirstDayOfWeek[] = [
             [minSelection]="minSelection()"
             [maxSelection]="maxSelection()"
             [excludeDisabled]="excludeDisabled()"
-            [placeholder]="placeholder()"
+            [defaultMonth]="defaultMonth()"
             [startMonth]="startMonth()"
             [endMonth]="endMonth()"
             [autoFocus]="autoFocus()"
@@ -169,7 +169,7 @@ export class UiRangeCalendarComponent
     readonly minSelection = input(0);
     readonly maxSelection = input<number | null>(null);
     readonly excludeDisabled = input(false, { transform: booleanAttribute });
-    readonly placeholder = input<UiCalendarExternalDate>(null);
+    readonly defaultMonth = input<UiCalendarExternalDate>(null);
     readonly startMonth = input<UiCalendarExternalDate>(null);
     readonly endMonth = input<UiCalendarExternalDate>(null);
     readonly autoFocus = input(false, { transform: booleanAttribute });

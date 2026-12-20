@@ -5,12 +5,6 @@
 export type UiCheckboxValue = boolean;
 
 /**
- * Legacy visual value type for existing iEX UI clients. `data-state` uses the separate string type
- * `UiCheckboxState`.
- */
-export type UiCheckboxVisualState = UiCheckboxValue | 'indeterminate';
-
-/**
  * Visual states shared by the checkbox square, indicator, and custom CSS selectors.
  */
 export type UiCheckboxState = 'checked' | 'unchecked' | 'indeterminate';

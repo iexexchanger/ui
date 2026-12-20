@@ -148,7 +148,7 @@ describe('Select validation display', () => {
         expect(trigger.getAttribute('aria-invalid')).toBe('true');
 
         select.setUiFormControlState({
-            id: 'adapted-select-trigger', describedBy: 'adapted-select-hint',
+            id: 'adapted-select-trigger', labelledBy: null, describedBy: 'adapted-select-hint',
             invalid: false, required: false, disabled: false,
         });
         await fixture.whenStable();
@@ -165,7 +165,7 @@ describe('Select validation display', () => {
 
         fixture.componentInstance.standaloneInvalid.set(false);
         select.setUiFormControlState({
-            id: 'adapted-select-trigger', describedBy: null,
+            id: 'adapted-select-trigger', labelledBy: null, describedBy: null,
             invalid: true, required: false, disabled: false,
         });
         await fixture.whenStable();

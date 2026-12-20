@@ -3,7 +3,7 @@
         <button
             #trigger
             type="button"
-            class="inline-flex h-[var(--select-container-height,var(--input-container-height,3.25rem))] w-full items-center gap-2 rounded-[var(--input-border-radius,var(--field-container-radius,var(--radius-xl)))] border border-input bg-input-background px-[var(--ui-input-padding-x,0.75rem)] text-left text-base text-foreground transition-colors hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+            class="inline-flex h-[var(--select-container-height,var(--input-control-height,3.25rem))] w-full items-center gap-2 rounded-[var(--field-container-radius,var(--radius-xl))] border border-input bg-input-background px-[var(--ui-input-padding-x,0.75rem)] text-left text-base text-foreground transition-colors hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
             aria-haspopup="dialog"
             [disabled]="disabled()"
             [attr.aria-expanded]="isOpen()"

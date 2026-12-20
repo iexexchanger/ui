@@ -37,7 +37,7 @@
     "@internationalized/date"
   ],
   "registryDependencies": [
-    "calendar-primitive",
+    "calendar",
     "form",
     "utils"
   ],
@@ -56,6 +56,6 @@
       "date-picker"
     ],
     "framework": "angular",
-    "contentHash": "1a3615940d9bdefa776981900a008efedc322e9f839fe82c38bc903647e8beac"
+    "contentHash": "18b4337fbd5dd9db127ce2148c5e02231dda19faedb029080c0b2ce0518a53dc"
   }
 }

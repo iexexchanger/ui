@@ -49,14 +49,13 @@ class ResponsiveSidebarHost {
 }
 
 /**
- * Compare disabling collapse entirely with the existing boolean false, which disables only desktop
- * collapse.
+ * Compare a fixed rail with a responsive rail at the same mobile breakpoint.
  */
 @Component({
     imports: [UiSidebarComponent],
     template: `
         <ui-sidebar ariaLabel="Постоянная" side="right" collapsible="none" variant="inset" />
-        <ui-sidebar ariaLabel="Без сворачивания" [collapsible]="false" />
+        <ui-sidebar ariaLabel="Без сворачивания" collapsible="icon" />
     `,
 })
 class PermanentSidebarHost {}
@@ -233,9 +232,9 @@ describe('Sidebar layout and keyboard navigation', () => {
     });
 
     /**
-     * A permanent panel should leave an adjacent legacy panel unaffected.
+     * A permanent panel should leave an adjacent responsive panel unaffected.
      */
-    it('keeps none mode permanent on phones while false still uses Sheet', async () => {
+    it('keeps none mode permanent on phones while icon mode uses Sheet', async () => {
         width.set(320);
         const fixture = TestBed.createComponent(PermanentSidebarHost);
         await fixture.whenStable();

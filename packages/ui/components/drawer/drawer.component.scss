@@ -102,7 +102,7 @@
     .ui-drawer-viewport[hidden] {
         display: none;
     }
-    .ui-drawer-body[data-scroll-mode='viewport'] {
+    .ui-drawer-body[data-scrollable] {
         overflow-y: auto;
     }
 

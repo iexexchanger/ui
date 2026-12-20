@@ -7,7 +7,6 @@ import {
     afterRenderEffect,
     booleanAttribute,
     computed,
-    contentChild,
     forwardRef,
     inject,
     input,
@@ -25,7 +24,6 @@ import { Eye, EyeOff, X } from '@lucide/icons';
 
 import { UiButtonComponent } from '@ui/components/button';
 import { UiInputDirective } from '@ui/components/input/input.directive';
-import { UiInputOverlayLabelDirective } from '@ui/components/input/input-overlay-label.directive';
 import { cn, isDomNode, UiIdGenerator } from '@ui/utils';
 import { UI_FORM_CONTROL_BRIDGE } from '../form/form.tokens';
 import type { UiFormControlBridge, UiFormControlState } from '../form/form.tokens';
@@ -113,7 +111,6 @@ export class UiPasswordInputComponent
     /**
      * Overlay label projected into the component, if present.
      */
-    private readonly overlayLabel = contentChild(UiInputOverlayLabelDirective);
 
     /**
      * Current field value.
@@ -247,14 +244,6 @@ export class UiPasswordInputComponent
     protected readonly describedBy = computed(
         () => mergeIds(this.ariaDescribedBy(), this.formState()?.describedBy),
     );
-
-    /**
-     * Use a single space (`" "`) as the placeholder when an overlay label is present so
-     * `:placeholder-shown` works correctly.
-     */
-    protected readonly resolvedPlaceholder = computed<string>(() => {
-        return this.overlayLabel() ? ' ' : this.placeholder();
-    });
 
     /**
      * Native input type for the current visibility state.

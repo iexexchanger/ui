@@ -14,8 +14,8 @@ Import from `@ui/components/alert-dialog`.
 - `ui-alert-dialog-header` → [`UiAlertDialogHeaderComponent`](../../packages/ui/components/alert-dialog/alert-dialog-header.component.ts)
 - `ui-alert-dialog-footer` → [`UiAlertDialogFooterComponent`](../../packages/ui/components/alert-dialog/alert-dialog-footer.component.ts)
 - `ui-alert-dialog-body` → [`UiAlertDialogBodyComponent`](../../packages/ui/components/alert-dialog/alert-dialog-body.component.ts)
-- `ui-alert-dialog-action, button[uiAlertDialogAction]` → [`UiAlertDialogActionComponent`](../../packages/ui/components/alert-dialog/alert-dialog-action.component.ts)
-- `ui-alert-dialog-cancel, button[uiAlertDialogCancel]` → [`UiAlertDialogCancelComponent`](../../packages/ui/components/alert-dialog/alert-dialog-cancel.component.ts)
+- `button[uiAlertDialogAction]` → [`UiAlertDialogActionComponent`](../../packages/ui/components/alert-dialog/alert-dialog-action.component.ts)
+- `button[uiAlertDialogCancel]` → [`UiAlertDialogCancelComponent`](../../packages/ui/components/alert-dialog/alert-dialog-cancel.component.ts)
 - `ui-alert-dialog-media, [uiAlertDialogMedia]` → [`UiAlertDialogMediaComponent`](../../packages/ui/components/alert-dialog/alert-dialog-media.component.ts)
 
 ## API
@@ -25,7 +25,6 @@ Import from `@ui/components/alert-dialog`.
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
 | defaultOpen | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Opens the dialog on initialization. |
-| size | input | import("@angular/core").InputSignal&lt;UiAlertDialogSize&gt; | Dialog size. |
 | restoreFocus | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether to return focus to the trigger on close. |
 | open | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Open state exposed through `[open]`, `(openChange)`, and `[(open)]`. |
 
@@ -45,7 +44,7 @@ Import from `@ui/components/alert-dialog`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| size | input | import("@angular/core").InputSignal&lt;UiAlertDialogSize \| undefined&gt; | Overrides the root size. `default` uses 320 or 384 px and `sm` uses 320 px. `lg` remains available for longer dialogs. |
+| size | input | import("@angular/core").InputSignal&lt;UiAlertDialogSize&gt; | The default panel expands to 384 px on larger screens. Use sm to keep it at 320 px. |
 | aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Accessible name for dialogs without a visible title. Missing labels and descriptions never produce dangling `aria-labelledby` or `aria-describedby` references. |
 | showCloseButton | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether to show the close button. |
 | closeOnEscape | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether Escape dismisses the dialog. |
@@ -126,10 +125,10 @@ Open `/overlays` in the gallery to try this example. See the [Angular source](..
                     </ui-alert-dialog-description>
                 </ui-alert-dialog-header>
                 <ui-alert-dialog-footer>
-                    <ui-alert-dialog-cancel>Cancel</ui-alert-dialog-cancel>
-                    <ui-alert-dialog-action (click)="status.set('Action confirmed')">
+                    <button uiAlertDialogCancel>Cancel</button>
+                    <button uiAlertDialogAction (click)="status.set('Action confirmed')">
                         Continue
-                    </ui-alert-dialog-action>
+                    </button>
                 </ui-alert-dialog-footer>
             </ui-alert-dialog-content>
         </ui-alert-dialog>

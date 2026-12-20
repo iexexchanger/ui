@@ -2,7 +2,7 @@ import type {
     UiChartConfig,
     UiChartConfigEntry,
     UiChartFormatter,
-    UiChartInput,
+    UiChartMultiDatum,
     UiChartRow,
     UiChartSeries,
 } from './chart.types';
@@ -75,17 +75,15 @@ function seriesColor(options: UiChartConfigEntry | undefined, index: number): st
  * @returns Rows and columns shared by the SVG, table, and keyboard navigation.
  */
 export function chartDataset(
-    data: readonly UiChartInput[],
+    data: readonly UiChartMultiDatum[],
     label: string,
     formatter: UiChartFormatter | null,
     config: UiChartConfig,
 ): ChartDataset {
     const keys = new Set<string>();
     for (const datum of data) {
-        if ('values' in datum) {
-            for (const key of Object.keys(datum.values)) keys.add(key);
-        } else {
-            keys.add('value');
+        for (const key of Object.keys(datum.values)) {
+            keys.add(key);
         }
     }
     const series = Array.from(keys, (key, index) => {
@@ -100,8 +98,7 @@ export function chartDataset(
     });
     const rows = data.map((datum, index) => {
         const values = series.map(({ key }) => {
-            if (!('values' in datum) && key !== 'value') return null;
-            const value = 'values' in datum ? datum.values[key] : datum.value;
+            const value = datum.values[key];
             return Number.isFinite(value) ? value : null;
         });
         const entry = Object.hasOwn(config, datum.label) ? config[datum.label] : undefined;

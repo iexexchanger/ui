@@ -33,7 +33,6 @@ Import from `@ui/components/toggle-group`.
 | --- | --- | --- | --- |
 | value | input | import("@angular/core").InputSignal&lt;string&gt; | The value must be unique within the group. Reading it through a signal keeps navigation current when an existing item's value changes. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| ariaLabel | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | variant | input | import("@angular/core").InputSignal&lt;UiToggleVariant \| null&gt; |  |
 | size | input | import("@angular/core").InputSignal&lt;UiToggleGroupSize \| null&gt; |  |

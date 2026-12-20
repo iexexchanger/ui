@@ -4,11 +4,6 @@
 export type UiDrawerVariant = 'inset' | 'default';
 
 /**
- * Legacy drawer side retained for existing templates.
- */
-export type UiDrawerDirection = 'top' | 'right' | 'bottom' | 'left';
-
-/**
  * Dismissal direction. `down` closes a bottom drawer and `up` closes a top drawer.
  */
 export type UiDrawerSwipeDirection = 'up' | 'right' | 'down' | 'left';
@@ -22,11 +17,6 @@ export type UiDrawerModal = boolean | 'trap-focus';
  * Fraction of viewport height, pixel count, or explicit length in `px` or `rem`.
  */
 export type UiDrawerSnapPoint = number | `${number}px` | `${number}rem`;
-
-/**
- * Preserves legacy scroll settings. The new `scrollable` option works independently.
- */
-export type UiDrawerScrollMode = 'viewport' | 'content';
 
 /**
  * Focus target specified as an element, a function, `true` for the first focusable element, or

@@ -19,7 +19,7 @@ Add `UiToggleComponent` from `@ui/components/toggle` to your component's `import
 
 Use `bookmarked = signal(false)` for two-way binding. Import individual icons by name from `@lucide/icons` and `UiIconComponent` from `../../utils/icon.component`. No global icon registration is required.
 
-`button[uiToggle]` styles the native button directly, preserving your attributes and events. The compatible `<ui-toggle>` wrapper creates one internal button. Keep other buttons and links outside it. Apply only one of `uiButton` and `uiToggle` to an element because each controls its own styles.
+`button[uiToggle]` styles the native button directly, preserving your attributes and events. Keep other buttons and links outside it. Apply only one of `uiButton` and `uiToggle` to an element because each controls its own styles.
 
 ## API and state
 
@@ -34,7 +34,6 @@ Use `bookmarked = signal(false)` for two-way binding. Import individual icons by
 | `class` | `''` | Utilities applied to the native button |
 | `pressedChangeDetails` | — | Cancelable event before the model changes |
 | `id`, `aria-label`, `aria-labelledby`, `aria-describedby`, `aria-invalid` | — | Attributes on the native button |
-| `ariaLabel` | — | Legacy label input. `aria-label` takes precedence. |
 | `touch`, `touched` / `touchedChange` | `false` | Reports the touched state on blur |
 
 `defaultPressed` respects an explicit `false` and the value from Angular Forms. Later changes to the default leave the selection intact. The model follows standard Angular `model()` semantics. Use `[(pressed)]` to keep application state in sync. React's controlled `pressed` waits for the parent to confirm each change. Angular's model updates directly.
@@ -56,13 +55,13 @@ function keepEnabled(event: UiToggleChangeEvent): void {
 </button>
 ```
 
-The event includes `pressed`, the original `MouseEvent`, `isCanceled`, and `cancel()`. A programmatic CVA write skips both `pressedChangeDetails` and the form's change callback.
+A click canceled in the Angular template leaves the toggle and form value unchanged. The event includes `pressed`, the original `MouseEvent`, `isCanceled`, and `cancel()`. A programmatic CVA write skips both `pressedChangeDetails` and the form's change callback.
 
 ## Forms and keyboard controls
 
 ```html
 <button uiToggle [formControl]="favorite">Favorite</button>
-<ui-toggle [formField]="fields.pinned">Pin</ui-toggle>
+<button uiToggle [formField]="fields.pinned">Pin</button>
 ```
 
 The standard CVA adapter supports Reactive Forms, `ngModel`, and Angular 22 Signal Forms. For `[formField]`, import `FormField` from `@angular/forms/signals`. The form model is boolean. A `null` after reset means `false`. The `uiFormControl` example receives associated labels, descriptions, errors, and disabled state through the shared adapter.

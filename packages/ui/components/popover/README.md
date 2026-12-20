@@ -41,7 +41,7 @@ Tab boundaries account for positive `tabindex` values, native radio groups, and 
 
 The 100 ms entry transition animates opacity, scale (0.95), and an 8 px offset. On exit the panel becomes inert and stays mounted until the transition finishes. Reopening cancels removal. `prefers-reduced-motion` disables transitions. Size observers and event listeners run only while open and are released on close or teardown. Deferred measurements share one animation frame.
 
-Scrolling ordinary containers and changes to visualViewport update placement. `scrollStrategy="close"` also closes the `open` model. `none` keeps the panel in place. The legacy `repositionOnScroll` input still works. The optional `backdrop` and `lockOutsideScroll` extensions default to off. In this Angular API, content projection and a trigger directive replace React `render`, refs, and detached handles.
+Scrolling ordinary containers and changes to visualViewport update placement. `scrollStrategy="close"` also closes the `open` model. `none` keeps the panel in place. The optional `backdrop` and `lockOutsideScroll` extensions default to off. In this Angular API, content projection and a trigger directive replace React `render`, refs, and detached handles.
 
 A press on `backdrop` follows the same top-layer rule as any other outside press, so one click can dismiss only one level. Changing `backdrop` on an open panel preserves the portal, focus, and child layer order. A disabled backdrop stays hidden and ignores input.
 

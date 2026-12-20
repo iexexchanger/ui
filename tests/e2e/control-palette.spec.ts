@@ -126,12 +126,12 @@ for (const palette of ['foundation', 'showcase'] as const) {
                 },
                 {
                     name: 'destructive-soft',
-                    foreground: 'var(--error-foreground, var(--destructive))',
+                    foreground: 'var(--error-foreground)',
                     background: `color-mix(in oklab, var(--destructive) ${normalOpacity}%, transparent)`,
                 },
                 {
                     name: 'destructive-soft-hover',
-                    foreground: 'var(--error-foreground, var(--destructive))',
+                    foreground: 'var(--error-foreground)',
                     background: `color-mix(in oklab, var(--destructive) ${hoverOpacity}%, transparent)`,
                 },
                 {

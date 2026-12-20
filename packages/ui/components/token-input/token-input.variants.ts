@@ -14,7 +14,7 @@ export function tokenInputVariants(size: UiInputSize = 'default', className = ''
     return cn(
         inputSizeVariants(size),
         'flex min-h-[var(--ui-input-control-height)] min-w-0 w-full flex-wrap items-center gap-1 p-1',
-        'rounded-[var(--input-border-radius,var(--field-container-radius,var(--radius-lg)))] border border-input bg-input-background text-foreground',
+        'rounded-[var(--field-container-radius,var(--radius-lg))] border border-input bg-input-background text-foreground',
         'focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
         'data-disabled:cursor-not-allowed data-disabled:opacity-50',
         'data-invalid:border-destructive data-invalid:ring-3 data-invalid:ring-destructive/20',

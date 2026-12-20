@@ -1,7 +1,8 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
+    DestroyRef,
+    Renderer2,
     ElementRef,
     booleanAttribute,
     computed,
@@ -11,9 +12,10 @@ import {
     model,
     output,
     signal,
-    viewChild,
 } from '@angular/core';
-import type { OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import type { AfterViewInit, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { EventPhase } from '@angular/core/primitives/event-dispatch';
+import { bindUiAction } from '../../utils/activation';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor } from '@angular/forms';
 import { UiIdGenerator } from '../../utils/id-generator';
@@ -27,43 +29,12 @@ import type { UiToggleAriaInvalid, UiToggleSize, UiToggleVariant } from './toggl
 /**
  * Two-state button with a boolean model and native keyboard activation.
  *
- * `button[uiToggle]` styles the host button directly. The original `ui-toggle` wrapper creates
- * a single inner button. Activation preserves content dimensions and never submits the form.
+ * `button[uiToggle]` styles the host directly and never submits a form.
  * Angular Forms receives value changes on activation and touch notifications on blur.
  */
 @Component({
-    selector: 'ui-toggle, button[uiToggle]',
-    imports: [NgTemplateOutlet],
-    template: `
-        <ng-template #content><ng-content /></ng-template>
-        @if (isNativeButton) {
-            <ng-container [ngTemplateOutlet]="content" />
-        } @else {
-            <button
-                #innerButton
-                type="button"
-                data-slot="toggle"
-                [id]="resolvedId()"
-                [class]="buttonClass()"
-                [disabled]="isDisabled()"
-                [attr.aria-label]="accessibleLabel()"
-                [attr.aria-labelledby]="ariaLabelledBy()"
-                [attr.aria-describedby]="describedBy()"
-                [attr.aria-invalid]="resolvedInvalid()"
-                [attr.aria-pressed]="pressed()"
-                [attr.data-state]="pressed() ? 'on' : 'off'"
-                [attr.data-pressed]="pressed() ? '' : null"
-                [attr.data-disabled]="isDisabled() ? '' : null"
-                [attr.data-size]="size()"
-                [attr.data-variant]="variant()"
-                (click)="onToggle($event)"
-                (blur)="markTouched()"
-            >
-                <ng-container [ngTemplateOutlet]="content" />
-            </button>
-        }
-    `,
-    styles: [':host:not(button) { display: contents; }'],
+    selector: 'button[uiToggle]',
+    template: '<ng-content />',
     providers: [
         {
             provide: NG_VALUE_ACCESSOR,
@@ -73,42 +44,42 @@ import type { UiToggleAriaInvalid, UiToggleSize, UiToggleVariant } from './toggl
         { provide: UI_FORM_CONTROL_BRIDGE, useExisting: forwardRef(() => UiToggleComponent) },
     ],
     host: {
-        '[attr.data-slot]': 'isNativeButton ? "toggle" : "toggle-host"',
-        '[class]': 'isNativeButton ? buttonClass() : ""',
-        '[attr.type]': 'isNativeButton ? "button" : null',
-        '[attr.id]': 'isNativeButton ? resolvedId() : null',
-        '[attr.disabled]': 'isNativeButton && isDisabled() ? "" : null',
-        '[attr.aria-label]': 'isNativeButton ? accessibleLabel() : null',
-        '[attr.aria-labelledby]': 'isNativeButton ? ariaLabelledBy() : null',
-        '[attr.aria-describedby]': 'isNativeButton ? describedBy() : null',
-        '[attr.aria-invalid]': 'isNativeButton ? resolvedInvalid() : null',
-        '[attr.aria-pressed]': 'isNativeButton ? pressed() : null',
+        'data-slot': 'toggle',
+        '[class]': 'buttonClass()',
+        '[attr.type]': '"button"',
+        '[attr.id]': 'resolvedId()',
+        '[attr.disabled]': 'isDisabled() ? "" : null',
+        '[attr.aria-label]': 'ariaLabelAttribute()',
+        '[attr.aria-labelledby]': 'ariaLabelledBy()',
+        '[attr.aria-describedby]': 'describedBy()',
+        '[attr.aria-invalid]': 'resolvedInvalid()',
+        '[attr.aria-pressed]': 'pressed()',
         '[attr.data-state]': 'pressed() ? "on" : "off"',
         '[attr.data-pressed]': 'pressed() ? "" : null',
         '[attr.data-disabled]': 'isDisabled() ? "" : null',
         '[attr.data-size]': 'size()',
         '[attr.data-variant]': 'variant()',
-        '(click)': 'onHostClick($event)',
-        '(blur)': 'onHostBlur()',
+        '(click)': 'onReplayClick($event)',
+        '(blur)': 'markTouched()',
     },
     exportAs: 'uiToggle',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiToggleComponent
-    implements OnChanges, OnInit, ControlValueAccessor, UiFormControlBridge
+    implements AfterViewInit, OnChanges, OnInit, ControlValueAccessor, UiFormControlBridge
 {
-    private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    private readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+    private readonly renderer = inject(Renderer2);
+    private readonly destroyRef = inject(DestroyRef);
     // Scope the counter to the application so a new SSR request starts with the same Toggle
     // IDs.
     private readonly fallbackId = inject(UiIdGenerator).getId('ui-toggle-');
-    private readonly innerButton = viewChild<ElementRef<HTMLButtonElement>>('innerButton');
     private readonly cvaDisabled = signal(false);
     private readonly formState = signal<UiFormControlState | null>(null);
     private hasPressedBinding = false;
     private usesValueAccessor = false;
     private onChange: ((value: boolean) => void) | null = null;
     private onTouched: (() => void) | null = null;
-    protected readonly isNativeButton = this.element.tagName.toLowerCase() === 'button';
 
     /**
      * Appearance and sizing. Custom classes apply directly to the button.
@@ -122,7 +93,7 @@ export class UiToggleComponent
     readonly size = input<UiToggleSize>('default');
 
     /**
-     * Applies additional classes to the button, including inside the original wrapper. Custom
+     * Applies additional classes to the button. Custom
      * utilities take precedence when `cn` resolves conflicts.
      */
     readonly className = input<string>('', { alias: 'class' });
@@ -170,16 +141,9 @@ export class UiToggleComponent
     readonly touch = output<void>();
 
     /**
-     * Forwards the ID and ARIA labels to the focusable button. The existing `ariaLabel` name is
-     * supported, with standard `aria-label` taking precedence.
+     * Forwards the ID and ARIA labels to the focusable button.
      */
     readonly id = input<string | null>(null);
-
-    /**
-     * Accessible label alias for existing `ui-toggle` templates. Ignored when the standard
-     * `aria-label` is also supplied.
-     */
-    readonly ariaLabel = input<string | null>(null);
 
     /**
      * Primary accessible label for an icon-only toggle. Describe the action and keep the label
@@ -207,9 +171,6 @@ export class UiToggleComponent
 
     protected readonly resolvedId = computed(
         () => this.formState()?.id ?? this.id() ?? this.fallbackId,
-    );
-    protected readonly accessibleLabel = computed(
-        () => this.ariaLabelAttribute() ?? this.ariaLabel(),
     );
     protected readonly describedBy = computed(() =>
         mergeIds(this.formState()?.describedBy, this.ariaDescribedBy()),
@@ -253,33 +214,46 @@ export class UiToggleComponent
     }
 
     /**
-     * Handles host events only for a native button. This prevents the wrapper's inner button
-     * from toggling twice when its click bubbles.
+     * Installs the native listener after Angular template listeners so a consumer can
+     * cancel a click before it changes the form value.
      */
-    protected onHostClick(event: MouseEvent): void {
-        if (this.isNativeButton) {
-            this.onToggle(event);
-        }
+    ngAfterViewInit(): void {
+        bindUiAction(
+            this.element,
+            this.renderer,
+            this.destroyRef,
+            false,
+            () => this.activationBlocked(),
+            (event: MouseEvent) => this.onToggle(event),
+        );
     }
 
     /**
-     * Reports blur directly from the native button.
+     * Angular only replays declarative events. Allow template listeners to cancel the
+     * replay before applying it, and leave ordinary clicks to the native listener.
      */
-    protected onHostBlur(): void {
-        if (this.isNativeButton) {
-            this.markTouched();
-        }
-    }
-
-    /**
-     * Accepts only enabled clicks. The `:disabled` check covers disabled fieldsets and
-     * synthetic events as well.
-     */
-    protected onToggle(event: MouseEvent): void {
-        const button = this.getButton();
-        if (event.defaultPrevented || this.isDisabled() || button?.matches(':disabled')) {
+    protected onReplayClick(event: MouseEvent): void {
+        if (event.eventPhase !== EventPhase.REPLAY || this.activationBlocked()) {
             return;
         }
+        queueMicrotask(() => {
+            if (!this.destroyRef.destroyed && !event.defaultPrevented && !this.activationBlocked()) {
+                this.onToggle(event);
+            }
+        });
+    }
+
+    /**
+     * Includes inherited fieldset restrictions, even for synthetic and replayed clicks.
+     */
+    private activationBlocked(): boolean {
+        return this.isDisabled() || this.element.matches(':disabled');
+    }
+
+    /**
+     * Gives listeners one final opportunity to cancel the change before notifying forms.
+     */
+    private onToggle(event: MouseEvent): void {
         const next = !this.pressed();
         const details = new UiToggleChangeEvent(next, event);
         this.pressedChangeDetails.emit(details);
@@ -310,7 +284,7 @@ export class UiToggleComponent
      * Focuses the single native button while honoring the caller's scroll options.
      */
     focus(options?: FocusOptions): void {
-        this.getButton()?.focus(options);
+        this.element.focus(options);
     }
 
     /**
@@ -350,12 +324,5 @@ export class UiToggleComponent
      */
     setDisabledState(disabled: boolean): void {
         this.cvaDisabled.set(disabled);
-    }
-
-    /**
-     * Returns the button for the current composition without searching the entire DOM.
-     */
-    private getButton(): HTMLElement | null {
-        return this.isNativeButton ? this.element : (this.innerButton()?.nativeElement ?? null);
     }
 }

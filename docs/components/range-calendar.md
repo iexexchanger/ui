@@ -43,7 +43,7 @@ Import from `@ui/components/range-calendar`.
 | minSelection | input | import("@angular/core").InputSignal&lt;number&gt; |  |
 | maxSelection | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
 | excludeDisabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| placeholder | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
+| defaultMonth | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
 | startMonth | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
 | endMonth | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
 | autoFocus | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |

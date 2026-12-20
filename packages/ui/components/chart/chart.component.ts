@@ -19,8 +19,7 @@ import type { UiChartCartesianOptions } from './chart-cartesian.types';
 import type { UiChartPolarOptions } from './chart-polar.types';
 import type {
     UiChartConfig,
-    UiChartDatum,
-    UiChartInput,
+    UiChartMultiDatum,
     UiChartFormatter,
     UiChartLegendOptions,
     UiChartTooltipOptions,
@@ -46,7 +45,7 @@ import type {
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class UiChartComponent<T extends UiChartInput = UiChartDatum> {
+export class UiChartComponent<T extends UiChartMultiDatum = UiChartMultiDatum> {
     /**
      * Data in observation order. Replacing the array selects the last sample.
      */

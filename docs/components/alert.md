@@ -21,7 +21,6 @@ Import from `@ui/components/alert`.
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Extends the base layout. Color utilities can express warning and success states without adding variants. |
 | variant | input | import("@angular/core").InputSignal&lt;UiAlertVariant&gt; |  |
 | role | input | import("@angular/core").InputSignal&lt;"region" \| "alert" \| "status"&gt; |  |
-| soft | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Enables the legacy tinted background for destructive alerts. By default, only the text color changes, leaving the standard surface and border intact. |
 
 ### UiAlertIconDirective
 

@@ -83,7 +83,7 @@ import {
                 <ui-rating name="rating" [(value)]="rating" ariaLabel="Оценка" />
                 <ui-date-picker name="date" [(value)]="date" aria-label="Дата" editable />
                 <ui-calendar name="calendar" [(value)]="calendar" defaultMonth="2026-10-01" />
-                <ui-range-calendar name="range" [(value)]="range" [placeholder]="initialDate" />
+                <ui-range-calendar name="range" [(value)]="range" [defaultMonth]="initialDate" />
                 <ui-select
                     name="selection"
                     defaultValue="first"

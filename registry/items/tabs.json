@@ -83,8 +83,7 @@
       "button[uiTabsTrigger]",
       "ui-tabs",
       "ui-tabs-content",
-      "ui-tabs-list",
-      "ui-tabs-trigger"
+      "ui-tabs-list"
     ],
     "aliases": [
       "вкладки",
@@ -96,6 +95,6 @@
       "segmented-control"
     ],
     "framework": "angular",
-    "contentHash": "b7fb834a7259590d3b097e2501984c7404109bbfd6ae53fc8fd2ea3c1aef2215"
+    "contentHash": "5e46b19759055f3458c06ab4c6dff5ce294cbcf51417854c8dc9bf261bdcc921"
   }
 }

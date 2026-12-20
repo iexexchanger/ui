@@ -90,7 +90,7 @@ import {
                 <ui-checkbox aria-label="SSR consent" defaultChecked />
                 <ui-switch aria-label="SSR notifications" defaultChecked />
                 <button uiToggle defaultPressed>SSR native toggle</button>
-                <ui-toggle>SSR wrapped toggle</ui-toggle>
+                <button uiToggle>SSR second toggle</button>
                 <ui-cascade-select
                     placeholder="SSR cascade value"
                     title="SSR cascade root"

@@ -59,7 +59,7 @@ Use an empty `alt` for a decorative photo beside the person’s name. If a fallb
 
 ## Fallbacks and migration
 
-Avatar renders projected content as supplied, including Angular components and SVG. Use `text` to generate initials from a name. The existing `asInitials`, `maxCharacters`, and `delayMs` inputs still work. An explicit `delay` takes precedence over `delayMs`.
+Avatar renders projected content as supplied, including Angular components and SVG. Use `text` to generate initials from a name. Set `delay` in milliseconds to defer the fallback.
 
 ```html
 <ui-avatar-fallback>CN</ui-avatar-fallback>

@@ -535,10 +535,15 @@ describe('iEX UI CLI', () => {
             );
             expect(diff.stdout.join('\n')).not.toContain('Installed files match');
             const before = localState === 'missing' ? null : readFileSync(fixture.target, 'utf8');
-            expect(
-                runCliWithCapturedOutput(['update', '--cwd', fixture.cwd], fixture.registryRoot)
-                    .code,
-            ).toBe(0);
+            for (const flags of [['--dry-run'], []]) {
+                const update = runCliWithCapturedOutput(
+                    ['update', '--cwd', fixture.cwd, ...flags],
+                    fixture.registryRoot,
+                );
+                expect(update.code).toBe(0);
+                const warning = update.stdout.some((line) => line.includes('TypeScript can still compile'));
+                expect(warning).toBe(localState !== 'missing');
+            }
             expect(existsSync(fixture.target)).toBe(localState !== 'missing');
             if (before !== null) {
                 expect(readFileSync(fixture.target, 'utf8')).toBe(before);

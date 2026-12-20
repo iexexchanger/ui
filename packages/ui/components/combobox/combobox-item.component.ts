@@ -230,7 +230,6 @@ export class UiComboboxItemComponent implements AfterViewInit, OnDestroy {
                 label: () => this.getResolvedLabel(),
                 keywords: () => [...this.keywords()],
                 disabled: () => this.disabled(),
-                groupId: this.parentGroup?.getGroupId() ?? null,
                 // Changing the group ID preserves the item instance and its position.
                 getGroupId: () => this.parentGroup?.getGroupId() ?? null,
                 focus: () => this.buttonRef().nativeElement.focus(),

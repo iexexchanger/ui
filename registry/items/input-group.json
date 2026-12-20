@@ -35,11 +35,6 @@
       "target": "components/input-group/input-group-input.directive.ts"
     },
     {
-      "path": "packages/ui/components/input-group/input-group-overlay-label.directive.ts",
-      "type": "registry:ui",
-      "target": "components/input-group/input-group-overlay-label.directive.ts"
-    },
-    {
       "path": "packages/ui/components/input-group/input-group-text.component.ts",
       "type": "registry:ui",
       "target": "components/input-group/input-group-text.component.ts"
@@ -87,7 +82,6 @@
       "a[uiInputGroupButton]",
       "button[uiInputGroupButton]",
       "input[uiInputGroupInput]",
-      "label[uiInputGroupOverlayLabel]",
       "textarea[uiInputGroupTextarea]",
       "ui-input-group",
       "ui-input-group-addon",
@@ -105,6 +99,6 @@
       "field"
     ],
     "framework": "angular",
-    "contentHash": "1afdded7c62340bf72f4b2a3ab71b03f45f7cfbf73882a1c0ddb3efe9cbec9c4"
+    "contentHash": "2e65e02ec98198a1db7f312050a1bd312339635a6ecdc9d3203747bc8c705548"
   }
 }

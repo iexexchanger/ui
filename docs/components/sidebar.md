@@ -45,7 +45,7 @@ Import from `@ui/components/sidebar`.
 | width | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Widths in CSS units. Omitted values inherit `--sidebar-width` and `--sidebar-width-icon`. |
 | iconWidth | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | mobileWidth | input | import("@angular/core").InputSignal&lt;string&gt; |  |
-| collapsible | input | import("@angular/core").InputSignalWithTransform&lt;boolean \| UiSidebarCollapsible, unknown&gt; |  |
+| collapsible | input | import("@angular/core").InputSignal&lt;UiSidebarCollapsible&gt; | Icon mode collapses the desktop rail. None keeps the sidebar fixed at every width. |
 | showTrigger | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | closeOnSelect | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Closes the mobile sidebar on selection by default. For links that prevent native navigation, including `RouterLink`, waits for Angular to stabilize and closes only if the URL changes to the link's `href`. A guard rejection or canceled native link leaves the dialog open. |
 | keyboardShortcut | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Shortcut letter for Ctrl or Command. An empty value removes the keyboard listener. |

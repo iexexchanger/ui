@@ -24,6 +24,8 @@ describe('Built-in search index', () => {
                 label: () => 'Италия',
                 disabled: () => false,
                 groupId: null,
+                getGroupId: () => null,
+                scrollIntoView: vi.fn(),
                 focus: vi.fn(),
                 select: vi.fn(),
                 keywords,

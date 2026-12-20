@@ -15,10 +15,9 @@ export interface UiFormControlState {
     readonly describedBy: string | null;
 
     /**
-     * Label for a composite control that cannot use native `label[for]`. Optional for compatibility
-     * with existing bridges.
+     * Label for a composite control that cannot use native `label[for]`. Pass null for native labels.
      */
-    readonly labelledBy?: string | null;
+    readonly labelledBy: string | null;
 
     /**
      * Whether validation failed.

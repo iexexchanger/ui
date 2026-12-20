@@ -29,14 +29,6 @@ import { UiSwitchChangeEvent } from './switch.types';
 import type { UiSwitchAriaInvalid, UiSwitchSize } from './switch.types';
 
 /**
- * Normalizes the legacy nullable name for Signal Forms' string contract. Exclude `null` and
- * nonstring values from `FormData` to avoid accidental keys like `"null"` and `"[object Object]"`.
- */
-function normalizeSwitchName(value: unknown): string {
-    return typeof value === 'string' ? value : '';
-}
-
-/**
  * Native input with an accessible `switch` role. The browser handles labels, Space, required
  * validation, and submission. Angular Forms shares the boolean model. Animate only thumb movement
  * and colors, keeping dimensions fixed on press. Without an explicit `name`, submission uses the
@@ -61,7 +53,7 @@ function normalizeSwitchName(value: unknown): string {
             [disabled]="isDisabled()"
             [required]="isRequired()"
             [attr.aria-checked]="checked()"
-            [attr.aria-label]="ariaLabelAttribute() ?? ariaLabel()"
+            [attr.aria-label]="ariaLabelAttribute()"
             [attr.aria-labelledby]="ariaLabelledBy()"
             [attr.aria-describedby]="describedBy()"
             [attr.aria-invalid]="resolvedAriaInvalid()"
@@ -151,10 +143,9 @@ export class UiSwitchComponent
     readonly defaultChecked = input(false, { transform: booleanAttribute });
 
     /**
-     * Entry name in `FormData`. An empty string or `null` omits the switch from submission.
-     * Nullable names remain supported for compatibility.
+     * Entry name in `FormData`. An empty string omits the switch from submission.
      */
-    readonly name = input('', { transform: normalizeSwitchName });
+    readonly name = input('');
 
     /**
      * Native submission value when checked. Defaults to `"on"`. The property name `submissionValue`
@@ -223,12 +214,7 @@ export class UiSwitchComponent
     readonly checkedChangeDetails = output<UiSwitchChangeEvent>();
 
     /**
-     * Legacy `ariaLabel` spelling retained for existing callers.
-     */
-    readonly ariaLabel = input<string | null>(null);
-
-    /**
-     * Standard `aria-label` takes precedence over `ariaLabel`. The accessible name belongs to the
+     * The accessible name belongs to the
      * focusable input.
      */
     readonly ariaLabelAttribute = input<string | null>(null, { alias: 'aria-label' });

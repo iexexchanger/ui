@@ -62,13 +62,8 @@ function linkTarget(value, path, names) {
     } catch {
         throw new Error(`${path} contains invalid URL encoding.`);
     }
-    // app.routes.ts redirects two old URLs. Count each old and current pair as a single
-    // destination.
     const pathname = value.split(/[?#]/, 1)[0].replace(/\/$/, '') || '/';
-    const route =
-        pathname === '/docs'
-            ? '/docs/introduction'
-            : pathname.replace(/^\/reference\//, '/components/');
+    const route = pathname === '/docs' ? '/docs/introduction' : pathname;
     const component = /^\/components\/([^/]+)$/.exec(route)?.[1];
     if (component) {
         if (!names.has(component)) {
@@ -176,20 +171,24 @@ export function checkChangelog(source, names) {
 }
 
 /**
- * Reads names from the existing registry without triggering generation.
+ * Reads only UI component names from the flat catalog so shared layers cannot become component links.
  * @returns {ReadonlySet<string>} Component families available for links.
  */
 function componentNames() {
-    const file = new URL('../registry/components.json', import.meta.url);
-    const registry = requireObject(
+    const file = new URL('../registry/index.json', import.meta.url);
+    const registry = list(
         JSON.parse(readFileSync(file, 'utf8')),
-        'registry/components.json',
+        'registry/index.json',
     );
     /** @type {Set<string>} */
     const names = new Set();
-    for (const [index, item] of list(registry['items'], 'registry.items').entries()) {
+    for (const [index, item] of registry.entries()) {
         const key = `registry.items[${index}]`;
-        text(requireObject(item, key)['name'], `${key}.name`, names);
+        const entry = requireObject(item, key);
+        if (entry['type'] !== 'registry:ui') {
+            continue;
+        }
+        text(entry['name'], `${key}.name`, names);
     }
     return names;
 }

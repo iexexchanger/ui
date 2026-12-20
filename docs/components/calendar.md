@@ -27,10 +27,8 @@ Import from `@ui/components/calendar`.
 | touched | model | import("@angular/core").ModelSignal&lt;boolean&gt; | An input to receive the touched status for the field. If implemented, the `Field` directive will automatically bind the touched status from the bound field to this input. |
 | touch | output | import("@angular/core").OutputEmitterRef&lt;void&gt; | Signals the end of an interaction to Signal Forms without a CVA adapter. |
 | dateSelect | output | import("@angular/core").OutputEmitterRef&lt;CalendarDate&gt; |  |
-| month | model | import("@angular/core").ModelSignal&lt;CalendarDate \| null&gt; | `month` controls navigation independently of the selection. The legacy `placeholder` and `defaultPlaceholder` inputs remain available as initial anchors. |
+| month | model | import("@angular/core").ModelSignal&lt;CalendarDate \| null&gt; | `month` controls navigation independently of the selection. |
 | defaultMonth | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
-| placeholder | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
-| defaultPlaceholder | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
 | minValue | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
 | maxValue | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
 | startMonth | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
@@ -49,8 +47,6 @@ Import from `@ui/components/calendar`.
 | disableOutsideDays | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | fixedWeeks | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | showWeekNumbers | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| showWeekNumber | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| layout | input | import("@angular/core").InputSignal&lt;UiCalendarLayout&gt; |  |
 | captionLayout | input | import("@angular/core").InputSignal&lt;UiCalendarCaptionLayout&gt; |  |
 | reverseYears | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | buttonVariant | input | import("@angular/core").InputSignal&lt;UiButtonVariant&gt; |  |

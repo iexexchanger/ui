@@ -109,7 +109,7 @@ import {
             </section>
             <section>
                 <h2>Компактный поиск без автофокуса</h2>
-                <div id="select-manual-search" style="--input-container-height:3.25rem">
+                <div id="select-manual-search" style="--input-control-height:3.25rem">
                     <ui-select searchable value="email">
                         <ui-select-trigger aria-label="Способ связи без автофокуса">
                             <ui-select-value />

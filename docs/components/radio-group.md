@@ -44,8 +44,7 @@ Import from `@ui/components/radio-group`.
 | readonly | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Prevents selection while preserving native focus and the current value. |
 | required | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Enables native required validation. The browser validates all radio buttons with the same `name` as a group. |
 | invalid | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Marks this option invalid independently of the group error. |
-| ariaLabel | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Retains the existing `ariaLabel` input. New code can use the standard `aria-label` spelling. |
-| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Forwards the standard accessible name to the input. An explicit value takes precedence over `ariaLabel`. |
+| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Forwards the standard accessible name to the input. |
 | aria-labelledby | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Associates the option with visible text on a card or external label. |
 | aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Combines option hints with the group's description and error. |
 | aria-invalid | input | import("@angular/core").InputSignal&lt;UiRadioGroupAriaInvalid \| null&gt; | Passes through the exact ARIA error state. `null` inherits the group state and an explicit `false` clears the local ARIA indication. |

@@ -80,7 +80,7 @@ import type { UiInputGroupAddonAlign } from '@ui/components/input-group';
             <div uiInputGroupAddon align="block-end" id="footer"><span uiInputGroupText>Статус</span></div>
         </div>
         <ui-input-group id="custom">
-            <textarea data-slot="input-group-control" id="custom-control"></textarea>
+            <textarea data-input-group-control id="custom-control"></textarea>
             <ui-input-group-addon id="custom-addon" align="block-start">Редактор</ui-input-group-addon>
         </ui-input-group>
         <fieldset [disabled]="fieldsetDisabled()">

@@ -7,7 +7,6 @@ import {
     UiTooltipComponent,
     UiTooltipProviderComponent,
     UiTooltipTriggerDirective,
-    UiTooltipTriggerComponent,
     UiTooltipContentComponent,
 } from '@ui/components/tooltip';
 import type { UiTooltipSide } from '@ui/components/tooltip';
@@ -36,7 +35,6 @@ import {
         UiTooltipComponent,
         UiTooltipProviderComponent,
         UiTooltipTriggerDirective,
-        UiTooltipTriggerComponent,
         UiTooltipContentComponent,
         UiDialogComponent,
         UiDialogTriggerDirective,
@@ -160,7 +158,7 @@ import {
                             <a
                                 uiTooltipTrigger
                                 class="text-sm underline underline-offset-4"
-                                href="reference/tooltip"
+                                href="components/tooltip"
                             >
                                 Tooltip documentation
                             </a>
@@ -258,14 +256,13 @@ import {
                     </div>
                 </section>
                 <section class="space-y-3">
-                    <h3 class="text-sm font-medium">Compatible wrapper and dialog</h3>
+                    <h3 class="text-sm font-medium">Button and dialog triggers</h3>
                     <div class="flex flex-wrap gap-2">
                         <ui-tooltip>
-                            <ui-tooltip-trigger>
-                                <button uiButton variant="outline">Wrapper</button>
-                            </ui-tooltip-trigger>
+                            <button uiTooltipTrigger uiButton variant="outline">Details</button>
+
                             <ui-tooltip-content>
-                                Existing composition is supported
+                                The button keeps its native focus behavior
                             </ui-tooltip-content>
                         </ui-tooltip>
                         <ui-dialog>

@@ -9,7 +9,7 @@ import { UiFormControlDirective, UiFormItemComponent } from '@ui/components/form
 import { UiDialogService } from '@ui/components/dialog';
 import { UiCommandComponent, UiCommandInputComponent, UiCommandItemComponent, UiCommandListComponent } from '@ui/components/command';
 import { UiSelectComponent, UiSelectItemComponent, UiSelectTriggerComponent, UiSelectContentComponent } from '@ui/components/select';
-import { UiTooltipComponent, UiTooltipTriggerComponent, UiTooltipContentComponent } from '@ui/components/tooltip';
+import { UiTooltipComponent, UiTooltipTriggerDirective, UiTooltipContentComponent } from '@ui/components/tooltip';
 
 /** A missing element must fail the test instead of silently skipping an assertion. */
 function element<T extends HTMLElement>(root: ParentNode, selector: string): T {
@@ -64,12 +64,12 @@ class ChangingControlHost {}
 class ModalContent {}
 
 @Component({
-    imports: [UiTooltipComponent, UiTooltipTriggerComponent],
+    imports: [UiTooltipComponent, UiTooltipTriggerDirective],
     template: `
-        <ui-tooltip><ui-tooltip-trigger>
-            @if (first()) { <button aria-describedby="first-help">Первое действие</button> }
-            @else { <button aria-describedby="second-help">Второе действие</button> }
-        </ui-tooltip-trigger></ui-tooltip>
+        <ui-tooltip>
+            @if (first()) { <button uiTooltipTrigger aria-describedby="first-help">Первое действие</button> }
+            @else { <button uiTooltipTrigger aria-describedby="second-help">Второе действие</button> }
+        </ui-tooltip>
     `,
 })
 class ChangingTooltipHost {
@@ -80,7 +80,7 @@ class ChangingTooltipHost {
     imports: [
         UiSelectComponent, UiSelectTriggerComponent, UiSelectContentComponent, UiSelectItemComponent,
         UiComboboxComponent, UiComboboxInputComponent, UiComboboxContentComponent, UiComboboxItemComponent,
-        UiTooltipComponent, UiTooltipTriggerComponent, UiTooltipContentComponent,
+        UiTooltipComponent, UiTooltipTriggerDirective, UiTooltipContentComponent,
     ],
     template: `
         <ui-select><ui-select-trigger>Счёт</ui-select-trigger>
@@ -89,7 +89,7 @@ class ChangingTooltipHost {
         <ui-combobox><ui-combobox-input />
             <ui-combobox-content><ui-combobox-item value="usd">Доллар</ui-combobox-item></ui-combobox-content>
         </ui-combobox>
-        <ui-tooltip><ui-tooltip-trigger><button>Действие</button></ui-tooltip-trigger>
+        <ui-tooltip><button uiTooltipTrigger>Действие</button>
             <ui-tooltip-content>Подсказка</ui-tooltip-content>
         </ui-tooltip>
     `,

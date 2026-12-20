@@ -19,14 +19,14 @@ Add `UiTooltipProviderComponent`, `UiTooltipComponent`, `UiTooltipTriggerDirecti
 
 | Part | Options |
 | --- | --- |
-| Provider | `delay=0`, `closeDelay=0`, `timeout=400`, and the legacy `delayDuration` |
+| Provider | `delay=0`, `closeDelay=0`, `timeout=400`, `disableHoverablePopup=false` |
 | Root | `open: boolean \| null`, `(openChange)`, `defaultOpen=false`, `disabled=false`, `triggerId`, `defaultTriggerId`, `(triggerIdChange)`, `disableHoverablePopup=false` |
 | Trigger | `delay`, `closeDelay`, `closeOnClick=true`, `tooltipDisabled=false`, and `tooltip` for an external trigger |
 | Content | `side=top`, `align=center`, `sideOffset=4`, `alignOffset=0`, `collisionPadding=8`, `showArrow=true`, `class` |
 
 Provider defaults to zero delay, matching shadcn. Without Provider, the Base UI delay of 600 ms applies. A button's `delay` overrides both the root and Provider. Within `timeout` of the previous tooltip, a neighboring tooltip opens immediately. Each Provider coordinates one open tooltip at a time.
 
-The root retains `delay`, `delayDuration`, `closeDelay`, `disableHoverableContent`, and `triggerMode="click|both"` for existing iEX UI integrations. The standard shadcn behavior uses `triggerMode="hover"`. Negative delays clamp to zero. NaN and Infinity fall back to defaults.
+Configure `delay` and `closeDelay` on the trigger, root, or provider. Negative delays clamp to zero. NaN and Infinity fall back to defaults.
 
 ## State and multiple triggers
 
@@ -48,7 +48,7 @@ Angular template references replace React `render`/`createHandle`. This API anch
 
 ## Keyboard, touch, and disabled buttons
 
-Hover opens the tooltip after the pointer stops moving for the configured delay. Keyboard focus opens it immediately. Touch, pen input, and dragging with a mouse button held down bypass hover. Pressing dismisses the tooltip while preserving the button action or link navigation. Set `closeOnClick=false` to keep it open.
+Hover opens the tooltip after the pointer stops moving for the configured delay. Keyboard focus opens it immediately. Touch, pen input, and dragging with a mouse button held down bypass hover. Pressing dismisses the tooltip while preserving the button action or link navigation. Set `closeOnClick=false` to keep a visible tooltip open. A press still cancels a pending hover. A disabled trigger leaves other triggers on the same tooltip alone.
 
 A safe pointer path lets users move between the trigger and content. Escape dismisses the top tooltip and keeps an enclosing dialog open. Outside presses and loss of focus also end the interaction.
 
@@ -65,7 +65,7 @@ Native disabled buttons cannot receive focus. Wrap the button in a focusable `sp
 </ui-tooltip>
 ```
 
-The legacy `ui-tooltip-trigger` also works. It uses the actual projected button, or makes the wrapper focusable for text or a disabled button. This avoids nested buttons and extra tab stops.
+For a disabled button, place `uiTooltipTrigger` and `tabindex="0"` on a surrounding span. Keep one focus target.
 
 ## Styling and responsive behavior
 

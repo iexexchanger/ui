@@ -45,11 +45,6 @@
       "target": "components/tooltip/tooltip-tab-stops.ts"
     },
     {
-      "path": "packages/ui/components/tooltip/tooltip-trigger.component.ts",
-      "type": "registry:ui",
-      "target": "components/tooltip/tooltip-trigger.component.ts"
-    },
-    {
       "path": "packages/ui/components/tooltip/tooltip-trigger.directive.ts",
       "type": "registry:ui",
       "target": "components/tooltip/tooltip-trigger.directive.ts"
@@ -79,8 +74,7 @@
       "[uiTooltipTrigger]",
       "ui-tooltip",
       "ui-tooltip-content",
-      "ui-tooltip-provider",
-      "ui-tooltip-trigger"
+      "ui-tooltip-provider"
     ],
     "aliases": [
       "подсказка",
@@ -92,6 +86,6 @@
       "popover"
     ],
     "framework": "angular",
-    "contentHash": "4ea4f32438ffd75f95721eab4dece4d184a328aa039c9d423c4aa2a96e05236e"
+    "contentHash": "3e42a23df003dc1a05a0365807d162aa1db1db4d9afea2db0ec85367464ec16f"
   }
 }

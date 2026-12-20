@@ -1,0 +1,146 @@
+{
+  "name": "toggle-group",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Home"
+  ],
+  "example": "<div class=\"grid min-w-0 gap-8 md:grid-cols-2 xl:grid-cols-3\">\n            <section class=\"min-w-0 space-y-3\">\n                <h3 class=\"text-sm font-medium\">Notification channels</h3>\n                <ui-toggle-group\n                    type=\"multiple\"\n                    variant=\"outline\"\n                    [(value)]=\"channels\"\n                    aria-label=\"Notification channels\"\n                >\n                    <ui-toggle-group-item value=\"email\">\n                        <ui-icon [icon]=\"emailIcon\" />\n                        Email\n                    </ui-toggle-group-item>\n                    <ui-toggle-group-item value=\"push\">\n                        <ui-icon [icon]=\"bellIcon\" />\n                        Push\n                    </ui-toggle-group-item>\n                    <ui-toggle-group-item value=\"webhook\">Webhook</ui-toggle-group-item>\n                </ui-toggle-group>\n                <p class=\"text-xs text-muted-foreground\">\n                    40 px high with an 8 px gap. Multiple channels can be selected.\n                </p>\n            </section>\n            <section class=\"min-w-0 space-y-3\">\n                <h3 class=\"text-sm font-medium\">Sizes</h3>\n                @for (size of sizes; track size) {\n                    <div class=\"flex min-w-0 flex-wrap items-center gap-3\">\n                        <span class=\"w-14 text-xs text-muted-foreground\">{{ size }}</span>\n                        <ui-toggle-group\n                            [size]=\"size\"\n                            variant=\"outline\"\n                            [defaultValue]=\"'list'\"\n                            [attr.aria-label]=\"'View: ' + size\"\n                        >\n                            <ui-toggle-group-item value=\"list\" aria-label=\"List\">\n                                <ui-icon [icon]=\"listIcon\" />\n                            </ui-toggle-group-item>\n                            <ui-toggle-group-item value=\"grid\" aria-label=\"Grid\">\n                                <ui-icon [icon]=\"gridIcon\" />\n                            </ui-toggle-group-item>\n                        </ui-toggle-group>\n                    </div>\n                }\n            </section>\n            <section class=\"min-w-0 space-y-3\">\n                <h3 class=\"text-sm font-medium\">Connected buttons</h3>\n                <ui-toggle-group\n                    [spacing]=\"0\"\n                    variant=\"outline\"\n                    defaultValue=\"all\"\n                    aria-label=\"Message status\"\n                >\n                    <ui-toggle-group-item value=\"all\">All</ui-toggle-group-item>\n                    <ui-toggle-group-item value=\"unread\">Unread</ui-toggle-group-item>\n                </ui-toggle-group>\n                <p class=\"text-xs text-muted-foreground\">\n                    spacing=\"0\" joins borders and outer corners.\n                </p>\n            </section>\n            <section class=\"min-w-0 space-y-3\">\n                <h3 class=\"text-sm font-medium\">Lucide icons</h3>\n                <ui-toggle-group type=\"multiple\" [defaultValue]=\"['bold']\" aria-label=\"Formatting\">\n                    <ui-toggle-group-item value=\"bold\" aria-label=\"Bold\">\n                        <ui-icon [icon]=\"boldIcon\" />\n                    </ui-toggle-group-item>\n                    <ui-toggle-group-item value=\"italic\" aria-label=\"Italic\">\n                        <ui-icon [icon]=\"italicIcon\" />\n                    </ui-toggle-group-item>\n                    <ui-toggle-group-item value=\"underline\" aria-label=\"Underlined\">\n                        <ui-icon [icon]=\"underlineIcon\" />\n                    </ui-toggle-group-item>\n                </ui-toggle-group>\n            </section>\n            <section class=\"min-w-0 space-y-3\">\n                <h3 class=\"text-sm font-medium\">Vertical group</h3>\n                <ui-toggle-group\n                    orientation=\"vertical\"\n                    [spacing]=\"0\"\n                    variant=\"outline\"\n                    defaultValue=\"list\"\n                    aria-label=\"List placement\"\n                >\n                    <ui-toggle-group-item value=\"list\">\n                        <ui-icon [icon]=\"listIcon\" />\n                        List\n                    </ui-toggle-group-item>\n                    <ui-toggle-group-item value=\"grid\">\n                        <ui-icon [icon]=\"gridIcon\" />\n                        Grid\n                    </ui-toggle-group-item>\n                </ui-toggle-group>\n            </section>\n            <section class=\"min-w-0 space-y-3\" dir=\"rtl\">\n                <h3 class=\"text-sm font-medium\">RTL and disabled items</h3>\n                <ui-toggle-group\n                    variant=\"outline\"\n                    defaultValue=\"list\"\n                    aria-label=\"Right-to-left layout\"\n                >\n                    <ui-toggle-group-item value=\"list\" aria-label=\"List\">\n                        <ui-icon [icon]=\"listIcon\" />\n                    </ui-toggle-group-item>\n                    <ui-toggle-group-item value=\"grid\" aria-label=\"Grid\">\n                        <ui-icon [icon]=\"gridIcon\" />\n                    </ui-toggle-group-item>\n                    <ui-toggle-group-item value=\"locked\" disabled>Disabled</ui-toggle-group-item>\n                </ui-toggle-group>\n            </section>\n        </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiToggleGroupComponent",
+      "selector": "ui-toggle-group",
+      "members": [
+        {
+          "name": "type",
+          "binding": "type",
+          "kind": "input",
+          "valueType": "UiToggleGroupType",
+          "defaultValue": "\"single\""
+        },
+        {
+          "name": "defaultValue",
+          "binding": "defaultValue",
+          "kind": "input",
+          "valueType": "UiToggleGroupValue",
+          "defaultValue": "null"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "UiToggleGroupValue",
+          "defaultValue": "null"
+        },
+        {
+          "name": "touched",
+          "binding": "touched",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiToggleGroupSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiToggleVariant",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiToggleGroupOrientation",
+          "defaultValue": "\"horizontal\""
+        },
+        {
+          "name": "spacing",
+          "binding": "spacing",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "2"
+        },
+        {
+          "name": "wrap",
+          "binding": "wrap",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "loop",
+          "binding": "loop",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiToggleGroupItemComponent",
+      "selector": "ui-toggle-group-item",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "ariaLabelAttribute",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiToggleVariant | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiToggleGroupSize | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

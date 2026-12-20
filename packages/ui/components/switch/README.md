@@ -53,7 +53,7 @@ By default, a checked Switch submits `on` and an unchecked one omits the entry. 
 
 ## Accessibility and compatibility
 
-Switch uses a native checkbox with `role="switch"`. Tab and Space work natively. `id`, `aria-label`, `aria-labelledby`, and `aria-describedby` belong to the focusable input. Both an external `label[for]` and a wrapping label toggle the switch exactly once. The legacy `ariaLabel` input remains available. Standard `aria-label` takes precedence.
+Switch uses a native checkbox with `role="switch"`. Tab and Space work natively. `id`, `aria-label`, `aria-labelledby`, and `aria-describedby` belong to the focusable input. Both an external `label[for]` and a wrapping label toggle the switch exactly once.
 
 For a card containing a Field, point `aria-labelledby` to FieldTitle and `aria-describedby` to the description. The decorative thumb stays outside the accessibility tree. Angular composition with a native input replaces React `render`/`nativeButton` without additional wrappers.
 

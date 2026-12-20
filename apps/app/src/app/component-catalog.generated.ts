@@ -22,7 +22,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 4,
-    "referenceAsset": "reference/accordion.a0f583afab55d196.json",
+    "referenceAsset": "reference/accordion.423c1f333313f6a6.json",
     "sourceAsset": "examples/accordion-preview.886f12331646dfe7.txt"
   },
   {
@@ -47,7 +47,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 5,
-    "referenceAsset": "reference/alert.7d1f21a947dbef64.json",
+    "referenceAsset": "reference/alert.8f59f86527589175.json",
     "sourceAsset": "examples/alert-preview.115e41f3f8cf3e10.txt"
   },
   {
@@ -63,9 +63,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "ui-alert-dialog-header",
       "ui-alert-dialog-footer",
       "ui-alert-dialog-body",
-      "ui-alert-dialog-action",
       "button[uiAlertDialogAction]",
-      "ui-alert-dialog-cancel",
       "button[uiAlertDialogCancel]",
       "ui-alert-dialog-media",
       "[uiAlertDialogMedia]"
@@ -81,8 +79,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 11,
-    "referenceAsset": "reference/alert-dialog.b45e85af90eace74.json",
-    "sourceAsset": "examples/alert-dialog-examples.906382a145ef9062.txt"
+    "referenceAsset": "reference/alert-dialog.a40beadf1fe036ef.json",
+    "sourceAsset": "examples/alert-dialog-examples.5833cbf53bae7a02.txt"
   },
   {
     "name": "aspect-ratio",
@@ -163,7 +161,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 6,
-    "referenceAsset": "reference/avatar.d90508dcab3cbad8.json",
+    "referenceAsset": "reference/avatar.2fab51652f435e32.json",
     "sourceAsset": "examples/avatar-preview.e9c0769f5938ab21.txt"
   },
   {
@@ -302,7 +300,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 2,
-    "referenceAsset": "reference/calendar.a22c594830718979.json",
+    "referenceAsset": "reference/calendar.547d9c4d8afd5dcb.json",
     "sourceAsset": "examples/calendar-preview.fff6ee077ef2cffb.txt"
   },
   {
@@ -359,7 +357,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 5,
-    "referenceAsset": "reference/carousel.a735ce7fcb3f3c38.json",
+    "referenceAsset": "reference/carousel.72f5cde3c819aa51.json",
     "sourceAsset": "examples/carousel-examples.8ca703867241bc1a.txt"
   },
   {
@@ -402,8 +400,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 1,
-    "referenceAsset": "reference/chart.9f2e644c57cf1529.json",
-    "sourceAsset": "examples/chart-preview.7a7a4fade99f504f.txt"
+    "referenceAsset": "reference/chart.50b0e63806ac28f4.json",
+    "sourceAsset": "examples/chart-preview.ba58ab2580c3e4c0.txt"
   },
   {
     "name": "checkbox",
@@ -552,7 +550,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 15,
-    "referenceAsset": "reference/combobox.b896e6aaa0129853.json",
+    "referenceAsset": "reference/combobox.b197429e482dc632.json",
     "sourceAsset": "examples/combobox-examples.05c0690f12faae85.txt"
   },
   {
@@ -709,7 +707,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 12,
-    "referenceAsset": "reference/drawer.1271ee60bf6c90c0.json",
+    "referenceAsset": "reference/drawer.978d017b03f329d6.json",
     "sourceAsset": "examples/drawer-examples.edc3d6edb5b4deec.txt"
   },
   {
@@ -921,7 +919,6 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "description": "Try native input types, clear a field, or validate a contact form.",
     "selectors": [
       "input[uiInput]",
-      "label[uiInputOverlayLabel]",
       "ui-text-input"
     ],
     "aliases": [
@@ -934,8 +931,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "textarea"
     ],
     "section": "forms",
-    "parts": 3,
-    "referenceAsset": "reference/input.8127e8e60a2b3d25.json",
+    "parts": 2,
+    "referenceAsset": "reference/input.9726432fbd5e21e3.json",
     "sourceAsset": "examples/input-preview.6e3c69ef4160df7e.txt"
   },
   {
@@ -952,8 +949,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "input[uiInputGroupInput]",
       "textarea[uiInputGroupTextarea]",
       "button[uiInputGroupButton]",
-      "a[uiInputGroupButton]",
-      "label[uiInputGroupOverlayLabel]"
+      "a[uiInputGroupButton]"
     ],
     "aliases": [
       "группа ввода",
@@ -967,9 +963,9 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "field"
     ],
     "section": "forms",
-    "parts": 7,
-    "referenceAsset": "reference/input-group.e4dea63c8dc05286.json",
-    "sourceAsset": "examples/input-group-examples.ea46e0da4292c0a4.txt"
+    "parts": 6,
+    "referenceAsset": "reference/input-group.e978f702bdbe582b.json",
+    "sourceAsset": "examples/input-group-examples.01537575b9d2bda9.txt"
   },
   {
     "name": "input-otp",
@@ -1174,7 +1170,6 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "title": "Message Scroller",
     "description": "Follow a streaming reply or load earlier messages without losing your place.",
     "selectors": [
-      "ui-message-scroller-button",
       "button[uiMessageScrollerButton]",
       "ui-message-scroller-content",
       "[uiMessageScrollerContent]",
@@ -1198,8 +1193,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 6,
-    "referenceAsset": "reference/message-scroller.f2b13d0ff8ded565.json",
-    "sourceAsset": "examples/message-scroller-examples.aa85bcfc82c8e9ca.txt"
+    "referenceAsset": "reference/message-scroller.9963fb91c244e2b3.json",
+    "sourceAsset": "examples/message-scroller-examples.55a4ab26fad2a035.txt"
   },
   {
     "name": "native-select",
@@ -1300,7 +1295,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 9,
-    "referenceAsset": "reference/pagination.c63c53c8cb2149d0.json",
+    "referenceAsset": "reference/pagination.74f174e3b3cdbbc2.json",
     "sourceAsset": "examples/pagination-examples.1b30472cf59297c4.txt"
   },
   {
@@ -1346,7 +1341,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 6,
-    "referenceAsset": "reference/popover.f692ef8eed5ea1b7.json",
+    "referenceAsset": "reference/popover.2cac7af8df1a3987.json",
     "sourceAsset": "examples/popover-preview.202a0d91af9e3896.txt"
   },
   {
@@ -1425,7 +1420,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 2,
-    "referenceAsset": "reference/radio-group.f5a078be540c10d2.json",
+    "referenceAsset": "reference/radio-group.822df0fbc20932ca.json",
     "sourceAsset": "examples/radio-group-preview.99dbf1076086ae66.txt"
   },
   {
@@ -1446,7 +1441,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 1,
-    "referenceAsset": "reference/range-calendar.e47387dbdf440491.json",
+    "referenceAsset": "reference/range-calendar.be73c0a82a703acc.json",
     "sourceAsset": "examples/range-calendar-examples.78b8224b086774c4.txt"
   },
   {
@@ -1638,7 +1633,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 9,
-    "referenceAsset": "reference/sheet.3341eb2d6a9ea801.json",
+    "referenceAsset": "reference/sheet.bbf45a389a3ef08d.json",
     "sourceAsset": "examples/sheet-preview.a60e7759ac35c05b.txt"
   },
   {
@@ -1687,7 +1682,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 23,
-    "referenceAsset": "reference/sidebar.cc33d1cb4970df30.json",
+    "referenceAsset": "reference/sidebar.29952e7c12785d06.json",
     "sourceAsset": "examples/sidebar-examples.f1abc3f1b73cc675.txt"
   },
   {
@@ -1708,7 +1703,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 1,
-    "referenceAsset": "reference/skeleton.51055dfb739105ec.json",
+    "referenceAsset": "reference/skeleton.dc2ebeb47000f5a8.json",
     "sourceAsset": "examples/skeleton-preview.8c4253ce42760f2f.txt"
   },
   {
@@ -1819,7 +1814,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 1,
-    "referenceAsset": "reference/switch.cbbc26266e8ab5b9.json",
+    "referenceAsset": "reference/switch.b68efe30040544ed.json",
     "sourceAsset": "examples/switch-preview.07610a4e8efbf0a7.txt"
   },
   {
@@ -1859,7 +1854,6 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "[uiTabs]",
       "ui-tabs-list",
       "[uiTabsList]",
-      "ui-tabs-trigger",
       "button[uiTabsTrigger]",
       "a[uiTabsTrigger]",
       "ui-tabs-content",
@@ -1876,7 +1870,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 4,
-    "referenceAsset": "reference/tabs.0861d5128e5cfbad.json",
+    "referenceAsset": "reference/tabs.81551df49c62eabc.json",
     "sourceAsset": "examples/tabs-preview.0f8c7f99010faf2c.txt"
   },
   {
@@ -1946,7 +1940,6 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "title": "Toggle",
     "description": "Toggle bold or italic formatting, or bookmark a page with a single button.",
     "selectors": [
-      "ui-toggle",
       "button[uiToggle]"
     ],
     "aliases": [
@@ -1959,8 +1952,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 1,
-    "referenceAsset": "reference/toggle.2824e5130a9f4982.json",
-    "sourceAsset": "examples/toggle-examples.9e3982784c20a88f.txt"
+    "referenceAsset": "reference/toggle.cea3e5e3a49403f9.json",
+    "sourceAsset": "examples/toggle-examples.5998472ea5f11af0.txt"
   },
   {
     "name": "toggle-group",
@@ -1980,7 +1973,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 2,
-    "referenceAsset": "reference/toggle-group.8a50b28f8b1cf3d8.json",
+    "referenceAsset": "reference/toggle-group.edc648cd171ea0b2.json",
     "sourceAsset": "examples/toggle-group-examples.9ac9c0a0e137516e.txt"
   },
   {
@@ -2037,9 +2030,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "selectors": [
       "ui-tooltip-provider",
       "ui-tooltip",
-      "[uiTooltipTrigger]",
-      "ui-tooltip-trigger",
-      "ui-tooltip-content"
+      "ui-tooltip-content",
+      "[uiTooltipTrigger]"
     ],
     "aliases": [
       "подсказка",
@@ -2051,9 +2043,9 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "popover"
     ],
     "section": "foundations",
-    "parts": 5,
-    "referenceAsset": "reference/tooltip.e7306c30fc5061c5.json",
-    "sourceAsset": "examples/tooltip-examples.78873ce4fc083373.txt"
+    "parts": 4,
+    "referenceAsset": "reference/tooltip.c669b093d474c070.json",
+    "sourceAsset": "examples/tooltip-examples.ac46ca6a1065375f.txt"
   },
   {
     "name": "trace",

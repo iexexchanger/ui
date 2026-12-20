@@ -20,11 +20,6 @@
       "target": "components/input/index.ts"
     },
     {
-      "path": "packages/ui/components/input/input-overlay-label.directive.ts",
-      "type": "registry:ui",
-      "target": "components/input/input-overlay-label.directive.ts"
-    },
-    {
       "path": "packages/ui/components/input/input.directive.ts",
       "type": "registry:ui",
       "target": "components/input/input.directive.ts"
@@ -69,7 +64,6 @@
     "entrypoint": "@ui/components/input",
     "selectors": [
       "input[uiInput]",
-      "label[uiInputOverlayLabel]",
       "ui-text-input"
     ],
     "aliases": [
@@ -82,6 +76,6 @@
       "textarea"
     ],
     "framework": "angular",
-    "contentHash": "f136d6ead61c509c99e2fa1ed10a67bf585e53496fb35241267239501c39f081"
+    "contentHash": "0cf02271c14510d7e842fc27a752d5fcbe0327164758f8bb4503a432c79fd5b0"
   }
 }

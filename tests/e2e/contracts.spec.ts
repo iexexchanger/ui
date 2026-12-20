@@ -313,7 +313,7 @@ test('Clipboard writes the test text through the browser API', async ({
     }
 });
 
-test('density changes layout and both the legacy override and success state honor the theme', async ({
+test('density changes layout and both the height override and success state honor the theme', async ({
     page,
 }) => {
     for (const [density, buttonHeight, inputHeight] of [
@@ -345,7 +345,7 @@ test('density changes layout and both the legacy override and success state hono
     }
     expect(
         await page
-            .getByRole('textbox', { name: 'Legacy высота' })
+            .getByRole('textbox', { name: 'Высота поля' })
             .evaluate((node) => node.getBoundingClientRect().height),
     ).toBe(52);
     await expect(page.locator('ui-progress [aria-hidden="true"]').last()).toHaveCSS(

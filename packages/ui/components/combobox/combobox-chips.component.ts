@@ -56,7 +56,7 @@ export class UiComboboxChipsComponent implements AfterViewInit, OnDestroy {
      */
     protected readonly hostClass = computed<string>(() => {
         return cn(
-            'flex min-h-[var(--ui-input-control-height)] w-full min-w-0 flex-wrap items-center gap-1.5 rounded-[var(--input-border-radius,var(--field-container-radius,var(--radius-lg)))] border border-input bg-input-background px-[var(--ui-input-padding-x)] py-[var(--ui-chips-padding-y)] transition-colors motion-reduce:transition-none',
+            'flex min-h-[var(--ui-input-control-height)] w-full min-w-0 flex-wrap items-center gap-1.5 rounded-[var(--field-container-radius,var(--radius-lg))] border border-input bg-input-background px-[var(--ui-input-padding-x)] py-[var(--ui-chips-padding-y)] transition-colors motion-reduce:transition-none',
             inputSizeVariants(this.size()),
             '[--ui-chips-padding-y:clamp(0px,calc((var(--ui-input-control-height)-22px)/2),6px)]',
             '[--ui-chip-height:min(var(--ui-chip-preferred-height),calc(var(--ui-input-control-height)-2*var(--ui-chips-padding-y)-2px))]',

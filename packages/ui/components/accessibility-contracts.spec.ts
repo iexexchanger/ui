@@ -5,7 +5,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Overlay } from '@angular/cdk/overlay';
 import { UiDialogRef } from '@ui/components/dialog';
 import { UiAlertDialogComponent, UiAlertDialogTriggerComponent } from '@ui/components/alert-dialog';
-import { UiTooltipComponent, UiTooltipTriggerComponent, UiTooltipContentComponent, UiTooltipTriggerDirective } from '@ui/components/tooltip';
+import { UiTooltipComponent, UiTooltipContentComponent, UiTooltipTriggerDirective } from '@ui/components/tooltip';
 import { UiSelectComponent, UiSelectTriggerComponent } from '@ui/components/select';
 import { UiTabsComponent, UiTabsTriggerComponent, UiTabsListComponent } from '@ui/components/tabs';
 import { UiFormItemComponent, UiFormControlDirective, UiFormDescriptionComponent, UiFormLabelDirective } from '@ui/components/form';
@@ -22,14 +22,14 @@ function element<T extends HTMLElement>(root: ParentNode, selector: string): T {
 }
 
 @Component({
-    imports: [UiTooltipComponent, UiTooltipTriggerComponent, UiTooltipContentComponent],
-    template: '<ui-tooltip><ui-tooltip-trigger><button aria-describedby="existing-help">Действие</button></ui-tooltip-trigger><ui-tooltip-content>Подсказка</ui-tooltip-content></ui-tooltip>',
+    imports: [UiTooltipComponent, UiTooltipTriggerDirective, UiTooltipContentComponent],
+    template: '<ui-tooltip><button uiTooltipTrigger aria-describedby="existing-help">Действие</button><ui-tooltip-content>Подсказка</ui-tooltip-content></ui-tooltip>',
 })
 class TooltipHost {}
 
 @Component({
     imports: [UiTabsComponent, UiTabsTriggerComponent, UiTabsListComponent],
-    template: '<ui-tabs><ui-tabs-list>@if (showFirst()) { <ui-tabs-trigger value="first">Первая</ui-tabs-trigger> }<ui-tabs-trigger value="second" [disabled]="disableSecond()">Вторая</ui-tabs-trigger><ui-tabs-trigger value="third">Третья</ui-tabs-trigger></ui-tabs-list></ui-tabs>',
+    template: '<ui-tabs><ui-tabs-list>@if (showFirst()) { <a uiTabsTrigger value="first">Первая</a> }<a uiTabsTrigger value="second" [disabled]="disableSecond()">Вторая</a><a uiTabsTrigger value="third">Третья</a></ui-tabs-list></ui-tabs>',
 })
 class TabsHost {
     readonly showFirst = signal(true);
@@ -314,7 +314,7 @@ describe('Public component accessibility and lifecycle', () => {
         const label = vi.fn(() => 'Вариант');
         for (let index = 0; index < 100; index++) fixture.componentInstance.registerItem({
             id: String(index), element: document.createElement('div'), value: () => String(index), label,
-            keywords: () => [], disabled: () => index === 0, groupId: 'group', focus: () => undefined,
+            keywords: () => [], disabled: () => index === 0, getGroupId: () => 'group', scrollIntoView: () => undefined, focus: () => undefined,
         });
         fixture.componentInstance.setSearchValue('Вариант');
         for (let index = 0; index < 100; index++) expect(fixture.componentInstance.isItemVisible(String(index))).toBe(true);

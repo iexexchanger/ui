@@ -13,7 +13,7 @@ import { UiToggleComponent, toggleVariants } from '@ui/components/toggle';
 import { UiToggleGroupComponent, UiToggleGroupItemComponent } from '@ui/components/toggle-group';
 
 /**
- * Compare the native selector and compatibility wrapper in an Angular template. A nested span
+ * Compare native toggles with different labels in an Angular template. A nested span
  * exposes duplicate toggles from click bubbling.
  */
 @Component({
@@ -27,32 +27,46 @@ import { UiToggleGroupComponent, UiToggleGroupItemComponent } from '@ui/componen
                 name="formatting"
                 value="bold"
                 [(pressed)]="pressed"
+                (click)="onNativeClick($event)"
+                [disabled]="disabled()"
                 aria-label="Полужирный"
             >
                 <span>Полужирный</span>
             </button>
-            <ui-toggle
-                id="wrapped-toggle"
+            <button
+                uiToggle
+                id="labelled-toggle"
                 defaultPressed
-                ariaLabel="Старая подпись"
                 aria-label="Закладка"
                 aria-labelledby="toggle-label"
                 aria-describedby="toggle-hint"
             >
                 <span>Закладка</span>
-            </ui-toggle>
+            </button>
             <fieldset [disabled]="locked()">
                 <button uiToggle id="locked-toggle">Заблокирован</button>
             </fieldset>
         </form>
-        <label id="toggle-label" for="wrapped-toggle">Закладка</label>
+        <label id="toggle-label" for="labelled-toggle">Закладка</label>
         <p id="toggle-hint">Сохранить страницу</p>
     `,
 })
 class NativeToggleHost {
     readonly pressed = signal(false);
+    readonly cancelClick = signal(false);
+    readonly disabled = signal(false);
     readonly locked = signal(true);
     readonly submitted = signal(0);
+
+    /**
+     * Cancels a click only when requested. Returning false from a template listener would
+     * also cancel the event, including in the ordinary activation test.
+     */
+    onNativeClick(event: MouseEvent): void {
+        if (this.cancelClick()) {
+            event.preventDefault();
+        }
+    }
 
     /**
      * Record unintentional submissions while preventing navigation away from the test page.
@@ -71,7 +85,7 @@ class NativeToggleHost {
     imports: [UiToggleComponent, ReactiveFormsModule, FormField],
     template: `
         <button uiToggle id="reactive-toggle" defaultPressed [formControl]="control">Избранное</button>
-        <ui-toggle id="signal-toggle" defaultPressed [formField]="fields.pinned">Закрепить</ui-toggle>
+        <button uiToggle id="signal-toggle" defaultPressed [formField]="fields.pinned">Закрепить</button>
     `,
 })
 class FormsToggleHost {
@@ -98,7 +112,7 @@ class FormsToggleHost {
     template: `
         <ui-form-item>
             <label uiFormLabel>Избранное</label>
-            <ui-toggle uiFormControl [formControl]="control" aria-describedby="extra-hint">Выбрать</ui-toggle>
+            <button uiToggle uiFormControl [formControl]="control" aria-describedby="extra-hint">Выбрать</button>
             <ui-form-description>Добавить в избранное</ui-form-description>
         </ui-form-item>
         <p id="extra-hint">Не меняет доступность документа</p>
@@ -157,21 +171,21 @@ describe('Toggle semantics, interaction, and forms', () => {
         expect(new FormData(element<HTMLFormElement>(root, 'form')).has('formatting')).toBe(false);
     });
 
-    it('toggles the wrapper exactly once and forwards its ID and ARIA attributes to the button', async () => {
+    it('toggles the labelled button exactly once and forwards its ID and ARIA attributes to the button', async () => {
         const fixture = TestBed.createComponent(NativeToggleHost);
         await fixture.whenStable();
         const root: HTMLElement = fixture.nativeElement;
-        const button = element<HTMLButtonElement>(root, '#wrapped-toggle');
+        const button = element<HTMLButtonElement>(root, '#labelled-toggle');
         expect(button.tagName).toBe('BUTTON');
-        expect(root.querySelectorAll('#wrapped-toggle')).toHaveLength(1);
+        expect(root.querySelectorAll('#labelled-toggle')).toHaveLength(1);
         expect(button.getAttribute('aria-label')).toBe('Закладка');
         expect(button.getAttribute('aria-labelledby')).toBe('toggle-label');
         expect(button.getAttribute('aria-describedby')).toBe('toggle-hint');
         expect(button.getAttribute('aria-pressed')).toBe('true');
-        element(root, '#wrapped-toggle span').click();
+        element(root, '#labelled-toggle span').click();
         await fixture.whenStable();
         expect(button.getAttribute('aria-pressed')).toBe('false');
-        element<HTMLLabelElement>(root, 'label[for="wrapped-toggle"]').click();
+        element<HTMLLabelElement>(root, 'label[for="labelled-toggle"]').click();
         await fixture.whenStable();
         expect(button.getAttribute('aria-pressed')).toBe('true');
     });
@@ -181,7 +195,7 @@ describe('Toggle semantics, interaction, and forms', () => {
         fixture.componentRef.setInput('pressed', false);
         fixture.componentRef.setInput('defaultPressed', true);
         await fixture.whenStable();
-        const button = element<HTMLButtonElement>(fixture.nativeElement, 'button');
+        const button: HTMLButtonElement = fixture.nativeElement;
         expect(button.getAttribute('aria-pressed')).toBe('false');
         button.click();
         await fixture.whenStable();
@@ -207,7 +221,7 @@ describe('Toggle semantics, interaction, and forms', () => {
             details.cancel();
             expect(details.isCanceled).toBe(true);
         });
-        const button = element<HTMLButtonElement>(fixture.nativeElement, 'button');
+        const button: HTMLButtonElement = fixture.nativeElement;
         button.click();
         await fixture.whenStable();
         expect(component.pressed()).toBe(false);
@@ -219,10 +233,21 @@ describe('Toggle semantics, interaction, and forms', () => {
         expect(change).toHaveBeenCalledExactlyOnceWith(true);
     });
 
+    it('lets the Angular template cancel activation before updating the bound value', async () => {
+        const fixture = TestBed.createComponent(NativeToggleHost);
+        fixture.componentInstance.cancelClick.set(true);
+        await fixture.whenStable();
+        const button = element<HTMLButtonElement>(fixture.nativeElement, '#native-toggle');
+        button.click();
+        await fixture.whenStable();
+        expect(fixture.componentInstance.pressed()).toBe(false);
+        expect(button.getAttribute('aria-pressed')).toBe('false');
+    });
+
     it('honors preventDefault on the original event', async () => {
         const fixture = TestBed.createComponent(UiToggleComponent);
         await fixture.whenStable();
-        const button = element<HTMLButtonElement>(fixture.nativeElement, 'button');
+        const button: HTMLButtonElement = fixture.nativeElement;
         const event = new MouseEvent('click', { bubbles: true, cancelable: true });
         event.preventDefault();
         button.dispatchEvent(event);
@@ -245,17 +270,18 @@ describe('Toggle semantics, interaction, and forms', () => {
     });
 
     it('combines disabled state from the form and component input', async () => {
-        const fixture = TestBed.createComponent(UiToggleComponent);
-        fixture.componentRef.setInput('disabled', true);
+        const fixture = TestBed.createComponent(NativeToggleHost);
+        fixture.componentInstance.disabled.set(true);
         await fixture.whenStable();
-        const button = element<HTMLButtonElement>(fixture.nativeElement, 'button');
-        fixture.componentInstance.setDisabledState(true);
-        fixture.componentInstance.setDisabledState(false);
+        const button = element<HTMLButtonElement>(fixture.nativeElement, '#native-toggle');
+        const toggle = fixture.debugElement.query(By.css('#native-toggle')).injector.get(UiToggleComponent);
+        toggle.setDisabledState(true);
+        toggle.setDisabledState(false);
         button.dispatchEvent(new MouseEvent('click', { bubbles: true }));
         await fixture.whenStable();
         expect(button.disabled).toBe(true);
         expect(fixture.componentInstance.pressed()).toBe(false);
-        fixture.componentRef.setInput('disabled', false);
+        fixture.componentInstance.disabled.set(false);
         await fixture.whenStable();
         expect(button.disabled).toBe(false);
     });
@@ -344,7 +370,7 @@ describe('Toggle semantics, interaction, and forms', () => {
     it('focuses the inner button and clears touched state without changing selection', async () => {
         const fixture = TestBed.createComponent(UiToggleComponent);
         await fixture.whenStable();
-        const button = element<HTMLButtonElement>(fixture.nativeElement, 'button');
+        const button: HTMLButtonElement = fixture.nativeElement;
         const focus = vi.spyOn(button, 'focus');
         fixture.componentInstance.focus({ preventScroll: true });
         expect(focus).toHaveBeenCalledWith({ preventScroll: true });
@@ -362,7 +388,7 @@ describe('Toggle semantics, interaction, and forms', () => {
         fixture.componentRef.setInput('aria-invalid', 'grammar');
         fixture.componentRef.setInput('class', 'rounded-none h-12');
         await fixture.whenStable();
-        const button = element<HTMLButtonElement>(fixture.nativeElement, 'button');
+        const button: HTMLButtonElement = fixture.nativeElement;
         expect(button.getAttribute('aria-invalid')).toBe('grammar');
         expect(button.classList.contains('h-12')).toBe(true);
         expect(button.classList.contains('h-8')).toBe(false);

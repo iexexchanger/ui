@@ -78,7 +78,13 @@ class VisibilityHost {
                         </ui-message-scroller-content>
                     </ui-message-scroller-viewport>
                     <button uiMessageScrollerButton direction="start" id="start" behavior="instant"></button>
-                    <ui-message-scroller-button id="end" behavior="instant" />
+                    <button
+                        uiMessageScrollerButton
+                        id="end"
+                        type="submit"
+                        behavior="instant"
+                        (click)="onEndClick($event)"
+                    ></button>
                 </ui-message-scroller>
             }
             @if (showVisibility()) {
@@ -102,6 +108,16 @@ class ScrollerHost {
     readonly margin = signal(0);
     readonly peek = signal(64);
     readonly busy = signal(false);
+    readonly cancelJump = signal(false);
+
+    /**
+     * Lets the consumer cancel a jump through a standard Angular template listener.
+     */
+    onEndClick(event: MouseEvent): void {
+        if (this.cancelJump()) {
+            event.preventDefault();
+        }
+    }
 }
 
 /**
@@ -299,11 +315,13 @@ describe('Message Scroller position, commands, and lifecycle', () => {
         expect(scene.content.getAttribute('aria-relevant')).toBe('additions');
         expect(scene.content.querySelectorAll('[role="log"]')).toHaveLength(0);
         expect(scene.controller.scrollable()).toEqual({ start: true, end: false });
-        const end = element<HTMLElement>(scene.fixture.nativeElement, '#end');
+        const end = element<HTMLButtonElement>(scene.fixture.nativeElement, '#end');
+        expect(end.tagName).toBe('BUTTON');
+        expect(end.querySelector('button')).toBeNull();
         expect(end.hasAttribute('inert')).toBe(true);
         expect(end.getAttribute('aria-hidden')).toBe('true');
-        expect(element<HTMLButtonElement>(end, 'button').tabIndex).toBe(-1);
-        expect(element<HTMLButtonElement>(end, 'button').getAttribute('aria-label')).toBe(
+        expect(end.tabIndex).toBe(-1);
+        expect(end.getAttribute('aria-label')).toBe(
             'К последнему сообщению',
         );
         expect(element(scene.fixture.nativeElement, '#start').querySelector('button')).toBeNull();
@@ -818,10 +836,35 @@ describe('Message Scroller position, commands, and lifecycle', () => {
         expect(element(scene.content, '[data-message-id="c"]').getBoundingClientRect().top - 100).toBe(16);
     });
 
+    it('keeps a jump button from submitting its enclosing form', async () => {
+        const scene = await createScene((host) => host.initial.set('start'));
+        const button = element<HTMLButtonElement>(scene.fixture.nativeElement, '#end');
+        const form = document.createElement('form');
+        const submit = vi.fn((event: Event): void => event.preventDefault());
+        form.addEventListener('submit', submit);
+        button.before(form);
+        form.append(button);
+        button.click();
+        await scene.render();
+        expect(submit).not.toHaveBeenCalled();
+        expect(scene.viewport.scrollTop).toBe(scene.end());
+    });
+
+    it('leaves focus and the reading position unchanged after a canceled click', async () => {
+        const scene = await createScene((host) => host.initial.set('start'));
+        const button = element<HTMLButtonElement>(scene.fixture.nativeElement, '#end');
+        button.focus();
+        scene.fixture.componentInstance.cancelJump.set(true);
+        button.click();
+        await scene.render();
+        expect(scene.viewport.scrollTop).toBe(0);
+        expect(document.activeElement).toBe(button);
+    });
+
     it('resumes following from the end button and keeps focus in the reading area', async () => {
         const scene = await createScene((host) => host.follow.set(true));
         await scene.userScroll(0);
-        const button = element<HTMLButtonElement>(scene.fixture.nativeElement, '#end button');
+        const button = element<HTMLButtonElement>(scene.fixture.nativeElement, '#end');
         button.focus();
         button.click();
         await scene.render();

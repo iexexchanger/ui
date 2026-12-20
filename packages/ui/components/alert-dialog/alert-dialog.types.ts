@@ -1,4 +1,4 @@
 /**
- * Use `sm` for brief confirmations, `default` for standard dialogs, and `lg` for longer content.
+ * Use `sm` for brief confirmations and the default width for standard dialogs.
  */
-export type UiAlertDialogSize = 'sm' | 'default' | 'lg';
+export type UiAlertDialogSize = 'sm' | 'default';

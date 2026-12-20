@@ -18,15 +18,15 @@ Import from `@ui/components/carousel`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| orientation | input | import("@angular/core").InputSignal&lt;UiCarouselOrientation&gt; | Carousel orientation. |
+| orientation | input | InputSignal&lt;UiCarouselOrientation&gt; | Carousel orientation. |
 | slidesPerView | input | import("@angular/core").InputSignalWithTransform&lt;number \| undefined, unknown&gt; | Number of full slides. Defaults to `--ui-carousel-slides-per-view`, which can vary by `@container` query. |
 | gap | input | import("@angular/core").InputSignalWithTransform&lt;number, unknown&gt; | Gap between adjacent slides in pixels, excluding outer margins. |
 | peek | input | import("@angular/core").InputSignalWithTransform&lt;number, unknown&gt; | Width of the next slide to preview beyond the last full slide, in pixels. |
-| ariaRoleDescription | input | import("@angular/core").InputSignal&lt;string&gt; | Localized role description for screen readers. Callers can supply a custom translation. |
-| opts | input | import("@angular/core").InputSignal&lt;Partial&lt;import("node_modules/embla-carousel/esm/components/Options").OptionsType&gt;&gt; | Embla configuration options. |
-| plugins | input | import("@angular/core").InputSignal&lt;import("embla-carousel").CreatePluginType&lt;import("node_modules/embla-carousel/esm/components/Plugins").LoosePluginType, {}&gt;[]&gt; | Embla plugins. |
+| ariaRoleDescription | input | InputSignal&lt;string&gt; | Localized role description for screen readers. Callers can supply a custom translation. |
+| opts | input | InputSignal&lt;UiCarouselOptions&gt; | Embla configuration options. |
+| plugins | input | InputSignal&lt;import("embla-carousel").CreatePluginType&lt;import("../../../../node_modules/embla-carousel/esm/components/Plugins").LoosePluginType, {}&gt;[]&gt; | Embla plugins. |
 | initApi | output | import("@angular/core").OutputEmitterRef&lt;EmblaCarouselType&gt; | Emits the initialized Embla API. Example: `(initApi)="setCarouselApi($event)"`. |
-| class | input | import("@angular/core").InputSignal&lt;string&gt; | Static class from the host element. |
+| class | input | InputSignal&lt;string&gt; | Static class from the host element. |
 
 ### UiCarouselContentComponent
 

@@ -106,7 +106,7 @@ export class SampleAnalyticsComponent {
     protected readonly points = computed(() => {
         const selection = this.selected();
         return selection.visits.map((value, index) => ({
-            value,
+            values: { value },
             label: selection.days[index],
             color: 'var(--chart-' + ((index % 5) + 1) + ')',
         }));

@@ -45,7 +45,7 @@ class ReactiveRangeHost {
 @Component({
     imports: [ReactiveFormsModule, UiRangeCalendarComponent, UiCalendarComponent],
     template: `
-        <ui-range-calendar [formControl]="range" placeholder="2026-10-01" />
+        <ui-range-calendar [formControl]="range" defaultMonth="2026-10-01" />
         <ui-calendar [formControl]="calendar" defaultMonth="2026-10-01" />
         <button type="button">Внешняя цель</button>
     `,

@@ -15,10 +15,9 @@ export type UiCarouselOrientation = 'horizontal' | 'vertical';
 export type UiCarouselApi = EmblaCarouselType;
 
 /**
- * Public carousel options. Accepts `axis` for compatibility with Embla, but `orientation`
- * determines the effective axis so scrolling matches layout and keyboard navigation.
+ * The orientation input controls the axis for layout, scrolling and keyboard navigation.
  */
-export type UiCarouselOptions = EmblaOptionsType;
+export type UiCarouselOptions = Omit<EmblaOptionsType, 'axis'>;
 
 /**
  * Public carousel plugin definitions.

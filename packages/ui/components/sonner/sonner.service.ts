@@ -42,14 +42,6 @@ export class UiSonnerService {
     }
 
     /**
-     * Angular Toast alias for `message`. Both public services accept the returned ID in
-     * `update` and `dismiss`.
-     */
-    show(title: string, options: UiToastOptions = {}): UiToastId {
-        return this.message(title, options);
-    }
-
-    /**
      * Reports a successful operation through the shared engine. Entry-specific options take
      * precedence over channel defaults.
      */

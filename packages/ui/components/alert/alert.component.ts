@@ -2,7 +2,6 @@ import {
     ChangeDetectionStrategy,
     Component,
     ViewEncapsulation,
-    booleanAttribute,
     computed,
     input,
 } from '@angular/core';
@@ -24,7 +23,6 @@ import type { UiAlertVariant } from './alert.types';
     host: {
         'data-slot': 'alert',
         '[attr.data-variant]': 'variant()',
-        '[attr.data-soft]': 'soft() ? "" : null',
         '[attr.role]': 'role()',
         '[class]': 'hostClass()',
     },
@@ -40,22 +38,14 @@ export class UiAlertComponent {
     readonly role = input<'alert' | 'status' | 'region'>('alert');
 
     /**
-     * Enables the legacy tinted background for destructive alerts. By default, only the text color
-     * changes, leaving the standard surface and border intact.
-     */
-    readonly soft = input(false, { transform: booleanAttribute });
-
-    /**
-     * Combines layout and semantic colors. Falls back for older themes without `error-foreground`
-     * and gives custom classes precedence.
+     * Uses the theme’s error text color for destructive alerts. Consumer classes take precedence.
      */
     protected readonly hostClass = computed((): string =>
         cn(
             'ui-alert relative grid w-full min-w-0 gap-y-0.5 rounded-lg border px-2.5 py-2 text-start text-sm',
             this.variant() === 'destructive'
-                ? 'bg-card text-[color:var(--error-foreground,var(--destructive))]'
+                ? 'bg-card text-[color:var(--error-foreground)]'
                 : 'bg-card text-card-foreground',
-            this.variant() === 'destructive' && this.soft() && 'border-destructive/20 bg-destructive/6',
             this.className(),
         ),
     );

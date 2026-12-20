@@ -34,17 +34,6 @@ interface SidebarNavigation {
 }
 
 /**
- * Preserves `booleanAttribute` behavior for existing string attributes and bindings. The named
- * `none` mode also disables the mobile dialog.
- * @param value Mode name or legacy boolean value.
- * @returns Collapse mode or flag for the desktop toggle.
- */
-function normalizeCollapsible(value: unknown): boolean | UiSidebarCollapsible {
-    if (value === 'icon' || value === 'offcanvas' || value === 'none') return value;
-    return booleanAttribute(value);
-}
-
-/**
  * Tracks the persistent sidebar and mobile dialog separately. On phones, the same links move into
  * Sheet without duplicating handlers or DOM. An external `uiSidebarTrigger` can replace the
  * built-in button. Links, the keyboard shortcut, and both triggers update the same controlled
@@ -209,9 +198,10 @@ export class UiSidebarComponent {
     readonly width = input<string | null>(null);
     readonly iconWidth = input<string | null>(null);
     readonly mobileWidth = input('min(var(--sidebar-width-mobile, 18rem), 90vw)');
-    readonly collapsible = input<boolean | UiSidebarCollapsible, unknown>(true, {
-        transform: normalizeCollapsible,
-    });
+    /**
+     * Icon mode collapses the desktop rail. None keeps the sidebar fixed at every width.
+     */
+    readonly collapsible = input<UiSidebarCollapsible>('icon');
     readonly showTrigger = input(true, { transform: booleanAttribute });
 
     /**
@@ -244,7 +234,7 @@ export class UiSidebarComponent {
         return width < this.breakpoint();
     });
     readonly canToggle = computed(
-        () => this.mobile() || (this.collapsible() !== 'none' && this.collapsible() !== false),
+        () => this.mobile() || this.collapsible() !== 'none',
     );
     readonly expanded = computed(() =>
         this.mobile() ? this.mobileOpen() : !this.canToggle() || !this.collapsed(),

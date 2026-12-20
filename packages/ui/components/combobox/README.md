@@ -34,7 +34,7 @@ The input supports `size="xs | sm | default | md | lg | xl"`, corresponding to 2
 
 The value is `string | string[] | null`. Enable `multiple` for an array. Represent domain objects with stable string IDs. Supply `[items]` as strings or `{ value, label, disabled?, keywords? }` objects to make labels available before opening, including during SSR. Each Item requires `value`. Use `label` and `keywords` for filtering and `disabled` to block selection. For server search, combine `[filter]="false"` with `(inputValueChange)`. Custom filters receive `(label, query)`.
 
-Supported bindings include `defaultValue`, `[(open)]`, `defaultOpen`, `[(inputValue)]`, CVA, Reactive Forms, `ngModel`, Signal Forms, `uiFormControl`, `name`, `required`, `readonly`, `disabled`, and `invalid`. `name` submits IDs in native FormData. When validation fails, `required` focuses the visible field. Native reset restores the initial standalone value. Angular Forms handles its own reset. Existing multiple-selection templates can retain `[(values)]`. Use `value` for new forms.
+Supported bindings include `defaultValue`, `[(open)]`, `defaultOpen`, `[(inputValue)]`, CVA, Reactive Forms, `ngModel`, Signal Forms, `uiFormControl`, `name`, `required`, `readonly`, `disabled`, and `invalid`. `name` submits IDs in native FormData. When validation fails, `required` focuses the visible field. Native reset restores the initial standalone value. Angular Forms handles its own reset.
 
 With `[formField]`, Signal Forms supplies the native name from the field path. Angular disallows `name`, `[name]`, and `[attr.name]` alongside that directive. Native and CVA bindings preserve explicit names, including an empty string.
 
@@ -42,7 +42,7 @@ Input defaults to `showTrigger=true` and `showClear=false`. When enabled, the cl
 
 ## Composition patterns
 
-- For multiple values, combine `ui-combobox-chips`, `ui-combobox-chip [value]`, and `ui-combobox-chips-input`. Chip accepts `showRemove` and the legacy `removable` input.
+- For multiple values, combine `ui-combobox-chips`, `ui-combobox-chip [value]`, and `ui-combobox-chips-input`. Chip accepts `showRemove`.
 - For a separate button, place `ui-combobox-trigger` before Content and `ui-combobox-input` inside it. The button anchors the panel. Focus enters search and returns to the button on selection or Escape.
 - Organize groups with `ui-combobox-group`, `ui-combobox-label`, and `ui-combobox-separator`.
 - Customize options and Input Group add-ons with avatars, supporting text, and Lucide icons.

@@ -68,8 +68,7 @@ Import from `@ui/components/pagination`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| text | input | import("@angular/core").InputSignal&lt;string \| null&gt; | `text` takes precedence over the legacy `label` input, which remains available for existing templates. |
-| label | input | import("@angular/core").InputSignal&lt;string&gt; |  |
+| text | input | import("@angular/core").InputSignal&lt;string&gt; | Localized navigation text. Use an empty string for an icon-only control. |
 | ariaLabel | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | href | input | import("@angular/core").InputSignal&lt;string \| null&gt; | URL for server navigation. Omit it to use the local pagination state. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
@@ -80,8 +79,7 @@ Import from `@ui/components/pagination`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| text | input | import("@angular/core").InputSignal&lt;string \| null&gt; | `text` takes precedence over the legacy `label` input, which remains available for existing templates. |
-| label | input | import("@angular/core").InputSignal&lt;string&gt; |  |
+| text | input | import("@angular/core").InputSignal&lt;string&gt; | Localized navigation text. Use an empty string for an icon-only control. |
 | ariaLabel | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | href | input | import("@angular/core").InputSignal&lt;string \| null&gt; | URL for server navigation. Omit it to use the local pagination state. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
@@ -92,8 +90,7 @@ Import from `@ui/components/pagination`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| text | input | import("@angular/core").InputSignal&lt;string \| null&gt; | `text` takes precedence over the legacy `label` input, which remains available for existing templates. |
-| label | input | import("@angular/core").InputSignal&lt;string&gt; |  |
+| text | input | import("@angular/core").InputSignal&lt;string&gt; | Localized navigation text. Use an empty string for an icon-only control. |
 | ariaLabel | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | href | input | import("@angular/core").InputSignal&lt;string \| null&gt; | URL for server navigation. Omit it to use the local pagination state. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
@@ -104,8 +101,7 @@ Import from `@ui/components/pagination`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| text | input | import("@angular/core").InputSignal&lt;string \| null&gt; | `text` takes precedence over the legacy `label` input, which remains available for existing templates. |
-| label | input | import("@angular/core").InputSignal&lt;string&gt; |  |
+| text | input | import("@angular/core").InputSignal&lt;string&gt; | Localized navigation text. Use an empty string for an icon-only control. |
 | ariaLabel | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | href | input | import("@angular/core").InputSignal&lt;string \| null&gt; | URL for server navigation. Omit it to use the local pagination state. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |

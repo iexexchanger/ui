@@ -206,6 +206,7 @@ export function runAdd(
 }
 
 /**
+ * Reports retained files during preview and installation so consumers can review stale imports.
  * Plans sources, dependencies, and installation records together. Validate extra block files
  * before writing, but keep them out of registry management and the component update log.
  * @param context Target directory and output streams.
@@ -252,6 +253,18 @@ export function installRegistryItems(
     }
     for (const file of plan.obsoleteFiles) {
         context.stdout(`${file.action} ${file.path} (${file.item}; local=${file.localState})`);
+    }
+    const retainedFiles = plan.obsoleteFiles.filter((file) => file.localState !== 'missing');
+    if (retainedFiles.length > 0) {
+        context.stdout(
+            'The CLI keeps files marked removed-upstream. Review local edits before removing unused files.',
+        );
+        if (retainedFiles.some((file) => file.path.endsWith('.ts'))) {
+            context.stdout(
+                'TypeScript can still compile retired sources matched by your tsconfig. ' +
+                    'Migrate their imports and move obsolete files outside the compilation paths. See docs/migration.md.',
+            );
+        }
     }
     for (const dependency of mode === 'migrate' ? [] : dependencies.additions) {
         context.stdout(`add dependency ${dependency.name}@${dependency.version}`);
@@ -306,11 +319,6 @@ export function installRegistryItems(
 
     if (mode !== 'migrate' && dependencies.additions.length > 0) {
         context.stdout('Run your package manager install to install added dependencies.');
-    }
-    if (plan.obsoleteFiles.length > 0) {
-        context.stdout(
-            'Upstream removed tracked files. They were preserved; review diff before removing or keeping them explicitly.',
-        );
     }
 }
 

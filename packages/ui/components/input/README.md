@@ -14,7 +14,7 @@ A native input with shadcn/ui Base styling in the Nova theme. The implementation
 
 `UiInputDirective` preserves the native `input` type, name, value, constraints, autocomplete, file selection, events, and Angular Forms integration. For file selection, use `type="file"`, `accept`, `multiple`, and the element's own `files` property.
 
-With no theme overrides, the default height is 40 px and the corner radius is `rounded-lg`. The standard size reads `--input-container-height`. The `xs/sm/lg/xl` sizes keep their own scale. The radius resolves from `--input-border-radius`, then `--field-container-radius`, then the component default. Use the typed `uiSize` input on a native input or `size` on ui-text-input.
+With no theme overrides, the default height is 40 px and the corner radius is `rounded-lg`. The standard size reads `--input-control-height`. The `xs/sm/lg/xl` sizes keep their own scale. The radius resolves from `--field-container-radius`, then the component default. Use the typed `uiSize` input on a native input or `size` on ui-text-input.
 
 | Size | Height | Clear button | Icon |
 | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ Indicate an error with native `aria-invalid`, the `[aria-invalid]` binding, or t
 
 `invalid=true` temporarily sets `aria-invalid="true"`. When you clear the override, the directive restores the original value only if its last write is still present. Later external changes or removal take precedence, including during SSR. Use `[aria-invalid]` to control repeated writes of the same value explicitly. Identical native writes are indistinguishable without an observer.
 
-Override the height with a class such as `class="h-10"` or the local `--ui-input-height` variable. `--control-height` sizes buttons. Fields use `--input-container-height`. Button Group passes its size explicitly.
+Override the height with a class such as `class="h-10"` or the local `--ui-input-height` variable. `--control-height` sizes buttons. Fields use `--input-control-height`. Button Group passes its size explicitly.
 
 ## Colors and theme compatibility
 
@@ -66,7 +66,7 @@ Password Input, Textarea, Select, and Combobox share these tokens. Input Group a
 
 `UiTextInputComponent` uses the same directive. The clear button and icon scale with the field. The standard 28 px button has 6 px of spacing. The xs/sm sizes keep at least 4 px. Clearing restores focus without scrolling. Empty, read-only, and disabled fields omit the button. Logical spacing supports RTL.
 
-`id`, `name`, `aria-label`, `aria-labelledby`, `aria-describedby`, `required`, `autocomplete`, and `inputmode` pass through to the inner input. `uiFormControl` supplies metadata through a typed adapter. Style the wrapper with `class` and the input with `inputClass`. The legacy `uiInputOverlayLabel` directive supports a projected label that disappears on focus or input. Provide an accessible name with `for/id` or ARIA.
+`id`, `name`, `aria-label`, `aria-labelledby`, `aria-describedby`, `required`, `autocomplete`, and `inputmode` pass through to the inner input. `uiFormControl` supplies metadata through a typed adapter. Style the wrapper with `class` and the input with `inputClass`. Provide an accessible name with `for/id` or ARIA.
 
 The wrapper supports `[(value)]` and Angular Signal Forms. For classic `FormControl` or `ngModel` bindings, numbers, dates, or files, use native `input[uiInput]`. The wrapper accepts only string input types (`text`, `email`, `password`, `search`, `tel`, and `url`). This prevents assigning a string model to `files`.
 

@@ -53,7 +53,7 @@ Clicking an empty part of an add-on focuses an available field in the nearest gr
 | `disabled` | Boolean or attribute | `false` |
 | `tabIndex` | number, null | Native order or static `tabindex` |
 
-Set `size` on the group. Heights are 28 px for xs, 32 px for sm, 40 px for default/md, 48 px for lg, and 56 px for xl. The standard size uses `--input-container-height` with a 40 px fallback. Explicit compact and large sizes keep their own scale. The field, add-on text, icons, and actions share the Input scale. On mobile, field text stays at 16 px for every size.
+Set `size` on the group. Heights are 28 px for xs, 32 px for sm, 40 px for default/md, 48 px for lg, and 56 px for xl. The standard size uses `--input-control-height` with a 40 px fallback. Explicit compact and large sizes keep their own scale. The field, add-on text, icons, and actions share the Input scale. On mobile, field text stays at 16 px for every size.
 
 The `default` and `icon` buttons scale with the group to 20/24/28/32/36 px. Their respective insets from the outer border are 4/4/6/8/10 px. Font Awesome glyphs measure 10/10/12/14/16 px. Explicit xs/sm buttons stay at 24/32 px. The group grows if necessary to leave at least 4 px between the button and border. These styles also work inside menu or tooltip wrappers without negative margins.
 
@@ -67,7 +67,7 @@ The `default` and `icon` buttons scale with the group to 20/24/28/32/36 px. Thei
 </ui-input-group>
 ```
 
-Only an explicit `type="submit"` submits the form. A link keeps its `href` and link role. `disabled` removes the action from the tab order and blocks click and auxclick before custom handlers run. Enabling the action again restores the original tabindex. `data-slot="input-group-button"` remains available for compatibility. The internal `data-input-group-button` attribute keeps add-on styles intact when the button also acts as a menu trigger.
+Only an explicit `type="submit"` submits the form. A link keeps its `href` and link role. `disabled` removes the action from the tab order and blocks click and auxclick before custom handlers run. Enabling the action again restores the original tabindex. The internal `data-input-group-button` attribute keeps add-on styles intact when the button also acts as a menu trigger.
 
 ## Fields and Angular Forms
 
@@ -108,11 +108,11 @@ To keep a composite field's appearance steady on focus, set `[focusRing]="false"
 
 A textarea has a minimum height of 64 px. `field-sizing: content` lets it grow with its content where supported. Other browsers use the native `rows` height. Limit growth with `max-h-*` to keep scrolling inside the textarea. For autosizing, you can also use `cdkTextareaAutosize` as in the custom control example.
 
-For a custom editor, place `data-input-group-control` on the actual focusable element. The legacy `data-slot="input-group-control"` is still supported. The editor controls its dimensions, value, and accessibility. The group supplies the shared border. A block add-on stacks the parts vertically. Use a single value accessor per field.
+For a custom editor, place `data-input-group-control` on the actual focusable element. The editor controls its dimensions, value, and accessibility. The group supplies the shared border. A block add-on stacks the parts vertically. Use a single value accessor per field.
 
 ## Sizing, icons, and responsive behavior
 
-A standard group inherits `--input-container-height` for height (40 px by default), `--input-border-radius` / `--field-container-radius` for the radius, and `--input` for the border. Padding, text, and Lucide icons scale with the shared Input tokens. On narrow screens, the field keeps 16 px text to prevent mobile Safari from zooming on focus. Override the default icon size with an explicit SVG `size-*` class.
+A standard group inherits `--input-control-height` for height (40 px by default), `--field-container-radius` for the radius, and `--input` for the border. Padding, text, and Lucide icons scale with the shared Input tokens. On narrow screens, the field keeps 16 px text to prevent mobile Safari from zooming on focus. Override the default icon size with an explicit SVG `size-*` class.
 
 `--input` sets the border. `--input-background` fills the entire group in both themes, including the add-ons. Nested input and textarea elements remain transparent. The disabled state applies `opacity` once, preserving the custom background color. Override `bg-*` on the group for a distinct surface.
 
@@ -128,7 +128,7 @@ Input Group works with Button Group, menus, tooltips, Kbd, Spinner, and native l
 - The inner button now defaults to `ghost`/`default`. `default` and `icon` inherit the group size. Four compact sizes remain available for explicit selection.
 - Place buttons and descriptions inside Addon. The group now leaves `gap`, `px`, and line wrapping to your layout.
 - Existing integrations can keep the local `--ui-input-group-height`, `--ui-input-group-padding-y`, and `--ui-input-group-input-height` variables. Block add-ons and textareas adjust their height to fit the content.
-- `UiInputGroupOverlayLabelDirective` remains available for compatibility. It requires extra height and field padding. For new templates, use a native label or a block-start caption.
+- Use a native label or a block-start caption.
 
 ## Sources and verification
 

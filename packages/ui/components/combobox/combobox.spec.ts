@@ -460,7 +460,7 @@ describe('Combobox search and selection', () => {
         const fixture = TestBed.createComponent(ComboboxDescriptionHost);
         await fixture.whenStable();
         const root = fixture.debugElement.query(By.directive(UiComboboxComponent)).componentInstance as UiComboboxComponent;
-        root.setUiFormControlState({ id: 'field-id', describedBy: 'form-help shared-help', invalid: true, required: false, disabled: false });
+        root.setUiFormControlState({ id: 'field-id', labelledBy: null, describedBy: 'form-help shared-help', invalid: true, required: false, disabled: false });
         await fixture.whenStable();
         const input = element<HTMLInputElement>('input[role="combobox"]');
         expect(input.getAttribute('aria-describedby')).toBe('input-help shared-help root-help form-help');

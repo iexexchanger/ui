@@ -41,19 +41,18 @@ it('checks that each family has a distinct description, synonyms, and alternativ
 });
 
 /**
- * Check every edge, including the calendar compatibility entry point, so a new transitive import
+ * Check every edge, including the one-way calendar dependency, so a new transitive import
  * cannot reintroduce a cycle.
  */
 it('keeps the graph acyclic and both calendars independently installable', async () => {
     const { registryCycles } = await import('./diagnostics');
     expect(registryCycles(registry.items)).toEqual([]);
     const range = registry.items.find((item) => item.name === 'range-calendar');
-    expect(range?.registryDependencies).toContain('calendar-primitive');
+    expect(range?.registryDependencies).toContain('calendar');
     const calendar = registry.items.find((item) => item.name === 'calendar');
-    expect(calendar?.registryDependencies).toContain('range-calendar');
-    const primitive = registry.items.find((item) => item.name === 'calendar-primitive');
-    expect(primitive?.files.map((file) => file.target)).toContain('components/calendar/calendar.component.ts');
-    expect(primitive?.files.map((file) => file.target)).not.toContain('components/calendar/public-api.ts');
+    expect(calendar?.registryDependencies).not.toContain('range-calendar');
+    expect(calendar?.files.map((file) => file.target)).toContain('components/calendar/calendar.component.ts');
+    expect(calendar?.files.map((file) => file.target)).toContain('components/calendar/public-api.ts');
 });
 
 it('ships both ways to open Dialog with only Angular and RxJS dependencies', () => {

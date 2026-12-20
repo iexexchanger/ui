@@ -50,7 +50,17 @@ class CustomComboboxNavigationHost {}
  * @returns Manual registration compatible with the public contract.
  */
 function customComboboxItem(id: string, element: HTMLElement): Parameters<UiComboboxComponent['registerItem']>[0] {
-    return { id, element, value: () => id, label: () => id, keywords: () => [], disabled: () => false, groupId: null, focus: () => {} };
+    return {
+        id,
+        element,
+        value: () => id,
+        label: () => id,
+        keywords: () => [],
+        disabled: () => false,
+        getGroupId: () => null,
+        scrollIntoView: () => undefined,
+        focus: () => undefined,
+    };
 }
 
 describe('Linear-time Combobox navigation snapshot', () => {

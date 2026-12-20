@@ -3,7 +3,6 @@ import {
     ChangeDetectionStrategy,
     Component,
     DestroyRef,
-    ElementRef,
     booleanAttribute,
     computed,
     effect,
@@ -17,7 +16,7 @@ import type { OnDestroy, OnInit } from '@angular/core';
 import { isPointerInTransit } from '../../core/overlay/pointer-transit';
 import { isDomNode } from '../../utils';
 import { UiTooltipProviderComponent } from './tooltip-provider.component';
-import type { UiTooltipTriggerMode, UiTooltipTriggerOptions } from './tooltip.types';
+import type { UiTooltipTriggerOptions } from './tooltip.types';
 
 /**
  * Manages a tooltip without taking focus or changing the button's accessible name. Signals hold UI
@@ -41,7 +40,6 @@ import type { UiTooltipTriggerMode, UiTooltipTriggerOptions } from './tooltip.ty
 })
 export class UiTooltipComponent implements OnInit, OnDestroy {
     private readonly provider = inject(UiTooltipProviderComponent, { optional: true });
-    private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly destroyRef = inject(DestroyRef);
     private readonly contentId = inject(UiIdGenerator).getId('ui-tooltip-content-');
     private readonly internalOpen = signal(false);
@@ -54,7 +52,6 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
     private triggerHovered = false;
     private triggerFocused = false;
     private contentHovered = false;
-    private clickPinned = false;
     private activeOptions: UiTooltipTriggerOptions = {};
 
     /**
@@ -65,7 +62,6 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
     readonly openChange = output<boolean>();
     readonly defaultOpen = input(false, { transform: booleanAttribute });
     readonly disabled = input(false, { transform: booleanAttribute });
-    readonly triggerMode = input<UiTooltipTriggerMode>('hover');
 
     /**
      * An external ID selects a trigger for a shared tooltip. Use undefined to follow the current
@@ -76,24 +72,15 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
     readonly triggerIdChange = output<string | null>();
 
     /**
-     * Root delays preserve iEX UI compatibility. Resolve delays in order from the trigger, delay,
-     * legacy delayDuration, the provider, and finally the Base UI default.
+     * Opening delay in milliseconds. The trigger takes priority, followed by the root and provider.
      */
     readonly delay = input<number | null>(null);
-    readonly delayDuration = input<number | null>(null);
     readonly closeDelay = input<number | null>(null);
     readonly disableHoverablePopup = input<boolean | null, unknown>(null, {
         transform: nullableBoolean,
     });
-    readonly disableHoverableContent = input(false, { transform: booleanAttribute });
     readonly hoverable = computed(
-        () =>
-            !(
-                this.disableHoverablePopup() ??
-                (this.disableHoverableContent() ||
-                    this.provider?.disableHoverableContent() ||
-                    false)
-            ),
+        () => !(this.disableHoverablePopup() ?? this.provider?.disableHoverablePopup() ?? false),
     );
     readonly isOpen = computed(() => !this.disabled() && (this.open() ?? this.internalOpen()));
 
@@ -117,7 +104,9 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
             });
         });
         effect(() => {
-            if (!this.hoverable()) {
+            // Only release a hover that the panel actually owns. A controlled opening
+            // without a pointer must not request an immediate close.
+            if (!this.hoverable() && (this.contentHovered || this.stopTransit !== null)) {
                 untracked(() => {
                     this.contentHovered = false;
                     this.clearTransit();
@@ -156,13 +145,6 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
      */
     getContentId(): string {
         return this.contentId;
-    }
-
-    /**
-     * Keeps the host publicly accessible for existing integrations.
-     */
-    getHostElement(): HTMLElement {
-        return this.hostElement;
     }
 
     /**
@@ -221,7 +203,7 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
      * Opens on hover using the active button and group settings.
      */
     onTriggerPointerEnter(element?: HTMLElement, options: UiTooltipTriggerOptions = {}): void {
-        if (this.disabled() || this.triggerMode() === 'click') {
+        if (this.disabled()) {
             return;
         }
         this.activateTrigger(element, options);
@@ -233,8 +215,7 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
         const delay = this.duration(
             options.delay ??
                 this.delay() ??
-                this.delayDuration() ??
-                this.provider?.resolvedDelay() ??
+                this.provider?.delay() ??
                 600,
             600,
         );
@@ -280,7 +261,7 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
      * actual element.
      */
     onTriggerFocus(element?: HTMLElement, options: UiTooltipTriggerOptions = {}): void {
-        if (this.disabled() || this.triggerMode() === 'click') {
+        if (this.disabled()) {
             return;
         }
         this.activateTrigger(element, options);
@@ -295,26 +276,6 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
     onTriggerBlur(): void {
         this.triggerFocused = false;
         this.scheduleClose();
-    }
-
-    /**
-     * By default, activation closes the tooltip and allows the button action. The legacy click and
-     * both modes also let a press pin the tooltip.
-     */
-    onTriggerClick(element?: HTMLElement, closeOnClick = true): void {
-        if (this.disabled()) {
-            return;
-        }
-        if (this.triggerMode() === 'hover') {
-            if (closeOnClick) {
-                this.forceClose();
-            }
-            return;
-        }
-        this.activateTrigger(element, {});
-        this.cancelOpen();
-        this.clickPinned = !this.clickPinned;
-        this.setOpen(this.clickPinned);
     }
 
     /**
@@ -389,7 +350,7 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
      * state synchronously.
      */
     private scheduleClose(): void {
-        if (this.triggerHovered || this.triggerFocused || this.contentHovered || this.clickPinned) {
+        if (this.triggerHovered || this.triggerFocused || this.contentHovered) {
             return;
         }
         this.cancelOpen();
@@ -471,7 +432,6 @@ export class UiTooltipComponent implements OnInit, OnDestroy {
         this.triggerHovered = false;
         this.triggerFocused = false;
         this.contentHovered = false;
-        this.clickPinned = false;
     }
 
     /**

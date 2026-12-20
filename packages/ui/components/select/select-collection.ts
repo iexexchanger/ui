@@ -43,10 +43,9 @@ export interface UiSelectRegisteredItem {
     readonly focus: () => void;
 
     /**
-     * Scrolls the option into view without moving DOM focus. Optional for compatibility with custom
-     * registrations.
+     * Scrolls the option into view without moving DOM focus.
      */
-    readonly scrollIntoView?: () => void;
+    readonly scrollIntoView: () => void;
 }
 
 /**

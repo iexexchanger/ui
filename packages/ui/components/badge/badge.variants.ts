@@ -40,14 +40,13 @@ const BADGE_BASE_CLASS = cn(
  *
  * The first four variants change color on hover only for native links. Static badges retain
  * their color, while `ghost` and `link` define hover styles for any host. The translucent
- * `destructive` background uses a separate `error-foreground` token to keep text legible. Older
- * themes without status tokens fall back to `destructive`.
+ * `destructive` background uses a separate `error-foreground` token to keep text legible.
  */
 const BADGE_VARIANT_CLASSES: Readonly<Record<UiBadgeVariant, string>> = {
     default: 'bg-primary text-primary-foreground [a]:hover:bg-primary/80',
     secondary: 'bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80',
     destructive: cn(
-        'bg-destructive/10 text-[color:var(--error-foreground,var(--destructive))] [a]:hover:bg-destructive/20',
+        'bg-destructive/10 text-[color:var(--error-foreground)] [a]:hover:bg-destructive/20',
         'focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40',
     ),
     outline: 'border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground',

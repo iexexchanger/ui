@@ -94,13 +94,7 @@ export class UiRadioGroupItemComponent implements OnInit, UiRadioGroupItemContex
     readonly invalid = input(false, { transform: booleanAttribute });
 
     /**
-     * Retains the existing `ariaLabel` input. New code can use the standard `aria-label` spelling.
-     */
-    readonly ariaLabel = input<string | null>(null);
-
-    /**
-     * Forwards the standard accessible name to the input. An explicit value takes precedence over
-     * `ariaLabel`.
+     * Forwards the standard accessible name to the input.
      */
     readonly ariaLabelAttribute = input<string | null>(null, { alias: 'aria-label' });
 

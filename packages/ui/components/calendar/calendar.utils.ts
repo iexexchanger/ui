@@ -255,25 +255,6 @@ export function canNavigateToMonth(
 }
 
 /**
- * Checks day constraints. The public API still accepts an array for compatibility, while grid
- * construction uses a prebuilt booking index.
- */
-export function isCalendarDateDisabled(
-    date: CalendarDate,
-    minValue: CalendarDate | null,
-    maxValue: CalendarDate | null,
-    bookedDates: readonly CalendarDate[],
-    isDateUnavailable: ((date: CalendarDate) => boolean) | null | undefined,
-): boolean {
-    return Boolean(
-        (minValue && date.compare(minValue) < 0) ||
-            (maxValue && date.compare(maxValue) > 0) ||
-            bookedDates.some((booked) => booked.compare(date) === 0) ||
-            isDateUnavailable?.(date),
-    );
-}
-
-/**
  * Builds seven weekday headings in locale order. When a locale returns a full name for
  * `weekday: 'short'`, use the narrow form in compact cells. Keep the full name for assistive
  * technology and tooltips.

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 import type { OnDestroy } from '@angular/core';
 
 /**
@@ -17,15 +17,12 @@ import type { OnDestroy } from '@angular/core';
 })
 export class UiTooltipProviderComponent implements OnDestroy {
     /**
-     * The provider opens tooltips immediately by default. The older delayDuration name remains
-     * supported, but an explicit delay takes precedence.
+     * Delay in milliseconds before opening the first tooltip in a group. Defaults to zero.
      */
-    readonly delay = input<number | null>(null);
-    readonly delayDuration = input(0);
+    readonly delay = input(0);
     readonly closeDelay = input(0);
     readonly timeout = input(400);
-    readonly disableHoverableContent = input(false, { transform: booleanAttribute });
-    readonly resolvedDelay = computed(() => this.delay() ?? this.delayDuration());
+    readonly disableHoverablePopup = input(false, { transform: booleanAttribute });
 
     private active: object | null = null;
     private closeActive: (() => void) | null = null;

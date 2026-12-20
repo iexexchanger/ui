@@ -175,7 +175,7 @@ export class UiSelectTriggerComponent implements AfterViewInit, OnDestroy {
         return cn(
             inputSizeVariants(size),
             (size === 'default' || size === 'md')
-                && '[--ui-input-control-height:var(--select-container-height,var(--input-container-height,var(--input-control-height,2.5rem)))]',
+                && '[--ui-input-control-height:var(--select-container-height,var(--input-control-height,2.5rem))]',
         );
     });
 
@@ -186,7 +186,7 @@ export class UiSelectTriggerComponent implements AfterViewInit, OnDestroy {
      */
     protected readonly buttonClasses = computed<string>(() => {
         return cn(
-            'flex h-[var(--ui-input-control-height)] w-full min-w-0 items-center justify-between gap-1.5 rounded-[var(--input-border-radius,var(--field-container-radius,var(--radius-lg)))] border border-input bg-input-background px-[var(--ui-input-padding-x)] py-0 text-[length:var(--ui-input-font-size)] whitespace-nowrap outline-none select-none',
+            'flex h-[var(--ui-input-control-height)] w-full min-w-0 items-center justify-between gap-1.5 rounded-[var(--field-container-radius,var(--radius-lg))] border border-input bg-input-background px-[var(--ui-input-padding-x)] py-0 text-[length:var(--ui-input-font-size)] whitespace-nowrap outline-none select-none',
             'transition-colors motion-reduce:transition-none',
             'focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
             'disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-muted-foreground',

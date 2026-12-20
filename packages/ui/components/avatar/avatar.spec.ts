@@ -42,7 +42,6 @@ import { getAvatarInitials } from '@ui/components/avatar/avatar.utils';
                     [asInitials]="asInitials()"
                     [maxCharacters]="maxCharacters()"
                     [delay]="delay()"
-                    [delayMs]="delayMs()"
                 >
                     {{ projection() }}
                     @if (showIcon()) {
@@ -72,7 +71,6 @@ class AvatarHost {
     readonly projection = signal('АД');
     readonly showIcon = signal(false);
     readonly delay = signal<number | undefined>(undefined);
-    readonly delayMs = signal(0);
     readonly statuses: UiAvatarImageLoadingStatus[] = [];
 
     /**
@@ -270,9 +268,9 @@ describe('Avatar images and fallback content', () => {
         expect(element<HTMLElement>(fixture, 'ui-avatar-fallback').style.display).not.toBe('none');
     });
 
-    it('supports the legacy delayMs input and gives delay precedence', async () => {
+    it('shows the fallback immediately when a pending delay becomes zero', async () => {
         const fixture = TestBed.createComponent(AvatarHost);
-        fixture.componentInstance.delayMs.set(25);
+        fixture.componentInstance.delay.set(25);
         await fixture.whenStable();
         expect(element<HTMLElement>(fixture, 'ui-avatar-fallback').style.display).toBe('none');
         fixture.componentInstance.delay.set(0);

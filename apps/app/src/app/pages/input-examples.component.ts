@@ -3,12 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { UiIconComponent } from '@ui/utils';
 import { Info } from '@lucide/icons';
 
-import {
-    inputSizeVariants,
-    UiInputDirective,
-    UiInputOverlayLabelDirective,
-    UiTextInputComponent,
-} from '@ui/components/input';
+import { inputSizeVariants, UiInputDirective, UiTextInputComponent } from '@ui/components/input';
 import type { UiInputSize } from '@ui/components/input';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiPasswordInputComponent } from '@ui/components/password-input';
@@ -79,7 +74,6 @@ interface InputExamplePalette {
         UiIconComponent,
         UiInputDirective,
         UiTextInputComponent,
-        UiInputOverlayLabelDirective,
         UiButtonComponent,
         UiButtonGroupComponent,
         UiPasswordInputComponent,
@@ -478,14 +472,13 @@ interface InputExamplePalette {
                             placeholder="Custom size"
                         />
                     </ui-field>
+                    <label for="input-caption">Clearable text</label>
                     <ui-text-input
                         [size]="selectedSize()"
-                        id="input-overlay"
+                        id="input-caption"
                         clearable
-                        [(value)]="overlayText"
-                    >
-                        <label uiInputOverlayLabel for="input-overlay">Floating label</label>
-                    </ui-text-input>
+                        [(value)]="captionText"
+                    />
                 </section>
 
                 <section class="min-w-0 space-y-3" data-example="input-search-sizes">
@@ -692,7 +685,7 @@ export class InputExamplesComponent {
     protected readonly status = signal('Try the form inputs and actions.');
     protected readonly fileName = signal('');
     protected readonly clearableText = signal('Editable text');
-    protected readonly overlayText = signal('');
+    protected readonly captionText = signal('');
     protected readonly rtlText = signal('نص قابل للمسح');
     protected readonly country = signal('ae');
     protected readonly currency = signal('usd');

@@ -1,9 +1,4 @@
-import type {
-    UiChartConfig,
-    UiChartDatum,
-    UiChartInput,
-    UiChartMultiDatum,
-} from '@ui/components/chart';
+import type { UiChartConfig, UiChartMultiDatum } from '@ui/components/chart';
 
 /**
  * The plot, legend, and table share the same slice of data. The caption identifies units and
@@ -11,7 +6,7 @@ import type {
  */
 export interface ChartSample {
     readonly caption: string;
-    readonly rows: readonly UiChartInput[];
+    readonly rows: readonly UiChartMultiDatum[];
     readonly config: UiChartConfig;
 }
 
@@ -44,9 +39,9 @@ const categoryColors = [
     'var(--chart-6)',
 ] as const;
 
-const desktopRows: readonly UiChartDatum[] = monthly.map(({ label, desktop }) => ({
+const desktopRows: readonly UiChartMultiDatum[] = monthly.map(({ label, desktop }) => ({
     label,
-    value: desktop,
+    values: { value: desktop },
 }));
 
 const deviceRows: readonly UiChartMultiDatum[] = monthly.map(({ label, desktop, mobile }) => ({
@@ -91,23 +86,23 @@ export const chartSamples = {
     changes: {
         caption: 'Change in subscribers · ' + firstHalf,
         rows: [
-            { label: 'January', value: 186, color: 'var(--chart-1)' },
-            { label: 'February', value: 205, color: 'var(--chart-1)' },
-            { label: 'March', value: -207, color: 'var(--chart-3)' },
-            { label: 'April', value: 173, color: 'var(--chart-1)' },
-            { label: 'May', value: -209, color: 'var(--chart-3)' },
-            { label: 'June', value: 214, color: 'var(--chart-1)' },
+            { label: 'January', values: { value: 186 }, color: 'var(--chart-1)' },
+            { label: 'February', values: { value: 205 }, color: 'var(--chart-1)' },
+            { label: 'March', values: { value: -207 }, color: 'var(--chart-3)' },
+            { label: 'April', values: { value: 173 }, color: 'var(--chart-1)' },
+            { label: 'May', values: { value: -209 }, color: 'var(--chart-3)' },
+            { label: 'June', values: { value: 214 }, color: 'var(--chart-1)' },
         ],
         config: { value: { label: 'Net change' } },
     },
     browsers: {
         caption: 'Visitors by browser · ' + firstHalf,
         rows: [
-            { label: 'Chrome', value: 275, color: 'var(--chart-1)' },
-            { label: 'Safari', value: 200, color: 'var(--chart-2)' },
-            { label: 'Firefox', value: 187, color: 'var(--chart-3)' },
-            { label: 'Edge', value: 173, color: 'var(--chart-4)' },
-            { label: 'Other', value: 90, color: 'var(--chart-5)' },
+            { label: 'Chrome', values: { value: 275 }, color: 'var(--chart-1)' },
+            { label: 'Safari', values: { value: 200 }, color: 'var(--chart-2)' },
+            { label: 'Firefox', values: { value: 187 }, color: 'var(--chart-3)' },
+            { label: 'Edge', values: { value: 173 }, color: 'var(--chart-4)' },
+            { label: 'Other', values: { value: 90 }, color: 'var(--chart-5)' },
         ],
         config: visitors,
     },
@@ -123,7 +118,7 @@ export const chartSamples = {
     },
     goal: {
         caption: 'Safari visitors · January 2024',
-        rows: [{ label: 'Safari', value: 1260, color: 'var(--chart-2)' }],
+        rows: [{ label: 'Safari', values: { value: 1260 }, color: 'var(--chart-2)' }],
         config: visitors,
     },
     combined: {

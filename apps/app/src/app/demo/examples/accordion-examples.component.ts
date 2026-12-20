@@ -27,7 +27,7 @@ import { ExampleCardComponent } from '../../example-card.component';
             description="Open one section at a time, or close the active section to collapse the entire list."
             packageName="@ui/components/accordion"
         >
-            <ui-accordion type="single" defaultValue="install" collapsible bordered>
+            <ui-accordion type="single" defaultValue="install" collapsible variant="bordered">
                 <ui-accordion-item value="install">
                     <ui-accordion-trigger>Install component</ui-accordion-trigger>
                     <ui-accordion-content>

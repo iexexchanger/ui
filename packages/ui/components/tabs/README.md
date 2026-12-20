@@ -19,7 +19,7 @@ iEX UI tabs with shadcn/ui Base Nova styling. Options include standard and line 
 | --- | --- | --- |
 | `UiTabsComponent` / `ui-tabs`, `[uiTabs]` | `value?: string \| number \| null`, `defaultValue?`, `orientation: 'horizontal' \| 'vertical'`, `disabled=false`, `animated=false`, `class` | `valueChange`, `valueChangeDetails` |
 | `UiTabsListComponent` / `ui-tabs-list`, `[uiTabsList]` | `variant: 'default' \| 'line'`, `activateOnFocus=false`, `loopFocus=true`, `fullWidth=false`, `justify: 'start' \| 'center' \| 'end' \| 'stretch'`, `class` | Native events |
-| `UiTabsTriggerComponent` / `ui-tabs-trigger`, `button[uiTabsTrigger]`, `a[uiTabsTrigger]` | Required `value: string \| number`, `id`, `disabled=false`, `align?: 'start' \| 'center' \| 'end'`, `class` | Native events |
+| `UiTabsTriggerComponent` / `button[uiTabsTrigger]`, `a[uiTabsTrigger]` | Required `value: string \| number`, `id`, `disabled=false`, `align?: 'start' \| 'center' \| 'end'`, `class` | Native events |
 | `UiTabsContentComponent` / `ui-tabs-content`, `[uiTabsContent]` | Required `value: string \| number`, `id`, `keepMounted=false`, `tabIndex=0`, `class` | Native events |
 
 The default orientation is horizontal. The list uses the `default` variant with `center` alignment. Every part keeps its `data-slot`, attributes, and classes on the host. The `tabsListVariants({ variant, className })` factory supplies matching styles for custom compositions.
@@ -62,7 +62,7 @@ By default, arrow keys move focus while leaving the active panel in place, follo
 
 The root tracks insertions, removals, and reordering in `@for`. ARIA relationships update as keys change. Each trigger has `role="tab"`, `aria-selected`, and `aria-controls`. The list has `role="tablist"` and `aria-orientation`. Give the list a descriptive `aria-label`. Each panel has `role="tabpanel"` and `aria-labelledby`. Inactive panels use `hidden`, `inert`, and `tabindex=-1`. If an external change hides a focused panel, focus moves to the selected trigger.
 
-Prefer `button uiTabsTrigger`. The legacy `ui-tabs-trigger` supports Enter and Space release. Its host now receives focus directly without an inner button. Use `a uiTabsTrigger` for links and RouterLink to retain native navigation. Avoid placing uiTabsTrigger and another Angular component such as uiButton on the same element.
+Prefer `button uiTabsTrigger`. Use `a uiTabsTrigger` for links and RouterLink to retain native navigation. Avoid placing uiTabsTrigger and another Angular component such as uiButton on the same element.
 
 ## Panels and state retention
 
@@ -96,7 +96,7 @@ On narrow screens, the root and panels can shrink. Wrap a long list in a local `
 - Set `activateOnFocus` for the previous arrow-key activation behavior and `animated` for the previous animation.
 - Animation is now optional, the extra panel margin is gone, and list height has decreased from 36 to 32 px.
 - `value` is now an InputSignal. Write programmatically through a binding or the form's `writeValue`. Request user selection through `select`. A reactive content query replaces the internal registerTrigger/unregisterTrigger methods.
-- Move CSS targeting `ui-tabs-trigger > button` or a panel's inner `div` to the corresponding host with `data-slot`.
+- Move CSS targeting a nested tab button or a panel's inner `div` to the corresponding host with `data-slot`.
 
 ## Source
 

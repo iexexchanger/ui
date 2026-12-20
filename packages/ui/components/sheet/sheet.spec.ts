@@ -67,7 +67,7 @@ class SheetHost {
     ],
     template: `
         <section #destination id="sheet-destination"></section>
-        <ui-sheet [(open)]="opened" direction="left">
+        <ui-sheet [(open)]="opened" swipeDirection="left">
             <button uiSheetTrigger id="retained-sheet-origin">Открыть сохранённое окно</button>
             <ui-sheet-portal [container]="destination" keepMounted>
                 <ui-sheet-content aria-label="Сохранённое окно" [initialFocus]="false">
@@ -137,7 +137,7 @@ describe('Sheet default behavior and shared Drawer foundation', () => {
 
         // jsdom cannot evaluate @layer. Check the public DOM mode that enables overflow-y:auto in
         // Drawer styles.
-        expect(body.getAttribute('data-scroll-mode')).toBe('viewport');
+        expect(body.hasAttribute('data-scrollable')).toBe(true);
     });
 
     it.each([

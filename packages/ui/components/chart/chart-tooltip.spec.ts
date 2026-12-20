@@ -23,7 +23,7 @@ it('clears the tooltip on slider removal and preserves it during in-place update
     if (!cursor) throw new Error('Missing chart data point selector.');
     cursor.focus();
     await fixture.whenStable();
-    fixture.componentRef.setInput('data', [...traffic, { label: 'Ср', value: 9 }]);
+    fixture.componentRef.setInput('data', [...traffic, { label: 'Ср', values: { value: 9 } }]);
     await fixture.whenStable();
     expect(document.activeElement).toBe(cursor);
     expect(root.querySelector('[role="tooltip"]')?.textContent).toContain('Ср');
@@ -154,8 +154,8 @@ it('synchronizes labels, icons, and totals while preserving accessible table val
 it('highlights the hovered sector and hides the tooltip on pointer exit', async () => {
     const fixture = TestBed.createComponent(UiChartComponent);
     fixture.componentRef.setInput('data', [
-        { label: 'Android', value: 40 },
-        { label: 'iOS', value: 60 },
+        { label: 'Android', values: { value: 40 } },
+        { label: 'iOS', values: { value: 60 } },
     ]);
     fixture.componentRef.setInput('variant', 'pie');
     fixture.componentRef.setInput('tooltip', { indicator: 'line', hideLabel: true });

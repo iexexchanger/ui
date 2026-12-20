@@ -14,8 +14,6 @@ import type { ControlValueAccessor } from '@angular/forms';
 
 import { UiIdGenerator } from '../../utils';
 
-import type { UiAlertDialogSize } from './alert-dialog.types';
-
 /**
  * Manages the alert dialog's open state, `defaultOpen`, two-way `[(open)]` binding, and
  * ControlValueAccessor integration. Retains the trigger for focus restoration.
@@ -52,11 +50,6 @@ export class UiAlertDialogComponent implements ControlValueAccessor, OnInit, OnC
      * Opens the dialog on initialization.
      */
     readonly defaultOpen = input(false, { transform: booleanAttribute });
-
-    /**
-     * Dialog size.
-     */
-    readonly size = input<UiAlertDialogSize>('default');
 
     /**
      * Whether to return focus to the trigger on close.
@@ -131,13 +124,6 @@ export class UiAlertDialogComponent implements ControlValueAccessor, OnInit, OnC
      */
     public isDisabled(): boolean {
         return this.disabled();
-    }
-
-    /**
-     * Returns the dialog size.
-     */
-    public getSize(): UiAlertDialogSize {
-        return this.size();
     }
 
     /**

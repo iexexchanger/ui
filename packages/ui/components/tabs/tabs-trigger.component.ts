@@ -23,13 +23,12 @@ import type { UiTabsNavigation, UiTabsTriggerAlign, UiTabsValue } from './tabs.t
 /**
  * Renders a tab directly on its host without nesting a button.
  *
- * A native button retains browser keyboard handling. A custom element provides equivalent Enter
- * and Space behavior. Attributes such as `id`, `aria-label`, and `href` apply to the focusable
+ * A native button retains browser keyboard handling. Links use native navigation and support Space activation. Attributes such as `id`, `aria-label`, and `href` apply to the focusable
  * element itself, as in the Base UI render API. IME composition and system shortcuts preserve
  * focus and cancel a pending Space press.
  */
 @Component({
-    selector: 'ui-tabs-trigger, button[uiTabsTrigger], a[uiTabsTrigger]',
+    selector: 'button[uiTabsTrigger], a[uiTabsTrigger]',
     template: `
         <ng-content />
     `,
@@ -223,7 +222,7 @@ export class UiTabsTriggerComponent implements AfterViewInit, OnInit, UiTabsTrig
     }
 
     /**
-     * Activates a custom button only on an uninterrupted Space release. Modifiers, IME
+     * Activates a link only on an uninterrupted Space release. Modifiers, IME
      * composition, event cancellation, and blur all prevent a delayed selection.
      *
      * @param event Key release on the trigger or one of its descendants.

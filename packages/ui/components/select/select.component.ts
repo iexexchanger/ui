@@ -1398,7 +1398,7 @@ export class UiSelectComponent
         const nextItem = enabledItems[nextIndex];
 
         this.highlightedItemId.set(nextItem?.id ?? null);
-        nextItem?.scrollIntoView?.();
+        nextItem?.scrollIntoView();
     }
 
     /**

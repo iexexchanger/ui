@@ -6,14 +6,13 @@
 export type IexUiFramework = 'angular';
 
 export type IexUiRegistryItemType =
-    | 'registry:base'
     | 'registry:ui'
     | 'registry:component'
     | 'registry:lib'
     | 'registry:style'
     | 'registry:file';
 
-export type IexUiRegistryFileType = Exclude<IexUiRegistryItemType, 'registry:base'>;
+export type IexUiRegistryFileType = IexUiRegistryItemType;
 
 /**
  * Describes supported Angular installations. Components rely on semantic CSS variables. Reject
@@ -386,7 +385,6 @@ function validateRegistryItem(context: MutableValidation, value: unknown, path: 
 
     const type = value['type'];
     const allowedTypes: readonly IexUiRegistryItemType[] = [
-        'registry:base',
         'registry:ui',
         'registry:component',
         'registry:lib',

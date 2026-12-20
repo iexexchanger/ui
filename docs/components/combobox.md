@@ -29,8 +29,7 @@ Import from `@ui/components/combobox`.
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
 | density | input | import("@angular/core").InputSignal&lt;UiListDensity&gt; | Sets row height, outer padding, and option spacing. `compact` preserves the original density and `comfortable` offers larger touch targets. |
-| value | model | import("@angular/core").ModelSignal&lt;UiComboboxValue&gt; | The value is the only required property in this contract. A component that wants to integrate with the `Field` directive via this contract, *must* provide a `model()` that will be kept in sync with the value of the bound `FieldTree`. |
-| values | model | import("@angular/core").ModelSignal&lt;string[]&gt; |  |
+| value | model | import("@angular/core").ModelSignal&lt;UiComboboxValue&gt; | Holds a string or null in single mode and an array in multiple mode. A form reset can clear either selection with null. |
 | defaultValue | input | import("@angular/core").InputSignal&lt;UiComboboxValue&gt; |  |
 | items | input | import("@angular/core").InputSignal&lt;readonly UiComboboxOption[]&gt; |  |
 | virtualScroll | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Builds rows from `items` and mounts only the visible window. With virtualization off, `items` still supplies labels for projected options. |
@@ -148,7 +147,6 @@ Import from `@ui/components/combobox`.
 | --- | --- | --- | --- |
 | value | input | import("@angular/core").InputSignal&lt;string&gt; | Value to remove from the model on activation. |
 | showRemove | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Controls button visibility independently so read-only selections retain their labels. |
-| removable | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Classes provided by the caller. |
 
 ### UiComboboxChipsInputComponent

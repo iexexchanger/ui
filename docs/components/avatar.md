@@ -45,8 +45,7 @@ Import from `@ui/components/avatar`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| delay | input | import("@angular/core").InputSignalWithTransform&lt;number \| undefined, unknown&gt; | Delay in milliseconds before the fallback first appears. Matches Base UI's `delay` and defaults to 0. |
-| delayMs | input | import("@angular/core").InputSignalWithTransform&lt;number, unknown&gt; | Legacy delay used when `delay` is omitted. |
+| delay | input | import("@angular/core").InputSignalWithTransform&lt;number, unknown&gt; | Delay in milliseconds before the fallback first appears. Matches Base UI's `delay` and defaults to 0. |
 | text | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Name to use for initials. Without `text`, the component projects the content between its tags unchanged, including SVG. |
 | asInitials | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Converts `text` to initials. Set to `false` to show the full string. |
 | maxCharacters | input | import("@angular/core").InputSignal&lt;number&gt; | Number of initials to display. Accepts 1 or 2 and defaults to 2 for any other value. |

@@ -98,7 +98,7 @@ export class UiInputGroupAddonComponent implements AfterViewInit {
 
         const group = this.element.closest('[data-slot="input-group"]');
         const controls = group?.querySelectorAll<HTMLElement>(
-            '[data-input-group-control], [data-slot="input-group-control"], input, textarea',
+            '[data-input-group-control], input, textarea',
         );
         if (!group || !controls) {
             return;

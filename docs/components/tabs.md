@@ -8,7 +8,7 @@ Import from `@ui/components/tabs`.
 
 - `ui-tabs, [uiTabs]` → [`UiTabsComponent`](../../packages/ui/components/tabs/tabs.component.ts)
 - `ui-tabs-list, [uiTabsList]` → [`UiTabsListComponent`](../../packages/ui/components/tabs/tabs-list.component.ts)
-- `ui-tabs-trigger, button[uiTabsTrigger], a[uiTabsTrigger]` → [`UiTabsTriggerComponent`](../../packages/ui/components/tabs/tabs-trigger.component.ts)
+- `button[uiTabsTrigger], a[uiTabsTrigger]` → [`UiTabsTriggerComponent`](../../packages/ui/components/tabs/tabs-trigger.component.ts)
 - `ui-tabs-content, [uiTabsContent]` → [`UiTabsContentComponent`](../../packages/ui/components/tabs/tabs-content.component.ts)
 
 ## API

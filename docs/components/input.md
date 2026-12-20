@@ -7,7 +7,6 @@ Import from `@ui/components/input`.
 ## Anatomy
 
 - `input[uiInput]` → [`UiInputDirective`](../../packages/ui/components/input/input.directive.ts)
-- `label[uiInputOverlayLabel]` → [`UiInputOverlayLabelDirective`](../../packages/ui/components/input/input-overlay-label.directive.ts)
 - `ui-text-input` → [`UiTextInputComponent`](../../packages/ui/components/input/text-input.component.ts)
 
 ## API
@@ -20,12 +19,6 @@ Import from `@ui/components/input`.
 | uiSize | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; | Sets the field density independently of the native `size` attribute. For example, `uiSize="lg"` sets a 48 px height, while `[size]="30"` still sets the native width in characters and works with Angular Forms. |
 | invalid | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Shorthand for marking an error with `invalid` or `[invalid]`. When enabled, sets `aria-invalid="true"` and applies error styles. |
 | aria-invalid | input | import("@angular/core").InputSignal&lt;UiInputAriaInvalid \| null \| undefined&gt; | Native ARIA state, including `grammar` and `spelling`. Preserves static attributes and `[aria-invalid]` bindings during initialization. Direct `[attr.aria-invalid]` updates made later survive clearing `invalid`. Use this input for repeated writes of the same value, since identical native writes are indistinguishable. |
-
-### UiInputOverlayLabelDirective
-
-| Binding | Kind | Type | Description |
-| --- | --- | --- | --- |
-| class | input | import("@angular/core").InputSignal&lt;string&gt; | Static classes supplied in the caller's template. |
 
 ### UiTextInputComponent
 
@@ -412,14 +405,13 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
                     placeholder="Custom size"
                 />
             </ui-field>
+            <label for="input-caption">Clearable text</label>
             <ui-text-input
                 [size]="selectedSize()"
-                id="input-overlay"
+                id="input-caption"
                 clearable
-                [(value)]="overlayText"
-            >
-                <label uiInputOverlayLabel for="input-overlay">Floating label</label>
-            </ui-text-input>
+                [(value)]="captionText"
+            />
         </section>
 
         <section class="min-w-0 space-y-3" data-example="input-search-sizes">

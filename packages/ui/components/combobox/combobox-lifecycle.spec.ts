@@ -86,7 +86,6 @@ describe('Combobox CVA reset and dynamic groups', () => {
         expect(new FormData(form).getAll('framework')).toEqual(['angular']);
         fixture.componentInstance.control.reset();
         await fixture.whenStable();
-        // Angular Forms owns null. The legacy values array must not restore the previous selection.
         expect(fixture.componentInstance.control.value).toBeNull();
         expect(root.value()).toBeNull();
         expect(root.getSelectedValues()).toEqual([]);
@@ -95,7 +94,7 @@ describe('Combobox CVA reset and dynamic groups', () => {
         expect(form.checkValidity()).toBe(false);
     });
 
-    it('ignores legacy values and suppresses consumer onChange on empty CVA writes', async () => {
+    it('clears the selection and suppresses consumer onChange on empty CVA writes', async () => {
         const fixture = TestBed.createComponent(MultipleResetHost);
         await fixture.whenStable();
         const root = fixture.debugElement.query(By.directive(UiComboboxComponent)).injector.get(UiComboboxComponent);
@@ -103,7 +102,7 @@ describe('Combobox CVA reset and dynamic groups', () => {
         root.registerOnChange(changed);
         root.writeValue(undefined);
         expect(root.getSelectedValues()).toEqual([]);
-        expect(root.values()).toEqual([]);
+        expect(root.value()).toBeNull();
         expect(changed).not.toHaveBeenCalled();
     });
 
@@ -117,7 +116,6 @@ describe('Combobox CVA reset and dynamic groups', () => {
         fixture.componentInstance.value.set(null);
         await fixture.whenStable();
         expect(root.value()).toBeNull();
-        expect(root.values()).toEqual([]);
         expect(root.getSelectedValues()).toEqual([]);
         expect(new FormData(fixture.nativeElement.querySelector('form')).getAll('framework')).toEqual([]);
     });

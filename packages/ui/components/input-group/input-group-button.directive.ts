@@ -25,7 +25,6 @@ import { inputGroupButtonVariants } from './input-group.variants';
 @Directive({
     selector: 'button[uiInputGroupButton], a[uiInputGroupButton]',
     host: {
-        'data-slot': 'input-group-button',
         'data-input-group-button': '',
         '[attr.data-variant]': 'variant()',
         '[attr.data-size]': 'size()',

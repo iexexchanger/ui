@@ -13,6 +13,7 @@ import { observeDomListeners, ResizeObserverProbe } from '../../../../tools/test
 
 /** Control only the timer clock in service tests and keep Angular scheduling intact. */
 describe('Toast timers and lifecycle', () => {
+    const pauseOwner = Symbol();
     let service: UiToastService;
     beforeEach(() => {
         vi.useFakeTimers();
@@ -97,12 +98,12 @@ describe('Toast timers and lifecycle', () => {
 
     it('tracks hover, focus, manual pause, and window blur independently', () => {
         const id = service.show('Сохранено', { duration: 1000 });
-        service.setPositionPaused('bottom-right', true, 'hover');
-        service.setPositionPaused('bottom-right', true, 'focus');
+        service.setPositionPaused('bottom-right', true, 'hover', '', pauseOwner);
+        service.setPositionPaused('bottom-right', true, 'focus', '', pauseOwner);
         service.pause(id);
         window.dispatchEvent(new Event('blur'));
-        service.setPositionPaused('bottom-right', false, 'hover');
-        service.setPositionPaused('bottom-right', false, 'focus');
+        service.setPositionPaused('bottom-right', false, 'hover', '', pauseOwner);
+        service.setPositionPaused('bottom-right', false, 'focus', '', pauseOwner);
         service.resume(id);
         vi.advanceTimersByTime(2000);
         expect(record(id).isPaused).toBe(true);
@@ -112,7 +113,7 @@ describe('Toast timers and lifecycle', () => {
     });
 
     it('keeps the expanded stack paused when adding a card or updating a loading toast', () => {
-        service.setPositionPaused('bottom-right', true, 'hover');
+        service.setPositionPaused('bottom-right', true, 'hover', '', pauseOwner);
         const id = service.loading('Загрузка');
         service.update(id, { type: 'success', title: 'Готово', duration: 500 });
         const second = service.show('Новое', { duration: 500 });
@@ -120,7 +121,7 @@ describe('Toast timers and lifecycle', () => {
         expect(record(second).isPaused).toBe(true);
         vi.advanceTimersByTime(1000);
         expect(service.toasts()).toHaveLength(2);
-        service.setPositionPaused('bottom-right', false, 'hover');
+        service.setPositionPaused('bottom-right', false, 'hover', '', pauseOwner);
         vi.advanceTimersByTime(500);
         expect(service.toasts()).toHaveLength(0);
     });
@@ -128,7 +129,7 @@ describe('Toast timers and lifecycle', () => {
     it('pauses notifications independently by position', () => {
         const left = service.show('Слева', { position: 'top-left', duration: 100 });
         service.show('Справа', { position: 'top-right', duration: 100 });
-        service.setPositionPaused('top-left', true, 'hover');
+        service.setPositionPaused('top-left', true, 'hover', '', pauseOwner);
         vi.advanceTimersByTime(100);
         expect(service.toasts().map((toast) => toast.id)).toEqual([left]);
     });
@@ -280,9 +281,9 @@ describe('Toast timers and lifecycle', () => {
 
     it('tracks pause and resume for indefinite loading without starting timers', () => {
         const id = service.loading('Загрузка');
-        service.setPositionPaused('bottom-right', true, 'focus');
+        service.setPositionPaused('bottom-right', true, 'focus', '', pauseOwner);
         expect(record(id).isPaused).toBe(true);
-        service.setPositionPaused('bottom-right', false, 'focus');
+        service.setPositionPaused('bottom-right', false, 'focus', '', pauseOwner);
         expect(record(id).isPaused).toBe(false);
         service.pause(id);
         expect(record(id).isPaused).toBe(true);

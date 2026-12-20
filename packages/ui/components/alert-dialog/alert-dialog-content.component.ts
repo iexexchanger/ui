@@ -79,7 +79,7 @@ const UI_ALERT_DIALOG_BLOCKED_ANIMATION_DURATION_MS = 640;
                         #panel
                         [uiLayer]="dialog.isOpen() && !closing()"
                         [class]="panelClass()"
-                        [attr.data-size]="resolvedSize()"
+                        [attr.data-size]="size()"
                         data-slot="alert-dialog-content"
                         [attr.data-state]="animationState()"
                         role="alertdialog"
@@ -360,11 +360,9 @@ export class UiAlertDialogContentComponent {
     private readonly portalContext = new UiPortalContext();
 
     /**
-     * Overrides the root size. `default` uses 320 or 384 px and `sm` uses 320 px. `lg` remains
-     * available for longer dialogs.
+     * The default panel expands to 384 px on larger screens. Use sm to keep it at 320 px.
      */
-    readonly size = input<UiAlertDialogSize | undefined>(undefined);
-    protected readonly resolvedSize = computed(() => this.size() ?? this.dialog.getSize());
+    readonly size = input<UiAlertDialogSize>('default');
 
     /**
      * Accessible name for dialogs without a visible title. Missing labels and descriptions never
@@ -496,11 +494,7 @@ export class UiAlertDialogContentComponent {
     protected readonly panelClass = computed<string>(() => {
         return cn(
             'ui-alert-dialog-panel group/alert-dialog-content w-full',
-            this.resolvedSize() === 'lg'
-                ? 'max-w-2xl'
-                : this.resolvedSize() === 'sm'
-                  ? 'max-w-xs'
-                  : 'max-w-xs sm:max-w-sm',
+            this.size() === 'sm' ? 'max-w-xs' : 'max-w-xs sm:max-w-sm',
             this.className(),
         );
     });

@@ -343,7 +343,7 @@ test('example links stay within the showcase subdirectory', async ({ page }) => 
         ['empty', 'Members', 'foundations#avatar-examples'],
         ['hover-card', 'iEX UI', 'foundations#avatar-examples'],
         ['pagination', 'Go to previous page', 'data-display?page=1#pagination-examples'],
-        ['tooltip', 'Tooltip documentation', 'reference/tooltip'],
+        ['tooltip', 'Tooltip documentation', 'components/tooltip'],
         ['breadcrumb', 'Workspace', ''],
     ] as const) {
         await page.goto('/library/components/' + component);

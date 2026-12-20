@@ -46,7 +46,6 @@ Import from `@ui/components/popover`.
 | aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Accessible name for panels without a `PopoverTitle`. |
 | sideOffset | input | import("@angular/core").InputSignal&lt;number&gt; | Gap between the trigger and the panel. |
 | scrollStrategy | input | import("@angular/core").InputSignal&lt;UiPopoverScrollStrategy&gt; | Behavior during scrolling. The default `reposition` strategy keeps selects and dropdowns anchored to their triggers. |
-| repositionOnScroll | input | import("@angular/core").InputSignal&lt;boolean \| null&gt; | Compatibility input. `[repositionOnScroll]="true"` enables repositioning and `[repositionOnScroll]="false"` disables it. |
 | avoidCollisions | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Allows the panel to flip sides and shift into view. CDK selects a fallback position, then the final adjustment preserves `collisionPadding` after rounding and accounts for the visible mobile viewport. Set to `false` to use only the requested position with no forced shift. |
 | collisionPadding | input | import("@angular/core").InputSignal&lt;number&gt; | Margin from the viewport edge. |
 | initialFocus | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Optional selector for initial focus inside the panel, useful for Calendar. The target must be accessible within the popover. An invalid selector or missing target falls back to the first available control. |

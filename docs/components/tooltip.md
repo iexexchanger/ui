@@ -8,9 +8,8 @@ Import from `@ui/components/tooltip`.
 
 - `ui-tooltip-provider` → [`UiTooltipProviderComponent`](../../packages/ui/components/tooltip/tooltip-provider.component.ts)
 - `ui-tooltip` → [`UiTooltipComponent`](../../packages/ui/components/tooltip/tooltip.component.ts)
-- `[uiTooltipTrigger]` → [`UiTooltipTriggerDirective`](../../packages/ui/components/tooltip/tooltip-trigger.directive.ts)
-- `ui-tooltip-trigger` → [`UiTooltipTriggerComponent`](../../packages/ui/components/tooltip/tooltip-trigger.component.ts)
 - `ui-tooltip-content` → [`UiTooltipContentComponent`](../../packages/ui/components/tooltip/tooltip-content.component.ts)
+- `[uiTooltipTrigger]` → [`UiTooltipTriggerDirective`](../../packages/ui/components/tooltip/tooltip-trigger.directive.ts)
 
 ## API
 
@@ -18,11 +17,10 @@ Import from `@ui/components/tooltip`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| delay | input | import("@angular/core").InputSignal&lt;number \| null&gt; | The provider opens tooltips immediately by default. The older delayDuration name remains supported, but an explicit delay takes precedence. |
-| delayDuration | input | import("@angular/core").InputSignal&lt;number&gt; |  |
+| delay | input | import("@angular/core").InputSignal&lt;number&gt; | Delay in milliseconds before opening the first tooltip in a group. Defaults to zero. |
 | closeDelay | input | import("@angular/core").InputSignal&lt;number&gt; |  |
 | timeout | input | import("@angular/core").InputSignal&lt;number&gt; |  |
-| disableHoverableContent | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
+| disableHoverablePopup | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 
 ### UiTooltipComponent
 
@@ -32,35 +30,12 @@ Import from `@ui/components/tooltip`.
 | openChange | output | import("@angular/core").OutputEmitterRef&lt;boolean&gt; |  |
 | defaultOpen | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| triggerMode | input | import("@angular/core").InputSignal&lt;UiTooltipTriggerMode&gt; |  |
 | triggerId | input | import("@angular/core").InputSignal&lt;string \| null \| undefined&gt; | An external ID selects a trigger for a shared tooltip. Use undefined to follow the current interaction or null to clear the anchor explicitly. |
 | defaultTriggerId | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | triggerIdChange | output | import("@angular/core").OutputEmitterRef&lt;string \| null&gt; |  |
-| delay | input | import("@angular/core").InputSignal&lt;number \| null&gt; | Root delays preserve iEX UI compatibility. Resolve delays in order from the trigger, delay, legacy delayDuration, the provider, and finally the Base UI default. |
-| delayDuration | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
+| delay | input | import("@angular/core").InputSignal&lt;number \| null&gt; | Opening delay in milliseconds. The trigger takes priority, followed by the root and provider. |
 | closeDelay | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
 | disableHoverablePopup | input | import("@angular/core").InputSignalWithTransform&lt;boolean \| null, unknown&gt; |  |
-| disableHoverableContent | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-
-### UiTooltipTriggerDirective
-
-| Binding | Kind | Type | Description |
-| --- | --- | --- | --- |
-| tooltip | input | import("@angular/core").InputSignal&lt;UiTooltipComponent \| null&gt; | Only triggers outside the root need an explicit reference to it. |
-| delay | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
-| closeDelay | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
-| closeOnClick | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| tooltipDisabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-
-### UiTooltipTriggerComponent
-
-| Binding | Kind | Type | Description |
-| --- | --- | --- | --- |
-| tooltip | input | import("@angular/core").InputSignal&lt;UiTooltipComponent \| null&gt; | Only triggers outside the root need an explicit reference to it. |
-| delay | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
-| closeDelay | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
-| closeOnClick | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| tooltipDisabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 
 ### UiTooltipContentComponent
 
@@ -73,6 +48,16 @@ Import from `@ui/components/tooltip`.
 | collisionPadding | input | import("@angular/core").InputSignal&lt;number&gt; |  |
 | showArrow | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; |  |
+
+### UiTooltipTriggerDirective
+
+| Binding | Kind | Type | Description |
+| --- | --- | --- | --- |
+| tooltip | input | import("@angular/core").InputSignal&lt;UiTooltipComponent \| null&gt; | Only triggers outside the root need an explicit reference to it. |
+| delay | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
+| closeDelay | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
+| closeOnClick | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
+| tooltipDisabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 
 ## Keyboard interaction
 
@@ -186,7 +171,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                     <a
                         uiTooltipTrigger
                         class="text-sm underline underline-offset-4"
-                        href="reference/tooltip"
+                        href="components/tooltip"
                     >
                         Tooltip documentation
                     </a>
@@ -279,13 +264,14 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
             </div>
         </section>
         <section class="space-y-3">
-            <h3 class="text-sm font-medium">Compatible wrapper and dialog</h3>
+            <h3 class="text-sm font-medium">Button and dialog triggers</h3>
             <div class="flex flex-wrap gap-2">
                 <ui-tooltip>
-                    <ui-tooltip-trigger>
-                        <button uiButton variant="outline">Wrapper</button>
-                    </ui-tooltip-trigger>
-                    <ui-tooltip-content>Existing composition is supported</ui-tooltip-content>
+                    <button uiTooltipTrigger uiButton variant="outline">Details</button>
+
+                    <ui-tooltip-content>
+                        The button keeps its native focus behavior
+                    </ui-tooltip-content>
                 </ui-tooltip>
                 <ui-dialog>
                     <button uiButton uiDialogTrigger variant="outline">

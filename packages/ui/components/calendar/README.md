@@ -18,7 +18,7 @@ readonly date = signal<UiCalendarSelection>(new CalendarDate(2026, 9, 9));
 
 Use `[(value)]`, `defaultValue`, CVA, Reactive Forms, `ngModel`, Signal Forms `[formField]`, or `uiFormControl`. External values override defaults. CVA writes do not echo changes. Form state includes `disabled`, `readonly`, `invalid`, `required`, and `touched`. Set `name` to submit each selected ISO date in FormData. Standalone calendars support native reset. Reset Angular forms through their own API.
 
-For existing range fields, `UiRangeCalendarComponent` retains the narrower `UiRangeCalendarRange | null` type and uses the same grid. The legacy `layout`, `placeholder`, `defaultPlaceholder`, and `showWeekNumber` inputs still work. In new templates, use `captionLayout`, `defaultMonth`, and `showWeekNumbers`.
+Import `UiRangeCalendarComponent` from `@ui/components/range-calendar` for a `UiRangeCalendarRange | null` value. Use `captionLayout`, `defaultMonth`, and `showWeekNumbers` to configure the grid.
 
 With `[formField]`, Signal Forms supplies the native name from the field path. Angular disallows `name`, `[name]`, and `[attr.name]` alongside the directive. Native and CVA bindings preserve explicit names, including an empty string.
 

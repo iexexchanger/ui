@@ -87,9 +87,5 @@ export const routes: Routes = [
         loadComponent: () =>
             import('./pages/data-display-page.component').then((m) => m.DataDisplayPageComponent),
     },
-    {
-        path: 'reference/:component',
-        redirectTo: 'components/:component',
-    },
     { path: '**', redirectTo: 'components' },
 ];

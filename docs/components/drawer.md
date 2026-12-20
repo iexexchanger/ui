@@ -30,8 +30,7 @@ Import from `@ui/components/drawer`.
 | open | model | import("@angular/core").ModelSignal&lt;boolean \| null&gt; |  |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | variant | input | import("@angular/core").InputSignal&lt;UiDrawerVariant&gt; | `inset` keeps a margin and `default` sits flush against the viewport. Gestures and the handle are configured separately. Nested drawers set their own variant explicitly. |
-| direction | input | import("@angular/core").InputSignal&lt;UiDrawerDirection&gt; | Retains the legacy side input for template compatibility. An explicit `swipeDirection` takes precedence and determines the dismissal gesture. |
-| swipeDirection | input | import("@angular/core").InputSignal&lt;UiDrawerSwipeDirection \| null&gt; |  |
+| swipeDirection | input | import("@angular/core").InputSignal&lt;UiDrawerSwipeDirection&gt; | Dismissal gesture and panel edge. Defaults to a bottom drawer that swipes down. |
 | modal | input | import("@angular/core").InputSignal&lt;UiDrawerModal&gt; |  |
 | showSwipeHandle | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Shows the drag handle. Hidden by default on all sides.  Can change while the drawer is open. Hiding the handle leaves content gestures enabled. Configure `swipeToClose` on `UiDrawerContentComponent` to disable swipes or use `data-base-ui-swipe-ignore` on a specific region. |
 | disablePointerDismissal | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
@@ -94,7 +93,7 @@ Import from `@ui/components/drawer`.
 | closeOnOutsideClick | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | closeOnEscape | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | lockBodyScroll | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
-| scrollMode | input | import("@angular/core").InputSignal&lt;UiDrawerScrollMode&gt; | Allow scrolling in the entire content area or in `UiDrawerScrollable`. A separate region keeps the header and footer fixed without measuring heights in JavaScript. |
+| scrollable | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Enable scrolling for the entire panel. By default, a separate scroll region keeps the header and footer fixed without measuring heights in JavaScript. |
 | stickyHeader | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | stickyFooter | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | swipeToClose | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |

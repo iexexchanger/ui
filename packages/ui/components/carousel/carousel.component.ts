@@ -10,7 +10,7 @@ import {
     output,
     signal,
 } from '@angular/core';
-import type { OnDestroy } from '@angular/core';
+import type { InputSignal, OnDestroy, Signal } from '@angular/core';
 import EmblaCarousel from 'embla-carousel';
 import type { EmblaCarouselType, EmblaOptionsType, EmblaPluginType } from 'embla-carousel';
 
@@ -139,7 +139,7 @@ export class UiCarouselComponent implements OnDestroy {
     /**
      * Embla plugins.
      */
-    readonly plugins = input<UiCarouselPlugin[]>([]);
+    readonly plugins: InputSignal<UiCarouselPlugin[]> = input<UiCarouselPlugin[]>([]);
 
     /**
      * Emits the initialized Embla API. Example: `(initApi)="setCarouselApi($event)"`.
@@ -187,7 +187,7 @@ export class UiCarouselComponent implements OnDestroy {
     private directionObserver: MutationObserver | null = null;
 
     /** Active breakpoint direction. Navigation buttons also reflect external `reInit` calls. */
-    readonly direction = computed(
+    readonly direction: Signal<'ltr' | 'rtl'> = computed(
         () => this.engineDirection() ?? this.opts().direction ?? this.inheritedDirection(),
     );
     private readonly reducedMotion = signal(false);

@@ -66,21 +66,21 @@ async function readColor(
 }
 
 /**
- * Measures the legacy fallback independently of the new CSS properties. WebKit rounds RGB
+ * Measures a custom mix independently of the button styles. WebKit rounds RGB
  * differently with alpha, so each engine renders both samples on the same canvas for an exact
  * comparison.
  *
  * @param page Browser page with Canvas support.
- * @returns RGBA values for the original 80/20 mix of local green and transparency.
+ * @returns RGBA values for the custom 60/40 mix of local green and transparency.
  */
-async function readLegacyHoverReference(page: Page): Promise<number[]> {
+async function readCustomHoverReference(page: Page): Promise<number[]> {
     return page.evaluate((): number[] => {
         const sample = document.createElement('span');
-        sample.style.backgroundColor = 'color-mix(in oklab, #166534 80%, transparent)';
+        sample.style.backgroundColor = 'color-mix(in oklab, #166534 60%, transparent)';
         document.body.append(sample);
         const context = document.createElement('canvas').getContext('2d');
         if (!context) {
-            throw new Error('Canvas is unavailable for the legacy hover check.');
+            throw new Error('Canvas is unavailable for the custom hover check.');
         }
         context.fillStyle = getComputedStyle(sample).backgroundColor;
         context.fillRect(0, 0, 1, 1);
@@ -142,10 +142,9 @@ for (const palette of ['foundation', 'showcase'] as const) {
         }
 
         /**
-         * An explicit hover color takes precedence. Themes without the new properties keep the
-         * original 80/20 mix of local primary and transparency.
+         * An explicit hover color takes precedence. Clearing it restores the local mix.
          */
-        test(`${palette}/${theme}: explicit hover colors work alongside the legacy theme fallback`, async ({
+        test(`${palette}/${theme}: explicit hover colors override a custom mix`, async ({
             page,
         }) => {
             const button = await openButton(page, palette, theme);
@@ -164,13 +163,13 @@ for (const palette of ['foundation', 'showcase'] as const) {
                     throw new Error('The local palette requires an HTMLElement.');
                 }
                 element.style.setProperty('--primary-button-hover-bg-color', 'initial');
-                element.style.setProperty('--primary-button-hover-bg-weight', 'initial');
-                element.style.setProperty('--primary-button-hover-mix-color', 'initial');
+                element.style.setProperty('--primary-button-hover-bg-weight', '60%');
+                element.style.setProperty('--primary-button-hover-mix-color', 'transparent');
             });
             await hoverButton(button);
-            const legacyColor = await readColor(button, 'backgroundColor');
-            expect(legacyColor).toEqual(await readLegacyHoverReference(page));
-            expect(legacyColor[3]).toBe(204);
+            const customColor = await readColor(button, 'backgroundColor');
+            expect(customColor).toEqual(await readCustomHoverReference(page));
+            expect(customColor[3]).toBe(153);
         });
     }
 }

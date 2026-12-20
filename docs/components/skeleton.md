@@ -15,8 +15,6 @@ Import from `@ui/components/skeleton`.
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Sets dimensions, rounding, and styling for this placeholder. Custom classes override the base variants. |
-| animation | input | import("@angular/core").InputSignal&lt;UiSkeletonAnimation&gt; | Controls pulsing without extra state. Use `none` for static layouts or nested indicators. |
-| tone | input | import("@angular/core").InputSignal&lt;UiSkeletonTone&gt; | Sets background intensity in light and dark themes. The default uses the semantic `muted` token directly. |
 
 ## Keyboard interaction
 
@@ -49,14 +47,17 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
         </button>
     </div>
 
-    <div class="grid min-w-0 gap-8 md:grid-cols-2">
+    <div
+        class="grid min-w-0 gap-8 md:grid-cols-2"
+        [class]="animated() ? '' : '[&_ui-skeleton]:animate-none'"
+    >
         <section class="min-w-0 space-y-3" data-example="skeleton-avatar">
             <h3 class="text-sm font-medium">Avatar</h3>
             <div class="flex w-full items-center gap-4">
-                <ui-skeleton [animation]="animation()" class="size-10 shrink-0 rounded-full" />
+                <ui-skeleton class="size-10 shrink-0 rounded-full" />
                 <div class="grid min-w-0 gap-2">
-                    <ui-skeleton [animation]="animation()" class="h-4 w-37.5 max-w-full" />
-                    <ui-skeleton [animation]="animation()" class="h-4 w-25 max-w-full" />
+                    <ui-skeleton class="h-4 w-37.5 max-w-full" />
+                    <ui-skeleton class="h-4 w-25 max-w-full" />
                 </div>
             </div>
         </section>
@@ -65,11 +66,11 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
             <h3 class="text-sm font-medium">Card</h3>
             <ui-card class="w-full">
                 <ui-card-header>
-                    <ui-skeleton [animation]="animation()" class="h-4 w-2/3" />
-                    <ui-skeleton [animation]="animation()" class="h-4 w-1/2" />
+                    <ui-skeleton class="h-4 w-2/3" />
+                    <ui-skeleton class="h-4 w-1/2" />
                 </ui-card-header>
                 <ui-card-content>
-                    <ui-skeleton [animation]="animation()" class="aspect-square w-full" />
+                    <ui-skeleton class="aspect-square w-full" />
                 </ui-card-content>
             </ui-card>
         </section>
@@ -77,9 +78,9 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
         <section class="min-w-0 space-y-3" data-example="skeleton-text">
             <h3 class="text-sm font-medium">Text</h3>
             <div class="flex w-full flex-col gap-2">
-                <ui-skeleton [animation]="animation()" class="h-4 w-full" />
-                <ui-skeleton [animation]="animation()" class="h-4 w-full" />
-                <ui-skeleton [animation]="animation()" class="h-4 w-3/4" />
+                <ui-skeleton class="h-4 w-full" />
+                <ui-skeleton class="h-4 w-full" />
+                <ui-skeleton class="h-4 w-3/4" />
             </div>
         </section>
 
@@ -87,14 +88,14 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
             <h3 class="text-sm font-medium">Form</h3>
             <div class="flex w-full flex-col gap-7">
                 <div class="flex flex-col gap-3">
-                    <ui-skeleton [animation]="animation()" class="h-4 w-20" />
-                    <ui-skeleton [animation]="animation()" class="h-10 w-full" />
+                    <ui-skeleton class="h-4 w-20" />
+                    <ui-skeleton class="h-10 w-full" />
                 </div>
                 <div class="flex flex-col gap-3">
-                    <ui-skeleton [animation]="animation()" class="h-4 w-24" />
-                    <ui-skeleton [animation]="animation()" class="h-10 w-full" />
+                    <ui-skeleton class="h-4 w-24" />
+                    <ui-skeleton class="h-10 w-full" />
                 </div>
-                <ui-skeleton [animation]="animation()" class="h-9 w-24" />
+                <ui-skeleton class="h-9 w-24" />
             </div>
         </section>
 
@@ -103,9 +104,9 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
             <div class="flex w-full flex-col gap-2">
                 @for (row of tableRows; track row) {
                     <div class="flex min-w-0 gap-4">
-                        <ui-skeleton [animation]="animation()" class="h-4 min-w-0 flex-1" />
-                        <ui-skeleton [animation]="animation()" class="h-4 w-24 max-w-[30%]" />
-                        <ui-skeleton [animation]="animation()" class="h-4 w-20 max-w-[25%]" />
+                        <ui-skeleton class="h-4 min-w-0 flex-1" />
+                        <ui-skeleton class="h-4 w-24 max-w-[30%]" />
+                        <ui-skeleton class="h-4 w-20 max-w-[25%]" />
                     </div>
                 }
             </div>
@@ -114,20 +115,20 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
         <section dir="rtl" class="min-w-0 space-y-3" data-example="skeleton-rtl">
             <h3 class="text-sm font-medium">واجهة عربية · RTL</h3>
             <div class="flex w-full items-center gap-4">
-                <ui-skeleton [animation]="animation()" class="size-10 shrink-0 rounded-full" />
+                <ui-skeleton class="size-10 shrink-0 rounded-full" />
                 <div class="grid min-w-0 gap-2">
-                    <ui-skeleton [animation]="animation()" class="h-4 w-37.5 max-w-full" />
-                    <ui-skeleton [animation]="animation()" class="h-4 w-25 max-w-full" />
+                    <ui-skeleton class="h-4 w-37.5 max-w-full" />
+                    <ui-skeleton class="h-4 w-25 max-w-full" />
                 </div>
             </div>
         </section>
 
         <section class="min-w-0 space-y-3" data-example="skeleton-tones">
             <h3 class="text-sm font-medium">Additional tones</h3>
-            @for (tone of tones; track tone.value) {
+            @for (tone of tones; track tone.label) {
                 <div class="grid gap-2">
                     <p class="text-xs text-muted-foreground">{{ tone.label }}</p>
-                    <ui-skeleton [animation]="animation()" [tone]="tone.value" class="h-4 w-full" />
+                    <ui-skeleton [class]="'h-4 w-full ' + tone.className" />
                 </div>
             }
         </section>
@@ -139,10 +140,10 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
             </button>
             <div [attr.aria-busy]="loading()" class="flex h-10 w-full items-center gap-4">
                 @if (loading()) {
-                    <ui-skeleton [animation]="animation()" class="size-10 shrink-0 rounded-full" />
+                    <ui-skeleton class="size-10 shrink-0 rounded-full" />
                     <div class="grid min-w-0 gap-2">
-                        <ui-skeleton [animation]="animation()" class="h-4 w-37.5 max-w-full" />
-                        <ui-skeleton [animation]="animation()" class="h-4 w-25 max-w-full" />
+                        <ui-skeleton class="h-4 w-37.5 max-w-full" />
+                        <ui-skeleton class="h-4 w-25 max-w-full" />
                     </div>
                 } @else {
                     <div

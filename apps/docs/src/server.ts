@@ -3,15 +3,16 @@ import { AngularAppEngine, createRequestHandler } from '@angular/ssr';
 const engine = new AngularAppEngine();
 
 /**
- * Обрабатывает запросы к страницам на Node.js и в Cloudflare Workers одним движком.
- * @param request Входящий запрос с абсолютным URL.
- * @returns Ответ Angular или постоянное перенаправление со старого адреса.
+ * Renders the same routes on Node and Workers. Redirect the documentation root
+ * before SSR so the browser receives the canonical introduction URL.
+ *
+ * @param request Incoming request with an absolute URL.
+ * @returns The Angular response, a permanent redirect or an HTTP 404.
  */
 export async function render(request: Request): Promise<Response> {
     const url = new URL(request.url);
-    const legacy = /^\/reference\/([a-z0-9-]+)$/.exec(url.pathname);
-    if (legacy || url.pathname === '/docs') {
-        url.pathname = legacy ? '/components/' + legacy[1] : '/docs/introduction';
+    if (url.pathname === '/docs') {
+        url.pathname = '/docs/introduction';
         return new Response(null, {
             status: 308,
             headers: { location: url.pathname + url.search },

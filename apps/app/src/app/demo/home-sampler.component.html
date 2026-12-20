@@ -66,10 +66,8 @@
                     </ui-alert-dialog-description>
                 </ui-alert-dialog-header>
                 <ui-alert-dialog-footer>
-                    <ui-alert-dialog-cancel>Cancel</ui-alert-dialog-cancel>
-                    <ui-alert-dialog-action (click)="reset(name, message)">
-                        Reset
-                    </ui-alert-dialog-action>
+                    <button uiAlertDialogCancel>Cancel</button>
+                    <button uiAlertDialogAction (click)="reset(name, message)">Reset</button>
                 </ui-alert-dialog-footer>
             </ui-alert-dialog-content>
         </ui-alert-dialog>

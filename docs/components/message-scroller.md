@@ -6,7 +6,7 @@ Import from `@ui/components/message-scroller`.
 
 ## Anatomy
 
-- `ui-message-scroller-button, button[uiMessageScrollerButton]` → [`UiMessageScrollerButtonComponent`](../../packages/ui/components/message-scroller/message-scroller-button.component.ts)
+- `button[uiMessageScrollerButton]` → [`UiMessageScrollerButtonComponent`](../../packages/ui/components/message-scroller/message-scroller-button.component.ts)
 - `ui-message-scroller-content, [uiMessageScrollerContent]` → [`UiMessageScrollerContentComponent`](../../packages/ui/components/message-scroller/message-scroller-content.component.ts)
 - `ui-message-scroller-item, [uiMessageScrollerItem]` → [`UiMessageScrollerItemComponent`](../../packages/ui/components/message-scroller/message-scroller-item.component.ts)
 - `ui-message-scroller-provider, [uiMessageScrollerProvider]` → [`UiMessageScrollerProviderComponent`](../../packages/ui/components/message-scroller/message-scroller-provider.component.ts)
@@ -67,7 +67,7 @@ Import from `@ui/components/message-scroller`.
 
 ## Keyboard interaction
 
-Keys handled by this component family include `ArrowDown`, `ArrowUp`, `End`, `Home`, `PageDown`, `PageUp`, `Space`.
+Keys handled by this component family include `ArrowDown`, `ArrowUp`, `End`, `Enter`, `Home`, `PageDown`, `PageUp`, `Space`.
 
 ## Example
 
@@ -150,7 +150,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                         }
                     </ui-message-scroller-content>
                 </ui-message-scroller-viewport>
-                <ui-message-scroller-button />
+                <button uiMessageScrollerButton></button>
             </ui-message-scroller>
             <footer class="shrink-0 border-t border-border p-4 sm:p-5">
                 <form (submit)="submitMessage($event)">

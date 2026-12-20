@@ -93,7 +93,7 @@ export class UiComboboxTriggerComponent implements AfterViewInit, OnDestroy {
             size,
             className: cn(
                 (size === 'default' || size === 'md')
-                    && '[--ui-input-control-height:var(--select-container-height,var(--input-container-height,var(--input-control-height,2.5rem)))]',
+                    && '[--ui-input-control-height:var(--select-container-height,var(--input-control-height,2.5rem))]',
                 this.className(),
             ),
         });

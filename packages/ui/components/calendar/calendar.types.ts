@@ -2,14 +2,6 @@ import type { DateValue } from '@internationalized/date';
 import { CalendarDate } from '@internationalized/date';
 
 /**
- * Calendar header layout.
- *
- * `buttons` shows the month and year as text. `month-and-year` provides selectors for both.
- * Both layouts include previous and next buttons.
- */
-export type UiCalendarLayout = 'buttons' | 'month-and-year';
-
-/**
  * Calendar size.
  *
  * Cells measure 28 px for `sm`, 36 px for `default` or `md`, and 44 px for `lg`.
@@ -56,8 +48,7 @@ export type UiCalendarMode = 'single' | 'multiple' | 'range';
 export type UiCalendarSelection = UiCalendarValue | CalendarDate[] | UiCalendarRangeValue;
 
 /**
- * Month caption or compact month and year selectors. Legacy `layout="month-and-year"` remains
- * shorthand for `dropdown`.
+ * Month caption or compact month and year selectors.
  */
 export type UiCalendarCaptionLayout = 'label' | 'dropdown' | 'dropdown-months' | 'dropdown-years';
 

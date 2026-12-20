@@ -159,7 +159,7 @@ interface ConversationMessage {
                                 }
                             </ui-message-scroller-content>
                         </ui-message-scroller-viewport>
-                        <ui-message-scroller-button />
+                        <button uiMessageScrollerButton></button>
                     </ui-message-scroller>
                     <footer class="shrink-0 border-t border-border p-4 sm:p-5">
                         <form (submit)="submitMessage($event)">

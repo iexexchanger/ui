@@ -22,7 +22,7 @@ Build a confirmation dialog with the layout of [shadcn/ui Base Nova](https://ui.
 
 ## Appearance
 
-With `size="default"`, Content has a maximum width of 320 px on narrow screens and 384 px at viewport widths of 640 px or more. `size="sm"` stays at 320 px and places two buttons in separate columns. The legacy `lg` option allows up to 672 px for longer content. The size on Content overrides the legacy root size.
+With `size="default"`, Content has a maximum width of 320 px on narrow screens and 384 px at viewport widths of 640 px or more. `size="sm"` stays at 320 px and places two buttons in separate columns. Use a custom width class on Content for longer text.
 
 The dialog stays centered with 16 px of clearance on each side. Its height is capped in `dvh` units, and the content scrolls internally. The backdrop is 10% black with a 2 px blur. The panel uses popover tokens and a thin border, with a muted/50 background behind the footer actions.
 
@@ -36,9 +36,9 @@ Set `animateOnBlockedOutsideInteract=false` to disable only this feedback or `cl
 
 ## Actions, focus, and cleanup
 
-Use `button[uiAlertDialogAction]` or `button[uiAlertDialogCancel]` on native buttons. The legacy `ui-alert-dialog-action` and `ui-alert-dialog-cancel` elements also work. **Do not combine uiButton with uiAlertDialogAction or uiAlertDialogCancel on the same button.** Both directives already include Button styling. They support `variant`, `size`, `disabled`, `type`, `class`, and `closeOnClick`.
+Use `button[uiAlertDialogAction]` or `button[uiAlertDialogCancel]` on native buttons. **Do not combine uiButton with uiAlertDialogAction or uiAlertDialogCancel on the same button.** Both directives already include Button styling. They support `variant`, `size`, `disabled`, `type`, `class`, and `closeOnClick`.
 
-The default remains `closeOnClick=true` for compatibility. For asynchronous confirmation, set it to false, disable the actions while the request is pending, and update `open` on success. Calling `preventDefault()` in the click handler also cancels automatic dismissal. Disabled actions block application handlers even for clicks sent with dispatchEvent.
+Actions close the dialog by default. For asynchronous confirmation, set it to false, disable the actions while the request is pending, and update `open` on success. Calling `preventDefault()` in the click handler also cancels automatic dismissal. Disabled actions block application handlers even for clicks sent with dispatchEvent.
 
 The dialog sets `role="alertdialog"` and aria-modal and references the actual title and description IDs. Initial focus goes to `cdkFocusInitial` or, by default, the safer cancel action. Tab stays inside the dialog. Escape closes it when `closeOnEscape=true`. Unless you set `restoreFocus=false`, focus returns after the exit animation to the trigger or to the previously focused element for programmatic opens.
 

@@ -150,7 +150,7 @@ h2 {
 }
 
 .preview {
-    --input-border-radius: var(--radius);
+    --field-container-radius: var(--radius);
     width: min(100%, 22rem);
     min-width: 0;
     border: 1px solid var(--border);

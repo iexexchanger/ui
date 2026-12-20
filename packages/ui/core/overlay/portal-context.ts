@@ -91,16 +91,10 @@ export class UiPortalContext {
             }
         }
         const media = view?.matchMedia?.('(prefers-color-scheme: dark)');
-        // Older WebViews use addListener. Only subscribe when cleanup is available. Attribute
-        // changes still update themes in environments without media events.
         if (typeof media?.addEventListener === 'function' && typeof media.removeEventListener === 'function') {
             const remove = media.removeEventListener;
             media.addEventListener('change', this.scheduleRefresh);
             this.stopObservingColorScheme = () => remove.call(media, 'change', this.scheduleRefresh);
-        } else if (typeof media?.addListener === 'function' && typeof media.removeListener === 'function') {
-            const remove = media.removeListener;
-            media.addListener(this.scheduleRefresh);
-            this.stopObservingColorScheme = () => remove.call(media, this.scheduleRefresh);
         }
     }
 

@@ -200,12 +200,6 @@ export class UiPopoverContentComponent {
     readonly scrollStrategy = input<UiPopoverScrollStrategy>('reposition');
 
     /**
-     * Compatibility input. `[repositionOnScroll]="true"` enables repositioning and
-     * `[repositionOnScroll]="false"` disables it.
-     */
-    readonly repositionOnScroll = input<boolean | null>(null);
-
-    /**
      * Allows the panel to flip sides and shift into view. CDK selects a fallback position, then
      * the final adjustment preserves `collisionPadding` after rounding and accounts for the
      * visible mobile viewport. Set to `false` to use only the requested position with no forced
@@ -958,7 +952,7 @@ export class UiPopoverContentComponent {
             if (isDomNode(event.target) && uiLayerContainsNode(panel, event.target)) {
                 return;
             }
-            const strategy = this.resolveScrollStrategy();
+            const strategy = this.scrollStrategy();
             if (strategy === 'close') {
                 this.popover.closePopover({ restoreFocus: false });
             } else if (strategy === 'reposition') {
@@ -1034,23 +1028,6 @@ export class UiPopoverContentComponent {
         // The shared scroll handler also updates positioning for ordinary scroll containers.
         // CDK's close strategy would detach the portal and leave the `open` state out of sync.
         return this.overlay.scrollStrategies.noop();
-    }
-
-    /**
-     * Returns the effective scroll strategy.
-     */
-    private resolveScrollStrategy(): UiPopoverScrollStrategy {
-        const legacyValue = this.repositionOnScroll();
-
-        if (legacyValue === true) {
-            return 'reposition';
-        }
-
-        if (legacyValue === false) {
-            return 'none';
-        }
-
-        return this.scrollStrategy();
     }
 
     /**

@@ -14,31 +14,16 @@ import type { UiButtonSize, UiButtonVariant } from '../button';
 import { UiAlertDialogComponent } from './alert-dialog.component';
 
 /**
- * Both APIs render a single native button for confirm and cancel actions. With the attribute
- * selector, Angular projects content directly into the host button.
- */
-export const ALERT_DIALOG_BUTTON_TEMPLATE = `
-    <ng-template #content><ng-content /></ng-template>
-    @if (nativeButton) {
-        <ng-container [ngTemplateOutlet]="content" />
-    } @else {
-        <button [type]="type()" [attr.data-slot]="slot" [class]="buttonClass()" [disabled]="disabled()">
-            <ng-container [ngTemplateOutlet]="content" />
-        </button>
-    }
-`;
-
-/**
  * Handles native activation and styling for Action and Cancel. Blocks disabled clicks before
  * application handlers run and lets those handlers prevent dismissal.
  * @internal
  */
 @Directive({
     host: {
-        '[attr.data-slot]': 'nativeButton ? slot : slot + "-host"',
-        '[attr.type]': 'nativeButton ? type() : null',
-        '[attr.disabled]': 'nativeButton && disabled() ? "" : null',
-        '[class]': 'nativeButton ? buttonClass() : ""',
+        '[attr.data-slot]': 'slot',
+        '[attr.type]': 'type()',
+        '[attr.disabled]': 'disabled() ? "" : null',
+        '[class]': 'buttonClass()',
     },
 })
 export abstract class UiAlertDialogButtonBase implements AfterViewInit {
@@ -47,7 +32,6 @@ export abstract class UiAlertDialogButtonBase implements AfterViewInit {
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly renderer = inject(Renderer2);
     private readonly destroyRef = inject(DestroyRef);
-    protected readonly nativeButton = this.element.tagName.toLowerCase() === 'button';
 
     /**
      * Uses the shared Button variants for color, size, and spacing.

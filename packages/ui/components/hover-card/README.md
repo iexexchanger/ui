@@ -40,7 +40,7 @@ If your application changes `tabindex` while the card is open, the content stays
 
 The default card is 256 px wide with 10 px of padding, 14 px text, `rounded-lg` corners, `shadow-md`, and a `foreground/10` ring. Available space limits the maximum dimensions. Use `class` to customize width and appearance.
 
-Both transitions last 100 ms and animate opacity and scale (0.95). The entry transition also moves 8 px from the opening side. The card unmounts after exit unless it reopens first. `prefers-reduced-motion` disables motion. The legacy `--radix-hover-card-*` CSS variables remain aliases for `--anchor-width`, `--available-height`, and `--transform-origin`.
+Both transitions last 100 ms and animate opacity and scale (0.95). The entry transition also moves 8 px from the opening side. The card unmounts after exit unless it reopens first. `prefers-reduced-motion` disables motion. Use `--anchor-width`, `--available-height` and `--transform-origin` for custom layouts.
 
 The root uses signal inputs, `computed`, and `OnPush`. Hover Card and Dropdown Menu share CDK Overlay positioning and batch measurements into one frame. On close or teardown, Hover Card removes temporary mouse listeners, disconnects MutationObserver and ResizeObserver, and cancels scheduled frames and timers.
 

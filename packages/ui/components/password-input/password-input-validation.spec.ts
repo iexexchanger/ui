@@ -119,7 +119,7 @@ describe('Password Input error display through uiFormControl', () => {
         const input = passwordInput(fixture.nativeElement);
 
         fixture.componentInstance.setUiFormControlState({
-            id: 'adapted-password', describedBy: 'form-password-description',
+            id: 'adapted-password', labelledBy: null, describedBy: 'form-password-description',
             invalid: false, required: true, disabled: false,
         });
         await fixture.whenStable();
@@ -135,7 +135,7 @@ describe('Password Input error display through uiFormControl', () => {
 
         fixture.componentRef.setInput('invalid', false);
         fixture.componentInstance.setUiFormControlState({
-            id: 'adapted-password', describedBy: null,
+            id: 'adapted-password', labelledBy: null, describedBy: null,
             invalid: true, required: false, disabled: false,
         });
         await fixture.whenStable();

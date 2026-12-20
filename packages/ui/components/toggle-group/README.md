@@ -21,7 +21,7 @@ The `value` type is `string | null` for `single` and `string[]` for `multiple`. 
 | `loop` | `true` | Wraps arrow-key focus at the edges |
 | `disabled` | `false` | Disables the entire group |
 
-Each item requires a unique `value`. It accepts `disabled`, local `size` and `variant` settings, a custom `class`, `aria-label`, and the legacy `ariaLabel`. Give icon-only buttons an accessible name.
+Each item requires a unique `value`. It accepts `disabled`, local `size` and `variant` settings, a custom `class`, and `aria-label`. Give icon-only buttons an accessible name.
 
 `spacing="0"` creates a shared border and rounds the outer corners. Place joined items directly inside the group. Joined groups stay on one line. For long labels on phones, use separate buttons or a vertical group.
 

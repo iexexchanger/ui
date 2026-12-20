@@ -53,11 +53,6 @@
       "path": "packages/ui/components/calendar/public-api.ts",
       "type": "registry:ui",
       "target": "components/calendar/public-api.ts"
-    },
-    {
-      "path": "packages/ui/components/calendar/range-calendar.component.ts",
-      "type": "registry:ui",
-      "target": "components/calendar/range-calendar.component.ts"
     }
   ],
   "dependencies": [
@@ -71,7 +66,6 @@
   "registryDependencies": [
     "button",
     "form",
-    "range-calendar",
     "select",
     "utils"
   ],
@@ -91,6 +85,6 @@
       "date-picker"
     ],
     "framework": "angular",
-    "contentHash": "fb187d4ff71425968b4274e72cf8b7f98c3972d339f10f4b2baf85b20fef25f7"
+    "contentHash": "10617b6698cde2b8538c3e2dd8165d231996f87c1e804860e25997948329a566"
   }
 }

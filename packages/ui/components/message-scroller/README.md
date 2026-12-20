@@ -20,7 +20,7 @@ A native scrolling message feed that anchors new exchanges, follows streamed rep
                 }
             </ui-message-scroller-content>
         </ui-message-scroller-viewport>
-        <ui-message-scroller-button />
+        <button uiMessageScrollerButton></button>
     </ui-message-scroller>
     <button uiButton (click)="conversation.scrollToMessage('message-42')">Jump to message</button>
 </ui-message-scroller-provider>
@@ -37,7 +37,7 @@ Provider sets no height. **Constrain the height of Root** or place it in a bound
 | `UiMessageScrollerViewportComponent` | `ui-message-scroller-viewport`, `[uiMessageScrollerViewport]` | `preserveScrollOnPrepend=true`, `class` |
 | `UiMessageScrollerContentComponent` | `ui-message-scroller-content`, `[uiMessageScrollerContent]` | `spacerClassName`, `class` |
 | `UiMessageScrollerItemComponent` | `ui-message-scroller-item`, `[uiMessageScrollerItem]` | `messageId: string \| null=null`, `scrollAnchor=false`, `class` |
-| `UiMessageScrollerButtonComponent` | `ui-message-scroller-button`, `button[uiMessageScrollerButton]` | `direction='end'`, `behavior='smooth'`, `variant='secondary'`, `size='icon-sm'`, `disabled=false`, `aria-label`, `class` |
+| `UiMessageScrollerButtonComponent` | `button[uiMessageScrollerButton]` | `direction='end'`, `behavior='smooth'`, `variant='secondary'`, `size='icon-sm'`, `disabled=false`, `aria-label`, `class` |
 
 Initial positions are `start`, `end`, and `last-anchor`. With `last-anchor`, a conversation longer than the reading area opens at the start of the latest exchange. Short exchanges open at the end without extra blank space. If the feed starts empty, the initial position applies once messages load. An explicit command takes precedence.
 
@@ -106,6 +106,8 @@ Provider releases listeners, observers, scheduled frames, the smooth-scroll comp
 ## Styling and accessibility
 
 The `base-rhea` layout uses 32 px between rows. Content accepts custom `gap-*` classes and padding. The viewport reserves room for a thin native scrollbar. The 28 px buttons use a compact Lucide arrow. Logical centering supports RTL. Button transitions animate only transform and opacity. `prefers-reduced-motion` disables animation and smooth scrolling.
+
+Jump controls use native buttons with `type="button"` so scrolling never submits a surrounding form. Canceling activation preserves the reading position and focus.
 
 Viewport supports keyboard access. Give it `aria-label` or `aria-labelledby`. Content defaults to `role="log"` and `aria-relevant="additions"` to avoid announcing each streamed chunk. Set `aria-busy` during streaming. You can override the role and ARIA settings with standard attributes. Hidden buttons have `inert` and `aria-hidden` and leave the tab order. After button navigation, focus returns to the reading area.
 

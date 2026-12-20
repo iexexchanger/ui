@@ -1,17 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { expect, it, vi } from 'vitest';
-import { UiChartComponent, type UiChartDatum } from '@ui/components/chart';
+import { UiChartComponent, type UiChartMultiDatum } from '@ui/components/chart';
 
 /**
  * Source labels can repeat. Missing measurements must neither become zero nor connect adjacent
  * points.
  */
-const measurements: readonly UiChartDatum[] = [
-    { label: 'Пн', value: -20 },
-    { label: 'Вт', value: 10 },
-    { label: 'Ср', value: null },
-    { label: 'Чт', value: 30 },
-    { label: 'Пт', value: 0 },
+const measurements: readonly UiChartMultiDatum[] = [
+    { label: 'Пн', values: { value: -20 } },
+    { label: 'Вт', values: { value: 10 } },
+    { label: 'Ср', values: { value: null } },
+    { label: 'Чт', values: { value: 30 } },
+    { label: 'Пт', values: { value: 0 } },
 ];
 
 it('supports keyboard access to values and opens the source table on request', async () => {
@@ -123,7 +123,7 @@ it('preserves gaps and scale endpoints for very large values', async () => {
     fixture.componentRef.setInput(
         'data',
         [-Number.MAX_VALUE, Number.NaN, 0, Number.POSITIVE_INFINITY, Number.MAX_VALUE].map(
-            (value) => ({ label: 'Значение', value }),
+            (value) => ({ label: 'Значение', values: { value } }),
         ),
     );
     await fixture.whenStable();
@@ -151,7 +151,7 @@ it('reuses formatted labels during pointer movement with the table open', async 
     const fixture = TestBed.createComponent(UiChartComponent);
     const root: HTMLElement = fixture.nativeElement;
     const formatter = vi.fn((value: number) => value + ' °C');
-    const data = Array.from({ length: 120 }, (_, value) => ({ label: 'День ' + value, value }));
+    const data = Array.from({ length: 120 }, (_, value) => ({ label: 'День ' + value, values: { value } }));
     fixture.componentRef.setInput('data', data);
     fixture.componentRef.setInput('formatter', formatter);
     fixture.componentRef.setInput('showTable', true);
@@ -183,11 +183,11 @@ it('renders an empty state and bounds DOM size for large arrays', async () => {
     const fixture = TestBed.createComponent(UiChartComponent);
     const root: HTMLElement = fixture.nativeElement;
     fixture.componentRef.setInput('emptyText', 'Измерений пока нет');
-    fixture.componentRef.setInput('data', [{ label: 'A', value: Number.NaN }]);
+    fixture.componentRef.setInput('data', [{ label: 'A', values: { value: Number.NaN } }]);
     await fixture.whenStable();
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Измерений пока нет');
     expect(root.querySelector('svg')).toBeNull();
-    const data = Array.from({ length: 5000 }, (_, i) => ({ label: String(i), value: i % 17 }));
+    const data = Array.from({ length: 5000 }, (_, i) => ({ label: String(i), values: { value: i % 17 } }));
     fixture.componentRef.setInput('data', data);
     await fixture.whenStable();
     expect(root.querySelectorAll('*').length).toBeLessThan(30);
@@ -195,7 +195,7 @@ it('renders an empty state and bounds DOM size for large arrays', async () => {
     for (const values of [[0], [Number.MAX_VALUE, -Number.MAX_VALUE], [Number.MIN_VALUE, 0]]) {
         fixture.componentRef.setInput(
             'data',
-            values.map((value) => ({ label: 'A', value })),
+            values.map((value) => ({ label: 'A', values: { value } })),
         );
         await fixture.whenStable();
         const image = root.querySelector('svg');

@@ -244,7 +244,7 @@ import {
                     </ui-dialog-content>
                 </ui-dialog>
                 <ui-drawer
-                    direction="bottom"
+                    swipeDirection="down"
                     showSwipeHandle
                     [attr.data-mobile-drawer-ready]="mobileDrawerReady()"
                     (openChangeComplete)="mobileDrawerReady.set($event)"
@@ -302,8 +302,8 @@ import {
                         </ui-combobox>
                     </div>
                 }
-                <div style="--input-container-height: 52px">
-                    <input uiInput aria-label="Legacy высота" />
+                <div style="--input-control-height: 52px">
+                    <input uiInput aria-label="Высота поля" />
                 </div>
                 <div style="--success: rgb(128, 0, 128)">
                     <ui-progress [value]="100" tone="success" label="Прогресс темы" />

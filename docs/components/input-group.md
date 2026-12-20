@@ -12,7 +12,6 @@ Import from `@ui/components/input-group`.
 - `input[uiInputGroupInput]` → [`UiInputGroupInputDirective`](../../packages/ui/components/input-group/input-group-input.directive.ts)
 - `textarea[uiInputGroupTextarea]` → [`UiInputGroupTextareaDirective`](../../packages/ui/components/input-group/input-group-textarea.directive.ts)
 - `button[uiInputGroupButton], a[uiInputGroupButton]` → [`UiInputGroupButtonDirective`](../../packages/ui/components/input-group/input-group-button.directive.ts)
-- `label[uiInputGroupOverlayLabel]` → [`UiInputGroupOverlayLabelDirective`](../../packages/ui/components/input-group/input-group-overlay-label.directive.ts)
 
 ## API
 
@@ -398,7 +397,7 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
             <ui-input-group [size]="selectedSize()">
                 <textarea
                     #customText
-                    data-slot="input-group-control"
+                    data-input-group-control
                     cdkTextareaAutosize
                     [cdkAutosizeMinRows]="2"
                     [cdkAutosizeMaxRows]="6"

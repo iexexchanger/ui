@@ -32,7 +32,7 @@ Show or hide a section with independent state, an accessible trigger, and option
 
 `openChange` emits a boolean. Before it fires, `openChangeDetails` emits a `UiCollapsibleChangeEvent` with `open`, `reason: 'trigger-press' | 'none'`, `event: Event | null`, `trigger: HTMLElement | null`, `isCanceled`, and a `cancel()` method. Canceling prevents both the state change and the corresponding `openChange`.
 
-The root exposes `toggle()`, `openCollapsible()`, `closeCollapsible()`, `requestOpenChange()`, `isOpen()`, `isDisabled()`, `getRootId()`, `getTriggerId()`, and `getContentId()`. Setting `disabled` blocks trigger interactions while allowing programmatic changes and external updates. Requesting the current state emits no duplicate events.
+The root exposes `toggle()`, `openCollapsible()`, `closeCollapsible()`, `requestOpenChange()`, `isOpen()`, `disabled()`, `getRootId()`, and `getContentId()`. Setting `disabled` blocks trigger interactions while allowing programmatic changes and external updates. Requesting the current state emits no duplicate events.
 
 ## Keyboard and accessibility
 
@@ -63,7 +63,7 @@ Like the shadcn/ui wrapper, Collapsible has no default motion. Add `ui-collapsib
 
 Height transitions take 240 ms with `cubic-bezier(0.2, 0, 0, 1)` easing. Apply padding and borders to an inner wrapper because panel padding would still take up space at zero height.
 
-Use `--collapsible-panel-height` and `--collapsible-panel-width` for custom transitions or keyframes. These variables hold pixel values at transition boundaries and return to `auto` when the panel finishes opening, so nested panels, images, and dynamic text can resize naturally. The legacy `--ui-collapsible-content-height` alias remains available.
+Use `--collapsible-panel-height` and `--collapsible-panel-width` for custom transitions or keyframes. These variables hold pixel values at transition boundaries and return to `auto` when the panel finishes opening, so nested panels, images, and dynamic text can resize naturally.
 
 | Element | State attributes |
 | ------- | --------------------------------------------------------------------------------------- |

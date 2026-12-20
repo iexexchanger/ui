@@ -1,6 +1,6 @@
 import {NgTemplateOutlet} from '@angular/common';
 import type {AfterViewInit, ElementRef as AngularElementRef, OnDestroy,} from '@angular/core';
-import {booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, viewChild,} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, inject, input, viewChild,} from '@angular/core';
 import { UiIconComponent } from '../../utils/icon.component';
 import type { UiIcon } from '../../utils/icon';
 
@@ -148,13 +148,6 @@ export class UiAccordionTriggerComponent implements AfterViewInit, OnDestroy {
     private readonly registrationId = inject(UiIdGenerator).getId('ui-accordion-trigger-registration-');
 
     /**
-     * Controls icon visibility. Retained for compatibility with the original API.
-     */
-    readonly showChevron = input(true, {
-        transform: booleanAttribute,
-    });
-
-    /**
      * Visual style of the trigger.
      */
     readonly variant = input<UiAccordionTriggerVariant>('inherit');
@@ -260,10 +253,6 @@ export class UiAccordionTriggerComponent implements AfterViewInit, OnDestroy {
      * Effective icon mode.
      */
     protected readonly resolvedIconMode = computed<UiAccordionIconMode>(() => {
-        if (!this.showChevron()) {
-            return 'none';
-        }
-
         const mode = this.iconMode() ?? this.item.getAccordion().getIconMode();
 
         if (mode === 'custom' && !this.icon()) {
