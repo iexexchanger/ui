@@ -178,6 +178,11 @@ test('the header, main content, and footer align from phone to wide desktop', as
     for (const width of [320, 640, 1024, 1440, 1920]) {
         await page.setViewportSize({ width, height: 800 });
         const layout = await page.evaluate(async () => {
+            // A completed viewport resize can precede the application of the new media
+            // queries. Measure the rendered layout after the browser updates both gutters.
+            await new Promise<void>((resolve) =>
+                requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+            );
             await document.fonts.ready;
             const header = document.querySelector('header.site-header');
             const main = document.querySelector('main');

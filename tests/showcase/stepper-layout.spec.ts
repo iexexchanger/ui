@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { chooseOption } from '../helpers/ui-actions';
 
 /**
  * Opens the live catalog example and waits for all controls. Limit element queries to the example
@@ -96,7 +97,9 @@ async function expectAlignedSteps(stepper: Locator): Promise<void> {
     expect(layout.overflow).toBeLessThanOrEqual(1);
 }
 
-test('Stepper preserves connector alignment and label spacing when switching to RTL', async ({ page }) => {
+test('Stepper preserves connector alignment and label spacing when switching to RTL', async ({
+    page,
+}) => {
     const preview = await openWorkspace(page);
     const stepper = preview.locator('ui-stepper');
     await preview.getByRole('button', { name: 'Right-to-left preview' }).click();
@@ -106,9 +109,7 @@ test('Stepper preserves connector alignment and label spacing when switching to 
     await expectAlignedSteps(stepper);
 });
 
-test('Stepper moves the single tab stop with focus and preserves selection', async ({
-    page,
-}) => {
+test('Stepper moves the single tab stop with focus and preserves selection', async ({ page }) => {
     const preview = await openWorkspace(page);
     const stepper = preview.locator('ui-stepper');
     const selected = stepper.locator('button[aria-current="step"]');
@@ -123,9 +124,7 @@ test('Stepper moves the single tab stop with focus and preserves selection', asy
     await expect(stepper.locator('button[tabindex="0"]')).toHaveCount(1);
 });
 
-test('Stepper associates headings with native buttons and shows step numbers', async ({
-    page,
-}) => {
+test('Stepper associates headings with native buttons and shows step numbers', async ({ page }) => {
     const preview = await openWorkspace(page);
     const stepper = preview.locator('ui-stepper');
     await expect(stepper).toHaveRole('list', { timeout: 2000 });
@@ -171,9 +170,7 @@ test('Stepper activates an enabled step from its number or description', async (
     await expect(steps.first().getByRole('button')).toHaveAttribute('aria-current', 'step');
 });
 
-test('Stepper wraps long labels in both orientations at 320 px', async ({
-    page,
-}) => {
+test('Stepper wraps long labels in both orientations at 320 px', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const preview = await openWorkspace(page);
     const stepper = preview.locator('ui-stepper');
@@ -228,11 +225,12 @@ test('Stepper keeps data on return, blocks an empty name, and supports starting 
         'completed',
     );
     const access = preview.getByRole('combobox', { name: 'Default access' });
-    await access.selectOption({ label: 'Anyone with the link' });
+    await expect(access).toHaveAttribute('aria-haspopup', 'listbox');
+    await chooseOption(page, access, 'Anyone with the link');
     await back.click();
     await expect(field).toHaveValue('Design team');
     await next.click();
-    await expect(access).toHaveValue('Anyone with the link');
+    await expect(access).toHaveText('Anyone with the link');
     await next.click();
     await expect(preview.getByText('Design team', { exact: true })).toBeVisible();
     await expect(preview.getByText('Anyone with the link', { exact: true })).toBeVisible();
@@ -243,9 +241,7 @@ test('Stepper keeps data on return, blocks an empty name, and supports starting 
     await expect(back).toBeDisabled();
 });
 
-test('Stepper respects RTL and vertical keys while skipping disabled steps', async ({
-    page,
-}) => {
+test('Stepper respects RTL and vertical keys while skipping disabled steps', async ({ page }) => {
     const preview = await openWorkspace(page);
     const steps = preview.locator('ui-stepper').getByRole('button');
     const initial = steps.first();
@@ -275,9 +271,7 @@ test('Stepper respects RTL and vertical keys while skipping disabled steps', asy
     await expect(last).toHaveAttribute('aria-current', 'step');
 });
 
-test('Stepper centers two-line labels against vertical indicators', async ({
-    page,
-}) => {
+test('Stepper centers two-line labels against vertical indicators', async ({ page }) => {
     const preview = await openWorkspace(page);
     await preview.getByRole('button', { name: 'Vertical', exact: true }).click();
     await expect(preview.locator('ui-stepper')).toHaveAttribute('data-orientation', 'vertical');
@@ -290,7 +284,8 @@ test('Stepper centers two-line labels against vertical indicators', async ({
             const caption = item
                 .querySelector('ui-stepper-description > span')
                 ?.getBoundingClientRect();
-            if (!badge || !title || !caption) throw new Error('Expected an indicator and both labels.');
+            if (!badge || !title || !caption)
+                throw new Error('Expected an indicator and both labels.');
             return Math.abs((badge.top + badge.bottom - title.top - caption.bottom) / 2);
         }),
     );
@@ -298,9 +293,7 @@ test('Stepper centers two-line labels against vertical indicators', async ({
     expect(Math.max(...offsets)).toBeLessThanOrEqual(1);
 });
 
-test('Stepper keeps buttons in place between data entry and summary', async ({
-    page,
-}) => {
+test('Stepper keeps buttons in place between data entry and summary', async ({ page }) => {
     const preview = await openWorkspace(page);
     const back = preview.getByRole('button', { name: 'Back', exact: true });
     const next = preview.getByRole('button', { name: 'Next', exact: true });

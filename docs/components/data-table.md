@@ -18,9 +18,9 @@ Import from `@ui/components/data-table`.
 | columns | input | import("@angular/core").InputSignal&lt;readonly UiDataTableColumn&lt;T&gt;[]&gt; | Columns in initial order with their accessors and display functions. |
 | rowKey | input | import("@angular/core").InputSignal&lt;(row: T) =&gt; UiDataTableKey&gt; | Stable, unique row key independent of array position. |
 | aria-label | input | import("@angular/core").InputSignal&lt;string&gt; | Accessible name for the native table and its scrolling region. |
-| emptyText | input | import("@angular/core").InputSignal&lt;string&gt; | Message shown when the page is empty and no load is pending. |
+| emptyText | input | import("@angular/core").InputSignal&lt;string&gt; | Message shown when the page is empty and no load is pending. A scoped empty string is valid. |
 | labels | input | import("@angular/core").InputSignal&lt;Partial&lt;UiDataTableLabels&gt;&gt; | Overrides individual localized labels. |
-| query | model | import("@angular/core").ModelSignal&lt;UiDataTableQuery&gt; | Current query. `queryChange` emits once per user action, including any page reset triggered by search, sorting, or a page size change. |
+| query | model | import("@angular/core").ModelSignal&lt;UiDataTableQuery&gt; | Current query. `queryChange` emits once per user action, including any page reset triggered by search, sorting, or a page size change. An omitted size uses the scoped size or 10. |
 | pageSizeOptions | input | import("@angular/core").InputSignal&lt;readonly number[]&gt; | Available page sizes. Retains the current size even if omitted, discarding duplicates and values other than positive integers. |
 | simplePagination | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Shows only adjacent page controls and the selection count. Both modes announce the current page to screen readers. |
 | columnState | model | import("@angular/core").ModelSignal&lt;readonly UiDataTableColumnState[]&gt; | Column order, width, pinning, and visibility independent of row data. |
@@ -29,12 +29,12 @@ Import from `@ui/components/data-table`.
 | rowDisabled | input | import("@angular/core").InputSignal&lt;((row: T) =&gt; boolean) \| null&gt; | Excludes specific records from individual and bulk selection. |
 | total | input | import("@angular/core").InputSignal&lt;number \| null&gt; | Server-filtered record count. Any number, including zero, disables client-side processing. Null enables local mode. |
 | loading | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Indicates loading and blocks selection of stale rows. |
-| searchable | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Shows a global search field. External query binding works without it. |
+| searchable | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Shows a global search field unless disabled by a scoped default or input. External query binding works without it. |
 | columnFilters | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Adds text filters to searchable column headers. |
 | configurable | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Enables menu controls for order, size, pinning, and visibility. |
 | virtual | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Limits the DOM to a window of fixed-height rows. Long content truncates to one line. Custom templates must fit that height. |
 | viewportHeight | input | import("@angular/core").InputSignal&lt;number&gt; | Maximum virtual viewport height in CSS pixels. |
-| density | input | import("@angular/core").InputSignal&lt;UiTableDensity&gt; | Controls cell padding and virtual row height. |
+| density | input | import("@angular/core").InputSignal&lt;UiTableDensity&gt; | Controls cell padding and virtual row height. Inherits the native table density setting. |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Additional classes for the component root. |
 
 ## Keyboard interaction

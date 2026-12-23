@@ -1,3 +1,4 @@
+import { UiCheckboxComponent } from '@ui/components/checkbox';
 import type { UiListDensity } from '@ui/utils';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -24,6 +25,7 @@ import type { UiSelectOption, UiSelectValue } from '@ui/components/select';
 @Component({
     selector: 'iex-select-examples',
     imports: [
+        UiCheckboxComponent,
         ReactiveFormsModule,
         FormField,
         UiButtonComponent,
@@ -143,12 +145,8 @@ import type { UiSelectOption, UiSelectValue } from '@ui/components/select';
                         option is unavailable.
                     </p>
                     @if (virtualOptions(); as options) {
-                        <label class="flex items-center gap-2 text-sm">
-                            <input
-                                type="checkbox"
-                                [checked]="virtualSearch()"
-                                (change)="setVirtualSearch($event)"
-                            />
+                        <label uiLabel>
+                            <ui-checkbox [(checked)]="virtualSearch" />
                             Search the virtual list
                         </label>
                         <ui-select
@@ -359,6 +357,9 @@ export class SelectExamplesComponent {
     protected readonly selectedFruits = signal<UiSelectValue>(['apple']);
     protected readonly virtualOptions = signal<readonly UiSelectOption[] | null>(null);
     protected readonly virtualValue = signal<UiSelectValue>('option-4999');
+    /**
+     * Switch between query input and direct keyboard navigation without resetting the value.
+     */
     protected readonly virtualSearch = signal(true);
     protected readonly currency = new FormControl<UiSelectValue>('USD');
     protected readonly profile = signal<{ currency: UiSelectValue }>({ currency: 'USD' });
@@ -380,17 +381,5 @@ export class SelectExamplesComponent {
                 disabled: (index + 1) % 25 === 0,
             })),
         );
-    }
-
-    /**
-     * Toggles search to compare focus in the search field with Home and End navigation when the
-     * field is absent.
-     *
-     * @param event Native change event from the example toggle.
-     */
-    protected setVirtualSearch(event: Event): void {
-        if (event.target instanceof HTMLInputElement) {
-            this.virtualSearch.set(event.target.checked);
-        }
     }
 }

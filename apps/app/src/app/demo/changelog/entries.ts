@@ -18,6 +18,164 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'consistent-example-controls',
+        date: '2026-12-23',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Use iEX UI controls throughout the interactive examples',
+        description:
+            'Placement and other example settings now use Select and Checkbox. The same keyboard controls work in the compact preview and on the full page.',
+        details: [
+            'Open Placement in Toast, choose a corner and show a notification. Press Escape in the open picker to keep the current choice.',
+            'Change the chart example, date range or active month. Closing the menu above a line, area or bar chart keeps the selected point until you move the pointer or click.',
+            'In Input, switch the example state to update both code tabs. Edited code stays protected until you reset it.',
+        ],
+        components: [
+            'toast',
+            'select',
+            'checkbox',
+            'aspect-ratio',
+            'message-scroller',
+            'input',
+            'sidebar',
+            'chart',
+            'collapsible',
+            'stepper',
+            'typography',
+            'navigation-menu',
+            'resizable',
+        ],
+        links: [
+            { title: 'Toast', path: '/components/toast' },
+            { title: 'Chart', path: '/components/chart' },
+            { title: 'Select', path: '/components/select' },
+        ],
+    },
+    {
+        id: 'iex-ui-example-branding',
+        date: '2026-12-23',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Use the iEX UI logo in navigation examples',
+        description:
+            'Sidebar and Toolbar now display the same wordmark as the documentation header. The compact mark keeps the brand visible when space is limited.',
+        details: [
+            'Collapse the sidebar, then open its mobile panel. The full wordmark returns as soon as the panel opens.',
+            'Choose Custom in the design showcase to try your own name and logo. Reset the image to restore the iEX UI mark.',
+        ],
+        components: ['sidebar', 'toolbar'],
+        links: [
+            { title: 'Sidebar', path: '/components/sidebar' },
+            { title: 'Toolbar', path: '/components/toolbar' },
+            { title: 'Design showcase', path: '/design-showcase' },
+        ],
+    },
+    {
+        id: 'preserve-edits-across-transitions',
+        date: '2026-12-23',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Keep edits intact across resets, navigation and source updates',
+        description:
+            'Changing text size preserves custom fonts in both palettes. Resetting a project clears imported settings, and Undo brings them back. ZIP exports include fonts used only in dark mode.',
+        details: [
+            'Change a color in Theme Builder, open Create, reset the project and choose Undo. Compare the exported profile before and after.',
+            'Try a decimal field that validates on blur, then disable and re-enable the form. The value, visible errors and selected unit stay in sync.',
+            'Switch an open panel between viewport and container sizing. The active field keeps its focus and text selection.',
+            'Preview an update or rollback with --dry-run. The CLI checks for local edits and removes the managed parser import when natural date parsing is turned off.',
+        ],
+        components: ['decimal-field', 'input', 'form', 'responsive-overlay', 'date-picker'],
+        links: [
+            { title: 'Theme Builder', path: '/docs/theme-builder' },
+            { title: 'Decimal Field', path: '/components/decimal-field' },
+            { title: 'CLI and registry', path: '/docs/cli' },
+        ],
+    },
+    {
+        id: 'portable-design-profiles',
+        date: '2026-12-22',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Carry one design across the editors and your Angular app',
+        description:
+            'Create, Typeset and Theme Builder share a draft in the current tab. Save revisions, compare changes and export both palettes with fonts, chart colors, control sizes and motion settings.',
+        details: [
+            'In Create, open Create Project, choose Theme and download Profile. Import the JSON in Theme Builder or with the CLI. Existing 13-token themes still work.',
+            'Open the layout comparison and switch between operator, account and touch controls. Try a long brand name, a narrow column and a second color scheme.',
+        ],
+        components: ['button', 'input', 'chart', 'toolbar'],
+        links: [
+            { title: 'Design profiles', path: '/docs/theme-builder' },
+            { title: 'Compare layouts', path: '/design-showcase' },
+            { title: 'Create a project', path: '/create' },
+        ],
+    },
+    {
+        id: 'precise-fields-and-form-workflows',
+        date: '2026-12-22',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Keep decimal precision through editing and submission',
+        description:
+            'Enter a decimal as text, choose a unit and decide how to handle excess fractional digits. Use repeatable groups, linked errors and recoverable drafts in longer forms.',
+        details: [
+            'Paste a long decimal, change the selected unit, then compare the submitted text with the visible amount.',
+            'Check a date range near a daylight saving transition and review the time zone before submitting.',
+        ],
+        components: ['decimal-field', 'form', 'input', 'date-picker'],
+        links: [
+            { title: 'Decimal Field', path: '/components/decimal-field' },
+            { title: 'Form contracts', path: '/components/form' },
+            { title: 'Date Picker', path: '/components/date-picker' },
+        ],
+    },
+    {
+        id: 'scoped-angular-defaults',
+        date: '2026-12-22',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Set defaults by feature and adapt panels to narrow containers',
+        description:
+            'Set button, input and table defaults in a feature injector. Keep explicit settings on individual controls. A responsive panel can follow the width of its container.',
+        details: [
+            'Compare two sibling sections with different sizes and try the same field in an open panel.',
+            'Use the toolbar overflow menu with the keyboard, then widen the container and check focus.',
+        ],
+        components: [
+            'button',
+            'input',
+            'table',
+            'data-table',
+            'responsive-overlay',
+            'toolbar',
+            'resizable',
+            'image-cropper',
+        ],
+        links: [
+            { title: 'Responsive Overlay', path: '/components/responsive-overlay' },
+            { title: 'Toolbar', path: '/components/toolbar' },
+            { title: 'Input states', path: '/components/input' },
+        ],
+    },
+    {
+        id: 'reviewable-source-upgrades',
+        date: '2026-12-22',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Choose optional dependencies and review source updates',
+        description:
+            'Install controls with your preferred icon provider, choose whether to include natural date parsing and inspect which families a shared dependency affects.',
+        details: [
+            'Run the CLI impact report for a shared item. Review local edits and preview an update before writing files.',
+            'Try a long list of options or open several panels. Virtual lists defer identifier work and anchored panels share viewport measurements.',
+        ],
+        components: ['select', 'combobox', 'date-picker', 'popover', 'command'],
+        links: [
+            { title: 'CLI and registry', path: '/docs/cli' },
+            { title: 'Select', path: '/components/select' },
+        ],
+    },
+    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',

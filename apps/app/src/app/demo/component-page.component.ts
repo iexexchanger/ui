@@ -13,6 +13,15 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { Observable, catchError, combineLatest, defer, map, of, startWith, switchMap } from 'rxjs';
+import { UiLabelDirective } from '@ui/components/label';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    UiSelectValueComponent,
+} from '@ui/components/select';
+import type { UiSelectValue } from '@ui/components/select';
 import { UiIconComponent } from '@ui/utils';
 import {
     ArrowLeft,
@@ -27,6 +36,9 @@ import {
 import { INSTALLATION } from '../installation.generated';
 import { CATALOG, DEMO_SECTIONS, findComponent } from './catalog';
 import { CodeBlockComponent } from './code-block.component';
+import { ComponentCapabilitiesComponent } from './component-capabilities.component';
+import { FieldStatePreviewComponent } from './field-state-preview.component';
+import { FIELD_STATES, fieldExample, type FieldState } from './field-state';
 import { ComponentPreviewComponent } from './component-preview.component';
 import { DemoAssetsService } from './demo-assets.service';
 import { ExampleEditorComponent } from './example-editor.component';
@@ -81,7 +93,8 @@ function alignExampleTemplate(source: string): string {
 /**
  * Displays documentation and a live example for the selected component family. Changing width,
  * direction, or source view preserves form state. Each file keeps its own draft until the user
- * switches families. Keyboard hints include relevant native selection and input commands. The
+ * switches families. The Input explorer derives both code tabs from the selected scenario.
+ * Keyboard hints include relevant native selection and input commands. The
  * table of contents can reveal a hidden preview by its anchor. Separate loaders keep unrelated
  * forms and handlers out of the page. On navigation, switchMap cancels stale requests and
  * toSignal handles subscription cleanup.
@@ -93,9 +106,17 @@ function alignExampleTemplate(source: string): string {
         NgComponentOutlet,
         NgTemplateOutlet,
         UiIconComponent,
+        UiLabelDirective,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
+        UiSelectValueComponent,
         CodeBlockComponent,
         ExampleEditorComponent,
         ComponentPreviewComponent,
+        ComponentCapabilitiesComponent,
+        FieldStatePreviewComponent,
         TableOfContentsComponent,
     ],
     providers: [ExamplePageContext],
@@ -139,6 +160,26 @@ export class ComponentPageComponent {
         source: this.entry,
         computation: (): 'template' | 'typescript' => 'template',
     });
+    protected readonly fieldOptions = [
+        { value: 'default', label: 'Default' },
+        ...FIELD_STATES.map(
+            /**
+             * Keep the visible options in the same order as the exported field examples.
+             */
+            (state: FieldState): { value: string; label: string } => ({
+                value: state.id,
+                label: state.label,
+            }),
+        ),
+    ];
+    protected readonly sample = linkedSignal({
+        source: this.entry,
+        computation: (): FieldState | null => null,
+    });
+    protected readonly fieldCode = computed(() => {
+        const sample = this.sample();
+        return sample ? fieldExample(sample) : null;
+    });
     protected readonly templateDraft = linkedSignal({
         source: this.entry,
         computation: (): string | null => null,
@@ -171,6 +212,8 @@ export class ComponentPageComponent {
     );
     protected readonly hasPreview = computed(() => this.current()?.preview != null);
     protected readonly previewCode = computed(() => {
+        const fieldCode = this.fieldCode();
+        if (fieldCode) return fieldCode.template;
         const doc = this.current();
         return doc?.preview ?? alignExampleTemplate(doc?.example ?? '');
     });
@@ -200,7 +243,7 @@ export class ComponentPageComponent {
      */
     private readonly sourceSelection = computed(() => ({
         name: this.entry()?.name,
-        visible: this.expanded() && this.sourceTab() === 'typescript',
+        visible: !this.sample() && this.expanded() && this.sourceTab() === 'typescript',
         retry: this.sourceRetry(),
     }));
     protected readonly sourceState = toSignal(
@@ -288,6 +331,25 @@ export class ComponentPageComponent {
     protected revealExample(fragment: string | null): void {
         if (fragment === 'preview' || (fragment === 'examples' && !this.hasPreview())) {
             this.expanded.set(false);
+        }
+    }
+
+    /**
+     * Resolves the selection against the trusted fixture list. Prevent replacing a modified
+     * code sample while either editor still has an unsaved draft.
+     * @param id The field identifier, or the default option to restore the full example.
+     */
+    protected selectSample(id: UiSelectValue): void {
+        if (this.templateDraft() !== null || this.typescriptDraft() !== null) return;
+        if (id === 'default') {
+            this.sample.set(null);
+            return;
+        }
+        for (const state of FIELD_STATES) {
+            if (state.id === id) {
+                this.sample.set(state);
+                return;
+            }
         }
     }
 

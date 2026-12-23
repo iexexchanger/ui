@@ -17,6 +17,7 @@
     "ui.colorPicker.eyedropper": "Pick a color from the screen",
     "ui.colorPicker.eyedropperError": "Could not pick a color from the screen. Try again.",
     "ui.colorPicker.invalidHex": "Enter a valid hex color.",
+    "ui.decimal.invalid": "Enter a decimal within the allowed range.",
     "ui.dataTable.label": "Data table",
     "ui.dataTable.empty": "No data",
     "ui.dataTable.search": "Search table",

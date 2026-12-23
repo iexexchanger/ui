@@ -3,6 +3,8 @@ import {
     Component,
     computed,
     ElementRef,
+    inject,
+    type OnDestroy,
     signal,
     viewChild,
 } from '@angular/core';
@@ -44,6 +46,13 @@ import {
     type UiSelectValue,
 } from '@ui/components/select';
 import { UiControlGlyphComponent } from '@ui/utils/control-glyph.component';
+import {
+    designProfile,
+    extendProfile,
+    profilePalette,
+    type UiDesignProfile,
+} from '@iexexchanger/iex-ui-schema';
+import { DesignSession, changedValues } from '../designer/design-session';
 import { createDesignerState } from '../designer';
 import { CreateAppearanceComponent } from './create-appearance.component';
 import { DEFAULT_DESIGN, type CreateDesign } from './create-design';
@@ -87,7 +96,9 @@ import { CreateSamplesComponent } from './samples/create-samples.component';
         CreateExportComponent,
     ],
 })
-export class CreatePageComponent {
+export class CreatePageComponent implements OnDestroy {
+    private readonly session = inject(DesignSession);
+    private readonly inherited = this.session.current;
     private readonly openTrigger = viewChild.required<
         UiButtonComponent,
         ElementRef<HTMLButtonElement>
@@ -98,14 +109,25 @@ export class CreatePageComponent {
     >('resetTrigger', { read: ElementRef });
     private readonly sampleSelector = viewChild.required<UiSelectComponent>('sampleSelector');
 
-    protected readonly editor = createDesignerState<CreateDesign>(DEFAULT_DESIGN, CREATE_CHOICES);
+    protected readonly editor = createDesignerState<CreateDesign>(
+        DEFAULT_DESIGN,
+        CREATE_CHOICES,
+        Math.random,
+        this.inherited ? (this.inherited.editor.create ?? {}) : undefined,
+    );
+    private readonly original = this.editor.committed();
+    private readonly originalTheme = createTheme(this.original);
     protected readonly design = this.editor.value;
     protected readonly current = this.editor.committed;
-    protected readonly theme = computed(() => createTheme(this.current()));
+    protected readonly profile = computed(() => this.compileProfile(this.current()));
+    protected readonly theme = computed(() => ({
+        light: profilePalette(this.profile(), 'light'),
+        dark: profilePalette(this.profile(), 'dark'),
+    }));
     protected readonly palette = computed(() => {
         const design = this.design();
-        const pair = design === this.current() ? this.theme() : createTheme(design);
-        return pair[design.mode];
+        if (design === this.current()) return this.theme()[design.mode];
+        return profilePalette(this.compileProfile(design), design.mode);
     });
     protected readonly code = computed(() => encodeDesign(this.current()));
     protected readonly canShuffle = computed(() => {
@@ -138,6 +160,50 @@ export class CreatePageComponent {
         docs: ArrowUpRight,
         folder: FolderOpen,
     };
+
+    /**
+     * Publishes only committed changes to the in-memory session when the route closes.
+     */
+    ngOnDestroy(): void {
+        this.session.current = this.profile();
+    }
+
+    /**
+     * Preserves the other editors' overrides when changing a preset field. Only fresh
+     * selections replace a manually adjusted token, including the chart accent.
+     */
+    private compileProfile(design: CreateDesign): UiDesignProfile {
+        const palettes = createTheme(design);
+        const previous = this.editor.inheritsProfile() ? this.inherited : null;
+        const typeset = {
+            ...previous?.editor.typeset,
+            body: design.font,
+            heading: design.fontHeading,
+        };
+        const editor = { create: { ...design }, typeset };
+        if (!previous) {
+            return designProfile({
+                ...palettes,
+                schemaVersion: 2,
+                density: 'default',
+                motion: 'system',
+                editor,
+            });
+        }
+        return extendProfile(previous, {
+            light: {
+                ...palettes.light,
+                ...previous.light,
+                ...changedValues(this.originalTheme.light, palettes.light),
+            },
+            dark: {
+                ...palettes.dark,
+                ...previous.dark,
+                ...changedValues(this.originalTheme.dark, palettes.dark),
+            },
+            editor,
+        });
+    }
 
     /**
      * Selects a collection or example by a name in the catalog.

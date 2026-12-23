@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    computed,
+    inject,
+    signal,
+    type OnDestroy,
+} from '@angular/core';
 import { UiIconComponent } from '@ui/utils';
 import {
     ChevronDown,
@@ -26,6 +33,7 @@ import {
     UiSheetTriggerDirective,
 } from '@ui/components/sheet';
 import { ThemeService } from '@ui/core/theme';
+import { DesignSession } from '../designer/design-session';
 import { createDesignerState } from '../designer';
 import { TypesetCodeComponent } from './typeset-code.component';
 import { TypesetControlsComponent } from './typeset-controls.component';
@@ -66,12 +74,16 @@ import {
     host: { '(document:keydown)': 'onShortcut($event)' },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TypesetPageComponent {
+export class TypesetPageComponent implements OnDestroy {
+    private readonly session = inject(DesignSession);
     protected readonly theme = inject(ThemeService);
     protected readonly editor = createDesignerState<TypesetSettings>(
         TYPESET_DEFAULTS,
         TYPESET_CHOICES,
+        Math.random,
+        this.session.current ? (this.session.current.editor.typeset ?? {}) : undefined,
     );
+    private readonly initialSettings = this.editor.committed();
     protected readonly samples = SAMPLES;
     protected readonly expanded = signal(false);
     protected readonly codeOpen = signal(false);
@@ -101,6 +113,18 @@ export class TypesetPageComponent {
         }
         return link.href;
     });
+
+    /**
+     * Hands confirmed typography changes to the next editor. Hover previews and simply
+     * visiting Typeset must not change another editor's custom font stacks.
+     */
+    ngOnDestroy(): void {
+        const settings = this.editor.committed();
+        if (settings !== this.initialSettings || this.editor.hasInitialRecipe) {
+            const baseline = this.editor.inheritsProfile() ? this.initialSettings : undefined;
+            this.session.commitTypography(settings, baseline);
+        }
+    }
 
     /**
      * Shuffles unlocked typography settings, choosing proportional typefaces for prose and

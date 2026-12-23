@@ -1,13 +1,32 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { UiAspectRatioComponent } from '@ui/components/aspect-ratio';
+import { UiLabelDirective } from '@ui/components/label';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    UiSelectValueComponent,
+} from '@ui/components/select';
+import type { UiSelectValue } from '@ui/components/select';
 import { ExampleCardComponent } from '../../example-card.component';
 
 /**
- * Shows how a media container reserves height for different aspect ratios.
+ * Updates the frame and its caption from one selected ratio. The choices also supply
+ * the initial label before the listbox opens.
  */
 @Component({
     selector: 'iex-aspect-ratio-detailed-examples',
-    imports: [ExampleCardComponent, UiAspectRatioComponent],
+    imports: [
+        ExampleCardComponent,
+        UiAspectRatioComponent,
+        UiLabelDirective,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
+        UiSelectValueComponent,
+    ],
     host: { class: 'contents' },
     template: `
         <iex-example-card
@@ -16,24 +35,32 @@ import { ExampleCardComponent } from '../../example-card.component';
             packageName="@ui/components/aspect-ratio"
         >
             <div class="grid w-full max-w-xs gap-3">
-                <label class="flex items-center justify-between gap-3 text-sm">
+                <label uiLabel class="flex-wrap justify-between">
                     Frame
-                    <select
-                        #frame
-                        class="rounded-md border bg-background px-2 py-1"
-                        (change)="selected.set(frame.selectedIndex)"
+                    <ui-select
+                        class="w-28 max-w-full"
+                        [items]="choices"
+                        [value]="selected().value"
+                        (valueChange)="selectFrame($event)"
                     >
-                        @for (choice of choices; track choice.title) {
-                            <option>{{ choice.title }}</option>
-                        }
-                    </select>
+                        <ui-select-trigger size="sm" aria-label="Frame">
+                            <ui-select-value />
+                        </ui-select-trigger>
+                        <ui-select-content [alignItemWithTrigger]="false" align="start">
+                            @for (option of choices; track option.value) {
+                                <ui-select-item [value]="option.value">
+                                    {{ option.label }}
+                                </ui-select-item>
+                            }
+                        </ui-select-content>
+                    </ui-select>
                 </label>
-                <ui-aspect-ratio [ratio]="choices[selected()].ratio" clip class="rounded-lg border">
+                <ui-aspect-ratio [ratio]="selected().ratio" clip class="rounded-lg border">
                     <div
                         class="grid h-full place-content-center bg-gradient-to-br from-primary/20 via-muted to-accent text-center"
                     >
                         <div class="text-2xl font-semibold tabular-nums">
-                            {{ choices[selected()].title }}
+                            {{ selected().label }}
                         </div>
                         <span class="text-xs text-muted-foreground">Preview</span>
                     </div>
@@ -45,9 +72,22 @@ import { ExampleCardComponent } from '../../example-card.component';
 })
 export class AspectRatioDetailedExamplesComponent {
     protected readonly choices = [
-        { title: '16:9', ratio: 16 / 9 },
-        { title: '1:1', ratio: 1 },
-        { title: '3:4', ratio: 3 / 4 },
+        { value: '16:9', label: '16:9', ratio: 16 / 9 },
+        { value: '1:1', label: '1:1', ratio: 1 },
+        { value: '3:4', label: '3:4', ratio: 3 / 4 },
     ];
-    protected readonly selected = signal(0);
+    protected readonly selected = signal(this.choices[0]);
+
+    /**
+     * Apply only frames offered by this example so a cleared selection preserves the preview.
+     * @param value Ratio identifier emitted by the single-select trigger.
+     */
+    protected selectFrame(value: UiSelectValue): void {
+        for (const choice of this.choices) {
+            if (choice.value === value) {
+                this.selected.set(choice);
+                return;
+            }
+        }
+    }
 }

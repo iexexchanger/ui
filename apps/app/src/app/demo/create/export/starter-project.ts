@@ -136,18 +136,30 @@ function serialize(value: object): string {
  * Includes only the selected open fonts and retains their SIL OFL licenses. Unicode ranges
  * separate Cyrillic from the required Latin subset.
  *
- * @param design Typefaces selected for headings and body text.
+ * @param theme Resolved typefaces for body, heading and code in both palettes.
  * @param sources Font assets bundled with the demo.
  * @param src Application source root.
  * @returns CSS and matching local font files when the design calls for Geist.
  */
-function projectFonts(design: CreateDesign, sources: StarterSources, src: string): ProjectFiles {
+function projectFonts(
+    theme: ExportPlan['theme'],
+    sources: StarterSources,
+    src: string,
+): ProjectFiles {
     const files: Record<string, string | Uint8Array> = {};
     const rules: string[] = [];
+    const families = new Set(
+        [theme.light, theme.dark].flatMap((palette) =>
+            ['--font-sans', '--font-heading', '--font-mono'].flatMap((key) =>
+                (palette[key] ?? '')
+                    .split(',')
+                    .map((name) => name.trim().replaceAll('"', '').toLowerCase()),
+            ),
+        ),
+    );
     for (const [path, bytes] of Object.entries(sources.fonts)) {
         const mono = path.startsWith('geist-mono-');
-        const id = mono ? 'geist-mono' : 'geist';
-        if (design.font !== id && design.fontHeading !== id) {
+        if (!families.has(mono ? 'geist mono' : 'geist')) {
             continue;
         }
         files[src + '/fonts/' + path] = bytes;
@@ -257,7 +269,7 @@ export function starterFiles(plan: ExportPlan, sources: StarterSources): Project
     const src = root ? root + '/src' : 'src';
     const ui = workspace ? 'packages/ui' : 'src/ui';
     const styles = workspace ? '../../../packages/ui' : './ui';
-    const fonts = projectFonts(plan.design, sources, src);
+    const fonts = projectFonts(plan.theme, sources, src);
     const theme = projectFile(plan, 'css');
     const head = plan.design.mode === 'dark' ? ' class="dark"' : '';
     const files: Record<string, string | Uint8Array> = {
@@ -287,7 +299,7 @@ export function starterFiles(plan: ExportPlan, sources: StarterSources): Project
                 ui +
                 '/components/button`. No icon package is required.',
             'The design settings and a link to reopen the editor are in `iex-design.json`.',
-            'The 13 core tokens per palette for iEX UI CLI are in `iex-theme.json`.',
+            'The complete profile lives in `iex-profile.json`. The 13 core tokens per palette are in `iex-theme.json`.',
             '',
         ].join('\n'),
         [src + '/main.ts']: application(plan.design),
@@ -316,7 +328,7 @@ export function starterFiles(plan: ExportPlan, sources: StarterSources): Project
     for (const [path, content] of Object.entries(sources.ui)) {
         files[ui + '/' + path] = content;
     }
-    for (const kind of ['cli', 'settings'] as const) {
+    for (const kind of ['cli', 'settings', 'profile'] as const) {
         const file = projectFile(plan, kind);
         files[file.name] = file.content;
     }

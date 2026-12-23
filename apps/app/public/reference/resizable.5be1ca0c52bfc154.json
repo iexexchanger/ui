@@ -1,0 +1,78 @@
+{
+  "name": "resizable",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Escape",
+    "Home"
+  ],
+  "example": "<div class=\"grid w-full min-w-0 gap-3 text-sm\">\n                <div class=\"flex flex-wrap justify-between gap-2\">\n                    <label uiLabel>\n                        <ui-checkbox [(checked)]=\"stack\" />\n                        Stack vertically\n                    </label>\n                    <span class=\"tabular-nums\">Files {{ size() }}%</span>\n                </div>\n                <ui-resizable\n                    label=\"Files\"\n                    [(size)]=\"size\"\n                    [minSize]=\"20\"\n                    [maxSize]=\"80\"\n                    [orientation]=\"stack() ? 'vertical' : 'horizontal'\"\n                    class=\"h-48 overflow-hidden rounded-lg border\"\n                >\n                    <div\n                        uiResizablePrimary\n                        class=\"grid h-full place-items-center bg-muted font-medium\"\n                    >\n                        Files\n                    </div>\n                    <div\n                        uiResizableSecondary\n                        class=\"grid h-full place-items-center bg-card font-medium\"\n                    >\n                        Preview\n                    </div>\n                </ui-resizable>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiResizableComponent",
+      "selector": "ui-resizable",
+      "members": [
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Primary panel size"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "model",
+          "valueType": "number",
+          "defaultValue": "50"
+        },
+        {
+          "name": "minSize",
+          "binding": "minSize",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "10"
+        },
+        {
+          "name": "maxSize",
+          "binding": "maxSize",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "90"
+        },
+        {
+          "name": "step",
+          "binding": "step",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "5"
+        },
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiResizableOrientation",
+          "defaultValue": "\"horizontal\""
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "resizeEnd",
+          "binding": "resizeEnd",
+          "kind": "output",
+          "valueType": "number",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

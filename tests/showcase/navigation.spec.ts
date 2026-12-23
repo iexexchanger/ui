@@ -19,6 +19,36 @@ test('skipping to main content preserves the open page and its parameters', asyn
 });
 
 /**
+ * The first keyboard action exposes the shortcut at the reading edge. A fixed
+ * offscreen offset can leave a tall or zoomed link painted over the document.
+ */
+test('the skip link stays out of the layout until focused and follows RTL', async ({
+    page,
+    browserName,
+}) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto('/design-showcase');
+    await expect(page.getByRole('heading', { name: 'Design showcase', level: 1 })).toBeVisible();
+    await page.locator('html').evaluate((element) => {
+        element.setAttribute('dir', 'rtl');
+        element.style.fontSize = '200%';
+    });
+    const link = page.getByRole('link', { name: 'Skip to content' });
+    await expect(link).toHaveCSS('pointer-events', 'none');
+    // macOS WebKit includes links in the native keyboard order with Option+Tab.
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+    await page.keyboard.press(tab);
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(link).toHaveCSS('pointer-events', 'auto');
+    const right = await link.evaluate((element) => element.getBoundingClientRect().right);
+    expect(right).toBeCloseTo(320 - 32, 0);
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('main')).toBeFocused();
+    await expect(link).toHaveCSS('pointer-events', 'none');
+});
+
+/**
  * Each link should open its own section when the user visits the example page directly.
  */
 for (const entry of [

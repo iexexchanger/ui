@@ -20,6 +20,7 @@ Import from `@ui/components/image-cropper`.
 | ratio | input | import("@angular/core").InputSignalWithTransform&lt;number, unknown&gt; | Crop width divided by height, from 0.01 to 100. Defaults to a square. |
 | maxZoom | input | import("@angular/core").InputSignalWithTransform&lt;number, unknown&gt; | Maximum zoom relative to the scale that fills the frame. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Disables interaction while keeping the crop available for reading and export. |
+| positionLabels | input | import("@angular/core").InputSignal&lt;Readonly&lt;Record&lt;"x" \| "y", string&gt;&gt; \| null&gt; | Optional labels for precise horizontal and vertical inputs. Each takes a fraction from 0 to 1 of available travel. Omit the labels to keep only the frame and zoom controls. |
 | crop | model | import("@angular/core").ModelSignal&lt;UiImageCrop&gt; | Position and zoom. The image starts centered until the first interaction. |
 | ready | output | import("@angular/core").OutputEmitterRef&lt;UiImageCropRect&gt; | Initial visible rectangle once a new source loads successfully. |
 | loadError | output | import("@angular/core").OutputEmitterRef&lt;void&gt; | Reports that the image is unavailable. The previous crop is no longer valid. |

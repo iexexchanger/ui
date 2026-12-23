@@ -52,7 +52,7 @@ Import from `@ui/components/select`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| size | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; | Trigger size. |
+| size | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; | Trigger size. Defaults to the scoped input size or the standard field height. |
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Associates an external label with the actual trigger button. The wrapper never duplicates an ID supplied by the form adapter. |
 | aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Forwards the accessible name to the focusable button. For a visible label, prefer an ID with `label[for]` or `aria-labelledby`. |
 | aria-labelledby | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
@@ -237,12 +237,8 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
                 is unavailable.
             </p>
             @if (virtualOptions(); as options) {
-                <label class="flex items-center gap-2 text-sm">
-                    <input
-                        type="checkbox"
-                        [checked]="virtualSearch()"
-                        (change)="setVirtualSearch($event)"
-                    />
+                <label uiLabel>
+                    <ui-checkbox [(checked)]="virtualSearch" />
                     Search the virtual list
                 </label>
                 <ui-select

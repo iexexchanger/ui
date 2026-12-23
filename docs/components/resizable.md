@@ -34,8 +34,8 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
 ```html
 <div class="grid w-full min-w-0 gap-3 text-sm">
     <div class="flex flex-wrap justify-between gap-2">
-        <label class="inline-flex items-center gap-2">
-            <input #axis type="checkbox" (change)="stack.set(axis.checked)" />
+        <label uiLabel>
+            <ui-checkbox [(checked)]="stack" />
             Stack vertically
         </label>
         <span class="tabular-nums">Files {{ size() }}%</span>

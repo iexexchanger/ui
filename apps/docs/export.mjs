@@ -80,12 +80,12 @@ const index = [
 const chapters = ['# iEX UI for Angular'];
 
 for (const link of DOC_LINKS) {
-    if (!link.path.startsWith('/docs/')) continue;
-    // Фильтры журнала и состояние редактора обрабатываются при запросе.
-    if (link.path === '/docs/changelog' || link.path === '/docs/theme-builder') {
+    // Interactive guides use their live route so URL filters and editor state remain usable.
+    if (['/docs/changelog', '/docs/theme-builder', '/design-showcase'].includes(link.path)) {
         index.push('- [' + link.title + '](' + origin + link.path + ')');
         continue;
     }
+    if (!link.path.startsWith('/docs/')) continue;
     const html = await prerender(link.path);
     const text = guideMarkdown(html);
     await writeFile(join(output, link.path + '.md'), text);

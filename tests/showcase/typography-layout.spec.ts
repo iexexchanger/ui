@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseOption } from '../helpers/ui-actions';
 
 /**
  * Measures the text width inside the borders. The table and additional variants must not take half
@@ -29,7 +30,7 @@ test('Typography variants share narrow screens without crowding', async ({ page 
     const frame = page.locator('#preview');
     const settings = frame.getByRole('group', { name: 'Typography settings' });
     const select = settings.getByRole('combobox', { name: 'Text sample' });
-    await expect(select).toHaveValue('article');
+    await expect(select).toHaveText('Article');
     await settings.getByRole('button', { name: 'Reading', exact: true }).click();
     const banner = page.getByRole('banner');
     const headerColor = await banner.evaluate((element) => getComputedStyle(element).color);
@@ -38,11 +39,19 @@ test('Typography variants share narrow screens without crowding', async ({ page 
     await settings.getByRole('button', { name: 'Invert sample theme' }).click();
     await expect(article).not.toHaveCSS('color', ink);
     await expect(banner).toHaveCSS('color', headerColor);
-    await select.selectOption('stream');
+    await chooseOption(page, select, 'Live updates');
     await frame.getByRole('button', { name: 'Add paragraph' }).click();
     await frame.getByRole('button', { name: 'Right-to-left preview' }).click();
-    for (const sample of ['table', 'html', 'exclusion', 'utilities', 'rtl', 'article', 'stream']) {
-        await select.selectOption(sample);
+    for (const [sample, label] of [
+        ['table', 'Tables'],
+        ['html', 'HTML content'],
+        ['exclusion', 'Nested widget'],
+        ['utilities', 'Text styles'],
+        ['rtl', 'Right to left'],
+        ['article', 'Article'],
+        ['stream', 'Live updates'],
+    ]) {
+        await chooseOption(page, select, label);
         const content = frame.locator('[data-example="typography-' + sample + '"]');
         await expect(content).toBeVisible();
         await expect(content).toHaveAttribute('data-preset', 'reading');
@@ -64,7 +73,7 @@ test('the compact Typography table keeps words intact', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     await page.goto('/components/typography');
     const sample = page.locator('#preview');
-    await sample.getByRole('combobox', { name: 'Text sample' }).selectOption('table');
+    await chooseOption(page, sample.getByRole('combobox', { name: 'Text sample' }), 'Tables');
     await sample.getByRole('button', { name: 'Reading', exact: true }).click();
     const table = sample.getByRole('table', { name: 'Typography modes' });
     await expect(table).toHaveCSS('table-layout', 'fixed');

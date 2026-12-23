@@ -27,24 +27,32 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
 
 ```html
 <div class="grid w-full max-w-xs gap-3">
-    <label class="flex items-center justify-between gap-3 text-sm">
+    <label uiLabel class="flex-wrap justify-between">
         Frame
-        <select
-            #frame
-            class="rounded-md border bg-background px-2 py-1"
-            (change)="selected.set(frame.selectedIndex)"
+        <ui-select
+            class="w-28 max-w-full"
+            [items]="choices"
+            [value]="selected().value"
+            (valueChange)="selectFrame($event)"
         >
-            @for (choice of choices; track choice.title) {
-                <option>{{ choice.title }}</option>
-            }
-        </select>
+            <ui-select-trigger size="sm" aria-label="Frame">
+                <ui-select-value />
+            </ui-select-trigger>
+            <ui-select-content [alignItemWithTrigger]="false" align="start">
+                @for (option of choices; track option.value) {
+                    <ui-select-item [value]="option.value">
+                        {{ option.label }}
+                    </ui-select-item>
+                }
+            </ui-select-content>
+        </ui-select>
     </label>
-    <ui-aspect-ratio [ratio]="choices[selected()].ratio" clip class="rounded-lg border">
+    <ui-aspect-ratio [ratio]="selected().ratio" clip class="rounded-lg border">
         <div
             class="grid h-full place-content-center bg-gradient-to-br from-primary/20 via-muted to-accent text-center"
         >
             <div class="text-2xl font-semibold tabular-nums">
-                {{ choices[selected()].title }}
+                {{ selected().label }}
             </div>
             <span class="text-xs text-muted-foreground">Preview</span>
         </div>

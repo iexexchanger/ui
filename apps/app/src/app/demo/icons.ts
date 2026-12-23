@@ -12,6 +12,7 @@ export const GUIDE_ICONS: Record<(typeof DOC_LINKS)[number]['path'], string> = {
     '/docs/theming':
         'M12 3a9 9 0 0 0 0 18c3 0 1-3 1-4 0-3 8 1 8-5a9 9 0 0 0-9-9ZM7 12h.4M9 8h.4M14 7h.4M17 11h.4',
     '/docs/theme-builder': 'M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z',
+    '/design-showcase': 'M3 4h18v16H3zM3 9h18M14 9v11M6 13h5M6 16h3',
     '/docs/cli': 'm3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5',
     '/docs/ui-sdk': 'M3 4h18v16H3zM3 9h18M10 9v11',
     '/examples': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
@@ -50,7 +51,7 @@ export const COMPONENT_ICONS: Readonly<Record<string, string>> = {
     collapsible: 'M4 4h16M4 20h16m-12-7 4-4 4 4',
     'color-picker': 'm14 6 4-4 4 4-4 4m-6-5 7 7M13 7 4 16v4h4l9-9M4 20l-2 2',
     combobox: field + 'm6 11 2 2 4-4m3 2 2 2 2-2',
-    command: 'M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3Z',
+    command: panel + 'M3 10h18M7 6.5h4M7 14h10M7 17.5h6',
     'context-menu': 'M3 3l6 17 3-8 8-3ZM13 13l7 7',
     'data-table': panel + 'M3 9h18M3 15h18M10 9v12',
     'date-picker': calendar + 'm9 15 2 2 5-4',

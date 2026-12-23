@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { UiCheckboxComponent } from '@ui/components/checkbox';
+import { UiLabelDirective } from '@ui/components/label';
 import { UiResizableComponent } from '@ui/components/resizable';
 import { ExampleCardComponent } from '../../example-card.component';
 
 /**
  * Reorients the same pair of panels without rebuilding their contents. A bound value shows the
- * first panel's share during keyboard and pointer resizing.
+ * first panel's share during keyboard and pointer resizing. The checkbox changes only the axis.
  */
 @Component({
     selector: 'iex-resizable-detailed-examples',
-    imports: [ExampleCardComponent, UiResizableComponent],
+    imports: [UiCheckboxComponent, UiLabelDirective, ExampleCardComponent, UiResizableComponent],
     host: { class: 'contents' },
     template: `
         <iex-example-card
@@ -18,8 +20,8 @@ import { ExampleCardComponent } from '../../example-card.component';
         >
             <div class="grid w-full min-w-0 gap-3 text-sm">
                 <div class="flex flex-wrap justify-between gap-2">
-                    <label class="inline-flex items-center gap-2">
-                        <input #axis type="checkbox" (change)="stack.set(axis.checked)" />
+                    <label uiLabel>
+                        <ui-checkbox [(checked)]="stack" />
                         Stack vertically
                     </label>
                     <span class="tabular-nums">Files {{ size() }}%</span>

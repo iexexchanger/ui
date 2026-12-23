@@ -23,8 +23,8 @@ Import from `@ui/components/table`.
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Custom classes override the base table styles. For example, `table-fixed` enables fixed column layout. |
-| density | input | import("@angular/core").InputSignal&lt;UiTableDensity&gt; | Sets vertical cell padding to 6 px for `compact`, 8 px for `default`, or 12 px for `comfortable`. Callers size buttons and fields inside cells independently. |
-| stickyHeader | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Pins `th` cells in `thead` to the top of the nearest scroll region. An overflow container needs a height constraint for vertical scrolling. |
+| density | input | import("@angular/core").InputSignal&lt;UiTableDensity&gt; | Sets vertical cell padding to 6 px for `compact`, 8 px for `default`, or 12 px for `comfortable`. Inherits the scoped table density when omitted. |
+| stickyHeader | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Pins `th` cells in `thead` to the top of the nearest scroll region. An overflow container needs a height constraint for vertical scrolling. Off unless enabled by a scoped default. |
 
 ### UiTableHeaderDirective
 

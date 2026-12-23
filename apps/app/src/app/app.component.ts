@@ -2,6 +2,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     DestroyRef,
+    InjectionToken,
     computed,
     inject,
     signal,
@@ -25,9 +26,15 @@ import { SidebarComponent } from './demo/sidebar.component';
 import { DEMO_SECTIONS, DESIGN_LINKS, MAIN_LINKS } from './demo/navigation';
 
 /**
+ * The docs server and its browser client both opt into sidebar hydration. The client-only
+ * showcase uses the same navigation component without requesting server-rendered content.
+ */
+export const HYDRATE_SIDEBAR = new InjectionToken<boolean>('Hydrate the documentation sidebar');
+
+/**
  * Coordinates navigation, search, and theme controls across routes. Docs and examples share a
  * sidebar that extends to the footer. Load the catalog when the sidebar appears or the user
- * opens the menu on the home page or in a builder.
+ * opens the menu on the home page or in a builder. Only the SSR shell uses a hydrate trigger.
  */
 @Component({
     selector: 'iex-root',
@@ -51,6 +58,7 @@ import { DEMO_SECTIONS, DESIGN_LINKS, MAIN_LINKS } from './demo/navigation';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent {
+    protected readonly hydrateSidebar = inject(HYDRATE_SIDEBAR, { optional: true }) ?? false;
     protected readonly mainLinks = MAIN_LINKS.filter((link) => link.path !== '/');
     protected readonly mobileLinks = MAIN_LINKS;
     protected readonly designLinks = DESIGN_LINKS;
@@ -115,7 +123,11 @@ export class AppComponent {
                 current === path || DEMO_SECTIONS.some((section) => current === '/' + section.path)
             );
         }
-        if (current === '/docs/theming' || current === '/docs/theme-builder') {
+        if (
+            current === '/docs/theming' ||
+            current === '/docs/theme-builder' ||
+            current === '/design-showcase'
+        ) {
             return path === '/docs/theming';
         }
         if (path === '/docs/introduction') {

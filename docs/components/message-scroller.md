@@ -237,17 +237,25 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                 >
                     Follow reply
                 </button>
-                <label class="flex flex-wrap items-center gap-2 text-sm">
+                <label uiLabel class="flex-wrap">
                     Initial position
-                    <select
-                        class="h-10 max-w-full rounded-lg border border-input bg-background px-3 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+                    <ui-select
+                        class="w-44 max-w-full"
+                        [items]="positions"
                         [value]="initialPosition()"
-                        (change)="changeInitialPosition($event)"
+                        (valueChange)="changeInitialPosition($event)"
                     >
-                        <option value="end">Latest message</option>
-                        <option value="start">Start of history</option>
-                        <option value="last-anchor">Last conversation</option>
-                    </select>
+                        <ui-select-trigger size="sm" aria-label="Initial position">
+                            <ui-select-value />
+                        </ui-select-trigger>
+                        <ui-select-content [alignItemWithTrigger]="false" align="start">
+                            @for (option of positions; track option.value) {
+                                <ui-select-item [value]="option.value">
+                                    {{ option.label }}
+                                </ui-select-item>
+                            }
+                        </ui-select-content>
+                    </ui-select>
                 </label>
                 <div class="flex flex-wrap gap-2">
                     <button

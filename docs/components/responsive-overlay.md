@@ -17,7 +17,8 @@ Import from `@ui/components/responsive-overlay`.
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
 | open | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Open state of the single panel. Resizing preserves its value. |
-| breakpoint | input | import("@angular/core").InputSignal&lt;number&gt; | Minimum viewport width in CSS pixels for the Popover presentation. |
+| widthSource | input | import("@angular/core").InputSignal&lt;"container" \| "viewport"&gt; | Measures the viewport by default. Set to `container` to also constrain the presentation to the parent element’s content width. Only open overlays observe their container. Switching sources while open preserves keyed focus until the new layout is ready. |
+| breakpoint | input | import("@angular/core").InputSignal&lt;number&gt; | Minimum available width in CSS pixels for a Popover. Defaults to 768. |
 | panelLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Accessible name of the active dialog in either mode. |
 | popoverClass | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | popoverAlign | input | import("@angular/core").InputSignal&lt;UiPopoverAlign&gt; |  |

@@ -7,6 +7,7 @@ Import from `@ui/components/date-picker`.
 ## Anatomy
 
 - `ui-date-picker` → [`UiDatePickerComponent`](../../packages/ui/components/date-picker/date-picker.component.ts)
+- `ui-date-time-range` → [`UiDateTimeRangeComponent`](../../packages/ui/components/date-picker/date-time-range.component.ts)
 
 ## API
 
@@ -65,6 +66,20 @@ Import from `@ui/components/date-picker`.
 | aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | contentClass | input | import("@angular/core").InputSignal&lt;string&gt; |  |
+
+### UiDateTimeRangeComponent
+
+| Binding | Kind | Type | Description |
+| --- | --- | --- | --- |
+| timeZone | input | import("@angular/core").InputSignal&lt;string&gt; | An IANA identifier such as Europe/Berlin. |
+| labels | input | import("@angular/core").InputSignal&lt;UiDateTimeRangeLabels&gt; | Required localized labels, including descriptions of time changes. |
+| locale | input | import("@angular/core").InputSignal&lt;string&gt; | Calendar display locale, independent of the time zone. |
+| dateOnly | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Omit all time conversion and return ISO calendar dates when enabled. |
+| start | model | import("@angular/core").ModelSignal&lt;CalendarDate \| null&gt; | First calendar day, including unfinished selections. |
+| end | model | import("@angular/core").ModelSignal&lt;CalendarDate \| null&gt; | Last calendar day, inclusive in date-only mode. |
+| startTime | model | import("@angular/core").ModelSignal&lt;string&gt; | Start clock reading without a time zone or offset. |
+| endTime | model | import("@angular/core").ModelSignal&lt;string&gt; | End clock reading without a time zone or offset. |
+| confirmed | output | import("@angular/core").OutputEmitterRef&lt;UiConfirmedRange&gt; | Fires only after the displayed review is accepted without intervening edits. |
 
 ## Keyboard interaction
 
@@ -185,6 +200,27 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
                 />
             }
         </div>
+    </section>
+    <section class="grid min-w-0 gap-3 md:col-span-2 xl:col-span-3">
+        <h3 class="text-sm font-medium">Review a time range</h3>
+        <p class="text-sm text-muted-foreground">
+            The clock moves back on November 1 in New York. Choose which 1:30 AM to use.
+        </p>
+        <ui-date-time-range
+            class="max-w-sm"
+            [labels]="rangeLabels"
+            timeZone="America/New_York"
+            [start]="foldDay"
+            [end]="foldDay"
+            startTime="01:30"
+            endTime="03:00"
+            (confirmed)="confirmed.set($event)"
+        />
+        @if (confirmed(); as result) {
+            <p class="break-all text-sm" role="status">
+                Confirmed range: {{ result.start }} – {{ result.end }}
+            </p>
+        }
     </section>
 </div>
 ```

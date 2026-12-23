@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseOption } from '../helpers/ui-actions';
 
 /**
  * The full gallery loads separately from the compact preview. Switching preview modes must
@@ -42,18 +43,19 @@ test('Chart opens all 70 variants in one example viewer', async ({ page }) => {
         const group = families.getByRole('button', { name, exact: true });
         await group.click();
         await expect(group).toHaveAttribute('aria-pressed', 'true');
-        await expect(example.locator('option')).toHaveCount(size);
-        const ids = await example
-            .locator('option')
-            .evaluateAll((options) => options.map((option) => option.getAttribute('value')));
-        for (const id of ids) {
+        await example.click();
+        const list = page.locator('[role="listbox"][data-slot="select-list"]');
+        const options = list.getByRole('option');
+        await expect(options).toHaveCount(size);
+        const labels = await options.allInnerTexts();
+        await page.keyboard.press('Escape');
+        await expect(list).toBeHidden();
+        for (const label of labels) {
+            await chooseOption(page, example, label.trim());
+            const display = gallery.locator('[data-chart-example]');
+            const id = await display.getAttribute('data-chart-example');
             if (!id) throw new Error('A chart example must have an ID.');
             expect(id.startsWith('chart-' + name.toLowerCase() + '-')).toBe(true);
-            await example.selectOption(id);
-            await expect(gallery.locator('[data-chart-example]')).toHaveAttribute(
-                'data-chart-example',
-                id,
-            );
             await expect(chart).toHaveCount(1);
             await expect(chart.getByRole('img')).toBeVisible();
             visited.add(id);
@@ -94,7 +96,9 @@ test('Chart avoids horizontal page scrolling in both themes and directions', asy
  * Changing the range updates the area chart’s data. For bars and lines, the selected device
  * determines both the table rows and the total above them.
  */
-test('Chart derives the date range and selected series totals from the underlying rows', async ({ page }) => {
+test('Chart derives the date range and selected series totals from the underlying rows', async ({
+    page,
+}) => {
     await page.goto('/components/chart#examples');
     const gallery = page.locator('#examples');
     const range = gallery.getByRole('combobox', { name: 'Date range' });
@@ -103,7 +107,7 @@ test('Chart derives the date range and selected series totals from the underlyin
     await tableButton.click();
     const rows = gallery.locator('tbody tr');
     for (const days of [90, 30, 7]) {
-        await range.selectOption(String(days));
+        await chooseOption(page, range, 'Last ' + days + ' days');
         await expect(rows).toHaveCount(days);
         await expect(rows.last()).toContainText('Jun 30');
     }
@@ -129,23 +133,25 @@ test('Chart derives the date range and selected series totals from the underlyin
  * The month list and keyboard cursor control the same active sector. The energy tooltip must show
  * units and the total without requiring a mouse.
  */
-test('Chart synchronizes month selection, keyboard navigation, and detailed tooltip content', async ({ page }) => {
+test('Chart synchronizes month selection, keyboard navigation, and detailed tooltip content', async ({
+    page,
+}) => {
     await page.goto('/components/chart#examples');
     const gallery = page.locator('#examples');
     const picker = gallery.getByRole('combobox', { name: 'Chart example' });
     await gallery.getByRole('button', { name: 'Pie', exact: true }).click();
-    await picker.selectOption('chart-pie-interactive');
+    await chooseOption(page, picker, 'Interactive');
     const month = gallery.getByRole('combobox', { name: 'Active month' });
     await expect(month).toBeVisible();
-    await month.selectOption('March');
+    await chooseOption(page, month, 'March');
     const cursor = gallery.getByRole('slider');
     await expect(cursor).toHaveAttribute('aria-valuetext', 'March — 237');
-    await month.selectOption('February');
+    await chooseOption(page, month, 'February');
     await expect(cursor).toHaveAttribute('aria-valuetext', 'February — 305');
     await cursor.press('Home');
-    await expect(month).toHaveValue('January');
+    await expect(month).toHaveText('January');
     await gallery.getByRole('button', { name: 'Tooltip', exact: true }).click();
-    await picker.selectOption('chart-tooltip-advanced');
+    await chooseOption(page, picker, 'Advanced');
     const tooltip = gallery.getByRole('tooltip');
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toContainText('Total');
@@ -176,9 +182,17 @@ test('Chart switches palettes locally and wraps around the example list', async 
     const next = gallery.getByRole('button', { name: 'Next example', exact: true });
     await previous.click();
     const picker = gallery.getByRole('combobox', { name: 'Chart example' });
-    await expect(picker).toHaveValue('chart-area-axes');
+    await expect(picker).toHaveText('Axes');
+    await expect(gallery.locator('[data-chart-example]')).toHaveAttribute(
+        'data-chart-example',
+        'chart-area-axes',
+    );
     await next.click();
-    await expect(picker).toHaveValue('chart-area-interactive');
+    await expect(picker).toHaveText('Interactive');
+    await expect(gallery.locator('[data-chart-example]')).toHaveAttribute(
+        'data-chart-example',
+        'chart-area-interactive',
+    );
     await expect(blue).toHaveAttribute('aria-pressed', 'true');
     await neutral.click();
     await expect(curve).toHaveCSS('stroke', original);
@@ -192,9 +206,7 @@ test('Chart builds a bar chart one layer at a time', async ({ page }) => {
     await page.goto('/components/chart#examples');
     const gallery = page.locator('#examples');
     await gallery.getByRole('button', { name: 'Bar', exact: true }).click();
-    await gallery
-        .getByRole('combobox', { name: 'Chart example' })
-        .selectOption('chart-bar-multiple');
+    await chooseOption(page, gallery.getByRole('combobox', { name: 'Chart example' }), 'Multiple');
     const layers = gallery.getByRole('group', { name: 'Chart layers' });
     await expect(layers).toBeVisible();
     await expect(gallery.locator('[data-slot="chart-grid"]')).toBeVisible();
@@ -225,7 +237,7 @@ test('Chart opens the current variant’s table and reports its row count', asyn
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(gallery.getByText('90 rows', { exact: true })).toBeVisible();
-    await gallery.getByRole('combobox', { name: 'Date range' }).selectOption('7');
+    await chooseOption(page, gallery.getByRole('combobox', { name: 'Date range' }), 'Last 7 days');
     await expect(gallery.getByText('7 rows', { exact: true })).toBeVisible();
     await expect(toggle).toHaveAccessibleDescription('7 rows');
     await expect(gallery.locator('tbody tr')).toHaveCount(7);

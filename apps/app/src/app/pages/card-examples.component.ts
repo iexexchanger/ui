@@ -19,7 +19,7 @@ import { UiLabelDirective } from '@ui/components/label';
  * Demonstrates card variants in responsive layouts.
  *
  * Uses the public API for shared spacing, native headings, edge-to-edge images, compact sizing,
- * and RTL layout.
+ * and RTL layout. Sign-in actions update the demo locally without contacting a provider.
  */
 @Component({
     selector: 'iex-card-examples',
@@ -100,9 +100,10 @@ import { UiLabelDirective } from '@ui/components/label';
                             uiButton
                             variant="outline"
                             class="w-full"
-                            (click)="message.set('Google sign-in selected in this demo.')"
+                            type="button"
+                            (click)="message.set('Passkey sign-in selected in this demo.')"
                         >
-                            Continue with Google
+                            Continue with a passkey
                         </button>
                     </ui-card-footer>
                 </article>

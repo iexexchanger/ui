@@ -10,6 +10,12 @@ export const routes: Routes = [
         loadComponent: () => import('./demo/home-page.component').then((m) => m.HomePageComponent),
     },
     {
+        path: 'design-showcase',
+        title: 'Design showcase — iEX UI',
+        loadComponent: () =>
+            import('./demo/design-showcase.component').then((m) => m.DesignShowcaseComponent),
+    },
+    {
         path: 'create',
         title: 'Create — iEX UI',
         loadComponent: () =>

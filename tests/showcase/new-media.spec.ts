@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { chooseOption } from '../helpers/ui-actions';
 
 /**
  * Checks the frame’s CSS geometry, including at the showcase’s mobile width.
@@ -18,7 +19,7 @@ test('Aspect Ratio changes proportions inside a narrow card', async ({ page }) =
             return rect.width / rect.height;
         });
     await expect.poll(ratio).toBeCloseTo(16 / 9);
-    await preview.getByRole('combobox', { name: 'Frame' }).selectOption('3:4');
+    await chooseOption(page, preview.getByRole('combobox', { name: 'Frame' }), '3:4');
     await expect.poll(ratio).toBeCloseTo(0.75);
     expect(await frame.evaluate((node) => node.getBoundingClientRect().right)).toBeLessThanOrEqual(
         320,

@@ -263,6 +263,21 @@ describe('Demo documentation from Angular templates and the AST', () => {
         expect(readDefaultValue(call(`input.required<string>()`), 'input', {})).toBe('Required');
     });
 
+    it('reports the built-in fallback for a scoped family default', () => {
+        expect(readDefaultValue(call("input(this.defaults?.size ?? 'sm')"), 'input', {})).toBe(
+            '"sm"',
+        );
+        expect(
+            readDefaultValue(
+                call('input(inject(TOKEN)?.emptyText ?? $localize`:@@demo.label:Подпись`)'),
+                'input',
+                {
+                    'demo.label': 'Label',
+                },
+            ),
+        ).toBe('Label');
+    });
+
     it('reads the English translation of a localized default without evaluating expressions', () => {
         expect(
             readDefaultValue(call('input($localize`:@@demo.label:Подпись`)'), 'input', {

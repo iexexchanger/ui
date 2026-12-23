@@ -29,7 +29,7 @@ pnpm run cli theme import themes/team.json --cwd ../my-app
 
 Paths are relative to `--cwd`. Without an output filename, `export` prints the result to the terminal. The default format is JSON. To save an export, choose a separate file with the extension for the requested format.
 
-The theme editor and CLI share the [UiThemeDefinition schema](../packages/schema/src/theme.ts). A JSON theme sets `schemaVersion` to `1` and defines two palettes, `light` and `dark`. Each palette must contain exactly 13 keys.
+The theme editor and CLI accept both [portable design profiles](portable-themes.md) and the [original palette schema](../packages/schema/src/theme.ts). Use a version 2 profile to keep typography, chart colors, aliases, motion, density and editor settings. A version 1 JSON theme defines two palettes, `light` and `dark`. Each version 1 palette must contain exactly 13 keys.
 
 | Tokens | Accepted values |
 | --- | --- |
@@ -58,6 +58,8 @@ The [base tokens](../packages/ui/styles/tokens.json) define separate height scal
 | `comfortable` | 40, 44, 48 | 32, 40, 44, 48, 56 |
 
 The table shows pixels at `1rem = 16px`. To adjust heights locally, override `--control-height` and `--input-control-height`. For other sizes, append the size suffix, as in `--control-height-sm`.
+
+Use a [task profile](design-profiles.md) to coordinate spacing, control rows, and text roles in a complete view. The [design showcase](../apps/app/src/app/demo/design-showcase.component.html) keeps the same form and records mounted while you compare profiles and brands.
 
 ## Install blocks
 

@@ -65,6 +65,8 @@
         </div>
     </div>
 
+    <iex-profile-tools [draft]="draft" />
+
     <div class="workspace">
         <div class="studio-panel preview-panel">
             <div class="panel-header">
@@ -86,7 +88,8 @@
                     aria-label="Live preview"
                     class="preview"
                     [attr.dir]="rtl() ? 'rtl' : 'ltr'"
-                    [style]="draft.colors()"
+                    [style]="draft.preview()"
+                    [style.font-family]="draft.preview()['--font-sans'] ?? null"
                     [style.color-scheme]="draft.mode()"
                     [class.dark]="draft.mode() === 'dark'"
                 >
@@ -266,8 +269,8 @@
                     @for (option of formats; track option) {
                         <button
                             type="button"
-                            [attr.aria-pressed]="format() === option"
-                            (click)="format.set(option)"
+                            [attr.aria-pressed]="!extended() && format() === option"
+                            (click)="format.set(option); extended.set(null)"
                         >
                             {{ option.toUpperCase() }}
                         </button>
@@ -275,8 +278,36 @@
                 </div>
             </div>
             <div class="transfer-content">
-                <p class="text-sm text-muted-foreground">
-                    Load CSS or SCSS after the foundation styles. Use JSON for the CLI.
+                <div class="flex flex-wrap gap-2">
+                    <button
+                        uiButton
+                        size="sm"
+                        variant="outline"
+                        [attr.aria-pressed]="extended() === 'profile'"
+                        (click)="extended.set('profile')"
+                    >
+                        Full profile
+                    </button>
+                    <button
+                        uiButton
+                        size="sm"
+                        variant="outline"
+                        [attr.aria-pressed]="extended() === 'tokens'"
+                        (click)="extended.set('tokens')"
+                    >
+                        DTCG tokens
+                    </button>
+                </div>
+                <p class="text-sm text-muted-foreground" aria-live="polite">
+                    @if (extended() === 'profile') {
+                        Includes both palettes, editor settings, density and motion for CLI import.
+                    } @else if (extended() === 'tokens') {
+                        Exchange sRGB colors, dimensions, durations and aliases. CSS-only values use
+                        the iEX UI extension.
+                    } @else {
+                        Legacy export includes 13 tokens per palette. Choose Full profile to keep
+                        extended settings.
+                    }
                 </p>
                 <textarea
                     readonly
@@ -287,9 +318,9 @@
                     [value]="source()"
                 ></textarea>
                 <div class="flex flex-wrap items-center gap-2">
-                    <a uiButton [href]="download()" [attr.download]="'iex-theme.' + format()">
+                    <a uiButton [href]="download()" [attr.download]="filename()">
                         <ui-icon [icon]="icons.download" aria-hidden="true" />
-                        Download {{ format().toUpperCase() }}
+                        Download {{ extended() ?? format().toUpperCase() }}
                     </a>
                     <button uiButton variant="outline" (click)="copy()">
                         <ui-icon [icon]="icons.copy" aria-hidden="true" />

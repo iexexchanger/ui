@@ -29,6 +29,7 @@ iex-root.site-home {
     }
 
     .site-header {
+        container: site-header / inline-size;
         position: sticky;
         inset-block-start: 0;
         z-index: 50;
@@ -42,8 +43,11 @@ iex-root.site-home {
     .site-header__inner {
         display: flex;
         align-items: center;
-        gap: clamp(1rem, 2.2vw, 2rem);
-        height: var(--site-height);
+        /* Some engines delay container query updates after text-only zoom. Allow the
+           action group to move intact to a second row while the layout catches up. */
+        flex-wrap: wrap;
+        column-gap: clamp(1rem, 2.2vw, 2rem);
+        min-height: var(--site-height);
     }
 
     .site-brand {
@@ -451,6 +455,8 @@ iex-root.site-home {
 
     .mobile-menu-header .mobile-menu-trigger {
         display: inline-flex;
+        width: 42px;
+        height: 42px;
     }
 
     .mobile-menu-body {
@@ -542,9 +548,12 @@ iex-root.site-home {
         .docs-layout {
             grid-template-columns: minmax(0, 1fr);
         }
+    }
 
+    /* Follow the actual root text scale even when text zoom leaves the viewport unchanged. */
+    @container site-header (width < 75rem) {
         .site-header__inner {
-            gap: 1rem;
+            column-gap: 0.625rem;
         }
 
         .site-nav {
@@ -566,7 +575,12 @@ iex-root.site-home {
     }
 
     @media (width < 1024px) {
-        .site-sidebar,
+        .site-sidebar {
+            display: none;
+        }
+    }
+
+    @container site-header (width < 64rem) {
         .site-nav,
         .site-divider,
         .site-header .header-start,
@@ -575,23 +589,40 @@ iex-root.site-home {
         }
 
         .site-header__inner {
-            gap: 0.5rem;
+            column-gap: 8px;
         }
 
         .site-header__actions {
             gap: 0;
-            margin-inline-end: -0.5rem;
+            margin-inline-end: -8px;
+        }
+
+        /* The compact header contains only artwork. Reserve its native dimensions and keep
+           all four action targets inside the 320 px layout at high text magnification. */
+        .site-brand {
+            min-height: 36px;
+        }
+
+        .brand-mark {
+            width: 108px;
+            height: 32px;
         }
 
         .site-header .icon-button,
         .mobile-menu-trigger {
             display: inline-flex;
-            width: 2.625rem;
-            height: 2.625rem;
+            width: 42px;
+            height: 42px;
+        }
+
+        .site-header .icon-button svg,
+        .site-header .mobile-menu-trigger svg {
+            width: 18px;
+            height: 18px;
         }
 
         .site-header .mobile-menu-trigger {
-            margin-inline-start: -0.625rem;
+            margin-inline-start: -10px;
         }
     }
 

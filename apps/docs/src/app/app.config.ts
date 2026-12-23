@@ -12,6 +12,7 @@ import {
 } from '@angular/platform-browser';
 import { TitleStrategy } from '@angular/router';
 import { READ_REFERENCE } from '@demo/reference-reader';
+import { HYDRATE_SIDEBAR } from '../../../app/src/app/app.component';
 import { showcaseConfig } from '../../../app/src/app/app.config';
 import { pages } from './app.routes';
 import { DocumentationTitle } from './metadata';
@@ -46,6 +47,7 @@ function referenceReader(): (path: string) => string | null {
 
 export const appConfig = mergeApplicationConfig(showcaseConfig(pages), {
     providers: [
+        { provide: HYDRATE_SIDEBAR, useValue: true },
         { provide: READ_REFERENCE, useFactory: referenceReader },
         provideClientHydration(withEventReplay(), withI18nSupport()),
         { provide: TitleStrategy, useClass: DocumentationTitle },

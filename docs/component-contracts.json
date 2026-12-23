@@ -1,0 +1,2950 @@
+{
+  "schemaVersion": 1,
+  "components": [
+    {
+      "name": "accordion",
+      "parts": [
+        "accordion",
+        "accordion-content",
+        "accordion-item",
+        "accordion-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiAccordionComponent.variant": [
+          "bordered",
+          "default",
+          "faq",
+          "plain",
+          "separated"
+        ],
+        "UiAccordionComponent.size": [
+          "default",
+          "lg",
+          "sm"
+        ],
+        "UiAccordionItemComponent.variant": [
+          "bordered",
+          "default",
+          "faq",
+          "inherit",
+          "plain",
+          "separated"
+        ],
+        "UiAccordionTriggerComponent.variant": [
+          "default",
+          "faq",
+          "ghost",
+          "inherit",
+          "plain",
+          "surface"
+        ],
+        "UiAccordionTriggerComponent.size": [
+          "default",
+          "lg",
+          "sm"
+        ],
+        "UiAccordionContentComponent.variant": [
+          "card",
+          "default",
+          "faq",
+          "inherit",
+          "plain",
+          "soft",
+          "surface"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiAccordionComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "UiAccordionValue",
+          "behavior": "Current selection."
+        }
+      ]
+    },
+    {
+      "name": "alert",
+      "parts": [
+        "alert",
+        "alert-action",
+        "alert-description",
+        "alert-icon",
+        "alert-title"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiAlertComponent.variant": [
+          "default",
+          "destructive"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "alert-dialog",
+      "parts": [
+        "alert-dialog",
+        "alert-dialog-body",
+        "alert-dialog-content-host",
+        "alert-dialog-description",
+        "alert-dialog-footer",
+        "alert-dialog-header",
+        "alert-dialog-media",
+        "alert-dialog-title",
+        "alert-dialog-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiAlertDialogContentComponent.size": [
+          "default",
+          "sm"
+        ],
+        "UiAlertDialogActionComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ],
+        "UiAlertDialogActionComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiAlertDialogCancelComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ],
+        "UiAlertDialogCancelComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiAlertDialogComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Open state exposed through `[open]`, `(openChange)`, and `[(open)]`."
+        }
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "parts": [
+        "aspect-ratio"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "attachment",
+      "parts": [
+        "attachment",
+        "attachment-action",
+        "attachment-actions",
+        "attachment-content",
+        "attachment-description",
+        "attachment-group",
+        "attachment-media",
+        "attachment-preview",
+        "attachment-title",
+        "attachment-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiAttachmentComponent.size": [
+          "default",
+          "sm",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "avatar",
+      "parts": [
+        "avatar",
+        "avatar-badge",
+        "avatar-fallback",
+        "avatar-group",
+        "avatar-group-count"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiAvatarComponent.size": [
+          "default",
+          "lg",
+          "sm"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "badge",
+      "parts": [
+        "badge"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiBadgeComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "breadcrumb",
+      "parts": [
+        "breadcrumb"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiBreadcrumbComponent",
+          "binding": "expanded",
+          "change": "expandedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": ""
+        }
+      ]
+    },
+    {
+      "name": "bubble",
+      "parts": [
+        "bubble",
+        "bubble-content",
+        "bubble-group",
+        "bubble-reactions"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiBubbleReactionsComponent.side": [
+          "bottom",
+          "top"
+        ],
+        "UiBubbleReactionsComponent.align": [
+          "end",
+          "start"
+        ],
+        "UiBubbleComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "muted",
+          "outline",
+          "secondary",
+          "tinted"
+        ],
+        "UiBubbleComponent.align": [
+          "end",
+          "start"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "button",
+      "parts": [
+        "button"
+      ],
+      "variables": [
+        "--control-height",
+        "--control-height-lg",
+        "--control-height-sm",
+        "--primary-button-bg-color",
+        "--primary-button-hover-bg-color",
+        "--primary-button-text-color"
+      ],
+      "contexts": [],
+      "variants": {
+        "UiButtonComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ],
+        "UiButtonComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "button-group",
+      "parts": [
+        "button-group",
+        "button-group-separator",
+        "button-group-text"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "calendar",
+      "parts": [
+        "calendar"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiCalendarDayContext"
+      ],
+      "variants": {
+        "UiCalendarComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm"
+        ]
+      },
+      "projection": [
+        "[uiCalendarFooter]"
+      ],
+      "models": [
+        {
+          "owner": "UiCalendarComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "UiCalendarSelection",
+          "behavior": "Single selection uses `CalendarDate | null`, `multiple` uses an array, and `range` uses\n`{ start, end }`. An incomplete range has `end: null`."
+        },
+        {
+          "owner": "UiCalendarComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "An input to receive the touched status for the field. If implemented, the `Field` directive\nwill automatically bind the touched status from the bound field to this input."
+        },
+        {
+          "owner": "UiCalendarComponent",
+          "binding": "month",
+          "change": "monthChange",
+          "initial": "null",
+          "type": "CalendarDate | null",
+          "behavior": "`month` controls navigation independently of the selection."
+        }
+      ]
+    },
+    {
+      "name": "card",
+      "parts": [
+        "card",
+        "card-action",
+        "card-content",
+        "card-description",
+        "card-footer",
+        "card-header",
+        "card-title"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiCardComponent.size": [
+          "default",
+          "sm"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "carousel",
+      "parts": [
+        "carousel",
+        "carousel-content",
+        "carousel-item",
+        "carousel-next",
+        "carousel-previous"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "cascade-select",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiCascadeSelectComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "UiCascadeSelectValue | null",
+          "behavior": "Selected value from the second-level child's `value` property."
+        }
+      ]
+    },
+    {
+      "name": "chart",
+      "parts": [
+        "chart"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiChartComponent.variant": [
+          "area",
+          "bar",
+          "donut",
+          "line",
+          "pie",
+          "radar",
+          "radial"
+        ]
+      },
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiChartComponent",
+          "binding": "showTable",
+          "change": "showTableChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Creates the source data table when opened and releases all rows when closed."
+        }
+      ]
+    },
+    {
+      "name": "checkbox",
+      "parts": [
+        "checkbox"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiCheckboxComponent",
+          "binding": "checked",
+          "change": "checkedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Boolean model shared by `[(checked)]`, ControlValueAccessor, and Signal Forms. The mixed\nstate never introduces a string value."
+        },
+        {
+          "owner": "UiCheckboxComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Updates on focus loss to support `updateOn: 'blur'`."
+        }
+      ]
+    },
+    {
+      "name": "clipboard",
+      "parts": [
+        "clipboard"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiClipboardComponent.variant": [
+          "button",
+          "icon",
+          "inline"
+        ],
+        "UiClipboardComponent.size": [
+          "lg",
+          "md",
+          "sm"
+        ]
+      },
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "code-block",
+      "parts": [
+        "code-block",
+        "code-block-actions",
+        "code-block-footer",
+        "code-block-header-content"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "[uiCodeBlockActions]",
+        "[uiCodeBlockFooter]",
+        "[uiCodeBlockHeader]"
+      ],
+      "models": [
+        {
+          "owner": "UiCodeBlockComponent",
+          "binding": "expanded",
+          "change": "expandedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Two-way expansion state preserved across source updates."
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "parts": [
+        "collapsible",
+        "collapsible-content",
+        "collapsible-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "color-picker",
+      "parts": [
+        "color-picker"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiColorPickerDirective.uiSize": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiColorPickerComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "\"#000000\"",
+          "type": "string",
+          "behavior": "Value for two-way binding and standard Angular Forms adapters. External writes never echo as\nuser selections."
+        }
+      ]
+    },
+    {
+      "name": "combobox",
+      "parts": [
+        "combobox",
+        "combobox-chip",
+        "combobox-chips",
+        "combobox-chips-input",
+        "combobox-clear",
+        "combobox-empty",
+        "combobox-group",
+        "combobox-input",
+        "combobox-item",
+        "combobox-label",
+        "combobox-list",
+        "combobox-portal",
+        "combobox-separator",
+        "combobox-trigger",
+        "combobox-trigger-indicator",
+        "combobox-value"
+      ],
+      "variables": [
+        "--input-control-height",
+        "--ui-input-icon-size"
+      ],
+      "contexts": [
+        "UiComboboxContext"
+      ],
+      "variants": {
+        "UiComboboxComponent.density": [
+          "comfortable",
+          "compact",
+          "default"
+        ],
+        "UiComboboxInputComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ],
+        "UiComboboxContentComponent.side": [
+          "bottom",
+          "left",
+          "right",
+          "top"
+        ],
+        "UiComboboxContentComponent.align": [
+          "center",
+          "end",
+          "start"
+        ],
+        "UiComboboxItemComponent.variant": [
+          "default",
+          "destructive"
+        ],
+        "UiComboboxChipsComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ],
+        "UiComboboxTriggerComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiComboboxComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "UiComboboxValue",
+          "behavior": "Holds a string or null in single mode and an array in multiple mode.\nA form reset can clear either selection with null."
+        },
+        {
+          "owner": "UiComboboxComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "null",
+          "type": "boolean | null",
+          "behavior": ""
+        },
+        {
+          "owner": "UiComboboxComponent",
+          "binding": "inputValue",
+          "change": "inputValueChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": ""
+        },
+        {
+          "owner": "UiComboboxComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "An input to receive the touched status for the field. If implemented, the `Field` directive\nwill automatically bind the touched status from the bound field to this input."
+        }
+      ]
+    },
+    {
+      "name": "command",
+      "parts": [
+        "command",
+        "command-empty",
+        "command-group",
+        "command-input",
+        "command-item",
+        "command-list",
+        "command-separator",
+        "command-shortcut"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiCommandInputComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiCommandComponent",
+          "binding": "search",
+          "change": "searchChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": "Current search text. Supports `[(search)]`."
+        }
+      ]
+    },
+    {
+      "name": "context-menu",
+      "parts": [
+        "context-menu",
+        "context-menu-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*",
+        "[uiContextMenuTrigger]"
+      ],
+      "models": [
+        {
+          "owner": "UiContextMenuComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "null",
+          "type": "boolean | null",
+          "behavior": ""
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "parts": [
+        "data-table",
+        "data-table-search",
+        "data-table-selection",
+        "data-table-toolbar"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiDataTableCellContext",
+        "UiDataTableHeaderContext"
+      ],
+      "variants": {
+        "UiDataTableComponent.density": [
+          "comfortable",
+          "compact",
+          "default"
+        ]
+      },
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiDataTableComponent",
+          "binding": "query",
+          "change": "queryChange",
+          "initial": "See source",
+          "type": "UiDataTableQuery",
+          "behavior": "Current query. `queryChange` emits once per user action, including any page reset triggered\nby search, sorting, or a page size change. An omitted size uses the scoped size or 10."
+        },
+        {
+          "owner": "UiDataTableComponent",
+          "binding": "columnState",
+          "change": "columnStateChange",
+          "initial": "See source",
+          "type": "readonly UiDataTableColumnState[]",
+          "behavior": "Column order, width, pinning, and visibility independent of row data."
+        },
+        {
+          "owner": "UiDataTableComponent",
+          "binding": "selectedKeys",
+          "change": "selectedKeysChange",
+          "initial": "See source",
+          "type": "readonly UiDataTableKey[]",
+          "behavior": "Selected keys across pages, including rows temporarily out of view."
+        }
+      ]
+    },
+    {
+      "name": "date-picker",
+      "parts": [
+        "date-picker",
+        "date-time-range"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiDateParserContext"
+      ],
+      "variants": {
+        "UiDatePickerComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [
+        "[uiDatePickerFooter]"
+      ],
+      "models": [
+        {
+          "owner": "UiDatePickerComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "UiCalendarSelection",
+          "behavior": "The value shape follows the calendar mode. A separate `time` model keeps time zone offsets\nfrom shifting the date."
+        },
+        {
+          "owner": "UiDatePickerComponent",
+          "binding": "time",
+          "change": "timeChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": ""
+        },
+        {
+          "owner": "UiDatePickerComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": ""
+        },
+        {
+          "owner": "UiDatePickerComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "An input to receive the touched status for the field. If implemented, the `Field` directive\nwill automatically bind the touched status from the bound field to this input."
+        },
+        {
+          "owner": "UiDateTimeRangeComponent",
+          "binding": "start",
+          "change": "startChange",
+          "initial": "null",
+          "type": "CalendarDate | null",
+          "behavior": "First calendar day, including unfinished selections."
+        },
+        {
+          "owner": "UiDateTimeRangeComponent",
+          "binding": "end",
+          "change": "endChange",
+          "initial": "null",
+          "type": "CalendarDate | null",
+          "behavior": "Last calendar day, inclusive in date-only mode."
+        },
+        {
+          "owner": "UiDateTimeRangeComponent",
+          "binding": "startTime",
+          "change": "startTimeChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": "Start clock reading without a time zone or offset."
+        },
+        {
+          "owner": "UiDateTimeRangeComponent",
+          "binding": "endTime",
+          "change": "endTimeChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": "End clock reading without a time zone or offset."
+        }
+      ]
+    },
+    {
+      "name": "decimal-field",
+      "parts": [
+        "amount-field",
+        "decimal-field"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*",
+        "ui-decimal-field"
+      ],
+      "models": [
+        {
+          "owner": "UiDecimalFieldComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": "Editable decimal text. Blank is the default, and a pending decimal point remains editable."
+        },
+        {
+          "owner": "UiDecimalFieldComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Interaction state shared with Signal Forms."
+        },
+        {
+          "owner": "UiAmountFieldComponent",
+          "binding": "unit",
+          "change": "unitChange",
+          "initial": "Required",
+          "type": "string",
+          "behavior": "Current unit. Selecting a unit or resetting the form can emit unitChange."
+        }
+      ]
+    },
+    {
+      "name": "dialog",
+      "parts": [
+        "dialog",
+        "dialog-close",
+        "dialog-content",
+        "dialog-description",
+        "dialog-footer",
+        "dialog-header",
+        "dialog-overlay-container",
+        "dialog-scrollable",
+        "dialog-title",
+        "dialog-trigger"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiDialogTemplateContext"
+      ],
+      "variants": {
+        "UiDialogContentComponent.size": [
+          "2xl",
+          "full",
+          "lg",
+          "md",
+          "sm",
+          "xl"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiDialogComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "null",
+          "type": "boolean | null",
+          "behavior": "Open state. Use `null` to defer to `defaultOpen` or bind `true` or `false` through `[(open)]`\nto control visibility externally."
+        }
+      ]
+    },
+    {
+      "name": "drawer",
+      "parts": [
+        "drawer",
+        "drawer-close",
+        "drawer-description",
+        "drawer-footer",
+        "drawer-header",
+        "drawer-overlay",
+        "drawer-portal",
+        "drawer-scrollable",
+        "drawer-swipe-handle",
+        "drawer-title",
+        "drawer-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiDrawerComponent.variant": [
+          "default",
+          "inset"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiDrawerComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "null",
+          "type": "boolean | null",
+          "behavior": ""
+        },
+        {
+          "owner": "UiDrawerComponent",
+          "binding": "snapPoint",
+          "change": "snapPointChange",
+          "initial": "undefined",
+          "type": "UiDrawerSnapPoint | null | undefined",
+          "behavior": ""
+        }
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "parts": [
+        "dropdown-menu",
+        "dropdown-menu-checkbox-item",
+        "dropdown-menu-content-host",
+        "dropdown-menu-group",
+        "dropdown-menu-item",
+        "dropdown-menu-label",
+        "dropdown-menu-portal",
+        "dropdown-menu-radio-group",
+        "dropdown-menu-radio-item",
+        "dropdown-menu-separator",
+        "dropdown-menu-shortcut",
+        "dropdown-menu-sub",
+        "dropdown-menu-sub-content-host",
+        "dropdown-menu-sub-trigger",
+        "dropdown-menu-trigger"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiDropdownMenuContext"
+      ],
+      "variants": {
+        "UiDropdownMenuContentComponent.side": [
+          "bottom",
+          "inline-end",
+          "inline-start",
+          "left",
+          "right",
+          "top"
+        ],
+        "UiDropdownMenuContentComponent.align": [
+          "center",
+          "end",
+          "start"
+        ],
+        "UiDropdownMenuItemComponent.variant": [
+          "default",
+          "destructive"
+        ],
+        "UiDropdownMenuCheckboxItemComponent.variant": [
+          "default",
+          "destructive"
+        ],
+        "UiDropdownMenuRadioItemComponent.variant": [
+          "default",
+          "destructive"
+        ],
+        "UiDropdownMenuSubTriggerComponent.variant": [
+          "default",
+          "destructive"
+        ],
+        "UiDropdownMenuSubContentComponent.side": [
+          "bottom",
+          "inline-end",
+          "inline-start",
+          "left",
+          "right",
+          "top"
+        ],
+        "UiDropdownMenuSubContentComponent.align": [
+          "center",
+          "end",
+          "start"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiDropdownMenuComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "null",
+          "type": "boolean | null",
+          "behavior": ""
+        },
+        {
+          "owner": "UiDropdownMenuRadioGroupComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "string | null",
+          "behavior": "Current group value.\n\nSupports `[(value)]`."
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "parts": [
+        "empty",
+        "empty-content",
+        "empty-description",
+        "empty-header",
+        "empty-icon",
+        "empty-title"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiEmptyMediaComponent.variant": [
+          "default",
+          "icon"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "field",
+      "parts": [
+        "field",
+        "field-content",
+        "field-description",
+        "field-error",
+        "field-group",
+        "field-label",
+        "field-legend",
+        "field-separator",
+        "field-set"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiFieldLegendDirective.variant": [
+          "label",
+          "legend"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "file-picker",
+      "parts": [
+        "file-picker"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "form",
+      "parts": [
+        "form",
+        "form-control",
+        "form-control-input",
+        "form-description",
+        "form-error-summary",
+        "form-field",
+        "form-item",
+        "form-label",
+        "form-message",
+        "form-repeat"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiFormRepeatComponent",
+          "binding": "rows",
+          "change": "rowsChange",
+          "initial": "Required",
+          "type": "readonly UiRepeatRow<T>[]",
+          "behavior": "Immutable row list with unique keys. Updated once per successful action."
+        }
+      ]
+    },
+    {
+      "name": "horizontal-scroll",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "hover-card",
+      "parts": [
+        "hover-card",
+        "hover-card-content-host",
+        "hover-card-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiHoverCardContentComponent.side": [
+          "bottom",
+          "inline-end",
+          "inline-start",
+          "left",
+          "right",
+          "top"
+        ],
+        "UiHoverCardContentComponent.align": [
+          "center",
+          "end",
+          "start"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "image-cropper",
+      "parts": [
+        "image-cropper"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiImageCropperComponent",
+          "binding": "crop",
+          "change": "cropChange",
+          "initial": "See source",
+          "type": "UiImageCrop",
+          "behavior": "Position and zoom. The image starts centered until the first interaction."
+        }
+      ]
+    },
+    {
+      "name": "input",
+      "parts": [
+        "input",
+        "text-input"
+      ],
+      "variables": [
+        "--field-container-radius",
+        "--input-control-height",
+        "--ui-input-height"
+      ],
+      "contexts": [],
+      "variants": {
+        "UiInputDirective.uiSize": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ],
+        "UiTextInputComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiTextInputComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": "String model for `[(value)]` and the Signal Forms adapter. Programmatic updates emit no\nsynthetic input events."
+        },
+        {
+          "owner": "UiInputMaskDirective",
+          "binding": "rawValue",
+          "change": "rawValueChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": "Unformatted input characters, emitted after a complete composition or edit."
+        }
+      ]
+    },
+    {
+      "name": "input-group",
+      "parts": [
+        "input-group",
+        "input-group-addon",
+        "input-group-control",
+        "input-group-text"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiInputGroupComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ],
+        "UiInputGroupAddonComponent.align": [
+          "block-end",
+          "block-start",
+          "inline-end",
+          "inline-start"
+        ],
+        "UiInputGroupButtonDirective.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ],
+        "UiInputGroupButtonDirective.size": [
+          "default",
+          "icon",
+          "icon-sm",
+          "icon-xs",
+          "sm",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "input-otp",
+      "parts": [
+        "input-otp",
+        "input-otp-group",
+        "input-otp-separator",
+        "input-otp-slot"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiInputOtpContext"
+      ],
+      "variants": {
+        "UiInputOtpComponent.size": [
+          "lg",
+          "md",
+          "sm"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiInputOtpComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": ""
+        },
+        {
+          "owner": "UiInputOtpComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": "One-time code shared through two-way binding."
+        }
+      ]
+    },
+    {
+      "name": "item",
+      "parts": [
+        "item",
+        "item-actions",
+        "item-content",
+        "item-description",
+        "item-footer",
+        "item-group",
+        "item-header",
+        "item-media",
+        "item-separator",
+        "item-title"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiItemComponent.variant": [
+          "default",
+          "muted",
+          "outline"
+        ],
+        "UiItemComponent.size": [
+          "default",
+          "sm",
+          "xs"
+        ],
+        "UiItemMediaComponent.variant": [
+          "avatar",
+          "default",
+          "icon",
+          "image"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "kbd",
+      "parts": [
+        "kbd",
+        "kbd-group"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "label",
+      "parts": [
+        "label"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "load-more",
+      "parts": [
+        "load-more"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiLoadMoreComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ],
+        "UiLoadMoreComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ]
+      },
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "marker",
+      "parts": [
+        "marker",
+        "marker-content",
+        "marker-icon"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiMarkerComponent.variant": [
+          "border",
+          "default",
+          "separator"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "menubar",
+      "parts": [
+        "menubar",
+        "menubar-menu"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiMenubarMenuComponent.align": [
+          "center",
+          "end",
+          "start"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiMenubarMenuComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "null",
+          "type": "boolean | null",
+          "behavior": ""
+        }
+      ]
+    },
+    {
+      "name": "message",
+      "parts": [
+        "message",
+        "message-avatar",
+        "message-content",
+        "message-footer",
+        "message-group",
+        "message-header"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiMessageComponent.align": [
+          "end",
+          "start"
+        ]
+      },
+      "projection": [
+        "*",
+        "ui-message-footer, [uiMessageFooter]",
+        "ui-message-header, [uiMessageHeader]"
+      ],
+      "models": []
+    },
+    {
+      "name": "message-scroller",
+      "parts": [
+        "message-scroller",
+        "message-scroller-button",
+        "message-scroller-content",
+        "message-scroller-item",
+        "message-scroller-viewport"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiMessageScrollerButtonComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ],
+        "UiMessageScrollerButtonComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "native-select",
+      "parts": [
+        "native-select"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiNativeSelectDirective.uiSize": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "navigation-menu",
+      "parts": [
+        "navigation-menu",
+        "navigation-menu-content",
+        "navigation-menu-indicator",
+        "navigation-menu-item",
+        "navigation-menu-list",
+        "navigation-menu-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiNavigationMenuLinkDirective.variant": [
+          "card",
+          "inline"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiNavigationMenuComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "string | null",
+          "behavior": "Controlled value of the open item. `null` closes all panels."
+        }
+      ]
+    },
+    {
+      "name": "number-field",
+      "parts": [
+        "number-field",
+        "number-field-decrement",
+        "number-field-group",
+        "number-field-increment",
+        "number-field-input"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiNumberFieldComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiNumberFieldComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "number | null",
+          "behavior": "Numeric model value. Native forms submit a canonical ASCII number without `Intl` formatting."
+        },
+        {
+          "owner": "UiNumberFieldComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Separate touched state and blur event for Signal Forms."
+        }
+      ]
+    },
+    {
+      "name": "pagination",
+      "parts": [
+        "pagination",
+        "pagination-content",
+        "pagination-ellipsis",
+        "pagination-first",
+        "pagination-item",
+        "pagination-last",
+        "pagination-link",
+        "pagination-next",
+        "pagination-previous"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiPaginationLinkComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiPaginationPreviousComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiPaginationNextComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiPaginationFirstComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiPaginationLastComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiPaginationComponent",
+          "binding": "page",
+          "change": "pageChange",
+          "initial": "null",
+          "type": "number | null",
+          "behavior": "Current page with two-way binding support. A `null` value uses `defaultPage` for the initial\npage."
+        }
+      ]
+    },
+    {
+      "name": "password-input",
+      "parts": [
+        "password-input"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiPasswordInputComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [
+        "label"
+      ],
+      "models": [
+        {
+          "owner": "UiPasswordInputComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": "Current field value."
+        },
+        {
+          "owner": "UiPasswordInputComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Synchronizes touched state when the interaction actually ends."
+        }
+      ]
+    },
+    {
+      "name": "popover",
+      "parts": [
+        "popover",
+        "popover-description",
+        "popover-header",
+        "popover-portal",
+        "popover-title",
+        "popover-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiPopoverContentComponent.side": [
+          "bottom",
+          "inline-end",
+          "inline-start",
+          "left",
+          "right",
+          "top"
+        ],
+        "UiPopoverContentComponent.align": [
+          "center",
+          "end",
+          "start"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiPopoverComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Open state.\n\n`<ui-popover [(open)]=\"isOpen\">`"
+        }
+      ]
+    },
+    {
+      "name": "progress",
+      "parts": [
+        "progress"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiProgressValueFormatterContext"
+      ],
+      "variants": {
+        "UiProgressComponent.size": [
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ],
+        "UiProgressComponent.variant": [
+          "default",
+          "outline",
+          "soft"
+        ]
+      },
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "questionnaire",
+      "parts": [
+        "questionnaire",
+        "questionnaire-actions",
+        "questionnaire-choice-description",
+        "questionnaire-choices",
+        "questionnaire-description",
+        "questionnaire-error",
+        "questionnaire-input",
+        "questionnaire-item",
+        "questionnaire-next",
+        "questionnaire-previous",
+        "questionnaire-progress",
+        "questionnaire-skip",
+        "questionnaire-submit",
+        "questionnaire-title"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiQuestionnaireInputDirective.uiSize": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ],
+        "UiQuestionnaireNextComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiQuestionnaireNextComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ],
+        "UiQuestionnairePreviousComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiQuestionnairePreviousComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ],
+        "UiQuestionnaireSkipComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiQuestionnaireSkipComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ],
+        "UiQuestionnaireSubmitComponent.size": [
+          "default",
+          "icon",
+          "icon-lg",
+          "icon-sm",
+          "icon-xs",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiQuestionnaireSubmitComponent.variant": [
+          "default",
+          "destructive",
+          "ghost",
+          "link",
+          "outline",
+          "secondary"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiQuestionnaireComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "See source",
+          "type": "Readonly<Record<string, UiQuestionnaireAnswer>>",
+          "behavior": "The response model supports drafts and conditional steps. `item` identifies the current\nquestion. `items` establishes the order before the view exists."
+        },
+        {
+          "owner": "UiQuestionnaireComponent",
+          "binding": "item",
+          "change": "itemChange",
+          "initial": "null",
+          "type": "string | null",
+          "behavior": ""
+        },
+        {
+          "owner": "UiQuestionnaireChoiceComponent",
+          "binding": "checked",
+          "change": "checkedChange",
+          "initial": "undefined",
+          "type": "boolean | undefined",
+          "behavior": ""
+        },
+        {
+          "owner": "UiQuestionnaireInputDirective",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "undefined",
+          "type": "string | undefined",
+          "behavior": ""
+        }
+      ]
+    },
+    {
+      "name": "radio-group",
+      "parts": [
+        "radio-group",
+        "radio-group-item"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiRadioGroupComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "string | null",
+          "behavior": "Value for `[(value)]`, CVA, and Signal Forms. `null` clears the selection. An empty string\nremains a valid option value."
+        },
+        {
+          "owner": "UiRadioGroupComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Touched model and event for Signal Forms 22. Selecting an option leaves the group untouched\nuntil focus exits."
+        }
+      ]
+    },
+    {
+      "name": "range-calendar",
+      "parts": [
+        "range-calendar"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiRangeCalendarComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiRangeCalendarComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "UiRangeCalendarRange | null",
+          "behavior": "The value is the only required property in this contract. A component that wants to integrate\nwith the `Field` directive via this contract, *must* provide a `model()` that will be kept in\nsync with the value of the bound `FieldTree`."
+        },
+        {
+          "owner": "UiRangeCalendarComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "An input to receive the touched status for the field. If implemented, the `Field` directive\nwill automatically bind the touched status from the bound field to this input."
+        }
+      ]
+    },
+    {
+      "name": "rating",
+      "parts": [
+        "rating"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiRatingIconContext"
+      ],
+      "variants": {
+        "UiRatingComponent.size": [
+          "default",
+          "lg",
+          "sm",
+          "xl"
+        ]
+      },
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiRatingComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "0",
+          "type": "number",
+          "behavior": "Current rating. Supports `[value]`, `[(value)]`, and `formControlName`."
+        }
+      ]
+    },
+    {
+      "name": "resizable",
+      "parts": [
+        "resizable"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "[uiResizablePrimary]",
+        "[uiResizableSecondary]"
+      ],
+      "models": [
+        {
+          "owner": "UiResizableComponent",
+          "binding": "size",
+          "change": "sizeChange",
+          "initial": "50",
+          "type": "number",
+          "behavior": "First panel's percentage of available space, excluding the separator. Clamps out-of-range\nexternal values for display only."
+        }
+      ]
+    },
+    {
+      "name": "responsive-overlay",
+      "parts": [
+        "responsive-overlay"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiResponsiveOverlayContext"
+      ],
+      "variants": {},
+      "projection": [
+        "[uiResponsiveOverlayTrigger]"
+      ],
+      "models": [
+        {
+          "owner": "UiResponsiveOverlayComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Open state of the single panel. Resizing preserves its value."
+        }
+      ]
+    },
+    {
+      "name": "scroll-area",
+      "parts": [
+        "scroll-area",
+        "scroll-area-corner",
+        "scroll-area-scrollbar",
+        "scroll-area-thumb",
+        "scroll-area-viewport"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "segmented-control",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiSegmentedControlComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "UiSegmentedControlValue | null",
+          "behavior": "Selected value, or `null` if nothing is selected."
+        }
+      ]
+    },
+    {
+      "name": "select",
+      "parts": [
+        "select",
+        "select-content-host",
+        "select-group",
+        "select-item",
+        "select-item-indicator",
+        "select-item-text",
+        "select-label",
+        "select-scroll-down-button",
+        "select-scroll-up-button",
+        "select-separator",
+        "select-trigger",
+        "select-trigger-indicator",
+        "select-value"
+      ],
+      "variables": [
+        "--input-control-height",
+        "--ui-input-icon-size"
+      ],
+      "contexts": [
+        "UiSelectValueContext"
+      ],
+      "variants": {
+        "UiSelectComponent.density": [
+          "comfortable",
+          "compact",
+          "default"
+        ],
+        "UiSelectTriggerComponent.size": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ],
+        "UiSelectContentComponent.side": [
+          "bottom",
+          "inline-end",
+          "inline-start",
+          "left",
+          "right",
+          "top"
+        ],
+        "UiSelectContentComponent.align": [
+          "center",
+          "end",
+          "start"
+        ]
+      },
+      "projection": [
+        "*",
+        "ui-select-scroll-down-button",
+        "ui-select-scroll-up-button"
+      ],
+      "models": [
+        {
+          "owner": "UiSelectComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "UiSelectValue",
+          "behavior": "Current select value."
+        },
+        {
+          "owner": "UiSelectComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Touched state for Signal Forms."
+        },
+        {
+          "owner": "UiSelectComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Whether the menu is open."
+        }
+      ]
+    },
+    {
+      "name": "separator",
+      "parts": [
+        "separator"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "sheet",
+      "parts": [
+        "sheet",
+        "sheet-close",
+        "sheet-content-host",
+        "sheet-description",
+        "sheet-footer",
+        "sheet-header",
+        "sheet-portal",
+        "sheet-title",
+        "sheet-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiSheetComponent.variant": [
+          "default",
+          "inset"
+        ],
+        "UiSheetContentComponent.side": [
+          "bottom",
+          "left",
+          "right",
+          "top"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiSheetComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "null",
+          "type": "boolean | null",
+          "behavior": ""
+        },
+        {
+          "owner": "UiSheetComponent",
+          "binding": "snapPoint",
+          "change": "snapPointChange",
+          "initial": "undefined",
+          "type": "UiDrawerSnapPoint | null | undefined",
+          "behavior": ""
+        }
+      ]
+    },
+    {
+      "name": "sidebar",
+      "parts": [
+        "sidebar",
+        "sidebar-content",
+        "sidebar-footer",
+        "sidebar-group",
+        "sidebar-group-action",
+        "sidebar-group-content",
+        "sidebar-group-label",
+        "sidebar-header",
+        "sidebar-input",
+        "sidebar-inset",
+        "sidebar-link",
+        "sidebar-menu",
+        "sidebar-menu-action",
+        "sidebar-menu-badge",
+        "sidebar-menu-item",
+        "sidebar-menu-skeleton",
+        "sidebar-menu-sub",
+        "sidebar-menu-sub-item",
+        "sidebar-rail",
+        "sidebar-separator",
+        "sidebar-trigger",
+        "sidebar-wrapper"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiSidebarComponent.side": [
+          "end",
+          "left",
+          "right",
+          "start"
+        ],
+        "UiSidebarComponent.variant": [
+          "floating",
+          "inset",
+          "sidebar"
+        ],
+        "UiSidebarLinkComponent.variant": [
+          "default",
+          "outline"
+        ],
+        "UiSidebarLinkComponent.size": [
+          "default",
+          "lg",
+          "sm"
+        ]
+      },
+      "projection": [
+        "*",
+        "[uiSidebarIcon]",
+        "[uiSidebarRail]"
+      ],
+      "models": [
+        {
+          "owner": "UiSidebarComponent",
+          "binding": "collapsed",
+          "change": "collapsedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Preserves desktop state independently of the mobile Sheet."
+        },
+        {
+          "owner": "UiSidebarComponent",
+          "binding": "mobileOpen",
+          "change": "mobileOpenChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": ""
+        }
+      ]
+    },
+    {
+      "name": "skeleton",
+      "parts": [
+        "skeleton"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "slider",
+      "parts": [
+        "slider"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiSliderDirective.uiSize": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "sonner",
+      "parts": [
+        "sonner"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiSonnerTemplateContext"
+      ],
+      "variants": {},
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "spinner",
+      "parts": [
+        "spinner"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiSpinnerValueFormatterContext"
+      ],
+      "variants": {
+        "UiSpinnerComponent.size": [
+          "2xl",
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ],
+        "UiSpinnerComponent.variant": [
+          "bars",
+          "circle",
+          "dots",
+          "pulse"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "stepper",
+      "parts": [
+        "stepper",
+        "stepper-description",
+        "stepper-indicator",
+        "stepper-item",
+        "stepper-separator",
+        "stepper-title",
+        "stepper-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*",
+        "ui-stepper-indicator"
+      ],
+      "models": [
+        {
+          "owner": "UiStepperComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "number | null",
+          "behavior": "Currently active step."
+        }
+      ]
+    },
+    {
+      "name": "switch",
+      "parts": [
+        "switch"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiSwitchComponent.size": [
+          "default",
+          "sm"
+        ]
+      },
+      "projection": [
+        "[uiSwitchThumb]"
+      ],
+      "models": [
+        {
+          "owner": "UiSwitchComponent",
+          "binding": "checked",
+          "change": "checkedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Boolean model for `[(checked)]`, classic forms, and Signal Forms. The separate `value` input\ncontrols the submitted string."
+        },
+        {
+          "owner": "UiSwitchComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Updates touched state on blur. Changes to `checked` preserve deferred `updateOn: 'blur'`\nupdates."
+        }
+      ]
+    },
+    {
+      "name": "table",
+      "parts": [
+        "table",
+        "table-body",
+        "table-caption",
+        "table-cell",
+        "table-container",
+        "table-footer",
+        "table-head",
+        "table-header",
+        "table-row"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiTableDirective.density": [
+          "comfortable",
+          "compact",
+          "default"
+        ],
+        "UiTableHeadDirective.align": [
+          "center",
+          "end",
+          "numeric",
+          "start"
+        ],
+        "UiTableCellDirective.align": [
+          "center",
+          "end",
+          "numeric",
+          "start"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "tabs",
+      "parts": [
+        "tabs",
+        "tabs-content",
+        "tabs-list",
+        "tabs-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiTabsListComponent.variant": [
+          "default",
+          "line"
+        ],
+        "UiTabsTriggerComponent.align": [
+          "center",
+          "end",
+          "start"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "textarea",
+      "parts": [
+        "textarea"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "time-input",
+      "parts": [
+        "time-input"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiTimeInputDirective.uiSize": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "toast",
+      "parts": [],
+      "variables": [],
+      "contexts": [
+        "UiToastActionContext",
+        "UiToastTemplateContext"
+      ],
+      "variants": {},
+      "projection": [],
+      "models": []
+    },
+    {
+      "name": "toggle",
+      "parts": [
+        "toggle"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiToggleComponent.variant": [
+          "default",
+          "outline"
+        ],
+        "UiToggleComponent.size": [
+          "default",
+          "lg",
+          "sm"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiToggleComponent",
+          "binding": "pressed",
+          "change": "pressedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Boolean model for two-way signal binding and classic forms. The initial `defaultPressed`\napplies only when no external value is supplied."
+        },
+        {
+          "owner": "UiToggleComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Marks the control touched on blur. Each blur after a form reset invokes the callback\nagain, preserving subsequent changes with `updateOn: 'blur'`."
+        }
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "parts": [
+        "toggle-group",
+        "toggle-group-item"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiToggleGroupComponent.size": [
+          "default",
+          "lg",
+          "sm",
+          "xs"
+        ],
+        "UiToggleGroupComponent.variant": [
+          "default",
+          "outline"
+        ],
+        "UiToggleGroupItemComponent.variant": [
+          "default",
+          "outline"
+        ],
+        "UiToggleGroupItemComponent.size": [
+          "default",
+          "lg",
+          "sm",
+          "xs"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiToggleGroupComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "UiToggleGroupValue",
+          "behavior": "The value is the only required property in this contract. A component that wants to integrate\nwith the `Field` directive via this contract, *must* provide a `model()` that will be kept in\nsync with the value of the bound `FieldTree`."
+        },
+        {
+          "owner": "UiToggleGroupComponent",
+          "binding": "touched",
+          "change": "touchedChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "An input to receive the touched status for the field. If implemented, the `Field` directive\nwill automatically bind the touched status from the bound field to this input."
+        }
+      ]
+    },
+    {
+      "name": "token-input",
+      "parts": [
+        "token-input"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiTokenInputComponent.uiSize": [
+          "default",
+          "lg",
+          "md",
+          "sm",
+          "xl",
+          "xs"
+        ]
+      },
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiTokenInputComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "See source",
+          "type": "string[]",
+          "behavior": "Confirmed strings. Updates never mutate the caller's array."
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "parts": [
+        "toolbar",
+        "toolbar-actions",
+        "toolbar-brand",
+        "toolbar-main",
+        "toolbar-nav",
+        "toolbar-overflow",
+        "toolbar-shell",
+        "toolbar-topbar"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "tooltip",
+      "parts": [
+        "tooltip",
+        "tooltip-content-host",
+        "tooltip-provider",
+        "tooltip-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiTooltipContentComponent.side": [
+          "bottom",
+          "inline-end",
+          "inline-start",
+          "left",
+          "right",
+          "top"
+        ],
+        "UiTooltipContentComponent.align": [
+          "center",
+          "end",
+          "start"
+        ]
+      },
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "trace",
+      "parts": [
+        "trace",
+        "trace-actions",
+        "trace-description",
+        "trace-details",
+        "trace-icon",
+        "trace-line",
+        "trace-meta",
+        "trace-step",
+        "trace-title",
+        "trace-trigger"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    },
+    {
+      "name": "tree",
+      "parts": [
+        "tree"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {
+        "UiTreeComponent.density": [
+          "comfortable",
+          "compact",
+          "default"
+        ]
+      },
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiTreeComponent",
+          "binding": "expandedIds",
+          "change": "expandedIdsChange",
+          "initial": "See source",
+          "type": "readonly string[]",
+          "behavior": "Preserves child expansion state when a parent collapses."
+        },
+        {
+          "owner": "UiTreeComponent",
+          "binding": "selectedIds",
+          "change": "selectedIdsChange",
+          "initial": "See source",
+          "type": "readonly string[]",
+          "behavior": "Stable selection keys independent of node visibility. Single selection emits an empty array\nor one key."
+        }
+      ]
+    },
+    {
+      "name": "typography",
+      "parts": [
+        "typography"
+      ],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": []
+    }
+  ]
+}

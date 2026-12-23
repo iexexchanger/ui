@@ -1,0 +1,106 @@
+{
+  "name": "card",
+  "keys": [],
+  "example": "<div\n            class=\"grid min-w-0 gap-8 rounded-lg bg-background text-foreground lg:grid-cols-2\"\n            [class.dark]=\"dark()\"\n            [style.color-scheme]=\"dark() ? 'dark' : 'light'\"\n        >\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Card with a form</h3>\n                <article uiCard class=\"w-full max-w-sm\" aria-labelledby=\"card-login-title\">\n                    <ui-card-header>\n                        <h4 uiCardTitle id=\"card-login-title\">Sign in to your account</h4>\n                        <ui-card-description>\n                            Enter your email and password to sign in.\n                        </ui-card-description>\n                        <ui-card-action>\n                            <button\n                                uiButton\n                                variant=\"link\"\n                                size=\"sm\"\n                                class=\"h-auto max-w-24 whitespace-normal\"\n                                (click)=\"message.set('Sign-up selected in this demo.')\"\n                            >\n                                Sign up\n                            </button>\n                        </ui-card-action>\n                    </ui-card-header>\n                    <ui-card-content>\n                        <form\n                            id=\"card-login-form\"\n                            class=\"grid gap-6\"\n                            (submit)=\"submitLogin($event)\"\n                        >\n                            <div class=\"grid gap-2\">\n                                <label uiLabel for=\"card-email\">Email address</label>\n                                <input\n                                    uiInput\n                                    id=\"card-email\"\n                                    type=\"email\"\n                                    placeholder=\"name@example.com\"\n                                    autocomplete=\"email\"\n                                    required\n                                />\n                            </div>\n                            <div class=\"grid gap-2\">\n                                <label uiLabel for=\"card-password\">Password</label>\n                                <input\n                                    uiInput\n                                    id=\"card-password\"\n                                    type=\"password\"\n                                    autocomplete=\"current-password\"\n                                    required\n                                />\n                            </div>\n                        </form>\n                    </ui-card-content>\n                    <ui-card-footer class=\"flex-col gap-2\">\n                        <button uiButton type=\"submit\" form=\"card-login-form\" class=\"w-full\">\n                            Sign in\n                        </button>\n                        <button\n                            uiButton\n                            variant=\"outline\"\n                            class=\"w-full\"\n                            type=\"button\"\n                            (click)=\"message.set('Passkey sign-in selected in this demo.')\"\n                        >\n                            Continue with a passkey\n                        </button>\n                    </ui-card-footer>\n                </article>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Compact size</h3>\n                <ui-card size=\"sm\" class=\"w-full max-w-xs\">\n                    <ui-card-header>\n                        <h4 uiCardTitle>Scheduled reports</h4>\n                        <ui-card-description>\n                            Weekly summaries without manual exports.\n                        </ui-card-description>\n                    </ui-card-header>\n                    <ui-card-content>\n                        <ul class=\"grid gap-2 py-2 text-sm\">\n                            @for (feature of features; track feature) {\n                                <li class=\"flex gap-2\">\n                                    <span\n                                        class=\"mt-0.5 inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground\"\n                                        aria-hidden=\"true\"\n                                    >\n                                        <ui-icon\n                                            [icon]=\"chevronIcon\"\n                                            class=\"inline-flex text-xs [&_svg]:size-3!\"\n                                        />\n                                    </span>\n                                    <span>{{ feature }}</span>\n                                </li>\n                            }\n                        </ul>\n                    </ui-card-content>\n                    <ui-card-footer class=\"flex-col gap-2\">\n                        <button\n                            uiButton\n                            size=\"sm\"\n                            class=\"h-auto min-h-7 w-full whitespace-normal\"\n                            (click)=\"message.set('Schedule setup selected.')\"\n                        >\n                            Set up a schedule\n                        </button>\n                        <button\n                            uiButton\n                            variant=\"outline\"\n                            size=\"sm\"\n                            class=\"w-full\"\n                            (click)=\"message.set('Report features displayed.')\"\n                        >\n                            What’s new\n                        </button>\n                    </ui-card-footer>\n                </ui-card>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Shared spacing</h3>\n                <div class=\"flex flex-wrap gap-1\" role=\"group\" aria-label=\"Card spacing\">\n                    @for (option of spacingOptions; track option) {\n                        <button\n                            uiButton\n                            size=\"sm\"\n                            [variant]=\"spacing() === option ? 'default' : 'outline'\"\n                            [attr.aria-pressed]=\"spacing() === option\"\n                            (click)=\"spacing.set(option)\"\n                        >\n                            {{ option }} px\n                        </button>\n                    }\n                </div>\n                <ui-card\n                    class=\"w-full max-w-sm\"\n                    [style.--card-spacing]=\"spacing() + 'px'\"\n                    data-example=\"card-spacing\"\n                >\n                    <ui-card-header>\n                        <h4 uiCardTitle>Workspace settings</h4>\n                        <ui-card-description>\n                            One setting controls spacing across all sections.\n                        </ui-card-description>\n                    </ui-card-header>\n                    <ui-card-content>Current spacing: {{ spacing() }} px.</ui-card-content>\n                    <ui-card-footer>\n                        <button uiButton variant=\"outline\" (click)=\"spacing.set(16)\">Reset</button>\n                    </ui-card-footer>\n                </ui-card>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Edge-to-edge content</h3>\n                <ui-card class=\"w-full max-w-sm\">\n                    <ui-card-header>\n                        <h4 uiCardTitle>Terms of use</h4>\n                        <ui-card-description>\n                            Review the terms before confirming.\n                        </ui-card-description>\n                    </ui-card-header>\n                    <ui-card-content class=\"-mb-(--card-spacing)\">\n                        <div\n                            class=\"-mx-(--card-spacing) max-h-48 space-y-4 overflow-y-auto border-t bg-muted/50 px-(--card-spacing) py-4 text-sm leading-relaxed\"\n                            tabindex=\"0\"\n                            role=\"region\"\n                            aria-label=\"Terms text\"\n                        >\n                            <p>\n                                A workspace brings together shared documents, projects and team\n                                tools.\n                            </p>\n                            <p>\n                                Check access permissions for uploaded resources and share them only\n                                with the right members.\n                            </p>\n                            <p>\n                                Workspace administrators are notified of significant changes to the\n                                service.\n                            </p>\n                            <p>Use strong passwords and follow your organization’s guidelines.</p>\n                        </div>\n                    </ui-card-content>\n                    <ui-card-footer class=\"flex-wrap justify-end gap-2\">\n                        <button\n                            uiButton\n                            variant=\"outline\"\n                            (click)=\"message.set('Terms declined in this demo.')\"\n                        >\n                            Cancel\n                        </button>\n                        <button uiButton (click)=\"message.set('Terms accepted in this demo.')\">\n                            Accept\n                        </button>\n                    </ui-card-footer>\n                </ui-card>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">Image</h3>\n                <ui-card class=\"w-full max-w-sm\" data-example=\"card-image\">\n                    <img\n                        [src]=\"coverImage\"\n                        alt=\"Abstract cover for a design meetup\"\n                        width=\"640\"\n                        height=\"360\"\n                        class=\"aspect-video w-full object-cover\"\n                    />\n                    <ui-card-header>\n                        <ui-card-action>\n                            <ui-badge variant=\"secondary\">Event</ui-badge>\n                        </ui-card-action>\n                        <h4 uiCardTitle>Design systems</h4>\n                        <ui-card-description>\n                            Components, accessibility and interface development.\n                        </ui-card-description>\n                    </ui-card-header>\n                    <ui-card-footer>\n                        <button\n                            uiButton\n                            class=\"w-full\"\n                            (click)=\"message.set('Design systems meetup selected.')\"\n                        >\n                            Open event\n                        </button>\n                    </ui-card-footer>\n                </ui-card>\n            </section>\n\n            <section class=\"grid min-w-0 content-start gap-3\">\n                <h3 class=\"text-sm font-medium\">RTL direction</h3>\n                <article uiCard dir=\"rtl\" lang=\"ar\" class=\"w-full max-w-sm\">\n                    <ui-card-header>\n                        <h4 uiCardTitle>مساحة العمل</h4>\n                        <ui-card-description>إدارة إعدادات الفريق والمشاريع.</ui-card-description>\n                        <ui-card-action><ui-badge variant=\"outline\">جديد</ui-badge></ui-card-action>\n                    </ui-card-header>\n                    <ui-card-content>جميع المستندات والمشاريع في مكان واحد.</ui-card-content>\n                    <ui-card-footer>\n                        <button uiButton (click)=\"message.set('RTL settings selected.')\">\n                            الإعدادات\n                        </button>\n                    </ui-card-footer>\n                </article>\n            </section>\n        </div>\n        <p class=\"mt-4 text-sm text-muted-foreground\" role=\"status\">{{ message() }}</p>\n        <div class=\"mt-4 flex flex-wrap gap-2\">\n            <button\n                uiButton\n                variant=\"outline\"\n                size=\"sm\"\n                [attr.aria-pressed]=\"dark()\"\n                (click)=\"dark.set(!dark())\"\n            >\n                Dark Card theme\n            </button>\n        </div>",
+  "preview": "<ui-card class=\"w-full max-w-sm\">\n    <ui-card-header>\n        <ui-card-title>Create a project</ui-card-title>\n        <ui-card-description>Bring your next idea to life.</ui-card-description>\n    </ui-card-header>\n    <ui-card-content>\n        <label uiLabel for=\"preview-project\">Name</label>\n        <input uiInput id=\"preview-project\" placeholder=\"My project\" class=\"mt-2\" />\n    </ui-card-content>\n    <ui-card-footer>\n        <button uiButton class=\"w-full\">Create project</button>\n    </ui-card-footer>\n</ui-card>",
+  "parts": [
+    {
+      "name": "UiCardComponent",
+      "selector": "ui-card, [uiCard]",
+      "members": [
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiCardSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCardHeaderComponent",
+      "selector": "ui-card-header, [uiCardHeader]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCardTitleComponent",
+      "selector": "ui-card-title, [uiCardTitle]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCardDescriptionComponent",
+      "selector": "ui-card-description, [uiCardDescription]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCardActionComponent",
+      "selector": "ui-card-action, [uiCardAction]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCardContentComponent",
+      "selector": "ui-card-content, [uiCardContent]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiCardFooterComponent",
+      "selector": "ui-card-footer, [uiCardFooter]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

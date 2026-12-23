@@ -5,6 +5,7 @@ import {
     computed,
     inject,
     input,
+    linkedSignal,
     model,
     signal,
 } from '@angular/core';
@@ -13,7 +14,7 @@ import { formatExample } from './format-example';
 
 /**
  * Displays a single example file. Edits update the page draft and the text users copy. The
- * template stays inert. Formatting loads on demand and lets users keep typing.
+ * template stays inert. Formatting loads on demand and belongs to the selected example.
  */
 @Component({
     selector: 'iex-example-editor',
@@ -73,13 +74,23 @@ import { formatExample } from './format-example';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ExampleEditorComponent {
+    /**
+     * Original code for this example. Replacing it invalidates pending formatting work.
+     */
     readonly source = input.required<string>();
+    /**
+     * Chooses the parser and the accessible label for the editor.
+     */
     readonly language = input.required<'html' | 'typescript'>();
+    /**
+     * Holds the entire edited file. A null draft displays the original and enables switching.
+     */
     readonly draft = model<string | null>(null);
+    private readonly file = computed(() => ({ source: this.source(), language: this.language() }));
     protected readonly text = computed(() => this.draft() ?? this.source());
     protected readonly editing = signal(false);
-    protected readonly formatting = signal(false);
-    protected readonly failed = signal(false);
+    protected readonly formatting = linkedSignal({ source: this.file, computation: () => false });
+    protected readonly failed = linkedSignal({ source: this.file, computation: () => false });
     private readonly destroyRef = inject(DestroyRef);
     private revision = 0;
 
@@ -109,19 +120,21 @@ export class ExampleEditorComponent {
 
     /**
      * Formats a snapshot of the current file. If loading or parsing fails, the original text
-     * remains available for editing and copying.
+     * remains available for editing and copying. A late completion cannot change another
+     * fixture even if its editor reuses this component instance.
      */
     protected async format(): Promise<void> {
         const revision = ++this.revision;
+        const file = this.file();
         this.formatting.set(true);
         this.failed.set(false);
         try {
-            const result = await formatExample(this.text(), this.language());
-            if (!this.destroyRef.destroyed && revision === this.revision) {
+            const result = await formatExample(this.text(), file.language);
+            if (!this.destroyRef.destroyed && revision === this.revision && this.file() === file) {
                 this.update(result);
             }
         } catch {
-            if (!this.destroyRef.destroyed && revision === this.revision) {
+            if (!this.destroyRef.destroyed && revision === this.revision && this.file() === file) {
                 this.formatting.set(false);
                 this.failed.set(true);
             }

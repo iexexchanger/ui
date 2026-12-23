@@ -102,13 +102,8 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                 </button>
             }
         </div>
-        <label>
-            <input
-                #disabled
-                type="checkbox"
-                [checked]="guidesDisabled()"
-                (change)="guidesDisabled.set(disabled.checked)"
-            />
+        <label uiLabel>
+            <ui-checkbox [(checked)]="guidesDisabled" />
             Disable Guides
         </label>
     </div>

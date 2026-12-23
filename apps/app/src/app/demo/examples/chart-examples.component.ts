@@ -11,9 +11,17 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, Table } from '@lucide/ic
 import {
     UiChartComponent,
     type UiChartCartesianOptions,
+    type UiChartMultiDatum,
     type UiChartTooltipOptions,
 } from '@ui/components/chart';
-import { UiNativeSelectDirective } from '@ui/components/native-select';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    UiSelectValueComponent,
+} from '@ui/components/select';
+import type { UiSelectValue, UiSelectOption } from '@ui/components/select';
 import { UiIdGenerator } from '@ui/utils/id-generator';
 import { ExampleCardComponent } from '../../example-card.component';
 import { chartFamilies, type ChartExample, type ChartFamily } from './chart-gallery';
@@ -52,7 +60,16 @@ const palettes = [
  */
 @Component({
     selector: 'iex-chart-detailed-examples',
-    imports: [ExampleCardComponent, UiIconComponent, UiChartComponent, UiNativeSelectDirective],
+    imports: [
+        ExampleCardComponent,
+        UiIconComponent,
+        UiChartComponent,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
+        UiSelectValueComponent,
+    ],
     host: { class: 'contents' },
     template: `
         <iex-example-card
@@ -75,22 +92,23 @@ const palettes = [
                 </div>
                 <div class="toolbar">
                     <div class="example-picker">
-                        <select
-                            uiNativeSelect
-                            uiSize="sm"
-                            #recipe
-                            aria-label="Chart example"
-                            (change)="selectExample(recipe.selectedIndex)"
+                        <ui-select
+                            class="min-w-0 max-w-full"
+                            [items]="examples()"
+                            [value]="exampleId()"
+                            (valueChange)="selectExample($event)"
                         >
-                            @for (item of family().examples; track item.key) {
-                                <option
-                                    [value]="'chart-' + family().key + '-' + item.key"
-                                    [selected]="example() === item"
-                                >
-                                    {{ item.title }}
-                                </option>
-                            }
-                        </select>
+                            <ui-select-trigger size="sm" aria-label="Chart example">
+                                <ui-select-value />
+                            </ui-select-trigger>
+                            <ui-select-content [alignItemWithTrigger]="false" align="start">
+                                @for (option of examples(); track option.value) {
+                                    <ui-select-item [value]="option.value">
+                                        {{ option.label }}
+                                    </ui-select-item>
+                                }
+                            </ui-select-content>
+                        </ui-select>
                         <div class="pager">
                             <button type="button" aria-label="Previous example" (click)="move(-1)">
                                 <ui-icon [icon]="previousIcon" aria-hidden="true" />
@@ -128,19 +146,23 @@ const palettes = [
                         </div>
                         @switch (example().controls) {
                             @case ('period') {
-                                <select
-                                    uiNativeSelect
-                                    uiSize="sm"
-                                    #range
-                                    aria-label="Date range"
-                                    (change)="selectPeriod(range.selectedIndex)"
+                                <ui-select
+                                    class="min-w-0 max-w-full"
+                                    [items]="periods"
+                                    [value]="period().value"
+                                    (valueChange)="selectPeriod($event)"
                                 >
-                                    @for (days of periods; track days) {
-                                        <option [value]="days" [selected]="period() === days">
-                                            Last {{ days }} days
-                                        </option>
-                                    }
-                                </select>
+                                    <ui-select-trigger size="sm" aria-label="Date range">
+                                        <ui-select-value />
+                                    </ui-select-trigger>
+                                    <ui-select-content [alignItemWithTrigger]="false" align="start">
+                                        @for (option of periods; track option.value) {
+                                            <ui-select-item [value]="option.value">
+                                                {{ option.label }}
+                                            </ui-select-item>
+                                        }
+                                    </ui-select-content>
+                                </ui-select>
                             }
                             @case ('device') {
                                 <div class="devices" role="group" aria-label="Page views by device">
@@ -157,22 +179,23 @@ const palettes = [
                                 </div>
                             }
                             @case ('month') {
-                                <select
-                                    uiNativeSelect
-                                    uiSize="sm"
-                                    #month
-                                    aria-label="Active month"
-                                    (change)="activeIndex.set(month.selectedIndex)"
+                                <ui-select
+                                    class="min-w-0 max-w-full"
+                                    [items]="months()"
+                                    [value]="activeMonth()"
+                                    (valueChange)="selectMonth($event)"
                                 >
-                                    @for (row of sample().rows; track row.label) {
-                                        <option
-                                            [value]="row.label"
-                                            [selected]="activeIndex() === $index"
-                                        >
-                                            {{ row.label }}
-                                        </option>
-                                    }
-                                </select>
+                                    <ui-select-trigger size="sm" aria-label="Active month">
+                                        <ui-select-value />
+                                    </ui-select-trigger>
+                                    <ui-select-content [alignItemWithTrigger]="false" align="start">
+                                        @for (option of months(); track option.value) {
+                                            <ui-select-item [value]="option.value">
+                                                {{ option.label }}
+                                            </ui-select-item>
+                                        }
+                                    </ui-select-content>
+                                </ui-select>
                             }
                             @case ('layers') {
                                 <div class="layers" role="group" aria-label="Chart layers">
@@ -246,10 +269,30 @@ export class ChartDetailedExamplesComponent {
     protected readonly families = chartFamilies;
     protected readonly family = signal<ChartFamily>(chartFamilies[0]);
     protected readonly example = linkedSignal<ChartExample>(() => this.family().examples[0]);
-    protected readonly exampleId = computed(
-        () => 'chart-' + this.family().key + '-' + this.example().key,
+    protected readonly examples = computed(
+        /**
+         * Include the family in each value so a delayed selection cannot match a different gallery.
+         */
+        (): readonly UiSelectOption[] => {
+            const family = this.family();
+            return family.examples.map(
+                /**
+                 * The recipe ID also identifies the rendered chart.
+                 */
+                (item: ChartExample): UiSelectOption => ({
+                    value: 'chart-' + family.key + '-' + item.key,
+                    label: item.title,
+                }),
+            );
+        },
     );
     protected readonly position = computed(() => this.family().examples.indexOf(this.example()));
+    protected readonly exampleId = computed(
+        /**
+         * Keep the menu and the visible example synchronized when a pager button is used.
+         */
+        (): string => this.examples()[this.position()].value,
+    );
     protected readonly showTable = linkedSignal({
         source: this.example,
         computation: (): boolean => false,
@@ -259,8 +302,12 @@ export class ChartDetailedExamplesComponent {
         const heading = family.key === 'tooltip' ? family.title : family.title + ' chart';
         return heading + ' · ' + this.example().title;
     });
-    protected readonly periods = [90, 30, 7] as const;
-    protected readonly period = signal<number>(90);
+    protected readonly periods = [
+        { value: '90', label: 'Last 90 days', days: 90 },
+        { value: '30', label: 'Last 30 days', days: 30 },
+        { value: '7', label: 'Last 7 days', days: 7 },
+    ];
+    protected readonly period = signal(this.periods[0]);
     protected readonly devices = deviceChoices.map((item) => ({
         ...item,
         total: deviceTotal(item.key),
@@ -268,11 +315,32 @@ export class ChartDetailedExamplesComponent {
     protected readonly device = signal<DeviceKey>('desktop');
     protected readonly sample = computed<ChartSample>(() => {
         const example = this.example();
-        if (example.controls === 'period') return periodVisits(this.period());
+        if (example.controls === 'period') return periodVisits(this.period().days);
         if (example.controls === 'device') return deviceVisits(this.device());
         return example.sample ?? this.family().sample;
     });
     protected readonly activeIndex = linkedSignal(() => Math.min(1, this.sample().rows.length - 1));
+    protected readonly activeMonth = computed(
+        /**
+         * The interactive pie can clear its cursor while switching data sets.
+         */
+        (): string | null => this.sample().rows[this.activeIndex()]?.label ?? null,
+    );
+    protected readonly months = computed(
+        /**
+         * Only the active pie example reads this list. Row order matches the chart cursor.
+         */
+        (): readonly UiSelectOption[] =>
+            this.sample().rows.map(
+                /**
+                 * Use the same month text as the accessible chart data table.
+                 */
+                (row: UiChartMultiDatum): UiSelectOption => ({
+                    value: row.label,
+                    label: row.label,
+                }),
+            ),
+    );
     protected readonly legend = computed(() => {
         if (this.example().controls === 'layers') return this.layers().Legend;
         return this.example().legend ?? false;
@@ -307,26 +375,46 @@ export class ChartDetailedExamplesComponent {
      * @param step Direction to move through the list.
      */
     protected move(step: -1 | 1): void {
-        const size = this.family().examples.length;
-        this.selectExample((this.position() + step + size) % size);
+        const entries = this.family().examples;
+        this.example.set(entries[(this.position() + step + entries.length) % entries.length]);
     }
 
     /**
-     * The native list index belongs to the current family. Keep the previous selection if
-     * replacing the options temporarily clears the index.
-     * @param index Zero-based position in the current list.
+     * Select a recipe only if it still belongs to the active family.
+     * @param value Family-qualified chart ID emitted by the picker.
      */
-    protected selectExample(index: number): void {
-        const example = this.family().examples[index];
-        if (example) this.example.set(example);
+    protected selectExample(value: UiSelectValue): void {
+        for (const [index, option] of this.examples().entries()) {
+            if (option.value === value) {
+                this.example.set(this.family().examples[index]);
+                return;
+            }
+        }
     }
 
     /**
-     * Changes the date range for both series and keeps the data table open if it was visible.
-     * @param index Period index in the native select.
+     * Change the range for both series without closing the data table.
+     * @param value Number of days selected from the supported periods.
      */
-    protected selectPeriod(index: number): void {
-        const days = this.periods[index];
-        if (days) this.period.set(days);
+    protected selectPeriod(value: UiSelectValue): void {
+        for (const option of this.periods) {
+            if (option.value === value) {
+                this.period.set(option);
+                return;
+            }
+        }
+    }
+
+    /**
+     * Keep the keyboard cursor and selected slice on the same data row.
+     * @param value Month label emitted by the picker.
+     */
+    protected selectMonth(value: UiSelectValue): void {
+        for (const [index, row] of this.sample().rows.entries()) {
+            if (row.label === value) {
+                this.activeIndex.set(index);
+                return;
+            }
+        }
     }
 }

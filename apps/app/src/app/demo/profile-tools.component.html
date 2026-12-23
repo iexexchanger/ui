@@ -1,0 +1,196 @@
+@let model = draft();
+@let profile = model.profile();
+<details class="tools">
+    <summary>
+        Design profile
+        <span>{{ changedCount() }} {{ changedCount() === 1 ? 'change' : 'changes' }}</span>
+    </summary>
+    <div class="stack">
+        <div class="line">
+            <div role="group" aria-label="Control density" class="line">
+                @for (density of densities; track density) {
+                    <button
+                        uiButton
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        class="capitalize aria-pressed:bg-muted"
+                        [attr.aria-pressed]="profile.density === density"
+                        (click)="model.configure({ density })"
+                    >
+                        {{ density }}
+                    </button>
+                }
+            </div>
+            <label class="line">
+                <input
+                    type="checkbox"
+                    [checked]="profile.motion === 'reduced'"
+                    (change)="
+                        model.configure({
+                            motion: profile.motion === 'system' ? 'reduced' : 'system',
+                        })
+                    "
+                />
+                Reduce motion
+            </label>
+        </div>
+        <p>
+            Density overrides control heights during preview and export. Default keeps your custom
+            sizes.
+        </p>
+        <div class="line">
+            <input
+                #label
+                uiInput
+                aria-label="Revision name"
+                placeholder="Revision name"
+                maxlength="64"
+                class="w-44 max-w-full"
+            />
+            <button uiButton type="button" size="sm" (click)="save(label)">Save revision</button>
+            <button uiButton type="button" size="sm" variant="outline" (click)="share()">
+                Copy preview link
+            </button>
+        </div>
+        <p aria-live="polite">{{ feedback() }}</p>
+        @for (revision of session.revisions(); track revision.id) {
+            <div class="line">
+                <strong>{{ revision.name }}</strong>
+                <button
+                    uiButton
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    [attr.aria-pressed]="revision.profile === model.parent()"
+                    (click)="model.compare(revision.profile)"
+                >
+                    Compare
+                </button>
+                <button
+                    uiButton
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    (click)="model.restore(revision.profile)"
+                >
+                    Restore
+                </button>
+            </div>
+        }
+        @if (changedCount()) {
+            <details>
+                <summary>Compare with baseline</summary>
+                <div class="samples" [class.dark]="model.mode() === 'dark'">
+                    @for (item of model.comparison(); track item.label) {
+                        <section
+                            class="comparison"
+                            [attr.aria-label]="item.label + ' controls'"
+                            [style]="item.palette"
+                            [style.font-family]="item.palette['--font-sans'] ?? null"
+                            [style.color-scheme]="model.mode()"
+                            inert
+                        >
+                            <strong>{{ item.label }} · {{ model.mode() }}</strong>
+                            <input uiInput aria-label="Display name" readonly value="Jordan" />
+                            <button type="button" uiButton>Save settings</button>
+                        </section>
+                    }
+                </div>
+                @if (model.parent().density !== profile.density) {
+                    <div class="line">
+                        Density · {{ model.parent().density }} → {{ profile.density }}
+                        <button
+                            uiButton
+                            variant="outline"
+                            size="sm"
+                            (click)="model.configure({ density: model.parent().density })"
+                        >
+                            Reset density
+                        </button>
+                    </div>
+                }
+                @if (model.parent().motion !== profile.motion) {
+                    <div class="line">
+                        Motion · {{ model.parent().motion }} → {{ profile.motion }}
+                        <button
+                            uiButton
+                            variant="outline"
+                            size="sm"
+                            (click)="model.configure({ motion: model.parent().motion })"
+                        >
+                            Reset motion
+                        </button>
+                    </div>
+                }
+                @for (change of model.changes(); track change.mode + change.key) {
+                    <div class="line">
+                        <code>{{ change.mode }} · {{ change.key }}</code>
+                        <span>
+                            {{ change.before ?? 'Inherited' }} → {{ change.after ?? 'Inherited' }}
+                        </span>
+                        <button
+                            uiButton
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            [attr.aria-label]="'Reset ' + change.mode + ' ' + change.key"
+                            (click)="model.reset(change.mode, change.key)"
+                        >
+                            Reset
+                        </button>
+                    </div>
+                }
+            </details>
+        }
+        <details>
+            <summary>State contrast in both palettes</summary>
+            @for (check of model.stateContrast(); track check.mode + check.label) {
+                <div class="line">
+                    <strong>{{ check.mode }} · {{ check.label }}</strong>
+                    @if (check.ratio === null) {
+                        <span>Needs explicit color tokens</span>
+                    } @else {
+                        <span>
+                            {{ check.ratio.toFixed(2) }}:1 ·
+                            {{ check.passes ? 'Pass' : 'Check' }} ({{ check.minimum }}:1)
+                        </span>
+                        @if (!check.passes) {
+                            <span
+                                class="sample"
+                                [style.background-color]="check.surface"
+                                [style.color]="check.suggestion"
+                            >
+                                Aa
+                            </span>
+                            <button
+                                uiButton
+                                size="sm"
+                                variant="outline"
+                                type="button"
+                                [attr.aria-label]="
+                                    'Apply ' +
+                                    check.suggestion +
+                                    ' for ' +
+                                    check.mode +
+                                    ' ' +
+                                    check.label
+                                "
+                                (click)="
+                                    model.correct(check.mode, check.foreground, check.suggestion)
+                                "
+                            >
+                                Apply {{ check.suggestion }}
+                            </button>
+                        }
+                    }
+                </div>
+            }
+        </details>
+        <div class="line">
+            <a routerLink="/create">Open Create</a>
+            <a routerLink="/typeset">Open Typeset</a>
+            <a routerLink="/design-showcase">Compare layouts</a>
+        </div>
+    </div>
+</details>

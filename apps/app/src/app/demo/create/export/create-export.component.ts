@@ -18,6 +18,7 @@ import {
 } from '@ui/components/dialog';
 import { UiControlGlyphComponent } from '@ui/utils/control-glyph.component';
 
+import { UI_THEME_TOKENS, type UiDesignProfile } from '@iexexchanger/iex-ui-schema';
 import type { CreateDesign } from '../create-design';
 import type { CreateTheme } from '../create-theme';
 import { projectCommands, projectFile, validProjectName } from './export-plan';
@@ -44,6 +45,7 @@ const formats = [
     { value: 'css', label: 'CSS' },
     { value: 'cli', label: 'CLI JSON' },
     { value: 'settings', label: 'Settings' },
+    { value: 'profile', label: 'Profile' },
 ] as const;
 const operations = [
     { value: 'install', label: 'Install UI' },
@@ -51,6 +53,8 @@ const operations = [
     { value: 'fonts', label: 'Fonts only' },
 ] as const;
 const hints: Record<FileKind, string> = {
+    profile:
+        'Keep both palettes, aliases, density, motion and editor settings. Import this file into Theme Builder or the CLI.',
     css: 'Paste after your global styles. Add .dark to the root element for dark mode.',
     cli: 'Save iex-theme.json in the Angular project root. The CLI accepts 13 core tokens per color scheme.',
     settings: 'Keep your design choices and the link to reopen this preset in Create.',
@@ -58,7 +62,7 @@ const hints: Record<FileKind, string> = {
 };
 
 /**
- * Opens an export dialog for confirmed settings, palettes, and the project link. Local choices
+ * Shows export coverage for the active format before copying or downloading a project. Local choices
  * of structure and package manager determine the startup commands without changing editor
  * history or the shared URL.
  */
@@ -80,8 +84,25 @@ const hints: Record<FileKind, string> = {
 export class CreateExportComponent {
     private readonly document = inject(DOCUMENT);
     protected readonly arrow = ArrowRight;
+    /**
+     * Committed control values determine the sample, writing direction and initial
+     * color scheme of a downloaded application. Hover previews stay in the editor.
+     */
     readonly design = input.required<CreateDesign>();
+    /**
+     * Resolved light and dark values drive the stylesheet and local font selection.
+     * Supply the palettes derived from the same revision as the profile.
+     */
     readonly theme = input.required<CreateTheme>();
+    /**
+     * Original settings for the portable JSON export. Unlike the resolved theme,
+     * this document retains aliases, editor choices and the motion preference.
+     */
+    readonly profile = input.required<UiDesignProfile>();
+    /**
+     * Reopens the Create selectors from the settings file. Custom token values
+     * and changes made in Typeset travel separately in the profile.
+     */
     readonly shareUrl = input.required<string>();
 
     protected readonly targets = targets;
@@ -120,8 +141,41 @@ export class CreateExportComponent {
         manager: this.manager(),
         design: this.design(),
         theme: this.theme(),
+        profile: this.profile(),
         shareUrl: this.shareUrl(),
     }));
+
+    protected readonly coverage = computed(() => {
+        const core = new Set<string>(UI_THEME_TOKENS);
+        const palette = this.theme();
+        const keys = [...new Set([...Object.keys(palette.light), ...Object.keys(palette.dark)])];
+        const extras = keys.filter((key) => !core.has(key));
+        const design = this.design();
+        const choices =
+            'Heading font ' + design.fontHeading + ' · Chart ' + design.chartColor + '. ';
+        switch (this.format()) {
+            case 'cli':
+                return {
+                    summary: choices + 'Both are excluded from CLI JSON.',
+                    fields: 'Excluded tokens · ' + extras.join(', '),
+                };
+            case 'settings':
+                return {
+                    summary: choices + 'Editor choices only. No CSS overrides.',
+                    fields: Object.keys(design).join(', '),
+                };
+            case 'profile':
+                return {
+                    summary: choices + 'All tokens and editor settings included.',
+                    fields: keys.join(', '),
+                };
+            case 'css':
+                return {
+                    summary: choices + 'Resolved tokens only. No editor choices or source aliases.',
+                    fields: keys.join(', '),
+                };
+        }
+    });
 
     protected readonly result = computed<ExportResult>(() => {
         const plan = this.plan();

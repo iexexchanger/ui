@@ -57,22 +57,23 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
     </div>
     <div class="toolbar">
         <div class="example-picker">
-            <select
-                uiNativeSelect
-                uiSize="sm"
-                #recipe
-                aria-label="Chart example"
-                (change)="selectExample(recipe.selectedIndex)"
+            <ui-select
+                class="min-w-0 max-w-full"
+                [items]="examples()"
+                [value]="exampleId()"
+                (valueChange)="selectExample($event)"
             >
-                @for (item of family().examples; track item.key) {
-                    <option
-                        [value]="'chart-' + family().key + '-' + item.key"
-                        [selected]="example() === item"
-                    >
-                        {{ item.title }}
-                    </option>
-                }
-            </select>
+                <ui-select-trigger size="sm" aria-label="Chart example">
+                    <ui-select-value />
+                </ui-select-trigger>
+                <ui-select-content [alignItemWithTrigger]="false" align="start">
+                    @for (option of examples(); track option.value) {
+                        <ui-select-item [value]="option.value">
+                            {{ option.label }}
+                        </ui-select-item>
+                    }
+                </ui-select-content>
+            </ui-select>
             <div class="pager">
                 <button type="button" aria-label="Previous example" (click)="move(-1)">
                     <ui-icon [icon]="previousIcon" aria-hidden="true" />
@@ -110,19 +111,23 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
             </div>
             @switch (example().controls) {
                 @case ('period') {
-                    <select
-                        uiNativeSelect
-                        uiSize="sm"
-                        #range
-                        aria-label="Date range"
-                        (change)="selectPeriod(range.selectedIndex)"
+                    <ui-select
+                        class="min-w-0 max-w-full"
+                        [items]="periods"
+                        [value]="period().value"
+                        (valueChange)="selectPeriod($event)"
                     >
-                        @for (days of periods; track days) {
-                            <option [value]="days" [selected]="period() === days">
-                                Last {{ days }} days
-                            </option>
-                        }
-                    </select>
+                        <ui-select-trigger size="sm" aria-label="Date range">
+                            <ui-select-value />
+                        </ui-select-trigger>
+                        <ui-select-content [alignItemWithTrigger]="false" align="start">
+                            @for (option of periods; track option.value) {
+                                <ui-select-item [value]="option.value">
+                                    {{ option.label }}
+                                </ui-select-item>
+                            }
+                        </ui-select-content>
+                    </ui-select>
                 }
                 @case ('device') {
                     <div class="devices" role="group" aria-label="Page views by device">
@@ -139,19 +144,23 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                     </div>
                 }
                 @case ('month') {
-                    <select
-                        uiNativeSelect
-                        uiSize="sm"
-                        #month
-                        aria-label="Active month"
-                        (change)="activeIndex.set(month.selectedIndex)"
+                    <ui-select
+                        class="min-w-0 max-w-full"
+                        [items]="months()"
+                        [value]="activeMonth()"
+                        (valueChange)="selectMonth($event)"
                     >
-                        @for (row of sample().rows; track row.label) {
-                            <option [value]="row.label" [selected]="activeIndex() === $index">
-                                {{ row.label }}
-                            </option>
-                        }
-                    </select>
+                        <ui-select-trigger size="sm" aria-label="Active month">
+                            <ui-select-value />
+                        </ui-select-trigger>
+                        <ui-select-content [alignItemWithTrigger]="false" align="start">
+                            @for (option of months(); track option.value) {
+                                <ui-select-item [value]="option.value">
+                                    {{ option.label }}
+                                </ui-select-item>
+                            }
+                        </ui-select-content>
+                    </ui-select>
                 }
                 @case ('layers') {
                     <div class="layers" role="group" aria-label="Chart layers">

@@ -1,0 +1,202 @@
+{
+  "name": "decimal-field",
+  "keys": [],
+  "example": "<form class=\"grid w-full min-w-0 gap-4 text-sm\">\n                <ui-amount-field\n                    label=\"Sample mass\"\n                    unitLabel=\"Mass unit\"\n                    unit=\"mg\"\n                    unitName=\"unit\"\n                    [units]=\"['mg', 'g', 'kg']\"\n                >\n                    <ui-decimal-field\n                        #mass=\"uiDecimalField\"\n                        aria-label=\"Sample mass\"\n                        name=\"mass\"\n                        minimum=\"0\"\n                        required\n                        value=\"0.123456789012345678\"\n                    />\n                    Enter a nonnegative number. Units do not convert the draft.\n                </ui-amount-field>\n                <p class=\"break-all\">\n                    @if (mass.result().kind === 'valid') {\n                        Submitted value: {{ mass.canonicalValue() }}\n                    } @else {\n                        Enter a complete number with up to 20 whole digits and 18 fractional places.\n                    }\n                </p>\n                <button type=\"reset\" class=\"justify-self-start underline underline-offset-4\">\n                    Reset mass and unit\n                </button>\n            </form>",
+  "preview": "<ui-amount-field label=\"Net weight\" unitLabel=\"Mass unit\" unit=\"kg\" [units]=\"['kg', 'g', 'lb']\">\n    <ui-decimal-field aria-label=\"Weight\" value=\"0.000001250000\" [scale]=\"12\" minimum=\"0\" />\n    Changing the unit keeps your entry unchanged.\n</ui-amount-field>",
+  "parts": [
+    {
+      "name": "UiDecimalFieldComponent",
+      "selector": "ui-decimal-field",
+      "members": [
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "normalizeOnBlur",
+          "binding": "normalizeOnBlur",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "precision",
+          "binding": "precision",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "38"
+        },
+        {
+          "name": "scale",
+          "binding": "scale",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "18"
+        },
+        {
+          "name": "rounding",
+          "binding": "rounding",
+          "kind": "input",
+          "valueType": "UiDecimalRounding",
+          "defaultValue": "\"reject\""
+        },
+        {
+          "name": "minimum",
+          "binding": "minimum",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "maximum",
+          "binding": "maximum",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "formId",
+          "binding": "form",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabelledBy",
+          "binding": "aria-labelledby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaDescribedBy",
+          "binding": "aria-describedby",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "readonly",
+          "binding": "readonly",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "required",
+          "binding": "required",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalid",
+          "binding": "invalid",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invalidText",
+          "binding": "invalidText",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Enter a decimal within the allowed range."
+        },
+        {
+          "name": "touched",
+          "binding": "touched",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "touch",
+          "binding": "touch",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiAmountFieldComponent",
+      "selector": "ui-amount-field",
+      "members": [
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "unitLabel",
+          "binding": "unitLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "units",
+          "binding": "units",
+          "kind": "input",
+          "valueType": "readonly string[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "unit",
+          "binding": "unit",
+          "kind": "model",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "unitName",
+          "binding": "unitName",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    }
+  ]
+}

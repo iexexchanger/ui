@@ -26,17 +26,21 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
 
 ```html
 <div class="reading-controls" role="group" aria-label="Typography settings">
-    <select
-        #choice
-        uiNativeSelect
-        aria-label="Text sample"
+    <ui-select
+        class="w-full max-w-full"
+        [items]="samples"
         [value]="sample()"
-        (change)="chooseSample(choice.value)"
+        (valueChange)="chooseSample($event)"
     >
-        @for (option of samples; track option.value) {
-            <option [value]="option.value">{{ option.label }}</option>
-        }
-    </select>
+        <ui-select-trigger size="sm" aria-label="Text sample">
+            <ui-select-value />
+        </ui-select-trigger>
+        <ui-select-content [alignItemWithTrigger]="false" align="start">
+            @for (option of samples; track option.value) {
+                <ui-select-item [value]="option.value">{{ option.label }}</ui-select-item>
+            }
+        </ui-select-content>
+    </ui-select>
     <div class="reading-size" role="group" aria-label="Text density">
         @for (option of presets; track option.value) {
             <button

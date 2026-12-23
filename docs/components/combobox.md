@@ -63,7 +63,7 @@ Import from `@ui/components/combobox`.
 | aria-labelledby | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | placeholder | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
-| size | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; |  |
+| size | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; | Sets the control size. Defaults to the nearest configured input size or `default`. |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | showTrigger | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | showClear | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
@@ -162,7 +162,7 @@ Import from `@ui/components/combobox`.
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; |  |
-| size | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; |  |
+| size | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; | Sets the control size. Defaults to the nearest configured input size or `default`. |
 | aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 
 ### UiComboboxClearComponent

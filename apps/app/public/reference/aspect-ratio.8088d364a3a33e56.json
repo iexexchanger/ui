@@ -1,0 +1,28 @@
+{
+  "name": "aspect-ratio",
+  "keys": [],
+  "example": "<div class=\"grid w-full max-w-xs gap-3\">\n                <label uiLabel class=\"flex-wrap justify-between\">\n                    Frame\n                    <ui-select\n                        class=\"w-28 max-w-full\"\n                        [items]=\"choices\"\n                        [value]=\"selected().value\"\n                        (valueChange)=\"selectFrame($event)\"\n                    >\n                        <ui-select-trigger size=\"sm\" aria-label=\"Frame\">\n                            <ui-select-value />\n                        </ui-select-trigger>\n                        <ui-select-content [alignItemWithTrigger]=\"false\" align=\"start\">\n                            @for (option of choices; track option.value) {\n                                <ui-select-item [value]=\"option.value\">\n                                    {{ option.label }}\n                                </ui-select-item>\n                            }\n                        </ui-select-content>\n                    </ui-select>\n                </label>\n                <ui-aspect-ratio [ratio]=\"selected().ratio\" clip class=\"rounded-lg border\">\n                    <div\n                        class=\"grid h-full place-content-center bg-gradient-to-br from-primary/20 via-muted to-accent text-center\"\n                    >\n                        <div class=\"text-2xl font-semibold tabular-nums\">\n                            {{ selected().label }}\n                        </div>\n                        <span class=\"text-xs text-muted-foreground\">Preview</span>\n                    </div>\n                </ui-aspect-ratio>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiAspectRatioComponent",
+      "selector": "ui-aspect-ratio",
+      "members": [
+        {
+          "name": "ratio",
+          "binding": "ratio",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "1"
+        },
+        {
+          "name": "clip",
+          "binding": "clip",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    }
+  ]
+}

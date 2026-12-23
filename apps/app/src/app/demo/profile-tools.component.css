@@ -1,0 +1,66 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+.tools {
+    font-size: 0.875rem;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+summary {
+    cursor: pointer;
+    font-weight: 500;
+    padding-block: 0.75rem;
+}
+summary span {
+    margin-inline-start: 0.5rem;
+    color: var(--muted-foreground);
+    font-weight: 400;
+}
+.stack {
+    display: grid;
+    gap: 0.75rem;
+    padding-block-end: 1rem;
+}
+.line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.line + .line {
+    margin-block-start: 0.5rem;
+}
+.line > * {
+    min-width: 0;
+}
+p {
+    color: var(--muted-foreground);
+}
+p:empty {
+    display: none;
+}
+.sample {
+    border-radius: 0.25rem;
+    padding: 0.25rem 0.5rem;
+}
+a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+.samples {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: 0.75rem;
+    margin-block-end: 1rem;
+}
+.comparison {
+    min-width: 0;
+    display: grid;
+    gap: 0.75rem;
+    padding: 0.875rem;
+    background: var(--background);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}

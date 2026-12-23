@@ -1,0 +1,125 @@
+{
+  "name": "image-cropper",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "Escape"
+  ],
+  "example": "<div class=\"grid w-full max-w-sm min-w-0 gap-3\">\n                <ui-image-cropper\n                    #editor\n                    [src]=\"source\"\n                    [ratio]=\"4 / 3\"\n                    alt=\"Sunset over a mountain lake\"\n                    label=\"Crop image\"\n                    zoomLabel=\"Zoom\"\n                    resetLabel=\"Reset\"\n                    hint=\"Use arrow keys to pan and + or − to zoom.\"\n                    (ready)=\"loaded.set(true)\"\n                    (cropChange)=\"message.set('')\"\n                />\n                <div class=\"flex flex-wrap items-center gap-2 text-sm\">\n                    <button\n                        type=\"button\"\n                        class=\"rounded-md bg-primary px-3 py-2 text-primary-foreground disabled:opacity-50\"\n                        [disabled]=\"!loaded() || busy()\"\n                        (click)=\"encode(editor)\"\n                    >\n                        Create PNG\n                    </button>\n                    <span role=\"status\">{{ message() }}</span>\n                </div>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiImageCropperComponent",
+      "selector": "ui-image-cropper",
+      "members": [
+        {
+          "name": "src",
+          "binding": "src",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "alt",
+          "binding": "alt",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "crossOrigin",
+          "binding": "crossOrigin",
+          "kind": "input",
+          "valueType": "\"anonymous\" | \"use-credentials\" | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ratio",
+          "binding": "ratio",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "1"
+        },
+        {
+          "name": "maxZoom",
+          "binding": "maxZoom",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "4"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "positionLabels",
+          "binding": "positionLabels",
+          "kind": "input",
+          "valueType": "Readonly<Record<\"x\" | \"y\", string>> | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "crop",
+          "binding": "crop",
+          "kind": "model",
+          "valueType": "UiImageCrop",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "ready",
+          "binding": "ready",
+          "kind": "output",
+          "valueType": "UiImageCropRect",
+          "defaultValue": "—"
+        },
+        {
+          "name": "loadError",
+          "binding": "loadError",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Crop image"
+        },
+        {
+          "name": "zoomLabel",
+          "binding": "zoomLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Zoom"
+        },
+        {
+          "name": "resetLabel",
+          "binding": "resetLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Reset"
+        },
+        {
+          "name": "errorText",
+          "binding": "errorText",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Unable to load the image."
+        },
+        {
+          "name": "hint",
+          "binding": "hint",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Use the arrow keys to pan and + or − to zoom."
+        }
+      ]
+    }
+  ]
+}

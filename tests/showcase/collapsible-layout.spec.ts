@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import type { Locator, Page } from '@playwright/test';
+import { chooseOption } from '../helpers/ui-actions';
 
 /**
  * Opens the Collapsible docs and waits for the order example to become interactive. Other examples
@@ -107,9 +108,9 @@ test('Collapsible switches the local order language without collapsing or overfl
     await expect(order).toHaveCSS('direction', 'rtl');
     await order.getByRole('button').click();
     await expect(order.getByText('عنوان الشحن')).toBeVisible();
-    await language.selectOption('he');
+    await chooseOption(page, language, 'עברית');
     await expect(order.getByText('כתובת משלוח')).toBeVisible();
-    await language.selectOption('en');
+    await chooseOption(page, language, 'English');
     await expect(order).toHaveCSS('direction', 'ltr');
     await expect(order.getByText('Shipping address')).toBeVisible();
     expect(

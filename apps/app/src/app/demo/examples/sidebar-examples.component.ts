@@ -5,14 +5,20 @@ import {
     Archive,
     ChevronRight,
     Columns3,
-    Command,
     FileText,
     FolderClosed,
     Inbox,
     LayoutGrid,
     Settings,
 } from '@lucide/icons';
-import { UiNativeSelectDirective } from '@ui/components/native-select';
+import { UiLabelDirective } from '@ui/components/label';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    UiSelectValueComponent,
+} from '@ui/components/select';
 import {
     UiSidebarComponent,
     UiSidebarContentDirective,
@@ -39,7 +45,7 @@ import { UiIdGenerator } from '@ui/utils/id-generator';
 import { ExampleCardComponent } from '../../example-card.component';
 
 /**
- * Maps native selects to the supported Sidebar modes. The demo provider passes the width to its
+ * Maps the four Signal Forms fields to supported Sidebar modes. The demo provider passes the width to its
  * panel in CSS units.
  */
 interface SidebarSettings {
@@ -52,6 +58,7 @@ interface SidebarSettings {
 /**
  * Shows a project with a filter, nested navigation, and an external toggle. Settings affect
  * only the local sidebar and its compact preview, leaving the documentation sidebar unchanged.
+ * The rail uses the favicon artwork. Expanded panels keep the full wordmark, including on mobile.
  */
 @Component({
     selector: 'iex-sidebar-detailed-examples',
@@ -59,7 +66,12 @@ interface SidebarSettings {
         ExampleCardComponent,
         UiIconComponent,
         FormField,
-        UiNativeSelectDirective,
+        UiLabelDirective,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
+        UiSelectValueComponent,
         UiSidebarProviderComponent,
         UiSidebarComponent,
         UiSidebarTriggerDirective,
@@ -90,39 +102,23 @@ interface SidebarSettings {
         >
             <div class="sidebar-demo grid min-w-0 gap-4">
                 <div class="sidebar-settings grid grid-cols-2 gap-3 text-xs font-medium">
-                    <label class="grid min-w-0 gap-1.5">
-                        Variant
-                        <select uiNativeSelect uiSize="sm" [formField]="fields.variant">
-                            <option value="sidebar">Sidebar</option>
-                            <option value="floating">Floating</option>
-                            <option value="inset">Inset</option>
-                        </select>
-                    </label>
-                    <label class="grid min-w-0 gap-1.5">
-                        Collapse
-                        <select uiNativeSelect uiSize="sm" [formField]="fields.collapse">
-                            <option value="icon">Icon</option>
-                            <option value="offcanvas">Offcanvas</option>
-                            <option value="none">None</option>
-                        </select>
-                    </label>
-                    <label class="grid min-w-0 gap-1.5">
-                        Side
-                        <select uiNativeSelect uiSize="sm" [formField]="fields.side">
-                            <option value="start">Start</option>
-                            <option value="end">End</option>
-                            <option value="left">Left</option>
-                            <option value="right">Right</option>
-                        </select>
-                    </label>
-                    <label class="grid min-w-0 gap-1.5">
-                        Width
-                        <select uiNativeSelect uiSize="sm" [formField]="fields.width">
-                            <option value="12rem">&lrm;12 rem</option>
-                            <option value="14rem">&lrm;14 rem</option>
-                            <option value="16rem">&lrm;16 rem</option>
-                        </select>
-                    </label>
+                    @for (control of controls; track control.label) {
+                        <label uiLabel class="grid min-w-0 gap-1.5 text-xs">
+                            {{ control.label }}
+                            <ui-select [items]="control.items" [formField]="control.field">
+                                <ui-select-trigger size="sm" [aria-label]="control.label">
+                                    <ui-select-value />
+                                </ui-select-trigger>
+                                <ui-select-content [alignItemWithTrigger]="false" align="start">
+                                    @for (item of control.items; track item.value) {
+                                        <ui-select-item [value]="item.value">
+                                            {{ item.label }}
+                                        </ui-select-item>
+                                    }
+                                </ui-select-content>
+                            </ui-select>
+                        </label>
+                    }
                 </div>
                 <ui-sidebar-provider
                     class="h-[28rem] overflow-hidden rounded-xl border bg-muted/40 text-sm"
@@ -144,16 +140,20 @@ interface SidebarSettings {
                         [(collapsed)]="collapsed"
                     >
                         <div uiSidebarHeader>
+                            <!-- Copy apps/app/public/brand into public/brand or use your own SVG files. -->
                             <div
-                                class="flex min-w-0 items-center gap-2 py-1 group-data-[collapsible=icon]/sidebar:justify-center"
+                                class="flex h-10 min-w-0 items-center group-data-[collapsible=icon]/sidebar:justify-center"
+                                role="img"
+                                aria-label="iEX UI"
                             >
-                                <span
-                                    class="grid size-8 shrink-0 place-items-center rounded-lg bg-foreground text-background"
-                                >
-                                    <ui-icon [icon]="icons.brand" />
-                                </span>
-                                @if (!sidebar.compact()) {
-                                    <span class="truncate font-semibold">Studio</span>
+                                @if (sidebar.compact()) {
+                                    <svg aria-hidden="true" class="size-8" viewBox="0 0 24 24">
+                                        <use href="brand/icon.svg#iex-mark" />
+                                    </svg>
+                                } @else {
+                                    <svg aria-hidden="true" class="h-7 w-auto" viewBox="0 0 108 32">
+                                        <use href="brand/logo.svg#iex-ui" />
+                                    </svg>
                                 }
                             </div>
                             <input
@@ -327,9 +327,47 @@ export class SidebarDetailedExamplesComponent {
         side: 'start',
         width: '16rem',
     });
-    protected readonly fields = form(this.settings);
+    private readonly fields = form(this.settings);
+    protected readonly controls = [
+        {
+            label: 'Variant',
+            field: this.fields.variant,
+            items: [
+                { value: 'sidebar', label: 'Sidebar' },
+                { value: 'floating', label: 'Floating' },
+                { value: 'inset', label: 'Inset' },
+            ],
+        },
+        {
+            label: 'Collapse',
+            field: this.fields.collapse,
+            items: [
+                { value: 'icon', label: 'Icon' },
+                { value: 'offcanvas', label: 'Offcanvas' },
+                { value: 'none', label: 'None' },
+            ],
+        },
+        {
+            label: 'Side',
+            field: this.fields.side,
+            items: [
+                { value: 'start', label: 'Start' },
+                { value: 'end', label: 'End' },
+                { value: 'left', label: 'Left' },
+                { value: 'right', label: 'Right' },
+            ],
+        },
+        {
+            label: 'Width',
+            field: this.fields.width,
+            items: [
+                { value: '12rem', label: '\u200e12 rem' },
+                { value: '14rem', label: '\u200e14 rem' },
+                { value: '16rem', label: '\u200e16 rem' },
+            ],
+        },
+    ] as const;
     protected readonly icons = {
-        brand: Command,
         projects: FolderClosed,
         settings: Settings,
         toggle: Columns3,

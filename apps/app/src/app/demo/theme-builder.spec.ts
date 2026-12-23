@@ -1,4 +1,4 @@
-import { getTheme, serializeTheme } from '@iexexchanger/iex-ui-schema';
+import { extendProfile, getTheme, serializeTheme } from '@iexexchanger/iex-ui-schema';
 import { describe, expect, it } from 'vitest';
 import { ThemeDraft, contrastRatio } from './theme-builder.model';
 
@@ -96,5 +96,65 @@ describe('Theme Builder', () => {
         expect(model.colors()['--radius']).toBe('2rem');
         model.undo();
         expect(model.theme()).toEqual(before);
+    });
+});
+
+describe('Brand comparison and rollback', () => {
+    it('resets one brand override without losing the other palette or motion policy', () => {
+        const draft = new ThemeDraft();
+        const parent = draft.theme();
+        draft.setToken('--radius', '0rem');
+        draft.setToken('--primary', '#556677');
+        draft.mode.set('dark');
+        draft.setToken('--ring', '#335577');
+        draft.configure({ motion: 'reduced' });
+        draft.reset('light', '--radius');
+        expect(draft.theme().light['--radius']).toBe(parent.light['--radius']);
+        expect(draft.theme().light['--primary']).toBe('#556677');
+        expect(draft.theme().dark['--ring']).toBe('#335577');
+        expect(draft.profile().motion).toBe('reduced');
+        draft.undo();
+        expect(draft.theme().light['--radius']).toBe('0rem');
+    });
+
+    it('preserves unrelated aliases when their sibling is reset to an absent token', () => {
+        const draft = new ThemeDraft();
+        draft.restore(
+            extendProfile(draft.profile(), {
+                light: {
+                    '--base-brand': '#116677',
+                    '--primary': '{base-brand}',
+                    '--primary-button-bg-color': '{primary}',
+                    '--ring': '{background}',
+                },
+            }),
+        );
+        draft.reset('light', '--base-brand');
+        expect(draft.profile().light['--primary']).toBe('#116677');
+        expect(draft.profile().light['--primary-button-bg-color']).toBe('{primary}');
+        expect(draft.profile().light['--ring']).toBe('{background}');
+    });
+
+    it('shows the active mode of both comparison samples including density and local overrides', () => {
+        const draft = new ThemeDraft();
+        draft.configure({ density: 'compact' });
+        draft.correct('light', '--primary-button-bg-color', '#abcdef');
+        const [baseline, edited] = draft.comparison();
+        expect(baseline.palette['--primary-button-bg-color']).toBeUndefined();
+        expect(edited.palette['--primary-button-bg-color']).toBe('#abcdef');
+        expect(edited.palette['--control-height']).toBe('1.75rem');
+        draft.mode.set('dark');
+        expect(draft.comparison()[1].palette['--primary-button-bg-color']).toBeUndefined();
+    });
+
+    it('previews focus and selection contrast in both modes without changing the draft', () => {
+        const draft = new ThemeDraft();
+        draft.setToken('--ring', '#FFFFFF');
+        const issue = draft
+            .stateContrast()
+            .find((check) => check.label === 'Focus ring' && check.mode === 'light');
+        expect(issue?.passes).toBe(false);
+        expect(draft.stateContrast().some((check) => check.mode === 'dark')).toBe(true);
+        expect(draft.colors()['--ring']).toBe('#FFFFFF');
     });
 });

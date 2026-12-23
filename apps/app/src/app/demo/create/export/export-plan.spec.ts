@@ -24,6 +24,22 @@ const plan: ExportPlan = {
 };
 
 describe('Angular project export', () => {
+    it('does not apply light-only button overrides to a dark project', () => {
+        const light = { ...plan.theme.light, '--primary-button-bg-color': '#345678' };
+        const css = projectFile({ ...plan, theme: { ...plan.theme, light } }, 'css').content;
+        expect(css.match(/^:root \{[^}]*\}/)?.[0]).not.toContain('--primary-button-bg-color');
+        expect(css).toMatch(
+            /:root:where\(:not\(\.dark\)\) \{[^}]*--primary-button-bg-color: #345678/,
+        );
+    });
+
+    it('exports dark-only Typeset properties without overriding the other mode', () => {
+        const dark = { ...plan.theme.dark, '--ui-text-size': '18px', '--ui-text-leading': '1.9' };
+        const css = projectFile({ ...plan, theme: { ...plan.theme, dark } }, 'css').content;
+        expect(css).toContain('font-size: var(--ui-text-size');
+        expect(css).toContain('line-height: var(--ui-text-leading');
+    });
+
     it('exports 13 CLI tokens per scheme, the remaining variables as CSS, and options in the recipe', () => {
         const cli = parseTheme(projectFile(plan, 'cli').content);
         const css = projectFile(plan, 'css').content;
@@ -83,5 +99,19 @@ describe('Angular project export', () => {
             expect(validProjectName(name)).toBe(false);
             expect(() => projectCommands({ ...plan, name }, 'start')).toThrow();
         }
+    });
+});
+
+it('retains both chart color and heading typeface in a profile without embedding the share link', () => {
+    const file = projectFile(plan, 'profile');
+    expect(file.name).toBe('iex-profile.json');
+    expect(file.content).not.toContain('https:');
+    expect(JSON.parse(file.content)).toMatchObject({
+        schemaVersion: 2,
+        editor: { create: { fontHeading: 'georgia', chartColor: 'blue' } },
+        light: {
+            '--chart-1': plan.theme.light['--chart-1'],
+            '--font-heading': plan.theme.light['--font-heading'],
+        },
     });
 });

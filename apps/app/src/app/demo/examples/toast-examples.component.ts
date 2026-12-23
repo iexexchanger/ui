@@ -3,18 +3,40 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take, timer } from 'rxjs';
 import type { Subscription } from 'rxjs';
 import { UiButtonComponent } from '@ui/components/button';
-import { UI_TOAST_POSITIONS, UiToastService, UiToasterComponent } from '@ui/components/toast';
+import { UiCheckboxComponent } from '@ui/components/checkbox';
+import { UiLabelDirective } from '@ui/components/label';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    UiSelectValueComponent,
+} from '@ui/components/select';
+import type { UiSelectValue } from '@ui/components/select';
+import { UiToastService, UiToasterComponent } from '@ui/components/toast';
 import type { UiToastPosition } from '@ui/components/toast';
 import { ThemeService } from '@ui/core/theme';
 import { ExampleCardComponent } from '../../example-card.component';
 
 /**
  * Owns the Toast examples and their local state. The component page loads this module
- * independently, and the section overview reuses the same cards.
+ * independently, and the section overview reuses the same cards. Placement and appearance
+ * are live settings on this example’s toaster, including when notifications are already open.
  */
 @Component({
     selector: 'iex-toast-detailed-examples',
-    imports: [ExampleCardComponent, UiButtonComponent, UiToasterComponent],
+    imports: [
+        ExampleCardComponent,
+        UiButtonComponent,
+        UiCheckboxComponent,
+        UiLabelDirective,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
+        UiSelectValueComponent,
+        UiToasterComponent,
+    ],
     host: { class: 'contents' },
     template: `
         <iex-example-card
@@ -24,50 +46,42 @@ import { ExampleCardComponent } from '../../example-card.component';
         >
             <div class="example-stack">
                 <div class="example-row">
-                    <label class="text-sm">
+                    <label uiLabel class="flex-wrap">
                         Placement
-                        <select
-                            #position
-                            class="ml-2 rounded-md border border-border bg-background p-2"
-                            aria-label="Notification placement"
-                            (change)="setToastPosition(position.value)"
+                        <ui-select
+                            class="w-44 max-w-full"
+                            [items]="placements"
+                            [value]="toastPosition()"
+                            (valueChange)="setToastPosition($event)"
                         >
-                            <option value="bottom-right">Bottom right</option>
-                            <option value="bottom-center">Bottom center</option>
-                            <option value="bottom-left">Bottom left</option>
-                            <option value="top-right">Top right</option>
-                            <option value="top-center">Top center</option>
-                            <option value="top-left">Top left</option>
-                        </select>
+                            <ui-select-trigger size="default" aria-label="Notification placement">
+                                <ui-select-value />
+                            </ui-select-trigger>
+                            <ui-select-content [alignItemWithTrigger]="false" align="start">
+                                @for (option of placements; track option.value) {
+                                    <ui-select-item [value]="option.value">
+                                        {{ option.label }}
+                                    </ui-select-item>
+                                }
+                            </ui-select-content>
+                        </ui-select>
                     </label>
                 </div>
-                <div class="example-row text-sm">
-                    <label>
-                        <input #rich type="checkbox" (change)="toastRichColors.set(rich.checked)" />
+                <div class="example-row">
+                    <label uiLabel>
+                        <ui-checkbox [(checked)]="toastRichColors" />
                         Rich colors
                     </label>
-                    <label>
-                        <input
-                            #expanded
-                            type="checkbox"
-                            (change)="toastExpanded.set(expanded.checked)"
-                        />
+                    <label uiLabel>
+                        <ui-checkbox [(checked)]="toastExpanded" />
                         Expanded stack
                     </label>
-                    <label>
-                        <input
-                            #progress
-                            type="checkbox"
-                            (change)="toastProgress.set(progress.checked)"
-                        />
+                    <label uiLabel>
+                        <ui-checkbox [(checked)]="toastProgress" />
                         Duration indicator
                     </label>
-                    <label>
-                        <input
-                            #persistent
-                            type="checkbox"
-                            (change)="toastPersistent.set(persistent.checked)"
-                        />
+                    <label uiLabel>
+                        <ui-checkbox [(checked)]="toastPersistent" />
                         Keep notifications open
                     </label>
                 </div>
@@ -126,6 +140,15 @@ export class ToastDetailedExamplesComponent {
 
     protected readonly theme = inject(ThemeService);
 
+    protected readonly placements: readonly { value: UiToastPosition; label: string }[] = [
+        { value: 'bottom-right', label: 'Bottom right' },
+        { value: 'bottom-center', label: 'Bottom center' },
+        { value: 'bottom-left', label: 'Bottom left' },
+        { value: 'top-right', label: 'Top right' },
+        { value: 'top-center', label: 'Top center' },
+        { value: 'top-left', label: 'Top left' },
+    ];
+
     protected readonly toastPosition = signal<UiToastPosition>('bottom-right');
 
     protected readonly toastRichColors = signal(false);
@@ -141,12 +164,17 @@ export class ToastDetailedExamplesComponent {
     /**
      * Accepts only supported toast positions.
      *
-     * @param value Selected value. An unknown string leaves the current position unchanged.
+     * @param value Select output. Ignore empty, multiple or unknown values to preserve the current placement.
      */
-    protected setToastPosition(value: string): void {
-        const position = UI_TOAST_POSITIONS.find((position) => position === value);
+    protected setToastPosition(value: UiSelectValue): void {
+        const position = this.placements.find(
+            /**
+             * Only a value from the visible options can change the toaster.
+             */
+            (option): boolean => option.value === value,
+        );
         if (position) {
-            this.toastPosition.set(position);
+            this.toastPosition.set(position.value);
         }
     }
 

@@ -117,6 +117,12 @@
             <ui-dialog-description class="text-[13px] leading-5">
                 {{ current.hint }}
             </ui-dialog-description>
+            @if (target() === 'Theme') {
+                <details class="coverage">
+                    <summary aria-live="polite">{{ coverage().summary }}</summary>
+                    <p>{{ coverage().fields }}</p>
+                </details>
+            }
             <div class="source">
                 <textarea
                     #area

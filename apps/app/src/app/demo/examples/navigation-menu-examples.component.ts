@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { UiCheckboxComponent } from '@ui/components/checkbox';
+import { UiLabelDirective } from '@ui/components/label';
 import { UiIconComponent } from '@ui/utils';
 import {
     Code,
@@ -26,11 +28,13 @@ import { ExampleCardComponent } from '../../example-card.component';
 /**
  * Links to live demo pages. Settings change the orientation of the existing menu and
  * demonstrate how navigation skips a disabled branch. Text direction follows the surrounding
- * preview, including RTL.
+ * preview, including RTL. The checkbox toggles the Guides trigger without rebuilding the menu.
  */
 @Component({
     selector: 'iex-navigation-menu-detailed-examples',
     imports: [
+        UiCheckboxComponent,
+        UiLabelDirective,
         ExampleCardComponent,
         UiIconComponent,
         RouterLink,
@@ -63,13 +67,8 @@ import { ExampleCardComponent } from '../../example-card.component';
                             </button>
                         }
                     </div>
-                    <label>
-                        <input
-                            #disabled
-                            type="checkbox"
-                            [checked]="guidesDisabled()"
-                            (change)="guidesDisabled.set(disabled.checked)"
-                        />
+                    <label uiLabel>
+                        <ui-checkbox [(checked)]="guidesDisabled" />
                         Disable Guides
                     </label>
                 </div>
@@ -230,12 +229,6 @@ import { ExampleCardComponent } from '../../example-card.component';
         .menu-settings label {
             min-height: 2rem;
             cursor: pointer;
-        }
-
-        .menu-settings input {
-            width: 1rem;
-            height: 1rem;
-            accent-color: var(--primary);
         }
 
         @container navigation-example (width < 22rem) {

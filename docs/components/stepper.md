@@ -185,18 +185,25 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                         </label>
                     }
                     @case (2) {
-                        <label class="grid min-w-0 gap-2 font-medium">
+                        <label uiLabel class="grid min-w-0 gap-2">
                             Default access
-                            <select
-                                uiNativeSelect
-                                #access
-                                class="font-normal"
+                            <ui-select
+                                class="w-full max-w-full"
+                                [items]="accessOptions"
                                 [value]="defaultAccess()"
-                                (change)="defaultAccess.set(access.value)"
+                                (valueChange)="chooseAccess($event)"
                             >
-                                <option>Invite only</option>
-                                <option>Anyone with the link</option>
-                            </select>
+                                <ui-select-trigger size="default" aria-label="Default access">
+                                    <ui-select-value />
+                                </ui-select-trigger>
+                                <ui-select-content [alignItemWithTrigger]="false" align="start">
+                                    @for (option of accessOptions; track option.value) {
+                                        <ui-select-item [value]="option.value">
+                                            {{ option.label }}
+                                        </ui-select-item>
+                                    }
+                                </ui-select-content>
+                            </ui-select>
                         </label>
                     }
                     @case (3) {

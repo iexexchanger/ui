@@ -2,18 +2,29 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { FormField, form, required } from '@angular/forms/signals';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { CalendarDate } from '@internationalized/date';
-import { UiDatePickerComponent, parseNaturalDate } from '@ui/components/date-picker';
+import {
+    UiDatePickerComponent,
+    UiDateTimeRangeComponent,
+    parseNaturalDate,
+    type UiConfirmedRange,
+} from '@ui/components/date-picker';
 import type { UiCalendarSelection } from '@ui/components/calendar';
 import { UiButtonComponent } from '@ui/components/button';
 import type { UiInputSize } from '@ui/components/input';
 
 /**
  * Combines date, range, and time selection with text entry. The form examples display typed
- * values without converting them to UTC instants.
+ * calendar days directly. The range example resolves repeated wall times before confirmation.
  */
 @Component({
     selector: 'iex-date-picker-examples',
-    imports: [UiDatePickerComponent, UiButtonComponent, FormField, ReactiveFormsModule],
+    imports: [
+        UiDatePickerComponent,
+        UiDateTimeRangeComponent,
+        UiButtonComponent,
+        FormField,
+        ReactiveFormsModule,
+    ],
     template: `
         <div class="grid min-w-0 gap-8 md:grid-cols-2 xl:grid-cols-3">
             <section class="min-w-0 space-y-3">
@@ -137,11 +148,46 @@ import type { UiInputSize } from '@ui/components/input';
                     }
                 </div>
             </section>
+            <section class="grid min-w-0 gap-3 md:col-span-2 xl:col-span-3">
+                <h3 class="text-sm font-medium">Review a time range</h3>
+                <p class="text-sm text-muted-foreground">
+                    The clock moves back on November 1 in New York. Choose which 1:30 AM to use.
+                </p>
+                <ui-date-time-range
+                    class="max-w-sm"
+                    [labels]="rangeLabels"
+                    timeZone="America/New_York"
+                    [start]="foldDay"
+                    [end]="foldDay"
+                    startTime="01:30"
+                    endTime="03:00"
+                    (confirmed)="confirmed.set($event)"
+                />
+                @if (confirmed(); as result) {
+                    <p class="break-all text-sm" role="status">
+                        Confirmed range: {{ result.start }} – {{ result.end }}
+                    </p>
+                }
+            </section>
         </div>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DatePickerExamplesComponent {
+    protected readonly foldDay = new CalendarDate(2026, 11, 1);
+    protected readonly confirmed = signal<UiConfirmedRange | null>(null);
+    protected readonly rangeLabels = {
+        start: 'Start',
+        end: 'End',
+        date: 'date',
+        time: 'time',
+        review: 'Review range',
+        confirm: 'Confirm range',
+        repeated: 'This time occurs twice. Choose a UTC instant.',
+        skipped: 'The clock skips this time. Choose another time.',
+        invalid: 'Check the time zone and local time.',
+        reversed: 'The end must be on or after the start.',
+    };
     protected readonly single = signal<UiCalendarSelection>(new CalendarDate(2026, 9, 9));
     protected readonly range = signal<UiCalendarSelection>(null);
     protected readonly month = new CalendarDate(2026, 9, 1);

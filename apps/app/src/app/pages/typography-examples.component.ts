@@ -2,7 +2,14 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 
 import { UiIconComponent } from '@ui/utils';
 import { Contrast } from '@lucide/icons';
-import { UiNativeSelectDirective } from '@ui/components/native-select';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    UiSelectValueComponent,
+} from '@ui/components/select';
+import type { UiSelectValue } from '@ui/components/select';
 import { PageFragmentDirective } from '../demo/page-fragment.directive';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiTypographyComponent } from '@ui/components/typography';
@@ -18,24 +25,32 @@ import type { UiTypographyPreset } from '@ui/components/typography';
     imports: [
         UiIconComponent,
         UiButtonComponent,
-        UiNativeSelectDirective,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
+        UiSelectValueComponent,
         UiTypographyComponent,
         PageFragmentDirective,
     ],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <div class="reading-controls" role="group" aria-label="Typography settings">
-            <select
-                #choice
-                uiNativeSelect
-                aria-label="Text sample"
+            <ui-select
+                class="w-full max-w-full"
+                [items]="samples"
                 [value]="sample()"
-                (change)="chooseSample(choice.value)"
+                (valueChange)="chooseSample($event)"
             >
-                @for (option of samples; track option.value) {
-                    <option [value]="option.value">{{ option.label }}</option>
-                }
-            </select>
+                <ui-select-trigger size="sm" aria-label="Text sample">
+                    <ui-select-value />
+                </ui-select-trigger>
+                <ui-select-content [alignItemWithTrigger]="false" align="start">
+                    @for (option of samples; track option.value) {
+                        <ui-select-item [value]="option.value">{{ option.label }}</ui-select-item>
+                    }
+                </ui-select-content>
+            </ui-select>
             <div class="reading-size" role="group" aria-label="Text density">
                 @for (option of presets; track option.value) {
                     <button
@@ -332,12 +347,9 @@ import type { UiTypographyPreset } from '@ui/components/typography';
             padding-block-end: 1.25rem;
             border-block-end: 1px solid var(--border);
         }
-        .reading-controls select,
         .contrast {
             height: 2.25rem;
             box-shadow: none;
-        }
-        .contrast {
             width: 2.25rem;
         }
         .reading-size {
@@ -422,11 +434,15 @@ export class TypographyExamplesComponent {
 
     /**
      * Accepts supported options only. Unknown keys leave the current article visible.
-     * @param value Value selected in the native list.
+     * @param value Selected identifier emitted by the text sample listbox.
      */
-    protected chooseSample(value: string): void {
-        const option = this.samples.find((item) => item.value === value);
-        if (option) this.sample.set(option.value);
+    protected chooseSample(value: UiSelectValue): void {
+        for (const option of this.samples) {
+            if (option.value === value) {
+                this.sample.set(option.value);
+                return;
+            }
+        }
     }
 
     /**

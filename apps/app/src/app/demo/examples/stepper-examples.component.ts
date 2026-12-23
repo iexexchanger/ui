@@ -1,7 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, signal, viewChild } from '@angular/core';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiInputDirective } from '@ui/components/input';
-import { UiNativeSelectDirective } from '@ui/components/native-select';
+import { UiLabelDirective } from '@ui/components/label';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    UiSelectValueComponent,
+} from '@ui/components/select';
+import type { UiSelectValue } from '@ui/components/select';
 import {
     UiStepperComponent,
     UiStepperDescriptionComponent,
@@ -25,7 +33,12 @@ import { ExampleCardComponent } from '../../example-card.component';
         ExampleCardComponent,
         UiButtonComponent,
         UiInputDirective,
-        UiNativeSelectDirective,
+        UiLabelDirective,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
+        UiSelectValueComponent,
         UiStepperComponent,
         UiStepperItemComponent,
         UiStepperTriggerComponent,
@@ -157,18 +170,31 @@ import { ExampleCardComponent } from '../../example-card.component';
                                     </label>
                                 }
                                 @case (2) {
-                                    <label class="grid min-w-0 gap-2 font-medium">
+                                    <label uiLabel class="grid min-w-0 gap-2">
                                         Default access
-                                        <select
-                                            uiNativeSelect
-                                            #access
-                                            class="font-normal"
+                                        <ui-select
+                                            class="w-full max-w-full"
+                                            [items]="accessOptions"
                                             [value]="defaultAccess()"
-                                            (change)="defaultAccess.set(access.value)"
+                                            (valueChange)="chooseAccess($event)"
                                         >
-                                            <option>Invite only</option>
-                                            <option>Anyone with the link</option>
-                                        </select>
+                                            <ui-select-trigger
+                                                size="default"
+                                                aria-label="Default access"
+                                            >
+                                                <ui-select-value />
+                                            </ui-select-trigger>
+                                            <ui-select-content
+                                                [alignItemWithTrigger]="false"
+                                                align="start"
+                                            >
+                                                @for (option of accessOptions; track option.value) {
+                                                    <ui-select-item [value]="option.value">
+                                                        {{ option.label }}
+                                                    </ui-select-item>
+                                                }
+                                            </ui-select-content>
+                                        </ui-select>
                                     </label>
                                 }
                                 @case (3) {
@@ -334,9 +360,23 @@ export class StepperDetailedExamplesComponent {
     protected readonly orientation = signal<UiStepperOrientation>('horizontal');
     protected readonly step = signal(1);
     protected readonly workspaceName = signal<string>(this.initialName);
+    protected readonly accessOptions = [
+        { value: this.initialAccess, label: this.initialAccess },
+        { value: 'Anyone with the link', label: 'Anyone with the link' },
+    ];
     protected readonly defaultAccess = signal<string>(this.initialAccess);
     protected readonly missingName = computed(() => !this.workspaceName().trim());
     protected readonly finished = signal(false);
+
+    /**
+     * Keep the last valid access choice when returning to this step.
+     * @param value Option shown in the summary and restored on backward navigation.
+     */
+    protected chooseAccess(value: UiSelectValue): void {
+        if (typeof value === 'string') {
+            this.defaultAccess.set(value);
+        }
+    }
 
     /**
      * Delegates navigation to Stepper so the buttons and indicators follow the same rules.

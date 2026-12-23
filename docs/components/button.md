@@ -16,10 +16,10 @@ Import from `@ui/components/button`.
 | --- | --- | --- | --- |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Applies classes, including sizing and corner radius, directly to the host element. |
 | type | input | import("@angular/core").InputSignal&lt;"button" \| "submit" \| "reset"&gt; | Only an explicit `type="submit"` submits the form. |
-| variant | input | import("@angular/core").InputSignal&lt;UiButtonVariant&gt; | Color variant from the shared `buttonVariants` factory. |
-| size | input | import("@angular/core").InputSignal&lt;UiButtonSize&gt; | Height of a text button or side length of a square icon button. |
+| variant | input | import("@angular/core").InputSignal&lt;UiButtonVariant&gt; | Color variant. A scoped button default applies before the built-in default variant. |
+| size | input | import("@angular/core").InputSignal&lt;UiButtonSize&gt; | Height of a text button or side length of a square icon button. Inherits the scoped size. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Blocks activation on every supported host element. |
-| focusableWhenDisabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Keeps the disabled button focusable and in the tab order, for example while loading. |
+| focusableWhenDisabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Keeps the disabled button focusable and in the tab order, for example while loading. Defaults to false unless configured for the current scope. |
 | tabIndex | input | import("@angular/core").InputSignalWithTransform&lt;number \| null \| undefined, unknown&gt; | A binding overrides the static `tabindex`. An explicit `null` restores native tab order. |
 
 ## Keyboard interaction

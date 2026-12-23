@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
+import { chooseOption } from '../helpers/ui-actions';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -38,9 +39,9 @@ test('Sidebar supports width and style changes, rail controls, keyboard navigati
     await expect(sidebar).toHaveAttribute('data-mode', 'desktop');
     await expect(trigger).toBeVisible();
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await demo.getByRole('combobox', { name: 'Width' }).selectOption('14rem');
+    await chooseOption(page, demo.getByRole('combobox', { name: 'Width' }), '\u200e14 rem');
     await expect.poll(async () => (await bounds(panel)).width).toBe(224);
-    await demo.getByRole('combobox', { name: 'Variant' }).selectOption('floating');
+    await chooseOption(page, demo.getByRole('combobox', { name: 'Variant' }), 'Floating');
     await expect(sidebar).toHaveAttribute('data-variant', 'floating');
     await expect.poll(async () => (await bounds(panel)).y - (await bounds(sidebar)).y).toBe(8);
     await demo.locator('[uiSidebarRail]').click();
@@ -51,14 +52,14 @@ test('Sidebar supports width and style changes, rail controls, keyboard navigati
     await expect(sidebar.getByRole('searchbox')).toHaveCount(0);
     await trigger.press('Control+b');
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
-    await demo.getByRole('combobox', { name: 'Variant' }).selectOption('inset');
-    await demo.getByRole('combobox', { name: 'Collapse' }).selectOption('offcanvas');
+    await chooseOption(page, demo.getByRole('combobox', { name: 'Variant' }), 'Inset');
+    await chooseOption(page, demo.getByRole('combobox', { name: 'Collapse' }), 'Offcanvas');
     await trigger.click();
     await expect(sidebar.locator('nav')).toBeHidden();
     await expect.poll(async () => (await bounds(sidebar)).width).toBe(0);
     await trigger.press('Meta+b');
     await expect(sidebar.locator('nav')).toBeVisible();
-    await demo.getByRole('combobox', { name: 'Side', exact: true }).selectOption('end');
+    await chooseOption(page, demo.getByRole('combobox', { name: 'Side', exact: true }), 'End');
     const content = demo.locator('[uiSidebarInset]');
     await expect.poll(async () => (await bounds(sidebar)).x > (await bounds(content)).x).toBe(true);
     await page.getByRole('button', { name: 'Right-to-left preview' }).click();
@@ -137,8 +138,8 @@ test('RTL Sidebar opens a modal menu on the right edge at 320 px', async ({ page
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
-    await demo.getByRole('combobox', { name: 'Variant' }).selectOption('floating');
-    await demo.getByRole('combobox', { name: 'Collapse' }).selectOption('none');
+    await chooseOption(page, demo.getByRole('combobox', { name: 'Variant' }), 'Floating');
+    await chooseOption(page, demo.getByRole('combobox', { name: 'Collapse' }), 'None');
     await expect(trigger).toBeHidden();
     await expect(demo.locator('nav')).toBeVisible();
     const sidebar = await bounds(demo.locator('ui-sidebar'));

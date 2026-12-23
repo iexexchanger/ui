@@ -98,39 +98,23 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
 ```html
 <div class="sidebar-demo grid min-w-0 gap-4">
     <div class="sidebar-settings grid grid-cols-2 gap-3 text-xs font-medium">
-        <label class="grid min-w-0 gap-1.5">
-            Variant
-            <select uiNativeSelect uiSize="sm" [formField]="fields.variant">
-                <option value="sidebar">Sidebar</option>
-                <option value="floating">Floating</option>
-                <option value="inset">Inset</option>
-            </select>
-        </label>
-        <label class="grid min-w-0 gap-1.5">
-            Collapse
-            <select uiNativeSelect uiSize="sm" [formField]="fields.collapse">
-                <option value="icon">Icon</option>
-                <option value="offcanvas">Offcanvas</option>
-                <option value="none">None</option>
-            </select>
-        </label>
-        <label class="grid min-w-0 gap-1.5">
-            Side
-            <select uiNativeSelect uiSize="sm" [formField]="fields.side">
-                <option value="start">Start</option>
-                <option value="end">End</option>
-                <option value="left">Left</option>
-                <option value="right">Right</option>
-            </select>
-        </label>
-        <label class="grid min-w-0 gap-1.5">
-            Width
-            <select uiNativeSelect uiSize="sm" [formField]="fields.width">
-                <option value="12rem">&lrm;12 rem</option>
-                <option value="14rem">&lrm;14 rem</option>
-                <option value="16rem">&lrm;16 rem</option>
-            </select>
-        </label>
+        @for (control of controls; track control.label) {
+            <label uiLabel class="grid min-w-0 gap-1.5 text-xs">
+                {{ control.label }}
+                <ui-select [items]="control.items" [formField]="control.field">
+                    <ui-select-trigger size="sm" [aria-label]="control.label">
+                        <ui-select-value />
+                    </ui-select-trigger>
+                    <ui-select-content [alignItemWithTrigger]="false" align="start">
+                        @for (item of control.items; track item.value) {
+                            <ui-select-item [value]="item.value">
+                                {{ item.label }}
+                            </ui-select-item>
+                        }
+                    </ui-select-content>
+                </ui-select>
+            </label>
+        }
     </div>
     <ui-sidebar-provider
         class="h-[28rem] overflow-hidden rounded-xl border bg-muted/40 text-sm"
@@ -152,16 +136,20 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
             [(collapsed)]="collapsed"
         >
             <div uiSidebarHeader>
+                <!-- Copy apps/app/public/brand into public/brand or use your own SVG files. -->
                 <div
-                    class="flex min-w-0 items-center gap-2 py-1 group-data-[collapsible=icon]/sidebar:justify-center"
+                    class="flex h-10 min-w-0 items-center group-data-[collapsible=icon]/sidebar:justify-center"
+                    role="img"
+                    aria-label="iEX UI"
                 >
-                    <span
-                        class="grid size-8 shrink-0 place-items-center rounded-lg bg-foreground text-background"
-                    >
-                        <ui-icon [icon]="icons.brand" />
-                    </span>
-                    @if (!sidebar.compact()) {
-                        <span class="truncate font-semibold">Studio</span>
+                    @if (sidebar.compact()) {
+                        <svg aria-hidden="true" class="size-8" viewBox="0 0 24 24">
+                            <use href="brand/icon.svg#iex-mark" />
+                        </svg>
+                    } @else {
+                        <svg aria-hidden="true" class="h-7 w-auto" viewBox="0 0 108 32">
+                            <use href="brand/logo.svg#iex-ui" />
+                        </svg>
                     }
                 </div>
                 <input

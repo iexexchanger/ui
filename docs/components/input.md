@@ -8,6 +8,7 @@ Import from `@ui/components/input`.
 
 - `input[uiInput]` → [`UiInputDirective`](../../packages/ui/components/input/input.directive.ts)
 - `ui-text-input` → [`UiTextInputComponent`](../../packages/ui/components/input/text-input.component.ts)
+- `input[uiInputMask]` → [`UiInputMaskDirective`](../../packages/ui/components/input/input-mask.directive.ts)
 
 ## API
 
@@ -16,7 +17,7 @@ Import from `@ui/components/input`.
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Custom utility classes for the native field. Override the default size and padding without adding a wrapper. |
-| uiSize | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; | Sets the field density independently of the native `size` attribute. For example, `uiSize="lg"` sets a 48 px height, while `[size]="30"` still sets the native width in characters and works with Angular Forms. |
+| uiSize | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; | Sets the field density independently of the native `size` attribute. Defaults to the nearest configured input size or `default`. For example, `uiSize="lg"` sets a 48 px height, while `[size]="30"` still sets the native width in characters and works with Angular Forms. |
 | invalid | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Shorthand for marking an error with `invalid` or `[invalid]`. When enabled, sets `aria-invalid="true"` and applies error styles. |
 | aria-invalid | input | import("@angular/core").InputSignal&lt;UiInputAriaInvalid \| null \| undefined&gt; | Native ARIA state, including `grammar` and `spelling`. Preserves static attributes and `[aria-invalid]` bindings during initialization. Direct `[attr.aria-invalid]` updates made later survive clearing `invalid`. Use this input for repeated writes of the same value, since identical native writes are indistinguishable. |
 
@@ -26,7 +27,7 @@ Import from `@ui/components/input`.
 | --- | --- | --- | --- |
 | value | model | import("@angular/core").ModelSignal&lt;string&gt; | String model for `[(value)]` and the Signal Forms adapter. Programmatic updates emit no synthetic input events. |
 | touch | output | import("@angular/core").OutputEmitterRef&lt;void&gt; | Notifies Signal Forms when editing ends on blur. Keeping this separate from `valueChange` supports validation and updates on blur. |
-| size | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; | Field and clear button size. Choose `xs`, `sm`, `default`/`md`, `lg`, or `xl`. The default 40 px height gives standard forms more room. |
+| size | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; | Field and clear button size. Choose `xs`, `sm`, `default`/`md`, `lg`, or `xl`. The default 40 px height gives standard forms more room. Omit this setting to inherit the nearest configured input size. |
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; | ID of the underlying input for native label association. The wrapper omits the ID so the label targets the focusable element. |
 | name | input | import("@angular/core").InputSignal&lt;string&gt; | Native field name used in `FormData`. An absent name omits the attribute instead of rendering the string `"null"`. |
 | type | input | import("@angular/core").InputSignal&lt;UiTextInputType&gt; | Text input type compatible with the string model and clear action. Apply `uiInput` directly to file, date, and number inputs. |
@@ -43,6 +44,13 @@ Import from `@ui/components/input`.
 | aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Description IDs are combined with messages from the connected form. The shared form adapter utility removes duplicate IDs. |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Wrapper classes for width and grid placement. Use `inputClass` to size the field itself. |
 | inputClass | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Utilities that override the default Input styles on the native field. The clear button stays vertically centered at custom heights. |
+
+### UiInputMaskDirective
+
+| Binding | Kind | Type | Description |
+| --- | --- | --- | --- |
+| uiInputMask | input | import("@angular/core").InputSignal&lt;string&gt; | Punctuation separates # digit, A letter and * alphanumeric slots. |
+| rawValue | model | import("@angular/core").ModelSignal&lt;string&gt; | Unformatted input characters, emitted after a complete composition or edit. |
 
 ## Keyboard interaction
 

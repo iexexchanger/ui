@@ -32,6 +32,17 @@ const sources: StarterSources = {
 };
 
 describe('Downloadable application source', () => {
+    it('includes Geist Mono used only by the typography profile in the other palette', () => {
+        const theme = {
+            light: plan.theme.light,
+            dark: { ...plan.theme.dark, '--font-mono': '"Geist Mono", monospace' },
+        };
+        const files = starterFiles({ ...plan, theme }, sources);
+        expect(files['src/fonts/geist-mono-latin.woff2']).toBe(font);
+        expect(files['src/fonts/geist-mono-cyrillic.woff2']).toBe(font);
+        expect(files['src/fonts.css']).toContain('font-family: "Geist Mono"');
+    });
+
     it('includes the local component, both palettes, selected fonts, direction, and mode', () => {
         const files = starterFiles(plan, sources);
         expect(files['src/main.ts']).toContain('UiButtonComponent');

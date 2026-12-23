@@ -1,0 +1,341 @@
+{
+  "name": "sidebar",
+  "keys": [
+    "Enter",
+    "Space"
+  ],
+  "example": "<div class=\"sidebar-demo grid min-w-0 gap-4\">\n                <div class=\"sidebar-settings grid grid-cols-2 gap-3 text-xs font-medium\">\n                    @for (control of controls; track control.label) {\n                        <label uiLabel class=\"grid min-w-0 gap-1.5 text-xs\">\n                            {{ control.label }}\n                            <ui-select [items]=\"control.items\" [formField]=\"control.field\">\n                                <ui-select-trigger size=\"sm\" [aria-label]=\"control.label\">\n                                    <ui-select-value />\n                                </ui-select-trigger>\n                                <ui-select-content [alignItemWithTrigger]=\"false\" align=\"start\">\n                                    @for (item of control.items; track item.value) {\n                                        <ui-select-item [value]=\"item.value\">\n                                            {{ item.label }}\n                                        </ui-select-item>\n                                    }\n                                </ui-select-content>\n                            </ui-select>\n                        </label>\n                    }\n                </div>\n                <ui-sidebar-provider\n                    class=\"h-[28rem] overflow-hidden rounded-xl border bg-muted/40 text-sm\"\n                    [style.--sidebar-width]=\"settings().width\"\n                    [attr.data-fixed]=\"settings().collapse === 'none' ? '' : null\"\n                >\n                    <ui-sidebar\n                        #sidebar\n                        ariaLabel=\"Workspace sections\"\n                        openLabel=\"Open workspace\"\n                        expandLabel=\"Expand workspace\"\n                        collapseLabel=\"Collapse workspace\"\n                        breakpointSource=\"container\"\n                        [breakpoint]=\"480\"\n                        [variant]=\"settings().variant\"\n                        [collapsible]=\"settings().collapse\"\n                        [side]=\"settings().side\"\n                        [showTrigger]=\"false\"\n                        [(collapsed)]=\"collapsed\"\n                    >\n                        <div uiSidebarHeader>\n                            <!-- Copy apps/app/public/brand into public/brand or use your own SVG files. -->\n                            <div\n                                class=\"flex h-10 min-w-0 items-center group-data-[collapsible=icon]/sidebar:justify-center\"\n                                role=\"img\"\n                                aria-label=\"iEX UI\"\n                            >\n                                @if (sidebar.compact()) {\n                                    <svg aria-hidden=\"true\" class=\"size-8\" viewBox=\"0 0 24 24\">\n                                        <use href=\"brand/icon.svg#iex-mark\" />\n                                    </svg>\n                                } @else {\n                                    <svg aria-hidden=\"true\" class=\"h-7 w-auto\" viewBox=\"0 0 108 32\">\n                                        <use href=\"brand/logo.svg#iex-ui\" />\n                                    </svg>\n                                }\n                            </div>\n                            <input\n                                #search\n                                uiSidebarInput\n                                type=\"search\"\n                                aria-label=\"Filter workspace\"\n                                placeholder=\"Find a section\"\n                                [value]=\"filter()\"\n                                (input)=\"filter.set(search.value)\"\n                            />\n                        </div>\n                        <hr uiSidebarSeparator />\n                        <div uiSidebarContent>\n                            <section uiSidebarGroup aria-label=\"Workspace\">\n                                <h3 uiSidebarGroupLabel>Workspace</h3>\n                                <ul uiSidebarMenu>\n                                    @for (section of filteredSections(); track section.label) {\n                                        <li uiSidebarMenuItem>\n                                            <button\n                                                uiSidebarMenuButton\n                                                [tooltip]=\"section.label\"\n                                                [active]=\"selected() === section.label\"\n                                                (click)=\"select(section.label)\"\n                                            >\n                                                <ui-icon uiSidebarIcon [icon]=\"section.icon\" />\n                                                {{ section.label }}\n                                            </button>\n                                            @if (section.label === 'Inbox') {\n                                                <span uiSidebarMenuBadge>3</span>\n                                            }\n                                        </li>\n                                    }\n                                    @if (filteredProjects().length) {\n                                        <li uiSidebarMenuItem>\n                                            <button\n                                                uiSidebarMenuButton\n                                                tooltip=\"Projects\"\n                                                [attr.aria-controls]=\"projectsId\"\n                                                [attr.aria-expanded]=\"\n                                                    projectsOpen() && !sidebar.compact()\n                                                \"\n                                                (click)=\"toggleProjects(sidebar.compact())\"\n                                            >\n                                                <ui-icon uiSidebarIcon [icon]=\"icons.projects\" />\n                                                Projects\n                                                <ui-icon\n                                                    [icon]=\"icons.chevron\"\n                                                    class=\"ms-2 inline-block text-[0.65rem]\"\n                                                    [class.rotate-90]=\"projectsOpen()\"\n                                                />\n                                            </button>\n                                            <ul\n                                                uiSidebarMenuSub\n                                                [id]=\"projectsId\"\n                                                [hidden]=\"!projectsOpen()\"\n                                            >\n                                                @for (\n                                                    project of filteredProjects();\n                                                    track project\n                                                ) {\n                                                    <li uiSidebarMenuSubItem>\n                                                        <button\n                                                            uiSidebarMenuSubButton\n                                                            [active]=\"selected() === project\"\n                                                            (click)=\"select(project)\"\n                                                        >\n                                                            {{ project }}\n                                                        </button>\n                                                    </li>\n                                                }\n                                            </ul>\n                                        </li>\n                                    }\n                                </ul>\n                                @if (!filteredSections().length && !filteredProjects().length) {\n                                    <p\n                                        role=\"status\"\n                                        class=\"px-2 py-1 text-xs text-muted-foreground\"\n                                    >\n                                        No sections found.\n                                    </p>\n                                }\n                            </section>\n                        </div>\n                        <div uiSidebarFooter>\n                            <button\n                                uiSidebarMenuButton\n                                tooltip=\"Settings\"\n                                [active]=\"selected() === 'Settings'\"\n                                (click)=\"select('Settings')\"\n                            >\n                                <ui-icon uiSidebarIcon [icon]=\"icons.settings\" />\n                                Settings\n                            </button>\n                        </div>\n                        <button uiSidebarRail></button>\n                    </ui-sidebar>\n                    <section uiSidebarInset aria-label=\"Selected section\">\n                        <div class=\"flex h-14 shrink-0 items-center gap-2 border-b px-3\">\n                            <button\n                                uiSidebarTrigger\n                                class=\"inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring\"\n                            >\n                                <ui-icon [icon]=\"icons.toggle\" />\n                            </button>\n                            <span class=\"truncate text-muted-foreground\">Workspace</span>\n                            @if (!sidebar.mobile() && sidebar.canToggle()) {\n                                <kbd\n                                    class=\"ms-auto shrink-0 rounded border px-1.5 py-0.5 text-xs text-muted-foreground\"\n                                    dir=\"ltr\"\n                                >\n                                    Ctrl B\n                                </kbd>\n                            }\n                        </div>\n                        <div class=\"min-h-0 min-w-0 overflow-auto p-4\">\n                            <h3 class=\"text-lg font-semibold tracking-tight\" aria-live=\"polite\">\n                                {{ selected() }}\n                            </h3>\n                            <p class=\"mt-1 text-xs text-muted-foreground\">Recent documents</p>\n                            <ul class=\"mt-4 grid min-w-0 gap-2\">\n                                @for (document of documents[selected()]; track $index) {\n                                    <li\n                                        class=\"flex min-w-0 items-center gap-3 rounded-lg border p-3\"\n                                    >\n                                        <ui-icon\n                                            class=\"text-muted-foreground\"\n                                            [icon]=\"icons.file\"\n                                        />\n                                        <span class=\"min-w-0 wrap-anywhere\">{{ document }}</span>\n                                    </li>\n                                }\n                            </ul>\n                        </div>\n                    </section>\n                </ui-sidebar-provider>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiSidebarComponent",
+      "selector": "ui-sidebar",
+      "members": [
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "dir",
+          "binding": "dir",
+          "kind": "input",
+          "valueType": "\"ltr\" | \"rtl\" | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "side",
+          "binding": "side",
+          "kind": "input",
+          "valueType": "UiSidebarSide",
+          "defaultValue": "\"start\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "UiSidebarVariant",
+          "defaultValue": "\"sidebar\""
+        },
+        {
+          "name": "breakpoint",
+          "binding": "breakpoint",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "768"
+        },
+        {
+          "name": "breakpointSource",
+          "binding": "breakpointSource",
+          "kind": "input",
+          "valueType": "\"container\" | \"viewport\"",
+          "defaultValue": "\"viewport\""
+        },
+        {
+          "name": "width",
+          "binding": "width",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "iconWidth",
+          "binding": "iconWidth",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "mobileWidth",
+          "binding": "mobileWidth",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"min(var(--sidebar-width-mobile, 18rem), 90vw)\""
+        },
+        {
+          "name": "collapsible",
+          "binding": "collapsible",
+          "kind": "input",
+          "valueType": "UiSidebarCollapsible",
+          "defaultValue": "\"icon\""
+        },
+        {
+          "name": "showTrigger",
+          "binding": "showTrigger",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnSelect",
+          "binding": "closeOnSelect",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "keyboardShortcut",
+          "binding": "keyboardShortcut",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "\"b\""
+        },
+        {
+          "name": "collapsed",
+          "binding": "collapsed",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "mobileOpen",
+          "binding": "mobileOpen",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "collapseLabel",
+          "binding": "collapseLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Collapse sidebar"
+        },
+        {
+          "name": "expandLabel",
+          "binding": "expandLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Expand sidebar"
+        },
+        {
+          "name": "openLabel",
+          "binding": "openLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Open sidebar"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiSidebarIconDirective",
+      "selector": "[uiSidebarIcon]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarLinkComponent",
+      "selector": "a[uiSidebarLink],button[uiSidebarLink],a[uiSidebarMenuButton],button[uiSidebarMenuButton],a[uiSidebarMenuSubButton],button[uiSidebarMenuSubButton]",
+      "members": [
+        {
+          "name": "shortLabel",
+          "binding": "uiSidebarLink",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "active",
+          "binding": "active",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "isActive",
+          "binding": "isActive",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "type",
+          "binding": "type",
+          "kind": "input",
+          "valueType": "\"button\" | \"submit\" | \"reset\"",
+          "defaultValue": "\"button\""
+        },
+        {
+          "name": "variant",
+          "binding": "variant",
+          "kind": "input",
+          "valueType": "\"default\" | \"outline\"",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "\"default\" | \"sm\" | \"lg\"",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "tooltip",
+          "binding": "tooltip",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiSidebarProviderComponent",
+      "selector": "ui-sidebar-provider, [uiSidebarProvider]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarInsetDirective",
+      "selector": "[uiSidebarInset]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarTriggerDirective",
+      "selector": "button[uiSidebarTrigger]",
+      "members": [
+        {
+          "name": "target",
+          "binding": "uiSidebarTrigger",
+          "kind": "input",
+          "valueType": "\"\" | UiSidebarComponent",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiSidebarRailDirective",
+      "selector": "button[uiSidebarRail]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarHeaderDirective",
+      "selector": "[uiSidebarHeader]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarFooterDirective",
+      "selector": "[uiSidebarFooter]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarContentDirective",
+      "selector": "[uiSidebarContent]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarSeparatorDirective",
+      "selector": "hr[uiSidebarSeparator]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarInputDirective",
+      "selector": "input[uiSidebarInput]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarGroupDirective",
+      "selector": "[uiSidebarGroup]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarGroupLabelDirective",
+      "selector": "[uiSidebarGroupLabel]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarGroupActionDirective",
+      "selector": "button[uiSidebarGroupAction]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarGroupContentDirective",
+      "selector": "[uiSidebarGroupContent]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarMenuDirective",
+      "selector": "ul[uiSidebarMenu]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarMenuItemDirective",
+      "selector": "li[uiSidebarMenuItem]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarMenuActionDirective",
+      "selector": "button[uiSidebarMenuAction]",
+      "members": [
+        {
+          "name": "showOnHover",
+          "binding": "showOnHover",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiSidebarMenuBadgeDirective",
+      "selector": "[uiSidebarMenuBadge]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarMenuSubDirective",
+      "selector": "ul[uiSidebarMenuSub]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarMenuSubItemDirective",
+      "selector": "li[uiSidebarMenuSubItem]",
+      "members": []
+    },
+    {
+      "name": "UiSidebarMenuSkeletonComponent",
+      "selector": "ui-sidebar-menu-skeleton",
+      "members": [
+        {
+          "name": "showIcon",
+          "binding": "showIcon",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    }
+  ]
+}

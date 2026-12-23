@@ -40,6 +40,36 @@ class StudioPage {
 }
 
 describe('Editor history', () => {
+    it('can undo resetting an inherited profile even when the visible fields match defaults', () => {
+        TestBed.inject(Location).replaceState('/create');
+        const editor = TestBed.runInInjectionContext(() =>
+            createDesignerState<Settings>(defaults, choices, Math.random, { font: defaults.font }),
+        );
+        editor.reset();
+        expect(editor.canUndo()).toBe(true);
+        editor.undo();
+        expect(editor.canRedo()).toBe(true);
+        expect(editor.importUrl('/create')).toBe(true);
+        expect(editor.canRedo()).toBe(false);
+        expect(editor.canUndo()).toBe(true);
+    });
+
+    it('distinguishes an explicit URL recipe from settings inherited across routes', () => {
+        const location = TestBed.inject(Location);
+        location.replaceState('/create?font=times');
+        const editor = TestBed.runInInjectionContext(() =>
+            createDesignerState<Settings>(defaults, choices, Math.random, { font: 'arial' }),
+        );
+        expect(editor.hasInitialRecipe).toBe(true);
+        expect(editor.committed().font).toBe('times');
+        location.replaceState('/typeset?lang=en');
+        const inherited = TestBed.runInInjectionContext(() =>
+            createDesignerState<Settings>(defaults, choices, Math.random, { font: 'arial' }),
+        );
+        expect(inherited.hasInitialRecipe).toBe(false);
+        expect(inherited.committed().font).toBe('arial');
+    });
+
     it('records multiple fields in one step, skips duplicates, and discards the previous redo branch', () => {
         const editor = makeEditor();
         expect(editor.canUndo()).toBe(false);

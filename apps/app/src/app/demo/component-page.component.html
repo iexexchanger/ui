@@ -124,6 +124,38 @@
                         </div>
                     }
                 </div>
+                @if (doc.name === 'input') {
+                    <div class="flex flex-wrap items-center gap-2 border-b px-4 py-2 text-sm">
+                        @defer (on immediate) {
+                            <label uiLabel for="field-example-state">Example state</label>
+                            <ui-select
+                                class="w-44 max-w-full"
+                                [items]="fieldOptions"
+                                [value]="sample()?.id ?? 'default'"
+                                (valueChange)="selectSample($event)"
+                                [disabled]="templateDraft() !== null || typescriptDraft() !== null"
+                            >
+                                <ui-select-trigger size="sm" id="field-example-state">
+                                    <ui-select-value />
+                                </ui-select-trigger>
+                                <ui-select-content [alignItemWithTrigger]="false" align="start">
+                                    @for (option of fieldOptions; track option.value) {
+                                        <ui-select-item [value]="option.value">
+                                            {{ option.label }}
+                                        </ui-select-item>
+                                    }
+                                </ui-select-content>
+                            </ui-select>
+                        } @placeholder {
+                            <span class="flex min-h-8 items-center">Example state</span>
+                        } @error {
+                            <span role="alert">Reload the page to load the example selector.</span>
+                        }
+                        @if (templateDraft() !== null || typescriptDraft() !== null) {
+                            <span role="status">Reset edited code before switching examples.</span>
+                        }
+                    </div>
+                }
                 @if (expanded()) {
                     <div id="component-source" class="component-source">
                         @if (sourceTab() === 'template') {
@@ -131,6 +163,12 @@
                                 [source]="previewCode()"
                                 language="html"
                                 [(draft)]="templateDraft"
+                            />
+                        } @else if (fieldCode(); as code) {
+                            <iex-example-editor
+                                [source]="code.typescript"
+                                language="typescript"
+                                [(draft)]="typescriptDraft"
                             />
                         } @else if (
                             sourceState().status === 'loading' || sourceState().status === 'idle'
@@ -163,7 +201,15 @@
                         [style.max-width.px]="compact() ? 360 : null"
                         [attr.dir]="rtl() ? 'rtl' : null"
                     >
-                        @if (hasPreview()) {
+                        @if (sample(); as field) {
+                            @defer (on immediate) {
+                                <iex-field-state-preview [example]="field" />
+                            } @error {
+                                <p role="alert">
+                                    Unable to load the field. Reload the page to retry.
+                                </p>
+                            }
+                        } @else if (hasPreview()) {
                             <iex-component-preview [name]="doc.name" />
                         } @else {
                             <div id="examples" class="doc-full-examples">
@@ -267,6 +313,7 @@
                     }
                     <a routerLink="/docs/installation">Setup guide</a>
                 </div>
+                <iex-component-capabilities [name]="doc.name" [installation]="installation()" />
             </section>
             <section id="usage" class="docs-section">
                 <h2>Usage</h2>

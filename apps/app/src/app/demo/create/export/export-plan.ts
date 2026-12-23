@@ -1,4 +1,11 @@
-import { parseTheme, serializeTheme, UI_THEME_TOKENS } from '@iexexchanger/iex-ui-schema';
+import {
+    parseTheme,
+    serializeTheme,
+    UI_THEME_TOKENS,
+    designProfile,
+    serializeThemeSource,
+    type UiDesignProfile,
+} from '@iexexchanger/iex-ui-schema';
 
 import type { CreateDesign } from '../create-design';
 import type { CreateTheme } from '../create-theme';
@@ -13,6 +20,8 @@ export interface ExportPlan {
     readonly manager: 'pnpm' | 'npm' | 'yarn' | 'bun';
     readonly design: CreateDesign;
     readonly theme: CreateTheme;
+    /** Preserves source aliases and typography from the shared session when available. */
+    readonly profile?: UiDesignProfile;
     readonly shareUrl: string;
 }
 
@@ -24,7 +33,7 @@ export interface ProjectFile {
     readonly content: string;
 }
 
-export type FileKind = 'css' | 'cli' | 'settings' | 'fonts';
+export type FileKind = 'css' | 'cli' | 'settings' | 'fonts' | 'profile';
 export type CommandKind = 'start' | 'install' | 'theme';
 
 /**
@@ -59,24 +68,35 @@ function cliTheme(theme: CreateTheme): string {
 }
 
 /**
- * Generates overrides for both color schemes to load after the foundation styles. Font stacks
- * use local typefaces with system fallbacks.
+ * Uses the same palette and typography rules as CLI import. The starter also sets the
+ * browser color scheme and the cursor selected in Create. A font-only download keeps
+ * the project's existing sizes, spacing and colors.
  *
- * @param theme Variables from the confirmed preview.
- * @param fontsOnly Whether to override only the existing page's typography.
- * @returns CSS to append to the global stylesheet.
+ * @param theme Resolved values from the current preview.
+ * @param fontsOnly Limit the file to the three typeface selectors.
  */
 function stylesheet(theme: CreateTheme, fontsOnly: boolean): string {
+    if (!fontsOnly) {
+        const profile = designProfile({
+            ...theme,
+            schemaVersion: 2,
+            density: 'default',
+            motion: 'system',
+            editor: {},
+        });
+        return [
+            serializeThemeSource(profile, 'css'),
+            ':root { color-scheme: light; }',
+            '.dark { color-scheme: dark; }',
+            ':where(button, [role="button"]):enabled { cursor: var(--cursor-pointer); }',
+            '',
+        ].join('\n');
+    }
     const css: string[] = [];
     for (const mode of ['light', 'dark'] as const) {
         css.push(mode === 'light' ? ':root {' : '.dark {');
-        if (!fontsOnly) {
-            css.push('    color-scheme: ' + mode + ';');
-        }
         for (const [key, value] of Object.entries(theme[mode])) {
-            if (!fontsOnly || key.startsWith('--font-')) {
-                css.push('    ' + key + ': ' + value + ';');
-            }
+            if (key.startsWith('--font-')) css.push('    ' + key + ': ' + value + ';');
         }
         css.push('}', '');
     }
@@ -85,14 +105,11 @@ function stylesheet(theme: CreateTheme, fontsOnly: boolean): string {
         ':where(h1, h2, h3, h4, h5, h6) { font-family: var(--font-heading); }',
         ':where(pre, code, kbd, samp) { font-family: var(--font-mono); }',
     );
-    if (!fontsOnly) {
-        css.push(':where(button, [role="button"]):enabled { cursor: var(--cursor-pointer); }');
-    }
     return css.join('\n') + '\n';
 }
 
 /**
- * Separates the extended theme, CLI tokens, and reproducible project recipe. The project URL
+ * Separates resolved styles, the backward-compatible CLI palette, the editor recipe and the complete profile. The project URL
  * stays in the JSON data and never enters CSS or commands.
  *
  * @param plan Current editor snapshot.
@@ -101,6 +118,18 @@ function stylesheet(theme: CreateTheme, fontsOnly: boolean): string {
  */
 export function projectFile(plan: ExportPlan, kind: FileKind): ProjectFile {
     switch (kind) {
+        case 'profile': {
+            const profile =
+                plan.profile ??
+                designProfile({
+                    ...plan.theme,
+                    schemaVersion: 2,
+                    density: 'default',
+                    motion: 'system',
+                    editor: { create: { ...plan.design } },
+                });
+            return { name: 'iex-profile.json', content: serializeThemeSource(profile, 'json') };
+        }
         case 'cli':
             return { name: 'iex-theme.json', content: cliTheme(plan.theme) };
         case 'css':

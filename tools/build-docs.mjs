@@ -7,9 +7,11 @@ import ts from 'typescript';
 import { format } from 'prettier';
 import { discoveryFor } from './catalog-metadata.mjs';
 import { emitGeneratedFile } from './generation.mjs';
+import { componentCapabilities, renderCapabilities } from './component-capabilities.mjs';
 import { readKeyboardKeys } from './component-keyboard.mjs';
 import {
     angularMetadata,
+    componentContract,
     componentProperties,
     isInternalComponent,
     objectProperty,
@@ -371,9 +373,15 @@ const families = readdirSync(join(root, 'packages/ui/components'), { withFileTyp
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
+/** @type {Map<string, ReturnType<typeof componentCapabilities>>} */
+const capabilities = new Map();
 const docs = families.map((name) => {
     const files = familySourceFiles(sourceFiles, join(root, 'packages/ui/components', name));
     const parts = readParts(files, checker);
+    const entry = program.getSourceFile(join(root, 'packages/ui/components', name, 'index.ts'));
+    if (!entry) throw new Error('Missing public entry point for ' + name);
+    const appearance = componentContract(entry, checker);
+    capabilities.set(name, componentCapabilities(files));
     const card = examples.find((entry) =>
         entry.template.includes(`packageName="@ui/components/${name}"`),
     );
@@ -389,6 +397,7 @@ const docs = families.map((name) => {
 
     return {
         name,
+        appearance,
         title: opening.match(/\btitle="([^"]*)"/)?.[1] ?? name,
         description: opening.match(/\bdescription="([^"]*)"/)?.[1] ?? '',
         parts,
@@ -488,6 +497,32 @@ outputs.set(
         `export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = ${JSON.stringify(catalog, null, 2)};`,
         '',
     ].join('\n'),
+);
+outputs.set(
+    'apps/app/src/app/component-capabilities.generated.ts',
+    renderCapabilities(capabilities),
+);
+// Keep the complete machine-readable manifest out of the initial showcase bundle.
+const contracts = docs.map((doc) => ({
+    name: doc.name,
+    ...doc.appearance,
+    projection: capabilities.get(doc.name)?.slots ?? [],
+    models: doc.parts.flatMap((part) =>
+        part.members
+            .filter((member) => member.kind === 'model')
+            .map((member) => ({
+                owner: part.name,
+                binding: member.binding,
+                change: member.binding + 'Change',
+                initial: member.defaultValue,
+                type: member.valueType,
+                behavior: member.description,
+            })),
+    ),
+}));
+outputs.set(
+    'docs/component-contracts.json',
+    JSON.stringify({ schemaVersion: 1, components: contracts }, null, 2) + '\n',
 );
 for (const [path, contents] of outputs) {
     emitGeneratedFile(join(root, path), contents, checkOnly, 'pnpm run docs:build');

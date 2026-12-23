@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { form, FormField, min } from '@angular/forms/signals';
 import { UiIconComponent } from '@ui/utils';
 import { ChevronDown, Maximize, Minimize } from '@lucide/icons';
@@ -11,7 +11,14 @@ import {
 import { UiButtonComponent } from '@ui/components/button';
 import { UiInputDirective } from '@ui/components/input';
 import { UiLabelDirective } from '@ui/components/label';
-import { UiNativeSelectDirective } from '@ui/components/native-select';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    UiSelectValueComponent,
+} from '@ui/components/select';
+import type { UiSelectValue } from '@ui/components/select';
 import {
     CollapsiblePreviewComponent,
     englishOrderLabels,
@@ -84,7 +91,11 @@ const orderLanguages = [
         UiButtonComponent,
         UiInputDirective,
         UiLabelDirective,
-        UiNativeSelectDirective,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
+        UiSelectValueComponent,
     ],
     host: { class: 'block min-w-0 w-full' },
     template: `
@@ -200,26 +211,28 @@ const orderLanguages = [
             <section class="variant">
                 <h3>RTL</h3>
                 <div class="sample grid grid-cols-1 gap-4">
-                    <label
-                        class="flex flex-wrap items-center justify-between gap-2 text-sm font-medium"
-                    >
+                    <label uiLabel class="flex-wrap justify-between">
                         Order language
-                        <select
-                            uiNativeSelect
-                            #language
-                            class="h-8 w-auto max-w-full text-sm font-normal"
-                            (change)="orderLanguage.set(language.value)"
+                        <ui-select
+                            class="w-36 max-w-full"
+                            [items]="languages"
+                            [value]="translation().code"
+                            (valueChange)="chooseLanguage($event)"
                         >
-                            @for (option of languages; track option.code) {
-                                <option
-                                    [value]="option.code"
-                                    [attr.lang]="option.code"
-                                    [selected]="option.code === orderLanguage()"
-                                >
-                                    {{ option.name }}
-                                </option>
-                            }
-                        </select>
+                            <ui-select-trigger size="sm" aria-label="Order language">
+                                <ui-select-value [attr.lang]="translation().code" />
+                            </ui-select-trigger>
+                            <ui-select-content [alignItemWithTrigger]="false" align="start">
+                                @for (option of languages; track option.value) {
+                                    <ui-select-item
+                                        [value]="option.value"
+                                        [attr.lang]="option.value"
+                                    >
+                                        {{ option.label }}
+                                    </ui-select-item>
+                                }
+                            </ui-select-content>
+                        </ui-select>
                     </label>
                     @let text = translation();
                     <iex-collapsible-preview
@@ -440,13 +453,16 @@ const orderLanguages = [
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CollapsibleExamplesComponent {
-    protected readonly languages = orderLanguages;
-    protected readonly orderLanguage = signal<string>(orderLanguages[0].code);
-    protected readonly translation = computed(
-        () =>
-            orderLanguages.find((option) => option.code === this.orderLanguage()) ??
-            orderLanguages[0],
+    protected readonly languages = orderLanguages.map(
+        /**
+         * Keep the label in its own language, including before the portal mounts.
+         */
+        (language: (typeof orderLanguages)[number]): { value: string; label: string } => ({
+            value: language.code,
+            label: language.name,
+        }),
     );
+    protected readonly translation = signal<(typeof orderLanguages)[number]>(orderLanguages[0]);
     protected readonly settingsOpen = signal(false);
     protected readonly dark = signal(false);
     protected readonly direction = signal<'ltr' | 'rtl'>('ltr');
@@ -471,6 +487,19 @@ export class CollapsibleExamplesComponent {
         minimize: Minimize,
     } as const;
     private nextRow = 0;
+
+    /**
+     * Switch the order text and direction together without resetting the expanded section.
+     * @param value Selected language code from the local translations.
+     */
+    protected chooseLanguage(value: UiSelectValue): void {
+        for (const language of orderLanguages) {
+            if (language.code === value) {
+                this.translation.set(language);
+                return;
+            }
+        }
+    }
 
     /**
      * Appends a row with a stable ID to open content. The panel should grow naturally without a

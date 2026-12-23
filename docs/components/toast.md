@@ -66,38 +66,42 @@ Open `/overlays` in the gallery to try this example. See the [Angular source](..
 ```html
 <div class="example-stack">
     <div class="example-row">
-        <label class="text-sm">
+        <label uiLabel class="flex-wrap">
             Placement
-            <select
-                #position
-                class="ml-2 rounded-md border border-border bg-background p-2"
-                aria-label="Notification placement"
-                (change)="setToastPosition(position.value)"
+            <ui-select
+                class="w-44 max-w-full"
+                [items]="placements"
+                [value]="toastPosition()"
+                (valueChange)="setToastPosition($event)"
             >
-                <option value="bottom-right">Bottom right</option>
-                <option value="bottom-center">Bottom center</option>
-                <option value="bottom-left">Bottom left</option>
-                <option value="top-right">Top right</option>
-                <option value="top-center">Top center</option>
-                <option value="top-left">Top left</option>
-            </select>
+                <ui-select-trigger size="default" aria-label="Notification placement">
+                    <ui-select-value />
+                </ui-select-trigger>
+                <ui-select-content [alignItemWithTrigger]="false" align="start">
+                    @for (option of placements; track option.value) {
+                        <ui-select-item [value]="option.value">
+                            {{ option.label }}
+                        </ui-select-item>
+                    }
+                </ui-select-content>
+            </ui-select>
         </label>
     </div>
-    <div class="example-row text-sm">
-        <label>
-            <input #rich type="checkbox" (change)="toastRichColors.set(rich.checked)" />
+    <div class="example-row">
+        <label uiLabel>
+            <ui-checkbox [(checked)]="toastRichColors" />
             Rich colors
         </label>
-        <label>
-            <input #expanded type="checkbox" (change)="toastExpanded.set(expanded.checked)" />
+        <label uiLabel>
+            <ui-checkbox [(checked)]="toastExpanded" />
             Expanded stack
         </label>
-        <label>
-            <input #progress type="checkbox" (change)="toastProgress.set(progress.checked)" />
+        <label uiLabel>
+            <ui-checkbox [(checked)]="toastProgress" />
             Duration indicator
         </label>
-        <label>
-            <input #persistent type="checkbox" (change)="toastPersistent.set(persistent.checked)" />
+        <label uiLabel>
+            <ui-checkbox [(checked)]="toastPersistent" />
             Keep notifications open
         </label>
     </div>

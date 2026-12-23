@@ -25,12 +25,16 @@ import {
     getTheme,
     listThemes,
     serializeTheme,
+    serializeThemeSource,
+    toDesignTokens,
     type UiThemeFormat,
 } from '@iexexchanger/iex-ui-schema';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiColorPickerDirective } from '@ui/components/color-picker';
 import { UiInputDirective } from '@ui/components/input/input.directive';
 import { UiSliderDirective } from '@ui/components/slider';
+import { ProfileToolsComponent } from './profile-tools.component';
+import { DesignSession } from './designer/design-session';
 import { ThemeDraft, sameTheme, type ColorToken, type PaletteMode } from './theme-builder.model';
 
 /**
@@ -52,7 +56,7 @@ const LABELS: Readonly<Record<ColorToken, string>> = {
 };
 
 /**
- * Edits the same versioned theme document as the CLI. Scope palette variables to one preview
+ * Edits the CLI's legacy palettes and extended profile, including a separate editor recipe. Scope palette variables to one preview
  * without updating the page root, global theme service, or browser storage. Controls and
  * measurements keep the site's neutral theme.
  */
@@ -64,6 +68,7 @@ const LABELS: Readonly<Record<ColorToken, string>> = {
         UiColorPickerDirective,
         UiInputDirective,
         UiSliderDirective,
+        ProfileToolsComponent,
     ],
     templateUrl: './theme-builder.component.html',
     styleUrl: './theme-builder.component.css',
@@ -85,7 +90,17 @@ export class ThemeBuilderComponent {
         copy: Copy,
         download: Download,
     };
-    protected readonly draft = new ThemeDraft();
+    private readonly session = inject(DesignSession);
+    protected readonly draft = new ThemeDraft(this.session.current);
+
+    /**
+     * Keeps the confirmed profile for sibling editor routes within this Angular application.
+     */
+    constructor() {
+        this.destroyRef.onDestroy(() => {
+            this.session.current = this.draft.profile();
+        });
+    }
     protected readonly presets = listThemes().map((name) => ({
         name,
         title: name.charAt(0).toUpperCase() + name.slice(1),
@@ -111,7 +126,19 @@ export class ThemeBuilderComponent {
         source: this.displayName,
         computation: (): string => '',
     });
-    protected readonly source = computed(() => serializeTheme(this.draft.theme(), this.format()));
+    protected readonly extended = signal<'profile' | 'tokens' | null>(null);
+    protected readonly source = computed(() => {
+        if (this.extended() === 'profile')
+            return serializeThemeSource(this.draft.profile(), 'json');
+        if (this.extended() === 'tokens')
+            return JSON.stringify(toDesignTokens(this.draft.profile()), null, 2);
+        return serializeTheme(this.draft.theme(), this.format());
+    });
+    protected readonly filename = computed(() => {
+        if (this.extended() === 'tokens') return 'iex-tokens.json';
+        if (this.extended() === 'profile') return 'iex-profile.json';
+        return 'iex-theme.' + this.format();
+    });
     protected readonly download = computed(
         () => 'data:text/plain;charset=utf-8,' + encodeURIComponent(this.source()),
     );
@@ -175,7 +202,7 @@ export class ThemeBuilderComponent {
             this.importStatus.set('Imported both palettes.');
         } catch {
             this.importError.set(
-                'Unable to import. Use a complete CSS, SCSS or JSON theme exported by iEX UI.',
+                'Unable to import. Choose a complete iEX UI theme, profile or token exchange file.',
             );
         }
     }

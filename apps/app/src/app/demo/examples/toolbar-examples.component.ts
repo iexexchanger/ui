@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { UiIconComponent } from '@ui/utils';
 import {
     ArrowUpRight,
-    Box,
     Brush,
     ChevronRight,
     Code,
@@ -38,6 +37,7 @@ import { ExampleCardComponent } from '../../example-card.component';
 /**
  * Shows a header inside a separately scrolling documentation page. Sticky positioning stays
  * within the example. Links open real demo routes, and settings remain local.
+ * The available width determines which artwork fits the home link independently of row density.
  */
 @Component({
     selector: 'iex-toolbar-detailed-examples',
@@ -107,9 +107,18 @@ import { ExampleCardComponent } from '../../example-card.component';
                             </ui-toolbar-topbar>
                             <ui-toolbar-main [compact]="compact()">
                                 <ui-toolbar-brand>
+                                    <!-- Copy apps/app/public/brand into public/brand or use your own SVG files. -->
                                     <a class="brand" routerLink="/" aria-label="iEX UI home">
-                                        <ui-icon aria-hidden="true" [icon]="icons.brand" />
-                                        iEX UI
+                                        <svg
+                                            class="wordmark"
+                                            aria-hidden="true"
+                                            viewBox="0 0 108 32"
+                                        >
+                                            <use href="brand/logo.svg#iex-ui" />
+                                        </svg>
+                                        <svg class="mark" aria-hidden="true" viewBox="0 0 24 24">
+                                            <use href="brand/icon.svg#iex-mark" />
+                                        </svg>
                                     </a>
                                 </ui-toolbar-brand>
                                 <ui-toolbar-nav [compact]="compact()" [desktopOnly]="false">
@@ -249,9 +258,18 @@ import { ExampleCardComponent } from '../../example-card.component';
         }
 
         .brand {
-            font-weight: 750;
-            font-size: 1rem;
-            letter-spacing: -0.04em;
+            min-block-size: 2rem;
+        }
+
+        .wordmark {
+            inline-size: 5.0625rem;
+            block-size: 1.5rem;
+        }
+
+        .mark {
+            display: none;
+            inline-size: 2rem;
+            block-size: 2rem;
         }
 
         .guides {
@@ -296,9 +314,13 @@ import { ExampleCardComponent } from '../../example-card.component';
             }
 
             .settings ui-icon,
-            .brand ui-icon,
+            .wordmark,
             ui-toolbar-actions ui-icon {
                 display: none;
+            }
+
+            .mark {
+                display: block;
             }
         }
     `,
@@ -308,7 +330,7 @@ export class ToolbarDetailedExamplesComponent {
     protected readonly compact = signal(false);
     protected readonly longMenu = signal(false);
     protected readonly pinned = signal(false);
-    protected readonly icons = { brand: Box, install: ArrowUpRight, next: ChevronRight };
+    protected readonly icons = { install: ArrowUpRight, next: ChevronRight };
     protected readonly settings = [
         {
             text: 'Compact',

@@ -200,3 +200,25 @@ test('Текст, введённый в поиск журнала до загр�
     await expect(page).toHaveURL(/q=keyboard/);
     await expect(search).toHaveValue('keyboard');
 });
+
+test('the server renders navigation and replays the first preview toggle exactly once', async ({
+    page,
+}) => {
+    const resume = await openBeforeHydration(page, '/components/button');
+    const sidebar = page.getByRole('navigation', { name: 'Documentation and components' });
+    const initial = sidebar.getByRole('link', { name: 'Button', exact: true });
+    const original = await initial.elementHandle();
+    const compact = page.getByRole('button', { name: 'Compact preview' });
+    try {
+        await expect(initial).toBeVisible();
+        await expect(compact).toHaveAttribute('aria-pressed', 'false');
+        await compact.click();
+    } finally {
+        resume();
+    }
+    await expect(compact).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#component-demo button').first()).toBeVisible();
+    expect(await original?.evaluate((node) => node.isConnected)).toBe(true);
+    await compact.click();
+    await expect(compact).toHaveAttribute('aria-pressed', 'false');
+});

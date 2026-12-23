@@ -10,6 +10,15 @@ import {
 } from '@angular/core';
 import { UiIconComponent } from '@ui/utils';
 import { ArrowUp, RotateCw, Square } from '@lucide/icons';
+import { UiLabelDirective } from '@ui/components/label';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    UiSelectValueComponent,
+} from '@ui/components/select';
+import type { UiSelectValue } from '@ui/components/select';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiBubbleComponent, UiBubbleContentComponent } from '@ui/components/bubble';
 import {
@@ -50,13 +59,19 @@ interface ConversationMessage {
  *
  * Additional controls exercise following a reply, loading history, and jumping to messages. All
  * data stays local. Stopping a reply, resetting the conversation, or leaving the page cancels
- * the only timer.
+ * the only timer. The position selector changes the entry point used for a new conversation.
  */
 @Component({
     selector: 'iex-message-scroller-examples',
     imports: [
         UiIconComponent,
         UiButtonComponent,
+        UiLabelDirective,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
+        UiSelectValueComponent,
         UiBubbleComponent,
         UiBubbleContentComponent,
         UiInputGroupComponent,
@@ -261,17 +276,25 @@ interface ConversationMessage {
                         >
                             Follow reply
                         </button>
-                        <label class="flex flex-wrap items-center gap-2 text-sm">
+                        <label uiLabel class="flex-wrap">
                             Initial position
-                            <select
-                                class="h-10 max-w-full rounded-lg border border-input bg-background px-3 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+                            <ui-select
+                                class="w-44 max-w-full"
+                                [items]="positions"
                                 [value]="initialPosition()"
-                                (change)="changeInitialPosition($event)"
+                                (valueChange)="changeInitialPosition($event)"
                             >
-                                <option value="end">Latest message</option>
-                                <option value="start">Start of history</option>
-                                <option value="last-anchor">Last conversation</option>
-                            </select>
+                                <ui-select-trigger size="sm" aria-label="Initial position">
+                                    <ui-select-value />
+                                </ui-select-trigger>
+                                <ui-select-content [alignItemWithTrigger]="false" align="start">
+                                    @for (option of positions; track option.value) {
+                                        <ui-select-item [value]="option.value">
+                                            {{ option.label }}
+                                        </ui-select-item>
+                                    }
+                                </ui-select-content>
+                            </ui-select>
                         </label>
                         <div class="flex flex-wrap gap-2">
                             <button
@@ -341,6 +364,14 @@ export class MessageScrollerExamplesComponent {
         this.messages().some((message) => message.id === 'message-1'),
     );
     protected readonly autoScroll = signal(true);
+    protected readonly positions: readonly {
+        value: UiMessageScrollerDefaultScrollPosition;
+        label: string;
+    }[] = [
+        { value: 'end', label: 'Latest message' },
+        { value: 'start', label: 'Start of history' },
+        { value: 'last-anchor', label: 'Last conversation' },
+    ];
     protected readonly initialPosition = signal<UiMessageScrollerDefaultScrollPosition>('end');
     protected readonly showVisibility = signal(false);
     protected readonly dark = signal(false);
@@ -506,14 +537,10 @@ export class MessageScrollerExamplesComponent {
     }
 
     /**
-     * Narrows the native select value to a supported option.
+     * Passes only supported history anchors to the scroller.
+     * @param value Single position chosen from the listbox.
      */
-    protected changeInitialPosition(event: Event): void {
-        if (!(event.target instanceof HTMLSelectElement)) {
-            return;
-        }
-
-        const value = event.target.value;
+    protected changeInitialPosition(value: UiSelectValue): void {
         if (value === 'start' || value === 'end' || value === 'last-anchor') {
             this.initialPosition.set(value);
         }

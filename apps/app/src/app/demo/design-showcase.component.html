@@ -1,0 +1,267 @@
+<header class="docs-page-header">
+    <h1>Design showcase</h1>
+</header>
+<p class="docs-lead">
+    Change the density or brand while you edit a name, select a record or filter the list.
+</p>
+
+<div class="settings">
+    <div class="choices" role="group" aria-label="Task">
+        @for (choice of tasks; track choice.id) {
+            <button
+                uiButton
+                type="button"
+                variant="ghost"
+                [attr.aria-pressed]="task() === choice.id"
+                (click)="task.set(choice.id)"
+            >
+                {{ choice.label }}
+            </button>
+        }
+    </div>
+    <div class="choices" role="group" aria-label="Brand">
+        <button
+            uiButton
+            type="button"
+            variant="ghost"
+            [attr.aria-pressed]="brand() === 'iex'"
+            (click)="brand.set('iex')"
+        >
+            iEX UI
+        </button>
+        <button
+            uiButton
+            type="button"
+            variant="ghost"
+            [attr.aria-pressed]="brand() === 'custom'"
+            (click)="brand.set('custom')"
+        >
+            Custom
+        </button>
+    </div>
+</div>
+
+<ng-template #iexWordmark>
+    <img class="wordmark" src="brand/logo.svg" alt="iEX UI" width="108" height="32" />
+</ng-template>
+
+<ng-template #customIdentity>
+    @if (logo(); as src) {
+        <img
+            class="brand-image"
+            [src]="src"
+            [alt]="customName() ? '' : 'Company logo'"
+            (error)="clearLogo(true)"
+        />
+    } @else if (customName()) {
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24">
+            <use href="brand/icon.svg#iex-mark" />
+        </svg>
+    } @else {
+        <ng-container [ngTemplateOutlet]="iexWordmark" />
+    }
+    @if (customName(); as name) {
+        <strong data-ui-type="section">{{ name }}</strong>
+    }
+</ng-template>
+
+<section
+    class="workspace"
+    aria-label="Workspace preview"
+    data-ui-surface="canvas"
+    [attr.data-ui-task]="task()"
+    [attr.data-brand]="brand()"
+>
+    <div class="identity">
+        <ng-container [ngTemplateOutlet]="brand() === 'iex' ? iexWordmark : customIdentity" />
+    </div>
+
+    <div class="panels">
+        <section class="records" aria-label="Records" data-ui-surface="panel">
+            <div class="record-tools">
+                <h2 data-ui-type="section">Records</h2>
+                <ui-toolbar-overflow
+                    [actions]="actions()"
+                    moreLabel="More actions"
+                    (invoked)="invoke($event)"
+                />
+            </div>
+            <div data-ui-control-row role="group" aria-label="Record filters">
+                <input
+                    uiInput
+                    type="search"
+                    placeholder="Find a record"
+                    aria-label="Find a record"
+                    [(ngModel)]="query"
+                />
+                <input
+                    uiInput
+                    placeholder="Reference"
+                    aria-label="Reference"
+                    [(ngModel)]="reference"
+                />
+                <ui-date-picker
+                    locale="en-US"
+                    defaultMonth="2026-06-01"
+                    placeholder="Any date"
+                    aria-label="Record date"
+                    [(value)]="day"
+                />
+                <button uiButton type="button" variant="outline" (click)="clearFilters()">
+                    Clear
+                </button>
+            </div>
+            <ul aria-label="Matching records">
+                @for (record of filtered(); track record.id) {
+                    <li>
+                        <button
+                            uiButton
+                            type="button"
+                            class="record"
+                            variant="ghost"
+                            data-ui-transition="feedback"
+                            [attr.aria-label]="'Select ' + record.id"
+                            [attr.aria-pressed]="selected() === record.id"
+                            [attr.aria-describedby]="'summary-' + record.id"
+                            (click)="selected.set(record.id)"
+                        >
+                            <span class="reference">
+                                <bdi data-ui-type="identifier">{{ record.id }}</bdi>
+                                <time data-ui-type="timestamp" [attr.datetime]="record.date">
+                                    {{ record.date }}
+                                </time>
+                            </span>
+                            <span class="summary" [id]="'summary-' + record.id">
+                                <span [attr.data-ui-status]="record.status.toLowerCase()">
+                                    {{ record.status }}
+                                </span>
+                                <span class="value">
+                                    <bdi data-ui-type="amount" dir="ltr">{{ record.amount }}</bdi>
+                                    <span data-ui-type="unit">USD</span>
+                                </span>
+                            </span>
+                        </button>
+                    </li>
+                } @empty {
+                    <li class="empty" data-ui-type="hint">
+                        No matches. Clear the filters to see all records.
+                    </li>
+                }
+            </ul>
+        </section>
+
+        <form
+            data-ui-surface="panel"
+            aria-label="Customer details"
+            ngNativeValidate
+            (ngSubmit)="save()"
+        >
+            <h2 data-ui-type="section">Customer details</h2>
+            <div class="field">
+                <label uiLabel data-ui-type="label" for="preview-name">Display name</label>
+                <input
+                    uiInput
+                    id="preview-name"
+                    name="displayName"
+                    required
+                    maxlength="80"
+                    [(ngModel)]="draft"
+                    (ngModelChange)="message.set('')"
+                    aria-describedby="preview-hint"
+                />
+                <p data-ui-type="hint" id="preview-hint">Changes last until you leave this page.</p>
+            </div>
+            <div class="actions">
+                <button uiButton type="submit">Save changes</button>
+                <ui-alert-dialog>
+                    <ui-alert-dialog-trigger>
+                        <button uiButton type="button" variant="ghost">Discard edits</button>
+                    </ui-alert-dialog-trigger>
+                    <ui-alert-dialog-content>
+                        <ui-alert-dialog-header>
+                            <ui-alert-dialog-title>Discard your edits?</ui-alert-dialog-title>
+                            <ui-alert-dialog-description>
+                                The display name will revert to the last saved value.
+                            </ui-alert-dialog-description>
+                        </ui-alert-dialog-header>
+                        <ui-alert-dialog-footer>
+                            <button uiAlertDialogCancel>Keep editing</button>
+                            <button uiAlertDialogAction variant="destructive" (click)="discard()">
+                                Discard
+                            </button>
+                        </ui-alert-dialog-footer>
+                    </ui-alert-dialog-content>
+                </ui-alert-dialog>
+            </div>
+            <p data-ui-type="hint" role="status">{{ message() }}</p>
+        </form>
+    </div>
+</section>
+
+<section class="comparison" data-ui-task="account" aria-label="Brand comparison">
+    <h2 data-ui-type="section">Brand comparison</h2>
+    <p data-ui-type="hint">
+        Check your name and logo at wordmark and favicon sizes. Images stay on this device.
+    </p>
+    <div class="brands">
+        <div data-ui-surface="panel">
+            <div class="identity">
+                <ng-container [ngTemplateOutlet]="iexWordmark" />
+                <img
+                    class="favicon"
+                    src="brand/icon.svg"
+                    alt="iEX UI favicon"
+                    width="16"
+                    height="16"
+                />
+            </div>
+            <p data-ui-type="hint">Geist · System UI fallback</p>
+            <button uiButton type="button" variant="outline" (click)="brand.set('iex')">
+                Preview iEX UI
+            </button>
+        </div>
+        <div data-ui-surface="panel" data-brand="custom">
+            <div class="identity">
+                <ng-container [ngTemplateOutlet]="customIdentity" />
+                @if (logo(); as src) {
+                    <img class="favicon" [src]="src" alt="Company favicon" width="16" height="16" />
+                } @else {
+                    <svg class="favicon" aria-hidden="true" viewBox="0 0 24 24">
+                        <use href="brand/icon.svg#iex-mark" />
+                    </svg>
+                }
+            </div>
+            <p data-ui-type="hint">Custom heading · Georgia fallback</p>
+            <button uiButton type="button" (click)="brand.set('custom')">
+                Preview custom brand
+            </button>
+        </div>
+    </div>
+    <div class="brands">
+        <div class="field">
+            <label uiLabel for="preview-brand">Company name</label>
+            <input uiInput id="preview-brand" [(ngModel)]="company" maxlength="160" />
+        </div>
+        <div class="field">
+            <label uiLabel for="preview-logo">Company logo</label>
+            <input
+                uiInput
+                #image
+                type="file"
+                id="preview-logo"
+                accept="image/png,image/webp,image/jpeg"
+                aria-describedby="logo-hint"
+                (change)="previewLogo(image)"
+            />
+            <p id="logo-hint" data-ui-type="hint">PNG, JPEG or WebP up to 2 MiB.</p>
+            @if (logoError()) {
+                <p role="alert">{{ logoError() }}</p>
+            }
+            @if (logo()) {
+                <button uiButton type="button" variant="outline" (click)="clearLogo()">
+                    Reset logo
+                </button>
+            }
+        </div>
+    </div>
+</section>

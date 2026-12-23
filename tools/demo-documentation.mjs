@@ -263,8 +263,8 @@ export function readPreviewTemplates(templates) {
 }
 
 /**
- * Read explicit literals only. Display See source for calls, factories, and computations without
- * executing them. Syntax nodes preserve commas and parentheses inside strings.
+ * Read explicit literals, including the built-in fallback after an optional scoped default.
+ * Never evaluate provider expressions. Show See source for other computed values.
  * @param {ts.CallExpression} call Input, model, or output initializer.
  * @param {'input' | 'model' | 'output'} kind Public binding kind.
  * @param {Readonly<Record<string, string>>} translations English translation dictionary.
@@ -280,10 +280,16 @@ export function readDefaultValue(call, kind, translations) {
     ) {
         return 'Required';
     }
-    const value = call.arguments[0];
-    if (!value) {
+    const initial = call.arguments[0];
+    if (!initial) {
         return 'undefined';
     }
+    const value =
+        ts.isBinaryExpression(initial) &&
+        initial.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken &&
+        ts.isPropertyAccessChain(initial.left)
+            ? initial.right
+            : initial;
     if (
         ts.isTaggedTemplateExpression(value) &&
         ts.isIdentifier(value.tag) &&

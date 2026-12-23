@@ -125,3 +125,23 @@ textarea {
         font-size: 1rem;
     }
 }
+
+.coverage {
+    min-width: 0;
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+.coverage summary {
+    cursor: pointer;
+}
+.coverage p {
+    margin-top: 0.5rem;
+    color: var(--muted-foreground);
+    font-family: var(--font-mono, monospace);
+}
+.segments[aria-label='File format'] {
+    flex-wrap: wrap;
+}
+.segments[aria-label='File format'] label {
+    flex: 1 0 4.75rem;
+}

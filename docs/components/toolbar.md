@@ -13,6 +13,7 @@ Import from `@ui/components/toolbar`.
 - `ui-toolbar-brand` → [`UiToolbarBrandComponent`](../../packages/ui/components/toolbar/toolbar-brand.component.ts)
 - `ui-toolbar-nav` → [`UiToolbarNavComponent`](../../packages/ui/components/toolbar/toolbar-nav.component.ts)
 - `ui-toolbar-actions` → [`UiToolbarActionsComponent`](../../packages/ui/components/toolbar/toolbar-actions.component.ts)
+- `ui-toolbar-overflow` → [`UiToolbarOverflowComponent`](../../packages/ui/components/toolbar/toolbar-overflow.component.ts)
 
 ## API
 
@@ -67,6 +68,14 @@ Import from `@ui/components/toolbar`.
 | compact | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Compact header state after scrolling. |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Original caller-supplied classes. |
 
+### UiToolbarOverflowComponent
+
+| Binding | Kind | Type | Description |
+| --- | --- | --- | --- |
+| actions | input | import("@angular/core").InputSignal&lt;readonly UiToolbarAction[]&gt; | Commands in reading order. Use unique, stable IDs. Unspecified priorities default to zero. |
+| moreLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Visible, localized name for the overflow menu button. |
+| invoked | output | import("@angular/core").OutputEmitterRef&lt;string&gt; | Emits a stable ID once per enabled row button or menu item activation. |
+
 ## Keyboard interaction
 
 No custom key handlers were detected. Keyboard behavior depends on the underlying controls.
@@ -114,9 +123,14 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                 </ui-toolbar-topbar>
                 <ui-toolbar-main [compact]="compact()">
                     <ui-toolbar-brand>
+                        <!-- Copy apps/app/public/brand into public/brand or use your own SVG files. -->
                         <a class="brand" routerLink="/" aria-label="iEX UI home">
-                            <ui-icon aria-hidden="true" [icon]="icons.brand" />
-                            iEX UI
+                            <svg class="wordmark" aria-hidden="true" viewBox="0 0 108 32">
+                                <use href="brand/logo.svg#iex-ui" />
+                            </svg>
+                            <svg class="mark" aria-hidden="true" viewBox="0 0 24 24">
+                                <use href="brand/icon.svg#iex-mark" />
+                            </svg>
                         </a>
                     </ui-toolbar-brand>
                     <ui-toolbar-nav [compact]="compact()" [desktopOnly]="false">

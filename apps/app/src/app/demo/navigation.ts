@@ -36,6 +36,7 @@ export const DOC_LINKS = [
     { path: '/docs/changelog', title: 'Changelog' },
     { path: '/docs/theming', title: 'Themes' },
     { path: '/docs/theme-builder', title: 'Theme Builder' },
+    { path: '/design-showcase', title: 'Design showcase' },
     { path: '/docs/cli', title: 'CLI and Registry' },
     { path: '/docs/ui-sdk', title: 'UI SDK' },
     { path: '/examples', title: 'All examples' },

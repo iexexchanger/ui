@@ -99,8 +99,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 1,
-    "referenceAsset": "reference/aspect-ratio.545a771b058beca0.json",
-    "sourceAsset": "examples/aspect-ratio-examples.9631d4825f1cdaa0.txt"
+    "referenceAsset": "reference/aspect-ratio.8088d364a3a33e56.json",
+    "sourceAsset": "examples/aspect-ratio-examples.3837b2c83822c269.txt"
   },
   {
     "name": "attachment",
@@ -333,7 +333,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 7,
-    "referenceAsset": "reference/card.6ada0529a8b2de3d.json",
+    "referenceAsset": "reference/card.999f113ff7653901.json",
     "sourceAsset": "examples/card-preview.9564fbda8c2ccf6f.txt"
   },
   {
@@ -400,7 +400,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 1,
-    "referenceAsset": "reference/chart.50b0e63806ac28f4.json",
+    "referenceAsset": "reference/chart.4f87393b5308d627.json",
     "sourceAsset": "examples/chart-preview.ba58ab2580c3e4c0.txt"
   },
   {
@@ -489,7 +489,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 3,
-    "referenceAsset": "reference/collapsible.95c27014e8f951dc.json",
+    "referenceAsset": "reference/collapsible.ad74fb55b45d065c.json",
     "sourceAsset": "examples/collapsible-preview.aaadccc945033976.txt"
   },
   {
@@ -629,7 +629,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "title": "Date Picker",
     "description": "Choose a date range, set a time, or type a phrase like next Friday.",
     "selectors": [
-      "ui-date-picker"
+      "ui-date-picker",
+      "ui-date-time-range"
     ],
     "aliases": [
       "выбор даты",
@@ -641,9 +642,32 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "range-calendar"
     ],
     "section": "forms",
-    "parts": 1,
-    "referenceAsset": "reference/date-picker.df9f7976feb199e0.json",
+    "parts": 2,
+    "referenceAsset": "reference/date-picker.05b17dad961631e8.json",
     "sourceAsset": "examples/date-picker-preview.d511d9aaf58f1381.txt"
+  },
+  {
+    "name": "decimal-field",
+    "title": "Decimal Field",
+    "description": "Preserve up to 18 fractional places and compare a draft with its submitted value.",
+    "selectors": [
+      "ui-decimal-field",
+      "ui-amount-field"
+    ],
+    "aliases": [
+      "exact decimal",
+      "amount",
+      "precision",
+      "scale"
+    ],
+    "alternatives": [
+      "number-field",
+      "input"
+    ],
+    "section": "forms",
+    "parts": 2,
+    "referenceAsset": "reference/decimal-field.4c87d0bebba32773.json",
+    "sourceAsset": "examples/decimal-field-preview.41d6f4d34731422e.txt"
   },
   {
     "name": "dialog",
@@ -834,7 +858,11 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "label[uiFormLabel]",
       "ui-form-control",
       "ui-form-description",
-      "ui-form-message"
+      "ui-form-message",
+      "ui-form-error-summary",
+      "fieldset[uiConditionalSection]",
+      "ng-template[uiRepeatRow]",
+      "ui-form-repeat"
     ],
     "aliases": [
       "форма",
@@ -845,9 +873,9 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "field"
     ],
     "section": "forms",
-    "parts": 8,
-    "referenceAsset": "reference/form.ed17e1e0d2792ab1.json",
-    "sourceAsset": "examples/form-examples.51ca409c97f949c6.txt"
+    "parts": 12,
+    "referenceAsset": "reference/form.ebf1dcddae1ef7e2.json",
+    "sourceAsset": "examples/form-examples.bb95907414dfa93d.txt"
   },
   {
     "name": "horizontal-scroll",
@@ -910,7 +938,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 1,
-    "referenceAsset": "reference/image-cropper.5f20d11919731bc6.json",
+    "referenceAsset": "reference/image-cropper.3eb54a6ad00bcb04.json",
     "sourceAsset": "examples/image-cropper-examples.3ba10c172a4c9e8c.txt"
   },
   {
@@ -919,7 +947,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "description": "Try native input types, clear a field, or validate a contact form.",
     "selectors": [
       "input[uiInput]",
-      "ui-text-input"
+      "ui-text-input",
+      "input[uiInputMask]"
     ],
     "aliases": [
       "ввод",
@@ -931,8 +960,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "textarea"
     ],
     "section": "forms",
-    "parts": 2,
-    "referenceAsset": "reference/input.9726432fbd5e21e3.json",
+    "parts": 3,
+    "referenceAsset": "reference/input.53fbea2eeec5a515.json",
     "sourceAsset": "examples/input-preview.6e3c69ef4160df7e.txt"
   },
   {
@@ -1193,8 +1222,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 6,
-    "referenceAsset": "reference/message-scroller.9963fb91c244e2b3.json",
-    "sourceAsset": "examples/message-scroller-examples.55a4ab26fad2a035.txt"
+    "referenceAsset": "reference/message-scroller.d89ae8f4ae4e5650.json",
+    "sourceAsset": "examples/message-scroller-examples.250b66af4c9be235.txt"
   },
   {
     "name": "native-select",
@@ -1241,8 +1270,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 7,
-    "referenceAsset": "reference/navigation-menu.d1bf067cc883a3e2.json",
-    "sourceAsset": "examples/navigation-menu-examples.9c29b2402bbcbcad.txt"
+    "referenceAsset": "reference/navigation-menu.f603cc69bb482571.json",
+    "sourceAsset": "examples/navigation-menu-examples.9828657bc3ae70a5.txt"
   },
   {
     "name": "number-field",
@@ -1484,8 +1513,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 1,
-    "referenceAsset": "reference/resizable.b035892ffeaa4fb8.json",
-    "sourceAsset": "examples/resizable-examples.75dfcb624173e054.txt"
+    "referenceAsset": "reference/resizable.5be1ca0c52bfc154.json",
+    "sourceAsset": "examples/resizable-examples.e48df39637291883.txt"
   },
   {
     "name": "responsive-overlay",
@@ -1507,7 +1536,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 3,
-    "referenceAsset": "reference/responsive-overlay.99349b41bb331c73.json",
+    "referenceAsset": "reference/responsive-overlay.70399adec82674be.json",
     "sourceAsset": "examples/responsive-overlay-examples.f68801045eee9823.txt"
   },
   {
@@ -1583,7 +1612,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 10,
-    "referenceAsset": "reference/select.40309c5d9cbd316a.json",
+    "referenceAsset": "reference/select.2a2828850201a30e.json",
     "sourceAsset": "examples/select-preview.5e3d02f2b17b884e.txt"
   },
   {
@@ -1682,8 +1711,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 23,
-    "referenceAsset": "reference/sidebar.29952e7c12785d06.json",
-    "sourceAsset": "examples/sidebar-examples.f1abc3f1b73cc675.txt"
+    "referenceAsset": "reference/sidebar.3ff845c68f9fa8bb.json",
+    "sourceAsset": "examples/sidebar-examples.837bf094daf64ac8.txt"
   },
   {
     "name": "skeleton",
@@ -1793,8 +1822,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 7,
-    "referenceAsset": "reference/stepper.5cb6b13967944d23.json",
-    "sourceAsset": "examples/stepper-examples.c6b2b3527c271c60.txt"
+    "referenceAsset": "reference/stepper.64a42a98521c107c.json",
+    "sourceAsset": "examples/stepper-examples.43ea09dc41f573b6.txt"
   },
   {
     "name": "switch",
@@ -1932,8 +1961,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 2,
-    "referenceAsset": "reference/toast.5d8b94f91dbedef5.json",
-    "sourceAsset": "examples/toast-examples.b5fe3878833a04d7.txt"
+    "referenceAsset": "reference/toast.08e0165ef5035ef0.json",
+    "sourceAsset": "examples/toast-examples.d388649106b2463c.txt"
   },
   {
     "name": "toggle",
@@ -2008,7 +2037,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "ui-toolbar-main",
       "ui-toolbar-brand",
       "ui-toolbar-nav",
-      "ui-toolbar-actions"
+      "ui-toolbar-actions",
+      "ui-toolbar-overflow"
     ],
     "aliases": [
       "панель инструментов",
@@ -2019,9 +2049,9 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "button-group"
     ],
     "section": "data-display",
-    "parts": 7,
-    "referenceAsset": "reference/toolbar.1de3a86ae9f7f1e8.json",
-    "sourceAsset": "examples/toolbar-examples.836c6e008fd7eaf0.txt"
+    "parts": 8,
+    "referenceAsset": "reference/toolbar.feb7bcbffc29c8f3.json",
+    "sourceAsset": "examples/toolbar-examples.ee75f10f32007697.txt"
   },
   {
     "name": "tooltip",
@@ -2126,7 +2156,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 1,
-    "referenceAsset": "reference/typography.700a511c3805a382.json",
-    "sourceAsset": "examples/typography-examples.ce279a1ee07a69d6.txt"
+    "referenceAsset": "reference/typography.4535d9915f28aeca.json",
+    "sourceAsset": "examples/typography-examples.cccd5132c91776af.txt"
   }
 ];

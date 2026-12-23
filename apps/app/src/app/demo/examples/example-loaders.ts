@@ -78,6 +78,10 @@ export const EXAMPLE_LOADERS: ExampleLoaders = Object.freeze({
         import('./file-picker-examples.component').then(
             (module) => module.FilePickerDetailedExamplesComponent,
         ),
+    'decimal-field': () =>
+        import('./decimal-field-examples.component').then(
+            (module) => module.DecimalFieldDetailedExamplesComponent,
+        ),
     'number-field': () =>
         import('./number-field-examples.component').then(
             (module) => module.NumberFieldDetailedExamplesComponent,

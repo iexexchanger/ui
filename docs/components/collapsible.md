@@ -159,24 +159,25 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
     <section class="variant">
         <h3>RTL</h3>
         <div class="sample grid grid-cols-1 gap-4">
-            <label class="flex flex-wrap items-center justify-between gap-2 text-sm font-medium">
+            <label uiLabel class="flex-wrap justify-between">
                 Order language
-                <select
-                    uiNativeSelect
-                    #language
-                    class="h-8 w-auto max-w-full text-sm font-normal"
-                    (change)="orderLanguage.set(language.value)"
+                <ui-select
+                    class="w-36 max-w-full"
+                    [items]="languages"
+                    [value]="translation().code"
+                    (valueChange)="chooseLanguage($event)"
                 >
-                    @for (option of languages; track option.code) {
-                        <option
-                            [value]="option.code"
-                            [attr.lang]="option.code"
-                            [selected]="option.code === orderLanguage()"
-                        >
-                            {{ option.name }}
-                        </option>
-                    }
-                </select>
+                    <ui-select-trigger size="sm" aria-label="Order language">
+                        <ui-select-value [attr.lang]="translation().code" />
+                    </ui-select-trigger>
+                    <ui-select-content [alignItemWithTrigger]="false" align="start">
+                        @for (option of languages; track option.value) {
+                            <ui-select-item [value]="option.value" [attr.lang]="option.value">
+                                {{ option.label }}
+                            </ui-select-item>
+                        }
+                    </ui-select-content>
+                </ui-select>
             </label>
             @let text = translation();
             <iex-collapsible-preview

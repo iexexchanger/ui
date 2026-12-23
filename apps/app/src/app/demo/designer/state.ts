@@ -17,13 +17,15 @@ export type DesignerChoices<S> = {
  * @param defaults Initial settings when the URL has no parameters.
  * @param choices Allowed options for controls and imports.
  * @param random Source of numbers in the interval [0, 1).
+ * @param initial Optional settings from another editor. Explicit links take precedence.
  */
 export function createDesignerState<S extends { readonly [K in keyof S]: string }>(
     defaults: S,
     choices: DesignerChoices<S>,
     random: () => number = Math.random,
+    initial?: Readonly<Record<string, string>>,
 ): DesignerState<S> {
-    return new DesignerState(defaults, choices, random);
+    return new DesignerState(defaults, choices, random, initial);
 }
 
 /**
@@ -41,13 +43,23 @@ export class DesignerState<S extends { readonly [K in keyof S]: string }> {
     private readonly keys: (keyof S)[] = [];
     private readonly temporary = signal<S | null>(null);
     private readonly locks = signal<ReadonlySet<keyof S>>(new Set());
-    private readonly snapshots: S[] = [];
+    private readonly snapshots: { readonly settings: S; readonly inherited: boolean }[] = [];
     private readonly position = signal(0);
 
+    /**
+     * True when the initial route supplied editor fields and therefore owns the recipe.
+     * Moving between editors through a plain navigation link keeps the shared profile.
+     */
+    readonly hasInitialRecipe: boolean;
     readonly locked = this.locks.asReadonly();
     readonly canUndo = computed(() => this.position() > 0);
     readonly canRedo = computed(() => this.position() < this.snapshots.length - 1);
-    readonly committed = computed(() => this.snapshots[this.position()]);
+    /**
+     * A reset can change the exported profile even when the selectors already display
+     * defaults. Store that distinction in history so Undo restores the author's overrides.
+     */
+    readonly inheritsProfile = computed(() => this.snapshots[this.position()].inherited);
+    readonly committed = computed(() => this.snapshots[this.position()].settings);
     readonly value = computed(() => this.temporary() ?? this.committed());
     private readonly serialized = computed(() => this.serialize(this.committed()));
     readonly shareUrl = computed(() => this.serialized().href);
@@ -59,18 +71,31 @@ export class DesignerState<S extends { readonly [K in keyof S]: string }> {
      * @param defaults Values for resets and missing keys.
      * @param choices Allowed options for all fields.
      * @param random Random number source for shuffling.
+     * @param initial Committed settings from a previous route, validated against this editor.
      */
     constructor(
         private readonly defaults: S,
         private readonly choices: DesignerChoices<S>,
         private readonly random: () => number,
+        initial?: Readonly<Record<string, string>>,
     ) {
         for (const key in defaults) {
             if (Object.hasOwn(defaults, key)) {
                 this.keys.push(key);
             }
         }
-        this.snapshots.push(this.parse(this.address()).settings);
+        const parsed = this.parse(this.address());
+        this.hasInitialRecipe = parsed.recognized && parsed.valid;
+        if (!this.hasInitialRecipe && initial) {
+            for (const key of this.keys) {
+                const saved = choices[key].find((value) => value === initial[String(key)]);
+                if (saved !== undefined) parsed.settings[key] = saved;
+            }
+        }
+        this.snapshots.push({
+            settings: parsed.settings,
+            inherited: !this.hasInitialRecipe && initial !== undefined,
+        });
         if (this.browser) {
             const release = this.location.onUrlChange(() => {
                 const next = this.readAddress();
@@ -80,7 +105,9 @@ export class DesignerState<S extends { readonly [K in keyof S]: string }> {
                     return;
                 }
                 this.address.set(next);
-                this.commit(this.parse(next).settings, false);
+                const recipe = this.parse(next);
+                if (!recipe.recognized && this.inheritsProfile()) return;
+                this.commit(recipe.settings, false, false);
             });
             inject(DestroyRef).onDestroy(release);
         }
@@ -107,10 +134,10 @@ export class DesignerState<S extends { readonly [K in keyof S]: string }> {
     }
 
     /**
-     * Restores the initial settings in one undoable step.
+     * Restores this editor's defaults and removes inherited overrides in one undoable step.
      */
     reset(): void {
-        this.commit({ ...this.defaults });
+        this.commit({ ...this.defaults }, true, false);
     }
 
     /**
@@ -212,7 +239,7 @@ export class DesignerState<S extends { readonly [K in keyof S]: string }> {
                 return false;
             }
         }
-        this.commit(result.settings);
+        this.commit(result.settings, true, false);
         return true;
     }
 
@@ -267,10 +294,14 @@ export class DesignerState<S extends { readonly [K in keyof S]: string }> {
      *
      * @param next Validated settings.
      * @param publish Whether to synchronize the URL after the change.
+     * @param inherited Keep overrides for incremental edits. A new recipe replaces them.
      */
-    private commit(next: S, publish = true): void {
+    private commit(next: S, publish = true, inherited = this.inheritsProfile()): void {
         const current = this.committed();
-        if (this.keys.every((key) => current[key] === next[key])) {
+        if (
+            inherited === this.inheritsProfile() &&
+            this.keys.every((key) => current[key] === next[key])
+        ) {
             // A malformed link may already yield the default settings. Reset must still clean
             // up the URL without creating an undo step.
             this.restore(this.position(), publish);
@@ -278,7 +309,7 @@ export class DesignerState<S extends { readonly [K in keyof S]: string }> {
         }
         const position = this.position() + 1;
         this.snapshots.length = position;
-        this.snapshots.push(next);
+        this.snapshots.push({ settings: next, inherited });
         this.restore(position, publish);
     }
 

@@ -124,9 +124,10 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                     uiButton
                     variant="outline"
                     class="w-full"
-                    (click)="message.set('Google sign-in selected in this demo.')"
+                    type="button"
+                    (click)="message.set('Passkey sign-in selected in this demo.')"
                 >
-                    Continue with Google
+                    Continue with a passkey
                 </button>
             </ui-card-footer>
         </article>
