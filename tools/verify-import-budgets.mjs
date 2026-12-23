@@ -1,11 +1,21 @@
 // @ts-check
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+    copyFileSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    realpathSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
+import { serveBuild } from './verify-showcase-budgets.mjs';
 import { verifyIntegrationStats } from './verify-integrations.mjs';
 import { captureRegistrySnapshot, registryClosure } from './verify-consumers.mjs';
 
@@ -13,7 +23,7 @@ import { captureRegistrySnapshot, registryClosure } from './verify-consumers.mjs
  * @typedef {{ path: string, kind: string, external?: boolean }} ChunkImport
  * @typedef {{ entryPoint?: string, inputs: Record<string, { bytesInOutput: number }>, imports?: ChunkImport[] }} BuildChunk
  * @typedef {{ outputs: Record<string, BuildChunk> }} BuildStats
- * @typedef {{ item: string, symbols: string[], template: string, classes?: string }} Example
+ * @typedef {{ item: string, symbols: string[], template: string, classes?: string, helper?: string }} Example
  * @typedef {ReturnType<typeof measureBrowserBuild>} Measurements
  */
 
@@ -41,8 +51,104 @@ const limits = new Map([
     ['select+date-picker', 134000],
 ]);
 
+/**
+ * Combine public entry points in a single Angular template. Actual builds count shared code once.
+ * Initial and deferred budgets are independent. A lazy regression cannot hide behind a small shell.
+ * @typedef {{parts: string[], template: string, fields?: string[], initial: number, deferred: number}} Screen
+ * @type {Map<string, Screen>}
+ */
+const screens = new Map([
+    [
+        'live-classes',
+        {
+            parts: ['button-classes'],
+            template:
+                '<button type="button" [class]="style(variants[index])" (click)="index = 1 - index">Toggle</button>',
+            fields: [
+                'index = 0;',
+                'readonly variants = [{ variant: "default", className: "h-2 h-8" },' +
+                    ' { variant: "outline", className: "h-3 h-12" }] as const;',
+                'readonly style = buttonVariants;',
+            ],
+            initial: 18_000,
+            deferred: 0,
+        },
+    ],
+    [
+        'preset-classes',
+        {
+            parts: ['button-classes'],
+            template:
+                '<button type="button" [class]="styles[index]" (click)="index = 1 - index">Toggle</button>',
+            fields: [
+                'index = 0;',
+                'readonly styles = [buttonVariants({ variant: "default", className: "h-2 h-8" }),' +
+                    ' buttonVariants({ variant: "outline", className: "h-3 h-12" })];',
+            ],
+            initial: 18_000,
+            deferred: 0,
+        },
+    ],
+    [
+        'filter-bar',
+        {
+            parts: ['input', 'select', 'date-picker', 'button'],
+            template:
+                '<form role="search"><input uiInput name="query" aria-label="Search">' +
+                '<ui-select name="state"><ui-select-trigger aria-label="Status"><ui-select-value /></ui-select-trigger>' +
+                '<ui-select-content><ui-select-item value="open">Open</ui-select-item></ui-select-content></ui-select>' +
+                '<ui-date-picker name="date" aria-label="Created" /><button type="submit" uiButton>Filter</button></form>',
+            initial: 145_000,
+            deferred: 60_000,
+        },
+    ],
+    [
+        'settings-form',
+        {
+            parts: ['input', 'switch', 'button'],
+            template:
+                '<form><label>Name<input uiInput name="name" required></label>' +
+                '<ui-switch name="notify" aria-label="Notifications" />' +
+                '<button uiButton type="reset">Reset</button><button uiButton type="submit">Save</button></form>',
+            initial: 50_000,
+            deferred: 0,
+        },
+    ],
+    [
+        'searchable-table',
+        {
+            parts: ['data-table'],
+            template:
+                '<ui-data-table [rows]="rows" [columns]="columns" [rowKey]="key" searchable />',
+            fields: [
+                'readonly rows = [{ id: 1, name: "Ada" }, { id: 2, name: "Anna" }];',
+                'readonly key = (row: { id: number }): number => row.id;',
+                'readonly columns = [{ id: "name", header: "Name", value: (row: { name: string }): string => row.name }];',
+            ],
+            initial: 50_000,
+            deferred: 0,
+        },
+    ],
+    [
+        'contact-form',
+        {
+            parts: ['native-input', 'native-button'],
+            template:
+                '<form><label>Email<input type="email" name="email" required [attr.class]="nativeInputClasses"></label>' +
+                '<button type="reset" [attr.class]="nativeButtonClasses">Reset</button>' +
+                '<button type="submit" [attr.class]="nativeButtonClasses">Submit</button></form>',
+            initial: 4_000,
+            deferred: 0,
+        },
+    ],
+]);
+for (const [name, screen] of screens) limits.set(name, screen.initial);
+
 /** @type {Map<string, Example>} */
 const examples = new Map([
+    ['button-classes', { item: 'button', symbols: [], helper: 'buttonVariants', template: '' }],
+    ['switch', { item: 'switch', symbols: ['UiSwitchComponent'], template: '<ui-switch />' }],
+    ['data-table', { item: 'data-table', symbols: ['UiDataTableComponent'], template: '' }],
     ['button', {
         item: 'button',
         symbols: ['UiButtonComponent'],
@@ -242,13 +348,20 @@ export function importBudgetIssues(name, result, baseline) {
     if (delta > limit) issues.push(name + ': JS gzip ' + delta + ' > ' + limit);
     if (result.styles > 20000) issues.push(name + ': CSS gzip ' + result.styles + ' > 20000');
     if (result.iconRendererBytes) issues.push(name + ': initial JavaScript includes fontawesome-svg-core');
-    if (name.startsWith('native-') && result.tailwindMergeBytes) {
+    const screen = screens.get(name);
+    if (screen && result.lazyJs > screen.deferred) {
+        issues.push(name + ': deferred JS gzip ' + result.lazyJs + ' > ' + screen.deferred);
+    }
+    if ((name === 'live-classes' || name === 'preset-classes') && !result.tailwindMergeBytes) {
+        issues.push(name + ': missing conflict resolver for live caller classes');
+    }
+    if ((name.startsWith('native-') || name === 'contact-form') && result.tailwindMergeBytes) {
         issues.push(name + ': static classes include tailwind-merge');
     }
     if (name === 'natural-date' && Object.keys(result.dictionaries).length !== 6) {
         issues.push('Expected separate entry points for all six dictionaries.');
     }
-    if (name.includes('date-picker') || name === 'natural-date') {
+    if (name.includes('date-picker') || name === 'natural-date' || name === 'filter-bar') {
         if (result.calendarBytes || !result.calendarLoad) issues.push(name + ': the calendar is not lazy-loaded');
         if (result.calendarLoad > 65000) issues.push(name + ': calendar gzip > 65000');
         for (const [lang, size] of Object.entries(result.dictionaries)) {
@@ -309,19 +422,24 @@ function prepareProject(directory) {
  * Creates a consumer template with named imports. Limit CSS scanning to the registry sources
  * shipped with this composition.
  * @param {string} directory Temporary Angular app directory.
- * @param {string} name Scenario name or two names joined by a plus sign.
+ * @param {string} name Scenario, named screen or entry points joined by a plus sign.
  * @param {import('../packages/schema/src/index.js').IexUiRegistry} registry Source registry.
  */
 function buildExample(directory, name, registry) {
-    const selected = name === 'empty' ? [] : name.split('+').map((id) => {
-        const example = examples.get(id);
-        if (!example) throw new Error('Unknown example ' + id);
-        return example;
-    });
+    const screen = screens.get(name);
+    const parts = screen?.parts ?? name.split('+');
+    const selected =
+        name === 'empty'
+            ? []
+            : parts.map((id) => {
+                  const example = examples.get(id);
+                  if (!example) throw new Error('Unknown example ' + id);
+                  return example;
+              });
     const imports = [];
     const files = new Set();
     for (const example of selected) {
-        const names = example.classes ?? example.symbols.join(', ');
+        const names = example.helper ?? example.classes ?? example.symbols.join(', ');
         imports.push('import { ' + names + ' } from "@ui/components/' + example.item + '";');
         for (const entry of registryClosure(registry, example.item)) {
             for (const { path } of entry.files) {
@@ -329,9 +447,17 @@ function buildExample(directory, name, registry) {
             }
         }
     }
-    const classes = selected.find((example) => example.classes)?.classes;
-    if (name === 'natural-date') imports.push('import { parseNaturalDate } from "@ui/components/date-picker";');
-    const template = selected.map((example) => example.template).join('') || '<div>Demo</div>';
+    const classFields = [];
+    for (const { classes } of selected) {
+        if (!classes) continue;
+        const field = screen ? classes : 'classes';
+        classFields.push(' readonly ' + field + ' = ' + classes + '();');
+    }
+    if (name === 'natural-date')
+        imports.push('import { parseNaturalDate } from "@ui/components/date-picker";');
+    const template =
+        screen?.template ??
+        (selected.map((example) => example.template).join('') || '<div>Demo</div>');
     const source = [
         'import { Component } from "@angular/core";',
         'import { bootstrapApplication } from "@angular/platform-browser";',
@@ -340,7 +466,8 @@ function buildExample(directory, name, registry) {
         '@Component({ selector: "app-sample", imports: [' + selected.flatMap((example) => example.symbols).join(', ') +
             '], template: ' + JSON.stringify(template) + ' })',
         'class Sample {',
-        classes ? ' readonly classes = ' + classes + '();' : '',
+        ...classFields,
+        ...(screen?.fields ?? []),
         name === 'natural-date' ? ' readonly parser = parseNaturalDate;' : '',
         '}',
         'void bootstrapApplication(Sample);',
@@ -361,13 +488,73 @@ function buildExample(directory, name, registry) {
 }
 
 /**
+ * Exercise the compiled screen before the next build replaces it. The native form must work with
+ * browser validation, reset and FormData. Both class profiles must reflect the latest binding.
+ * @param {string} directory Isolated sample workspace.
+ * @param {string} name Native contact form or one of the two button profiles.
+ */
+async function exerciseControl(directory, name) {
+    const { chromium } = await import('@playwright/test');
+    const browser = await chromium.launch();
+    /** @type {string[]} */
+    const errors = [];
+    try {
+        const page = await browser.newPage({ serviceWorkers: 'block' });
+        page.setDefaultTimeout(5000);
+        await serveBuild(page, realpathSync(join(directory, 'dist/browser')), '', errors);
+        await page.goto('http://localhost/');
+        if (name === 'contact-form') {
+            const field = page.getByRole('textbox', { name: 'Email' });
+            const submit = page.getByRole('button', { name: 'Submit' });
+            await field.fill('user@example.com');
+            await page.getByRole('button', { name: 'Reset' }).click();
+            if ((await field.inputValue()) !== '') throw new Error('Native reset failed.');
+            await page.evaluate(() => {
+                document.querySelector('form')?.addEventListener('submit', (event) => {
+                    event.preventDefault();
+                    if (event.target instanceof HTMLFormElement) {
+                        const email = new FormData(event.target).get('email');
+                        event.target.dataset['submitted'] = String(email);
+                    }
+                });
+            });
+            await submit.click();
+            if (await page.locator('[data-submitted]').count())
+                throw new Error('Submitted an empty email.');
+            await field.fill('user@example.com');
+            await submit.click();
+            await page.locator('form[data-submitted="user@example.com"]').waitFor();
+        } else {
+            const toggle = page.getByRole('button', { name: 'Toggle' });
+            await toggle.and(page.locator('.h-8:not(.h-2)')).click();
+            await toggle.and(page.locator('.h-12:not(.h-3)')).click();
+            await toggle.and(page.locator('.h-8:not(.h-2)')).waitFor();
+        }
+        if (errors.length) throw new Error(errors.join('\n'));
+    } finally {
+        await browser.close();
+    }
+}
+
+/**
  * Builds scenarios sequentially to avoid memory contention. Compare individual and combined
  * imports in the resulting report.
- * @param {string[]} args Optional scenario list after --items.
+ * @param {string[]} args Optional --items list, --report path and --exercise-controls browser check.
  */
-function run(args) {
-    const { values } = parseArgs({ args, options: { items: { type: 'string' } } });
-    const names = new Set(['empty', ...(values.items?.split(',') ?? limits.keys())]);
+async function run(args) {
+    const { values } = parseArgs({
+        args,
+        options: {
+            items: { type: 'string' },
+            report: { type: 'string' },
+            'exercise-controls': { type: 'boolean' },
+        },
+    });
+    const report = resolve(values.report ?? join(reportDirectory, 'import-budgets.json'));
+    const controls = new Set(
+        values['exercise-controls'] ? ['live-classes', 'preset-classes', 'contact-form'] : [],
+    );
+    const names = new Set(['empty', ...(values.items?.split(',') ?? limits.keys()), ...controls]);
     for (const name of names) {
         if (!limits.has(name)) throw new Error('Unknown scenario ' + name);
     }
@@ -380,6 +567,7 @@ function run(args) {
         prepareProject(directory);
         for (const name of names) {
             const measurement = buildExample(directory, name, registry);
+            if (controls.has(name)) await exerciseControl(directory, name);
             if (name === 'empty') baseline = measurement.initialJs;
             const delta = measurement.initialJs - baseline;
             results.push({ name, delta, ...measurement });
@@ -389,11 +577,11 @@ function run(args) {
     } finally {
         rmSync(directory, { recursive: true, force: true });
     }
-    mkdirSync(reportDirectory, { recursive: true });
-    writeFileSync(join(reportDirectory, 'import-budgets.json'), JSON.stringify({ results, issues }, null, 2) + '\n');
+    mkdirSync(dirname(report), { recursive: true });
+    writeFileSync(report, JSON.stringify({ results, issues }, null, 2) + '\n');
     if (issues.length) throw new Error(issues.join('\n'));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-    run(process.argv.slice(2));
+    await run(process.argv.slice(2));
 }

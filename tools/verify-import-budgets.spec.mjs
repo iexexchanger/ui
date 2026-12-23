@@ -96,3 +96,29 @@ describe('Consumer import budgets', () => {
         expect(importBudgetIssues('native-input', result, 10).join(' ')).toMatch(/tailwind-merge/);
     });
 });
+
+describe('Composed screen budgets', () => {
+    it.each(['live-classes', 'preset-classes'])(
+        'records a working conflict resolver and no deferred code for %s',
+        (name) => {
+            const result = measureBrowserBuild(stats, () => 10);
+            expect(importBudgetIssues(name, { ...result, lazyJs: 0 }, 10)).toEqual([]);
+            const broken = importBudgetIssues(name, { ...result, tailwindMergeBytes: 0 }, 10);
+            expect(broken.join(' ')).toMatch(/conflict resolver/);
+        },
+    );
+
+    it.each(['filter-bar', 'settings-form', 'searchable-table', 'contact-form'])(
+        'checks the initial and deferred screen cost for %s',
+        (name) => {
+            const normal = measureBrowserBuild(stats, () => 10);
+            expect(
+                importBudgetIssues(name, { ...normal, lazyJs: 0, tailwindMergeBytes: 0 }, 10),
+            ).toEqual([]);
+            const large = { ...normal, initialJs: 500_000, lazyJs: 500_000 };
+            const issues = importBudgetIssues(name, large, 10);
+            expect(issues.join(' ')).toMatch(/JS gzip 499990/);
+            expect(issues.join(' ')).toMatch(/deferred JS gzip 500000/);
+        },
+    );
+});

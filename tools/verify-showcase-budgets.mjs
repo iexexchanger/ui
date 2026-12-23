@@ -1,6 +1,6 @@
 // @ts-check
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
+import { basename, dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { gzipSync } from 'node:zlib';
@@ -12,7 +12,8 @@ import { gzipSync } from 'node:zlib';
  * @typedef {{nodes: number, overflow: number, duplicateIds: string[], cards: number,
  *     placeholders: number}} DocumentState
  * @typedef {{route: string, width: number, height: number, errors: string[],
- *     search?: Search, gallery?: DocumentState & Transfer} & Transfer & DocumentState} Measurement
+ *     fontBytes?: number, entryPoints?: string[], bundledSources?: string[], search?: Search, gallery?: DocumentState & Transfer} & Transfer & DocumentState} Measurement
+ * @typedef {{entryPoint?: string, inputs: Record<string, {bytesInOutput: number}>}} BuildChunk
  * @typedef {import('@playwright/test').Page} Page
  * @typedef {import('@playwright/test').Browser} Browser
  */
@@ -22,8 +23,33 @@ const origin = 'http://localhost';
 const viewports = [{ width: 1280, height: 840 }, { width: 390, height: 844 }];
 const homeRoute = '';
 const catalogRoute = 'components';
+const galleries = new Set(['forms', 'data-display']);
+const previews = new Map([
+    ['create', 'iex-create-samples iex-workspace-samples'],
+    ['typeset', 'iex-typeset-document'],
+    ['components/data-table', 'iex-data-table-preview table'],
+    ['components/button', 'iex-button-preview button'],
+]);
 const limits = new Map([
-    [homeRoute, { heading: 'Angular components. Yours to shape.', desktopJs: 340_000, mobileJs: 340_000, nodes: 600 }],
+    ['create', { heading: 'New project', desktopJs: 410_000, mobileJs: 410_000, nodes: 1400 }],
+    ['typeset', { heading: 'Typeset', desktopJs: 320_000, mobileJs: 320_000, nodes: 1000 }],
+    [
+        'components/data-table',
+        { heading: 'Data Table', desktopJs: 365_000, mobileJs: 365_000, nodes: 2600 },
+    ],
+    [
+        'components/button',
+        { heading: 'Button', desktopJs: 290_000, mobileJs: 290_000, nodes: 1500 },
+    ],
+    [
+        homeRoute,
+        {
+            heading: 'Angular components. Yours to shape.',
+            desktopJs: 340_000,
+            mobileJs: 340_000,
+            nodes: 600,
+        },
+    ],
     ['forms', { heading: 'Forms', desktopJs: 350_000, mobileJs: 250_000, nodes: 1500 }],
     [catalogRoute, { heading: 'Components', desktopJs: 245_000, mobileJs: 245_000, nodes: 900 }],
     ['data-display', { heading: 'Data Display', desktopJs: 280_000, mobileJs: 280_000, nodes: 900 }],
@@ -111,7 +137,23 @@ export function showcaseBudgetIssues(row) {
     if (row.duplicateIds.length) issues.push('Duplicate IDs: ' + row.duplicateIds.join(', '));
     if (row.route === catalogRoute) {
         issues.push(...catalogSearchIssues(row.search));
-    } else if (row.route !== homeRoute) {
+    } else if (previews.has(row.route)) {
+        const bytes = row.fontBytes ?? -1;
+        if (!Number.isSafeInteger(bytes) || bytes < 0 || bytes > 65_000) {
+            issues.push('Font bytes ' + bytes + ' is outside the range 0…65000');
+        }
+        const component = row.route.startsWith('components/') ? row.route.slice(11) : null;
+        const loaded = new Set([...(row.entryPoints ?? []), ...(row.bundledSources ?? [])]);
+        for (const point of loaded) {
+            const editor = point.match(/\/(create|typeset)-page\.component\.ts$/)?.[1];
+            const sample = point.match(
+                /\/(?:examples|previews|pages)\/([a-z0-9-]+)-(?:examples|preview)\.component\.ts$/,
+            )?.[1];
+            if ((editor && editor !== row.route) || (sample && sample !== component)) {
+                issues.push('Unexpected showcase module ' + point);
+            }
+        }
+    } else if (galleries.has(row.route)) {
         if (!row.cards) issues.push('The first card did not appear.');
         if (!row.placeholders) issues.push('All examples loaded before scrolling.');
     }
@@ -148,7 +190,7 @@ function catalogSearchIssues(search) {
  * @param {string[]} errors Shared diagnostics, including browser errors.
  * @returns {Promise<Set<string>>} Live set of requested files.
  */
-async function serveBuild(page, root, route, errors) {
+export async function serveBuild(page, root, route, errors) {
     /** @type {Set<string>} */
     const files = new Set();
     page.on('pageerror', (error) => errors.push(error.message));
@@ -243,9 +285,10 @@ async function checkSearch(page, files) {
  * @param {string} route Direct route without a fragment or scroll position.
  * @param {string} heading Expected heading to catch unexpected redirects.
  * @param {{width: number, height: number}} viewport Viewport size in CSS pixels.
+ * @param {ReadonlyMap<string, BuildChunk>} entries Build metadata indexed by emitted chunk name.
  * @returns {Promise<Measurement>} Cold load metrics and separate search measurements.
  */
-async function measurePage(browser, root, route, heading, viewport) {
+async function measurePage(browser, root, route, heading, viewport, entries) {
     const page = await browser.newPage({ viewport, colorScheme: 'light', serviceWorkers: 'block' });
     /** @type {string[]} */
     const errors = [];
@@ -254,6 +297,7 @@ async function measurePage(browser, root, route, heading, viewport) {
         const files = await serveBuild(page, root, route, errors);
         await page.goto(origin + '/' + route);
         await page.getByRole('heading', { level: 1, name: heading, exact: true }).waitFor();
+        const preview = previews.get(route);
         if (route === homeRoute) {
             await page.getByRole('article', { name: 'Component samples' }).waitFor();
             await page.getByRole('slider', { name: 'Activity by day' }).waitFor();
@@ -261,6 +305,8 @@ async function measurePage(browser, root, route, heading, viewport) {
             await page.locator('main ui-code-block').first().waitFor();
         } else if (route === catalogRoute) {
             await page.locator('main .catalog-link').first().waitFor();
+        } else if (preview) {
+            await page.locator(preview).first().waitFor();
         } else {
             await page.waitForFunction(showcaseCardsReady);
         }
@@ -268,11 +314,29 @@ async function measurePage(browser, root, route, heading, viewport) {
             await document.fonts.ready;
             await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
         });
-        if (route !== catalogRoute && route !== homeRoute) await page.waitForFunction(showcaseCardsReady);
+        if (galleries.has(route)) await page.waitForFunction(showcaseCardsReady);
         const snapshot = await page.evaluate(readDocument);
         const transfer = summarizeResources(files);
         /** @type {Measurement} */
         const row = { route, ...viewport, ...snapshot, ...transfer, errors };
+        row.entryPoints = [];
+        row.bundledSources = [];
+        row.fontBytes = 0;
+        for (const file of files) {
+            if (/\.(?:woff2?|otf|ttf)$/i.test(file)) row.fontBytes += readFileSync(file).length;
+            const entry = entries.get(basename(file));
+            if (entry?.entryPoint) row.entryPoints.push(entry.entryPoint);
+            if (!entry || !route.startsWith('components/') || !file.endsWith('.js')) continue;
+            // Static imports can fold an unrelated editor or gallery into a shared chunk.
+            for (const [source, contribution] of Object.entries(entry.inputs)) {
+                if (
+                    contribution.bytesInOutput > 0 &&
+                    /-(?:page|examples|preview)\.component\.ts$/.test(source)
+                ) {
+                    row.bundledSources.push(source);
+                }
+            }
+        }
         if (route === homeRoute) {
             // Record the initial load before scrolling. Check layout again once scrolling has
             // revealed every example.
@@ -309,6 +373,13 @@ async function run(args) {
     const root = realpathSync(values['browser-dir'] ?? join(project, 'dist/apps/app/browser'));
     assertShowcaseIndex(readFileSync(join(root, 'index.html'), 'utf8'));
     const output = resolve(values.report ?? join(project, 'dist/verification/showcase-budgets.json'));
+    /** @type {{outputs: Record<string, BuildChunk>}} */
+    const stats = JSON.parse(readFileSync(join(root, '../browser-stats.json'), 'utf8'));
+    /** @type {Map<string, BuildChunk>} */
+    const entries = new Map();
+    for (const [file, chunk] of Object.entries(stats.outputs)) {
+        entries.set(basename(file), chunk);
+    }
     const { chromium } = await import('@playwright/test');
     const browser = await chromium.launch();
     /** @type {Measurement[]} */
@@ -320,7 +391,7 @@ async function run(args) {
             for (const viewport of viewports) {
                 const label = '/' + route + ' ' + viewport.width + ' px';
                 try {
-                    const row = await measurePage(browser, root, route, heading, viewport);
+                    const row = await measurePage(browser, root, route, heading, viewport, entries);
                     results.push(row);
                     issues.push(...showcaseBudgetIssues(row));
                     console.log(label, 'JS gzip', row.jsGzip, 'CSS gzip', row.cssGzip, 'DOM', row.nodes);

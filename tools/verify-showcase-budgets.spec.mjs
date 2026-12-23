@@ -171,3 +171,49 @@ describe('Production showcase measurements', () => {
         }
     });
 });
+
+describe('Designer and component route budgets', () => {
+    it.each(['create', 'typeset', 'components/data-table', 'components/button'])(
+        'checks font downloads separately on %s without relying on gallery cards',
+        (route) => {
+            const row = {
+                ...forms,
+                route,
+                cards: 0,
+                placeholders: 0,
+                nodes: 100,
+                jsGzip: 50_000,
+                fontBytes: 50_000,
+            };
+            expect(showcaseBudgetIssues(row)).toEqual([]);
+            expect(showcaseBudgetIssues({ ...row, fontBytes: 2_000_000 }).join(' ')).toMatch(
+                /font bytes/i,
+            );
+        },
+    );
+});
+
+it('flags a designer or unrelated gallery sample loaded by a component guide', () => {
+    const row = {
+        ...forms,
+        route: 'components/data-table',
+        nodes: 100,
+        jsGzip: 100_000,
+        fontBytes: 40_000,
+        entryPoints: [
+            'apps/app/src/app/demo/examples/data-table-examples.component.ts',
+            'apps/app/src/app/demo/examples/tooltip-examples.component.ts',
+            'apps/app/src/app/demo/previews/checkbox-preview.component.ts',
+        ],
+        bundledSources: [
+            'apps/app/src/app/demo/component-preview.component.ts',
+            'apps/app/src/app/demo/previews/data-table-preview.component.ts',
+            'apps/app/src/app/demo/create/create-page.component.ts',
+        ],
+    };
+    const issues = showcaseBudgetIssues(row);
+    expect(issues).toHaveLength(3);
+    expect(issues.join(' ')).toMatch(/checkbox-preview/);
+    expect(issues.join(' ')).toMatch(/tooltip-examples/);
+    expect(issues.join(' ')).toMatch(/create-page/);
+});

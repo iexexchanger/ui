@@ -1,0 +1,125 @@
+# Verify an iEX UI upgrade
+
+Use the same source revision, browser binaries and operating system for each visual comparison. Run these commands from the checkout with Node.js 24 and the pnpm version in `package.json`. Keep screenshots, traces, local reports and assistive technology review notes outside the published source.
+
+## Pilot acceptance
+
+Run `pnpm run quality:pilot`. The [Playwright project](../tests/quality/playwright.config.ts) starts a client-only development server on port 4289, checks the component reference and runs 48 [workspace cases](../tests/quality/pilot.e2e.ts) in Chromium. It records an image and a JSON attachment with focus, selected record, edited value and build revision. A dirty checkout is marked explicitly. Set `QUALITY_REVISION` to identify an exact build in a source archive.
+
+| Variable          | Cases                                                              |
+| ----------------- | ------------------------------------------------------------------ |
+| Task              | Operator list and touch form                                       |
+| Brand             | iEX UI and Custom                                                  |
+| Layout            | 1440 px desktop, a 340 px column on the same desktop, 320 px phone |
+| Reading direction | LTR and RTL                                                        |
+| Palette           | Light and dark                                                     |
+
+Open `pnpm exec playwright show-report dist/quality/report` to inspect failures, their traces and the linked test source. Check [workspace composition](../apps/app/src/app/demo/design-showcase.component.html) first for selection, layout and labeling. Reproduce a visual change in the isolated control before editing shared [component styles](../packages/ui/components). The suite pins the local Geist font, test data, clock, locale, browser timezone and motion preference. It also checks currency labels and horizontal overflow. After the interaction checks, captures of tall columns and phone layouts let the surrounding site header scroll with the page so it cannot cover the brand in the cropped image.
+
+Create a platform-specific baseline on a reviewed revision. Then switch to the proposed change and run the comparison without updating images.
+
+```sh
+QUALITY_COMPARE=1 pnpm run quality:pilot --update-snapshots=all
+QUALITY_COMPARE=1 pnpm run quality:pilot
+```
+
+Baselines live under `dist/quality/baselines`. Preserve that directory when switching builds. Missing baselines fail a comparison. The desktop suite also compares the field group and toolbar independently in both themes. For a targeted review, pass `--grep 'desktop-.*-ltr-iEX-UI'`. Inspect expected, actual and difference images before replacing any baseline. A first capture alone gives no regression evidence.
+
+The [reference cases](../tests/quality/reference.e2e.ts) check for hydration diagnostics while Angular development warnings are enabled. Separately, `pnpm run docs:verify` exercises the [SSR navigation and event replay checks](../tests/docs/site.spec.ts) against the documentation build with JavaScript delayed.
+
+## Forms
+
+Open `/components/input` and choose **Example state**. The same fixture supplies Preview, Template and TypeScript. Choose the original example to return to the reference. Reset any source draft before changing fixtures. While the formatter loads, you can still switch an unedited example. Its pending result is discarded when the selected state changes. The [reference tests](../tests/quality/reference.e2e.ts) delay the formatter request to verify that the new example keeps its own code.
+
+```sh
+pnpm run cli:build
+pnpm run registry:check
+pnpm run quality:examples
+pnpm exec vitest run packages/ui/components/form-compatibility.spec.ts
+```
+
+The [example verifier](../tools/verify-state-examples.mjs) uses a temporary Angular workspace and installs Input through the built CLI. It compares both source views and compiles loading, stale, empty, failed, readonly, disabled and long-content examples with the local Angular toolchain. Run the separate [consumer checks](../tools/verify-consumers.mjs) to test dependency resolution in each project layout.
+
+The [form matrix](../packages/ui/components/form-compatibility.spec.ts) runs the same Password Input workflow through four public bindings. Each test name identifies the owner. The test runner reports a failure only for a binding it actually exercises.
+
+| Family                           | Native          | Reactive CVA    | Template-driven CVA | Signal Forms    |
+| -------------------------------- | --------------- | --------------- | ------------------- | --------------- |
+| Password Input                   | Tested          | Tested          | Tested              | Tested          |
+| Display-only parts such as Badge | Unsupported     | Unsupported     | Unsupported         | Unsupported     |
+| Other form controls              | Unverified here | Unverified here | Unverified here     | Unverified here |
+
+“Tested” means the contract is executable. See the result for the candidate revision before recording a pass. External writes must update the view without a change callback. IME input must commit once. Blur marks the control touched. Readonly values remain in FormData, disabled fields are omitted and reset restores the owner’s initial value. A direct CVA or Signal Forms declaration on a capability card describes the source interface only.
+
+### Semantic helpers
+
+Copy [ui-actions.ts](../tests/helpers/ui-actions.ts) into a Playwright test project as needed. The helpers depend only on Playwright types. The following checks work on `/components/data-table` and locate the dialog at page level so a portal can move freely.
+
+```ts
+import { expect, test } from '@playwright/test';
+import { closePanel, formField, openPanel, tableRecord } from './ui-actions';
+
+test('search returns focus and the payment filter selects one row', async ({ page }) => {
+    await page.goto('/components/data-table');
+    const trigger = page.getByRole('button', { name: 'Search documentation' });
+    const dialog = await openPanel(page, trigger, 'Search documentation');
+    await closePanel(page, dialog);
+    await expect(trigger).toBeFocused();
+    const preview = page.getByRole('region', { name: 'Interactive preview' });
+    await formField(preview, 'Filter emails', 'searchbox').fill('jules');
+    await expect(tableRecord(page, 'Payments', 'jules@example.com')).toHaveCount(1);
+});
+```
+
+## Assistive technology review
+
+Run the [keyboard cases](../tests/e2e/select-keyboard-audit.spec.ts) and [nested panel cases](../tests/e2e/overlay-boundaries.spec.ts) with the verification build. Use one release candidate and a clean tab at normal zoom for both manual passes. Compare the meaning and order of speech. Exact wording depends on reader verbosity and locale.
+
+- **VoiceOver in Safari on macOS.** Enable keyboard navigation. Start VoiceOver with Command-F5. Use Control-Option-Right Arrow to inspect the heading and label. Interact with groups using Control-Option-Shift-Down Arrow as needed. Turn Quick Nav off for direct widget arrow keys. Use Tab and Shift-Tab to verify actual focus.
+- **NVDA in Firefox on Windows.** Start NVDA, open Speech Viewer and use H to move to the relevant heading in browse mode. Tab to the widget. Use NVDA-Space to enter focus mode if the reader intercepts arrow keys. Return to browse mode to confirm that closed content is absent.
+
+| Page and control                     | Actions                                                                                                          | Expected speech and focus                                                                                                        |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `/components/select`, Select a fruit | Open with Enter, move with arrows, choose Banana, reopen, press Escape                                           | Name, expanded state, active fruit and committed value. Escape returns to the trigger without changing the selection.            |
+| `/components/combobox`, Framework    | Type a partial option name, move through filtered options, accept one, clear it and type a query with no matches | Editable name, active option, selected label and empty result. The reader never refers to an option that disappeared.            |
+| `/components/dialog`, Open dialog    | Open, inspect the title and description, traverse both Tab boundaries and press Escape                           | Edit profile and its instructions are associated with the dialog. Focus stays inside until dismissal and returns to the trigger. |
+| `/components/input`, Example state   | Choose Failed, then move to Workspace name. Repeat for Read only and Disabled                                    | The invalid field announces its description. The readonly field remains reachable. Tab skips the disabled control.               |
+
+Record one row per reader and scenario in the candidate’s local review notes. Leave a scenario **Unverified** until someone runs it. Use **Blocked** for a documented environment problem. Record the observed phrase and focus destination for both **Pass** and **Fail**. Exclude personal data from examples and logs.
+
+| Revision and date | OS and version | Browser and version | Reader and version | Scenario | Expected | Actual speech and focus | Result     | Issue or evidence |
+| ----------------- | -------------- | ------------------- | ------------------ | -------- | -------- | ----------------------- | ---------- | ----------------- |
+| —                 | —              | —                   | —                  | —        | —        | —                       | Unverified | —                 |
+
+## Component lifecycle
+
+Each component reference links to its source directory, public API, keyboard guide and migration notes. The iEX UI maintainers own the upstream family. Application teams own changes to their installed copy. The 1.x stability check compares public names and Angular bindings against [the API snapshot](../tests/contracts/ui-public-api.json). A matching signature alone cannot guarantee runtime behavior or CSS compatibility. The project lists no fixed retirement window for a family without an explicit release notice. Treat a missing limitation review as unknown.
+
+1. Run `pnpm run api:diff` before changing the snapshot. Match the entry point and member with the [component contracts](component-contracts.json), then review the family’s [source](../packages/ui/components) and its change in the [changelog](../apps/app/src/app/demo/changelog/entries.ts).
+2. Follow the [migration examples](migration.md) for the affected API. For example, a consumer of Combobox `[(values)]` switches to `[(value)]` with `multiple` and a string array. Test resetting the selection to `null` in the application.
+3. Use the [CLI upgrade review](cli-upgrades.md) to check local edits. Rerun consumer, keyboard and form checks before accepting the upgrade. Keep any published migration window with the corresponding breaking-change entry.
+
+The capability card reads public declarations and installation dependencies during documentation generation. A reported gzip delta is a historical isolated import measurement, in bytes relative to the benchmark shell at the named revision. Run `pnpm run performance:imports` before comparing a new revision.
+
+## Consumer upgrade dashboard
+
+Each application can provide one local JSON file for the same proposed upgrade. Use a nonpersonal project alias, the pinned hexadecimal source commit or registry revision from `iex-ui.lock.json`, the number of unresolved conflicts, unique deprecated public members, the signed difference in initial gzip bytes and unique names of failing checks. Measure both bundles with the same toolchain and build profile.
+
+```json
+{
+    "app": "operator",
+    "revision": "3fc7c3f",
+    "conflicts": 2,
+    "deprecated": ["UiComboboxComponent.values"],
+    "bundleDelta": -420,
+    "failedChecks": ["keyboard"]
+}
+```
+
+Only pass these metadata files. Exclude source, user information, file paths and check logs. Identifiers start with an ASCII letter and accept letters, digits, dots, dashes and underscores up to 96 characters. Each file can be at most 64 KiB. Invalid fields, repeated aliases and malformed reports fail the whole operation.
+
+```sh
+pnpm --silent run quality:dashboard operator.json portal.json
+pnpm --silent run quality:dashboard --json operator.json portal.json
+```
+
+The [dashboard](../tools/upgrade-dashboard.mjs) reads only the named files and prints Markdown or JSON locally. It sorts by failing check count, conflict count, deprecated API count and bundle growth, then by application alias. Review the top row with that application's maintainers. The command makes no network requests and does not modify consumers.
