@@ -1,10 +1,32 @@
 # Icons
 
-iEX UI uses [Lucide](https://lucide.dev/icons/) by default. When you install a component that needs icons, the CLI adds `@lucide/icons` to your application’s dependencies. The package is available from the public npm registry. Import just the icons your application uses.
+iEX UI uses [Lucide](https://lucide.dev/icons/) by default. You can also use your own Font Awesome definitions, combine both sets, or install controls without an icon package.
+
+## Choose the installed icons
+
+After [initializing the application](installation-and-contracts.md), set the top-level `icons` field in the existing `iex-ui.config.json`. Keep the other project settings.
+
+| `icons`              | Default control artwork | What the application supplies                                          |
+| -------------------- | ----------------------- | ---------------------------------------------------------------------- |
+| `"lucide"` (default) | Lucide                  | No setup. The CLI adds `@lucide/icons` for controls that use it.       |
+| `"fontawesome"`      | Built-in indicators     | Provide Font Awesome definitions for the controls you want to replace. |
+| `"both"`             | Lucide                  | Provide Font Awesome definitions for selected controls.                |
+| `"none"`             | Built-in indicators     | No icon package or provider required.                                  |
+
+For example, set `"icons": "none"` before installing Pagination. From the iEX UI checkout, preview the dependency plan and then apply it.
+
+```sh
+pnpm run cli add pagination --cwd ../my-app --dry-run
+pnpm run cli add pagination --cwd ../my-app
+```
+
+The CLI rewrites the copied imports to use small local indicators when Lucide is disabled. Pagination still shows direction arrows and keeps accessible action names during server rendering. The CLI never installs a Font Awesome package. The difference between `"fontawesome"` and `"none"`, or between `"both"` and `"lucide"`, is the definitions you register in Angular. The renderer accepts both icon formats in every mode.
+
+To switch an existing application, change `icons`, preview `pnpm run cli update --cwd ../my-app --dry-run`, and update the full installation. Review local conflicts and any imports you added yourself. The CLI preserves existing package declarations. Once the application has no remaining imports from an unused package, remove it with your package manager. Calling `provideUiIcons()` alone changes the appearance at runtime and leaves the installed dependencies intact.
 
 ## Add an icon to a button
 
-Add `UiIconComponent` to the Angular component’s `imports` and expose the icon as a field for the template.
+With `@lucide/icons` installed, add `UiIconComponent` to the Angular component’s `imports` and expose the icon as a field for the template.
 
 ```ts
 import { Component } from '@angular/core';
@@ -50,3 +72,7 @@ export const appConfig: ApplicationConfig = {
 Add the provider to the existing `providers` array for your application or a single component. The mapping applies to that subtree. For example, the [Accordion](components/accordion.md) chevron uses the replacement there. Unmapped icons keep their defaults, and nested providers inherit parent mappings.
 
 Use the Lucide name as the key. Both `ChevronDown` and `chevron-down` work. You can also bind a Font Awesome definition directly to `[icon]`. Both approaches use the built-in renderer and work without a separate Angular package or CDN.
+
+## Verify a checkout
+
+Run `pnpm run cli:build` and `pnpm run icons:verify` against a current registry. The check installs all families with direct icon imports into four isolated applications, compiles the installed sources, inspects production bundle inputs and checks prerendered Pagination controls. It reuses local packages through individual links and supplies a test definition in the Font Awesome format. It requires no licensed artwork or private registry access.

@@ -64,7 +64,8 @@
     "form",
     "input-group",
     "input-primitive",
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/number-field",

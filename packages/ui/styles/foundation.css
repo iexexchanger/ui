@@ -1,4 +1,4 @@
-/* Generated from tokens.json. Run pnpm run tokens:check to detect manual edits. */
+/* Generated from tokens.json and foundation-states.css. Run pnpm run tokens:check to detect manual edits. */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -170,6 +170,39 @@
   --error-foreground: oklch(0.69 0.18 27);
 }
 
+[data-ui-task="operator"] {
+  --control-height-sm: 1.5rem;
+  --control-height: 1.75rem;
+  --control-height-lg: 2rem;
+  --input-control-height-xs: 1.5rem;
+  --input-control-height-sm: 1.75rem;
+  --input-control-height: 2.25rem;
+  --input-control-height-lg: 2.5rem;
+  --input-control-height-xl: 3rem;
+}
+
+[data-ui-task="account"] {
+  --control-height-sm: 1.75rem;
+  --control-height: 2rem;
+  --control-height-lg: 2.25rem;
+  --input-control-height-xs: 1.75rem;
+  --input-control-height-sm: 2rem;
+  --input-control-height: 2.5rem;
+  --input-control-height-lg: 3rem;
+  --input-control-height-xl: 3.5rem;
+}
+
+[data-ui-task="touch"] {
+  --control-height-sm: 2.5rem;
+  --control-height: 2.75rem;
+  --control-height-lg: 3rem;
+  --input-control-height-xs: 2rem;
+  --input-control-height-sm: 2.5rem;
+  --input-control-height: 2.75rem;
+  --input-control-height-lg: 3rem;
+  --input-control-height-xl: 3.5rem;
+}
+
 [data-ui-density="compact"] {
   --control-height-sm: 1.5rem;
   --control-height: 1.75rem;
@@ -192,9 +225,80 @@
   --input-control-height-xl: 3.5rem;
 }
 
+[data-ui-motion="reduced"] {
+  --motion-duration-fast: 0ms;
+  --motion-duration-normal: 0ms;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --motion-duration-fast: 0ms;
     --motion-duration-normal: 0ms;
   }
+}
+
+/* Default-size actions align with fields. Size variants keep their own heights. */
+[data-ui-control-row] {
+    --control-height: var(--input-control-height, 2.5rem);
+}
+
+[data-ui-hit-area] {
+    min-inline-size: max(24px, var(--ui-hit-area, 2.75rem));
+    min-block-size: max(24px, var(--ui-hit-area, 2.75rem));
+}
+
+/* Shadows and background fills can disappear in forced colors. Different strokes keep
+   focus, selection and validation distinguishable even when these states overlap. */
+@media (forced-colors: active) {
+    [data-slot]:focus-visible,
+    [data-ui-hit-area]:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+    }
+
+    [data-slot][aria-invalid='true'],
+    [data-slot][data-invalid='true'] {
+        border-style: dashed;
+        border-color: CanvasText;
+    }
+
+    [data-slot][aria-pressed='true'] {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+        border-style: double;
+    }
+
+    [data-slot='table-row'][data-selected],
+    [data-slot][aria-selected='true'] {
+        outline: 2px dotted Highlight;
+        outline-offset: -2px;
+    }
+
+    [data-slot][aria-selected='true']:focus-visible,
+    [data-slot='table-row'][data-selected]:focus-visible {
+        outline: 2px solid Highlight;
+        outline-offset: 2px;
+        text-decoration: underline double;
+        text-underline-offset: 0.2em;
+    }
+
+    [data-slot='resizable-handle'] span {
+        outline: 1px solid ButtonText;
+    }
+
+    [data-slot='chart-marker'],
+    [data-slot='chart-active-bar'],
+    [data-slot='chart-sector'][data-active],
+    [data-slot='chart-radial'][data-active] {
+        stroke: Highlight;
+        stroke-width: 3;
+    }
+
+    [data-slot='chart-line'] {
+        stroke: CanvasText;
+    }
+
+    [data-slot='chart-marker'] {
+        fill: Canvas;
+    }
 }

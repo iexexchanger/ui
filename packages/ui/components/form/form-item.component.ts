@@ -350,8 +350,8 @@ export class UiFormItemComponent {
     }
 
     /**
-     * Shows explicit errors immediately. Validator errors appear only after interaction or
-     * submission.
+     * Shows explicit errors immediately. Defer local validation during composition or pending
+     * checks, then follow the field's timing policy until submission.
      *
      * @returns True if the field should show error styling.
      */
@@ -360,11 +360,21 @@ export class UiFormItemComponent {
             return true;
         }
 
-        if (!this.isInvalid()) {
+        if (!this.isInvalid() || this.isPending() || this.formField?.composing()) {
             return false;
         }
 
-        return this.isTouched() || this.isDirty() || this.isSubmitted();
+        if (this.isSubmitted()) return true;
+        switch (this.formField?.validationTiming()) {
+            case 'submit':
+                return false;
+            case 'blur':
+                return this.isTouched();
+            case 'change':
+                return this.isDirty();
+            default:
+                return this.isTouched() || this.isDirty();
+        }
     }
 
     /**

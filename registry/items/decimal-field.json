@@ -1,0 +1,69 @@
+{
+  "name": "decimal-field",
+  "type": "registry:ui",
+  "title": "Decimal Field",
+  "description": "Edit exact decimal text, constrain precision and choose an optional unit.",
+  "files": [
+    {
+      "path": "packages/ui/components/decimal-field/amount-field.component.ts",
+      "type": "registry:ui",
+      "target": "components/decimal-field/amount-field.component.ts"
+    },
+    {
+      "path": "packages/ui/components/decimal-field/amount.tokens.ts",
+      "type": "registry:ui",
+      "target": "components/decimal-field/amount.tokens.ts"
+    },
+    {
+      "path": "packages/ui/components/decimal-field/decimal-field.component.ts",
+      "type": "registry:ui",
+      "target": "components/decimal-field/decimal-field.component.ts"
+    },
+    {
+      "path": "packages/ui/components/decimal-field/decimal.ts",
+      "type": "registry:ui",
+      "target": "components/decimal-field/decimal.ts"
+    },
+    {
+      "path": "packages/ui/components/decimal-field/index.ts",
+      "type": "registry:ui",
+      "target": "components/decimal-field/index.ts"
+    },
+    {
+      "path": "packages/ui/components/decimal-field/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/decimal-field/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@angular/forms",
+    "@angular/localize"
+  ],
+  "registryDependencies": [
+    "form",
+    "input-primitive",
+    "native-select",
+    "utils",
+    "utils-native-forms"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/decimal-field",
+    "selectors": [
+      "ui-amount-field",
+      "ui-decimal-field"
+    ],
+    "aliases": [
+      "exact decimal",
+      "amount",
+      "precision",
+      "scale"
+    ],
+    "alternatives": [
+      "number-field",
+      "input"
+    ],
+    "framework": "angular",
+    "contentHash": "dfe1099c441a1dd908c977cee114f5a759af10faa9c5ca403b1035c3e34daab7"
+  }
+}

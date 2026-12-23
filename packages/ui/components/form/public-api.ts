@@ -9,3 +9,8 @@ export * from './form-control.component';
 export * from './form-control.directive';
 export * from './form-description.component';
 export * from './form-message.component';
+export * from './form-errors';
+export * from './form-error-summary.component';
+export * from './form-draft';
+export * from './conditional-section.directive';
+export * from './form-repeat.component';

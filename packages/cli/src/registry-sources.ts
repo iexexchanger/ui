@@ -18,7 +18,13 @@ import { assertRealPathInsideDirectory, relativePosix } from './fs.js';
 import { checkLocalRegistry } from './inspect.js';
 import { hashContents } from './installation.js';
 import { requireJsonObject, requireStringRecord } from './json.js';
-import { REGISTRY_NAMESPACE, assertRegistryItemHash, loadConfig, loadRegistry } from './registry.js';
+import {
+    REGISTRY_NAMESPACE,
+    assertRegistryItemHash,
+    loadConfig,
+    loadRegistry,
+    registryContentHash,
+} from './registry.js';
 import { assertAcyclicRegistry } from './registry-graph.js';
 
 const itemSuffix = 'registry/items/{name}.json';
@@ -200,6 +206,15 @@ async function snapshotMetadata(
         throw new Error('Registry and package name or version mismatch.');
     }
     const peers = requireStringRecord(manifest['peerDependencies'] ?? {}, 'peerDependencies');
+    const tools = requireStringRecord(manifest['devDependencies'] ?? {}, 'devDependencies');
+    const compatibility: Record<string, string> = {};
+    for (const [name, range] of Object.entries(tools)) {
+        if (name !== 'typescript' && name !== 'rxjs' && !name.startsWith('@angular/')) continue;
+        if (!isDependencyRange(range)) {
+            throw new Error('Invalid compatibility range for ' + name);
+        }
+        compatibility[name] = range;
+    }
     for (const item of registry.items) {
         for (const dependency of item.dependencies) {
             if (!isDependencyRange(peers[dependency])) {
@@ -220,6 +235,7 @@ async function snapshotMetadata(
         version: registry.version,
         private: true,
         peerDependencies: peers,
+        ...(Object.keys(compatibility).length ? { devDependencies: compatibility } : {}),
     });
     add('registry/registry.json', registry);
     add('registry/index.json', registry.items);
@@ -359,10 +375,81 @@ export async function runRegistrySource(
         const changed = publishSnapshot(context.cwd, path, files, options.dryRun);
         report({
             changed,
+            pin: snapshotPin(files),
             directory: relativePosix(context.cwd, path),
             dryRun: options.dryRun,
             verifiedItems: registry.items.length,
         });
     }
     return 0;
+}
+
+/**
+ * Pins the exact bytes of the publisher metadata, generated indexes, package ranges and source
+ * files. Separate content hashes avoid ambiguous boundaries when files contain zero bytes.
+ */
+function snapshotPin(files: ReadonlyMap<string, Buffer>): string {
+    return registryContentHash(
+        [...files.keys()].sort().map((path) => ({
+            path,
+            content: hashContents(files.get(path) ?? ''),
+        })),
+    );
+}
+
+/**
+ * Revalidates a previously fetched release before allowing the ordinary installer to use it.
+ * The caller supplies the reviewed digest separately from the on-disk manifest.
+ *
+ * @param cwd Consumer working directory.
+ * @param directory Exact relative path reported by registry fetch.
+ * @param pin Reviewed package and content digest printed at fetch time.
+ * @throws When any file, directory, version, digest or dependency graph differs.
+ */
+export function verifySnapshot(cwd: string, directory: string, pin: string): string {
+    const match = /^\.iex-ui\/registries\/[\w-]+\/([\w.+-]+)\/([a-f0-9]{64})$/u.exec(directory);
+    if (!match || !match[1] || !isRegistryVersion(match[1]) || !/^[a-f0-9]{64}$/u.test(pin)) {
+        throw new Error('Expected an exact registry fetch directory and SHA-256 pin.');
+    }
+    const root = assertRealPathInsideDirectory(cwd, join(cwd, directory));
+    if (root !== join(realpathSync(cwd), directory)) {
+        throw new Error('Snapshot directories must not contain symbolic links.');
+    }
+    const files = new Map<string, Buffer>();
+    let total = 0;
+    /**
+     * Inspect only regular files within this immutable snapshot. Use the same per-resource limit
+     * as the original fetch and keep local parsing bounded.
+     */
+    function read(path: string): Buffer {
+        const absolute = join(root, path);
+        const stat = lstatSync(absolute);
+        if (
+            !stat.isFile() ||
+            assertRealPathInsideDirectory(root, absolute) !== absolute ||
+            stat.size > maxFileBytes
+        ) {
+            throw new Error('Invalid snapshot resource: ' + path);
+        }
+        total += stat.size;
+        if (total > maxSnapshotBytes * 2) throw new Error('Snapshot exceeds the local size limit.');
+        const content = readFileSync(absolute);
+        files.set(path, content);
+        return content;
+    }
+    const registry = asIexUiRegistry(JSON.parse(read('registry/registry.json').toString('utf8')));
+    if (registry.version !== match[1] || hashContents(JSON.stringify(registry)) !== match[2]) {
+        throw new Error('Registry version or revision differs from the snapshot path.');
+    }
+    const paths = new Set(registry.items.flatMap((item) => item.files.map((file) => file.path)));
+    validateCatalog(registry, paths.size);
+    read('package.json');
+    read('registry/index.json');
+    for (const path of paths) read(path);
+    for (const item of registry.items) {
+        read('registry/items/' + item.name + '.json');
+        assertRegistryItemHash(item, files);
+    }
+    if (snapshotPin(files) !== pin) throw new Error('Snapshot differs from the reviewed pin.');
+    return root;
 }

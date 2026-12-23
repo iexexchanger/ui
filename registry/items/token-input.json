@@ -43,7 +43,8 @@
   "registryDependencies": [
     "form",
     "input-primitive",
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/token-input",

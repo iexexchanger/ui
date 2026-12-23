@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { UiVirtualListEntry } from '@ui/utils/virtual-list';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import {
     UiCommandComponent,
@@ -129,6 +130,24 @@ function requiredElement<T extends HTMLElement>(selector: string): T {
 
 for (const family of ['combobox', 'command'] as const) {
     describe('Virtual list for ' + family, () => {
+        it('encodes identifiers only for rendered or highlighted virtual rows', async () => {
+            const reads = vi.spyOn(UiVirtualListEntry.prototype, 'id', 'get');
+            try {
+                const fixture = TestBed.createComponent(VirtualListsHost);
+                fixture.componentInstance.family.set(family);
+                await fixture.whenStable();
+                const input = requiredElement<HTMLInputElement>('input[role="combobox"]');
+                input.focus();
+                await fixture.whenStable();
+                key(input, 'ArrowUp');
+                await fixture.whenStable();
+                expect(active(input)?.getAttribute('aria-posinset')).toBe('5000');
+                expect(new Set(reads.mock.contexts).size).toBeLessThanOrEqual(64);
+            } finally {
+                reads.mockRestore();
+            }
+        });
+
         it('bounds the DOM for 5,000 records and navigates the full list while skipping disabled rows', async () => {
             const fixture = TestBed.createComponent(VirtualListsHost);
             fixture.componentInstance.family.set(family);

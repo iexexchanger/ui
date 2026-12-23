@@ -34,6 +34,9 @@ const CONTEXT_PROPERTIES = [
     '--input-control-height', '--input-control-height-sm', '--input-control-height-lg',
 ] as const;
 
+/** Use the same subscription and inheritance list so an open portal follows every scope edit. */
+const PREFERENCE_ATTRIBUTES = ['data-ui-density', 'data-ui-motion', 'data-ui-task'] as const;
+
 /**
  * Preserves inherited styles when a portal moves under body. Watch attributes only on the source
  * and its ancestors so typing in the panel never triggers a CSS read. Stop observing on close but
@@ -86,7 +89,15 @@ export class UiPortalContext {
             for (const element of ancestors) {
                 this.observer.observe(element, {
                     attributes: true,
-                    attributeFilter: ['class', 'style', 'dir', 'lang', 'data-theme', 'data-density', 'data-ui-density'],
+                    attributeFilter: [
+                        'class',
+                        'style',
+                        'dir',
+                        'lang',
+                        'data-theme',
+                        'data-density',
+                        ...PREFERENCE_ATTRIBUTES,
+                    ],
                 });
             }
         }
@@ -126,6 +137,10 @@ export class UiPortalContext {
         });
     };
 
+    /**
+     * Reapply inherited context without moving the portal or its active control. Remove obsolete
+     * attributes as well as variables after the source leaves an explicitly configured scope.
+     */
     private synchronize(): void {
         const source = this.source;
         const target = this.target;
@@ -140,6 +155,14 @@ export class UiPortalContext {
         const language = source.closest('[lang]')?.getAttribute('lang');
         if (language !== null && language !== undefined) target.lang = language;
         else target.removeAttribute('lang');
+        for (const attribute of PREFERENCE_ATTRIBUTES) {
+            const value = source.closest('[' + attribute + ']')?.getAttribute(attribute);
+            if (value == null) {
+                target.removeAttribute(attribute);
+            } else {
+                target.setAttribute(attribute, value);
+            }
+        }
         target.style.fontFamily = styles?.fontFamily ?? '';
         target.style.fontFeatureSettings = styles?.fontFeatureSettings ?? '';
 

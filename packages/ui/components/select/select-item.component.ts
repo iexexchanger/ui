@@ -24,6 +24,7 @@ import { UiSelectComponent } from './select.component';
  * Renders a native button with option semantics inside a listbox. Local computed signals isolate
  * each view from the shared highlight so keyboard movement updates only the previous and next
  * options. Virtual rows retain logical IDs while the viewport keeps DOM focus.
+ * @uiPart select-item-text select-item-indicator
  */
 @Component({
     selector: 'ui-select-item',
@@ -52,6 +53,7 @@ import { UiSelectComponent } from './select.component';
             (focus)="onFocus()"
         >
             <span
+                data-slot="select-item-indicator"
                 class="pointer-events-none absolute end-2 flex size-4 items-center justify-center text-current"
                 aria-hidden="true"
             >

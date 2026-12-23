@@ -71,6 +71,57 @@ describe('UiAnchoredOverlay visualViewport updates and cleanup', () => {
         vi.restoreAllMocks();
     });
 
+    it('shares viewport geometry across three nested panels and cancels a closing sibling', async () => {
+        const fixtures = Array.from({ length: 4 }, () =>
+            TestBed.createComponent(AnchoredViewportHost),
+        );
+        await Promise.all(fixtures.map((fixture) => fixture.whenStable()));
+        const panels = fixtures.map((fixture) => fixture.componentInstance);
+        for (const index of [1, 2]) {
+            const parent = panels[index - 1].floating.getPanel();
+            if (!parent) throw new Error('Missing parent panel.');
+            parent.append(panels[index].anchor.nativeElement);
+            panels[index].synchronize(true);
+        }
+        await Promise.all(fixtures.map((fixture) => fixture.whenStable()));
+        const previous = panels[2].anchor.nativeElement;
+        previous.focus();
+        expect(document.activeElement).toBe(previous);
+        const reads = vi.fn(() => 340);
+        Object.defineProperty(viewport, 'width', { get: reads });
+        const cancelled = vi.spyOn(panels[3].anchor.nativeElement, 'getBoundingClientRect');
+        viewport.dispatchEvent(new Event('resize'));
+        viewport.dispatchEvent(new Event('scroll'));
+        panels[3].synchronize(false);
+        await new Promise<void>((done) => window.requestAnimationFrame(() => done()));
+        expect(cancelled).not.toHaveBeenCalled();
+        expect(document.activeElement).toBe(previous);
+        for (const host of panels.slice(0, 3)) {
+            const pane = host.floating.getPanel()?.closest<HTMLElement>('.cdk-overlay-pane');
+            expect(pane?.style.getPropertyValue('--available-width')).toBe('324px');
+        }
+        expect(reads).toHaveBeenCalledTimes(1);
+    });
+
+    it('refreshes the snapshot when successive frames report the same rounded timestamp', async () => {
+        const fixture = TestBed.createComponent(AnchoredViewportHost);
+        await fixture.whenStable();
+        const pane = fixture.componentInstance.floating
+            .getPanel()
+            ?.closest<HTMLElement>('.cdk-overlay-pane');
+        const schedule = window.requestAnimationFrame.bind(window);
+        vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+            schedule(() => callback(42)),
+        );
+        for (const width of [358, 310]) {
+            viewport.width = width;
+            viewport.dispatchEvent(new Event('resize'));
+            await new Promise<void>((done) => schedule(() => done()));
+            await fixture.whenStable();
+            expect(pane?.style.getPropertyValue('--available-width')).toBe(width - 16 + 'px');
+        }
+    });
+
     it('delivers a backdrop click once and only to the top panel', async () => {
         const parent = TestBed.createComponent(AnchoredViewportHost);
         parent.componentInstance.modal = true;

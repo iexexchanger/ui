@@ -7,6 +7,12 @@ const uiRoot = fileURLToPath(new URL('./dist/test-ui/', import.meta.url));
 // tests in sequence under the same five-second limit to keep compilation work out of the
 // measurements.
 const sequentialProjects = [
+    // These transactions read the installed sources and write complete projects. Avoid
+    // competing with parallel CLI suites for the same disk during the five-second checks.
+    {
+        name: 'cli-optional-assets',
+        spec: 'packages/cli/src/optional-assets.spec.ts',
+    },
     {
         name: 'integration-imports',
         spec: 'tools/verify-integrations.spec.mjs',

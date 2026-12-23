@@ -40,9 +40,24 @@
       "target": "components/date-picker/date-picker.utils.ts"
     },
     {
+      "path": "packages/ui/components/date-picker/date-time-range.component.ts",
+      "type": "registry:ui",
+      "target": "components/date-picker/date-time-range.component.ts"
+    },
+    {
+      "path": "packages/ui/components/date-picker/date-time-range.ts",
+      "type": "registry:ui",
+      "target": "components/date-picker/date-time-range.ts"
+    },
+    {
       "path": "packages/ui/components/date-picker/index.ts",
       "type": "registry:ui",
       "target": "components/date-picker/index.ts"
+    },
+    {
+      "path": "packages/ui/components/date-picker/natural-date.ts",
+      "type": "registry:ui",
+      "target": "components/date-picker/natural-date.ts"
     },
     {
       "path": "packages/ui/components/date-picker/public-api.ts",
@@ -67,12 +82,15 @@
     "input-group",
     "input-primitive",
     "popover",
-    "utils"
+    "time-input",
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/date-picker",
     "selectors": [
-      "ui-date-picker"
+      "ui-date-picker",
+      "ui-date-time-range"
     ],
     "aliases": [
       "выбор даты",
@@ -84,6 +102,6 @@
       "range-calendar"
     ],
     "framework": "angular",
-    "contentHash": "cde98c4411476a346fdcf639791e2a770b71f6a1ce44732cdef914ccb42f4633"
+    "contentHash": "77ebf3b6c1a816271e12422f3cadc1c1a08af3fb4295d74b2afff72675d2cfad"
   }
 }

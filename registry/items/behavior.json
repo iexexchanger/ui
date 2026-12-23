@@ -1,0 +1,45 @@
+{
+  "name": "behavior",
+  "type": "registry:lib",
+  "title": "Behavior",
+  "description": "Headless selection, asynchronous options, commands and scoped preferences.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/actions.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/actions.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/async-options.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/async-options.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/index.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/index.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/listbox.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/listbox.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/preferences.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/preferences.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils",
+    "utils-virtual-list"
+  ],
+  "meta": {
+    "rootAlias": "@ui/core/behavior",
+    "layer": "core",
+    "contentHash": "f156ed45237115f8aa965117b92e47d8d16082a31b24c759c978e77ee08afa91"
+  }
+}

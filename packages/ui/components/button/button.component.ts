@@ -14,6 +14,7 @@ import {
 import type { AfterViewInit } from '@angular/core';
 
 import { optionalTabIndex } from '../../utils/focus';
+import { UI_BUTTON_DEFAULTS } from './button.defaults';
 import { buttonVariants } from './button.variants';
 import type { UiButtonSize, UiButtonVariant } from './button.types';
 
@@ -21,6 +22,8 @@ import type { UiButtonSize, UiButtonVariant } from './button.types';
  * Styles a native button, a link, or an accessible button on a `div` or `span`. Buttons default to
  * non-submitting behavior. Links keep their native role. Custom elements get the button role and
  * support Enter and Space.
+ * @uiTokens --control-height --control-height-sm --control-height-lg
+ * @uiTokens --primary-button-bg-color --primary-button-text-color --primary-button-hover-bg-color
  */
 @Component({
     selector: 'button[uiButton], a[uiButton], div[uiButton], span[uiButton]',
@@ -42,6 +45,7 @@ import type { UiButtonSize, UiButtonVariant } from './button.types';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiButtonComponent implements AfterViewInit {
+    private readonly defaults = inject(UI_BUTTON_DEFAULTS, { optional: true });
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly renderer = inject(Renderer2);
     private readonly destroyRef = inject(DestroyRef);
@@ -67,14 +71,14 @@ export class UiButtonComponent implements AfterViewInit {
     readonly type = input<'button' | 'submit' | 'reset'>('button');
 
     /**
-     * Color variant from the shared `buttonVariants` factory.
+     * Color variant. A scoped button default applies before the built-in default variant.
      */
-    readonly variant = input<UiButtonVariant>('default');
+    readonly variant = input<UiButtonVariant>(this.defaults?.variant ?? 'default');
 
     /**
-     * Height of a text button or side length of a square icon button.
+     * Height of a text button or side length of a square icon button. Inherits the scoped size.
      */
-    readonly size = input<UiButtonSize>('default');
+    readonly size = input<UiButtonSize>(this.defaults?.size ?? 'default');
 
     /**
      * Blocks activation on every supported host element.
@@ -83,8 +87,11 @@ export class UiButtonComponent implements AfterViewInit {
 
     /**
      * Keeps the disabled button focusable and in the tab order, for example while loading.
+     * Defaults to false unless configured for the current scope.
      */
-    readonly focusableWhenDisabled = input(false, { transform: booleanAttribute });
+    readonly focusableWhenDisabled = input(this.defaults?.focusableWhenDisabled ?? false, {
+        transform: booleanAttribute,
+    });
 
     /**
      * A binding overrides the static `tabindex`. An explicit `null` restores native tab order.

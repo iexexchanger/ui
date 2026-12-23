@@ -42,6 +42,7 @@ class ContentProbe {
     template: `
         <ui-responsive-overlay
             [open]="opened()"
+            [widthSource]="source()"
             (openChange)="changed($event)"
             [breakpoint]="1024"
             panelLabel="Фильтры"
@@ -67,6 +68,7 @@ class ContentProbe {
 })
 class ResponsiveOverlayHost {
     readonly opened = signal(false);
+    readonly source = signal<'viewport' | 'container'>('viewport');
     readonly query = signal('Исходное значение');
     readonly cancelled = signal(false);
     readonly changes: boolean[] = [];
@@ -268,6 +270,47 @@ describe('Responsive Overlay', () => {
         expect(required('button[uiResponsiveOverlayTrigger]')).toBe(trigger);
         expect(trigger.getAttribute('aria-controls')).toBe(required('[role="dialog"]').id);
         expect(fixture.componentInstance.changes).toEqual([true]);
+    });
+
+    it('uses the enclosing column instead of the viewport when requested', async () => {
+        TestBed.overrideTemplate(
+            ResponsiveOverlayHost,
+            `
+                <section>
+                    <ui-responsive-overlay widthSource="container" [open]="true" panelLabel="Filter">
+                        <button uiResponsiveOverlayTrigger>Filter</button>
+                        <ng-template uiResponsiveOverlayContent let-mode>
+                            <output>{{ mode }}</output>
+                        </ng-template>
+                    </ui-responsive-overlay>
+                </section>
+            `,
+        );
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(340);
+        const fixture = TestBed.createComponent(ResponsiveOverlayHost);
+        await fixture.whenStable();
+        expect(required('[role="dialog"] output').textContent).toBe('drawer');
+        expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1);
+    });
+
+    it('keeps the draft and caret while switching width source on an open overlay', async () => {
+        vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(340);
+        const fixture = TestBed.createComponent(ResponsiveOverlayHost);
+        fixture.componentInstance.opened.set(true);
+        await fixture.whenStable();
+        const field = required<HTMLInputElement>('[role="dialog"] input');
+        field.focus();
+        field.setSelectionRange(2, 6, 'backward');
+        fixture.componentInstance.source.set('container');
+        await fixture.whenStable();
+        vi.advanceTimersToNextFrame();
+        vi.advanceTimersToNextFrame();
+        await fixture.whenStable();
+        expect(fixture.componentInstance.changes).toEqual([]);
+        expect(required('[role="dialog"] output').textContent).toBe('drawer');
+        const replacement = required<HTMLInputElement>('[role="dialog"] input');
+        expect(document.activeElement).toBe(replacement);
+        expect([replacement.selectionStart, replacement.selectionEnd]).toEqual([2, 6]);
     });
 
     it('transfers field focus and selection in both directions as width changes', async () => {

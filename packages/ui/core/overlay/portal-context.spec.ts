@@ -34,6 +34,31 @@ describe('UiPortalContext local theme, language, and cleanup', () => {
         vi.restoreAllMocks();
     });
 
+    it('tracks local preference changes while a panel is open and stops at disconnect', async () => {
+        const { context, source, scope, outer, target } = createContext();
+        contexts.push(context);
+        outer.setAttribute('data-ui-density', 'default');
+        scope.setAttribute('data-ui-task', 'touch');
+        scope.setAttribute('data-ui-motion', 'reduced');
+        context.connect(source, target);
+        expect(target.getAttribute('data-ui-task')).toBe('touch');
+        expect(target.getAttribute('data-ui-motion')).toBe('reduced');
+        scope.setAttribute('data-ui-density', 'compact');
+        scope.removeAttribute('data-ui-task');
+        scope.removeAttribute('data-ui-motion');
+        await flushMutations();
+        expect(target.getAttribute('data-ui-density')).toBe('compact');
+        expect(target.hasAttribute('data-ui-task')).toBe(false);
+        expect(target.hasAttribute('data-ui-motion')).toBe(false);
+        scope.removeAttribute('data-ui-density');
+        await flushMutations();
+        expect(target.getAttribute('data-ui-density')).toBe('default');
+        context.disconnect();
+        outer.setAttribute('data-ui-density', 'comfortable');
+        await flushMutations();
+        expect(target.getAttribute('data-ui-density')).toBe('default');
+    });
+
     it('uses the nearest light theme and copies local tokens while preserving layer geometry', () => {
         const { context, source, target } = createContext();
         contexts.push(context);

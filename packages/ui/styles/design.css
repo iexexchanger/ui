@@ -1,0 +1,184 @@
+/* Import after foundation.css. Only annotated elements opt in to these visual roles.
+   Place custom properties on the task or a descendant to adjust one local composition. */
+[data-ui-task='operator'] {
+    --ui-space-panel: 0.75rem;
+    --ui-space-field: 0.375rem;
+    --ui-space-section: 1rem;
+    --ui-space-menu: 0.25rem;
+}
+
+[data-ui-task='account'] {
+    --ui-space-panel: 1.25rem;
+    --ui-space-field: 0.5rem;
+    --ui-space-section: 1.5rem;
+    --ui-space-menu: 0.375rem;
+}
+
+[data-ui-task='touch'] {
+    --ui-space-panel: 1.5rem;
+    --ui-space-field: 0.75rem;
+    --ui-space-section: 2rem;
+    --ui-space-menu: 0.5rem;
+}
+
+[data-ui-surface] {
+    min-inline-size: 0;
+    color: var(--card-foreground);
+    background: var(--card);
+    padding: var(--ui-space-panel, 1.25rem);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+[data-ui-surface='canvas'] {
+    color: var(--foreground);
+    background: var(--background);
+    border: 0;
+    padding: 0;
+}
+
+[data-ui-surface='floating'],
+[data-ui-surface='modal'] {
+    color: var(--popover-foreground);
+    background: var(--popover);
+    box-shadow: var(--ui-shadow-floating, 0 6px 20px rgb(0 0 0 / 0.08));
+}
+
+[data-ui-surface='modal'] {
+    box-shadow: var(--ui-shadow-modal, 0 16px 40px rgb(0 0 0 / 0.14));
+}
+
+[data-ui-type='title'],
+[data-ui-type='section'] {
+    font-family: var(--font-heading, inherit);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+[data-ui-type='title'] {
+    font-size: var(--ui-type-title, 2rem);
+}
+
+[data-ui-type='section'] {
+    font-size: var(--ui-type-section, 1.125rem);
+}
+
+[data-ui-type='label'] {
+    font-size: var(--ui-type-label, 0.875rem);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+}
+
+[data-ui-type='hint'],
+[data-ui-type='unit'],
+[data-ui-type='timestamp'] {
+    font-size: var(--ui-type-detail, 0.8125rem);
+    color: var(--muted-foreground);
+    overflow-wrap: anywhere;
+}
+
+[data-ui-type='identifier'] {
+    font: var(--ui-type-detail, 0.8125rem) var(--font-mono, monospace);
+    overflow-wrap: anywhere;
+    unicode-bidi: isolate;
+}
+
+[data-ui-type='amount'],
+[data-ui-type='timestamp'] {
+    font-variant-numeric: tabular-nums;
+}
+
+[data-ui-type='amount'] {
+    display: inline-block;
+    min-inline-size: min(100%, var(--ui-amount-width, 12ch));
+    text-align: end;
+    unicode-bidi: isolate;
+    font-size: var(--ui-type-amount, 0.9375rem);
+    font-weight: 550;
+}
+
+/* Labels carry meaning without icons or color. Outline patterns distinguish the four
+   outcomes even in a high-contrast theme that replaces author colors. */
+[data-ui-status] {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--ui-status-outline, var(--border));
+    border-radius: var(--radius);
+    background-color: var(--ui-status-background, var(--muted));
+    color: var(--ui-status-text, var(--foreground));
+    font-size: var(--ui-type-detail, 0.8125rem);
+    font-weight: 500;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+[data-ui-status='pending'] {
+    --ui-status-text: var(--info-foreground);
+    --ui-status-background: var(--info-background);
+    --ui-status-outline: var(--info-border);
+    border-style: dashed;
+}
+
+[data-ui-status='complete'] {
+    --ui-status-text: var(--success-foreground);
+    --ui-status-background: var(--success-background);
+    --ui-status-outline: var(--success-border);
+}
+
+[data-ui-status='blocked'] {
+    --ui-status-text: var(--warning-foreground);
+    --ui-status-background: var(--warning-background);
+    --ui-status-outline: var(--warning-border);
+    border-style: dotted;
+}
+
+[data-ui-status='failed'] {
+    --ui-status-text: var(--error-foreground);
+    --ui-status-background: var(--error-background);
+    --ui-status-outline: var(--error-border);
+    border: 3px double var(--ui-status-outline);
+    padding: calc(0.125rem - 2px) calc(0.5rem - 2px);
+}
+
+/* Opt in to a fade by default. A consumer can transition other properties explicitly
+   without unintentionally animating layout or focus styles. */
+[data-ui-transition] {
+    transition-property: var(--ui-motion-properties, opacity);
+}
+
+[data-ui-transition='disclosure'] {
+    transition-duration: var(--ui-motion-disclosure-duration, var(--motion-duration-normal));
+    transition-timing-function: var(--ui-motion-disclosure-easing, ease-out);
+}
+
+[data-ui-transition='dismissal'] {
+    transition-duration: var(--ui-motion-dismissal-duration, var(--motion-duration-fast));
+    transition-timing-function: var(--ui-motion-dismissal-easing, ease-in);
+}
+
+[data-ui-transition='feedback'] {
+    transition-duration: var(--ui-motion-feedback-duration, var(--motion-duration-fast));
+    transition-timing-function: var(--ui-motion-feedback-easing, ease-in-out);
+}
+
+[data-ui-transition='view'] {
+    transition-duration: var(--ui-motion-view-duration, var(--motion-duration-normal));
+    transition-timing-function: var(--ui-motion-view-easing, cubic-bezier(0.2, 0, 0, 1));
+}
+
+[data-ui-motion='reduced'] [data-ui-transition],
+[data-ui-motion='reduced'][data-ui-transition] {
+    transition-duration: 0s;
+    transition-delay: 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-ui-transition] {
+        transition-duration: 0s;
+        transition-delay: 0s;
+    }
+}

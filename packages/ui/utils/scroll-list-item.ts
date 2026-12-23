@@ -1,5 +1,5 @@
 /**
- * Reveals a highlighted row inside its list or tree. Scrolling the page or parent dialog on
+ * Reveals a highlighted row inside its list, tree or unstyled listbox. Scrolling the page or parent dialog on
  * initial highlight would move the anchor before the user interacts.
  * @param element Rendered row element.
  * @param slot Slot of the scroll container for this component's projected content.
@@ -8,7 +8,7 @@
  */
 export function revealListItem(
     element: HTMLElement,
-    slot: 'command-list' | 'select-list' | 'combobox-list' | 'tree',
+    slot: 'command-list' | 'select-list' | 'combobox-list' | 'tree' | 'listbox',
     measureInsets?: (list: HTMLElement) => { readonly top: number; readonly bottom: number },
 ): void {
     const list = element.closest<HTMLElement>(`[data-slot="${slot}"]`);

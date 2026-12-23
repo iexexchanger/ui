@@ -1,0 +1,25 @@
+{
+  "name": "local-search",
+  "type": "registry:lib",
+  "title": "Local Search",
+  "description": "Search an immutable list of labels locally or in a dedicated worker.",
+  "files": [
+    {
+      "path": "packages/ui/utils/local-search.ts",
+      "type": "registry:lib",
+      "target": "utils/local-search.ts"
+    },
+    {
+      "path": "packages/ui/utils/local-search.worker.ts",
+      "type": "registry:lib",
+      "target": "utils/local-search.worker.ts"
+    }
+  ],
+  "dependencies": [],
+  "registryDependencies": [],
+  "meta": {
+    "layer": "utils",
+    "entrypoint": "@ui/utils/local-search",
+    "contentHash": "b59fba72e146d802f867204c9696708cfe7819da9804b11d6f0cfe5dc3fdc084"
+  }
+}

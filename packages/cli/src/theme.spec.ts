@@ -121,3 +121,45 @@ describe('CLI theme', () => {
         expect(() => run(['export', 'teal', 'css', 'src/tailwind.css'], { force: true })).toThrow();
     });
 });
+
+describe('Portable design profiles', () => {
+    it('applies an extended profile and preserves its recipe outside the stylesheet', () => {
+        const { cwd, run, stylesheet } = createThemeProject();
+        const profile = {
+            ...getTheme('teal'),
+            schemaVersion: 2,
+            light: {
+                ...getTheme('teal').light,
+                '--chart-1': '#224466',
+                '--font-heading': 'Georgia, serif',
+                '--primary-button-bg-color': '{primary}',
+            },
+            density: 'compact',
+            motion: 'reduced',
+            editor: { create: { fontHeading: 'georgia' } },
+        };
+        const file = join(cwd, 'profile.json');
+        writeFileSync(file, JSON.stringify(profile));
+        run(['import', 'profile.json'], { dryRun: true });
+        expect(readFileSync(stylesheet, 'utf8')).toBe(css);
+        run(['import', 'profile.json']);
+        const result = readFileSync(stylesheet, 'utf8');
+        expect(result).toContain('--chart-1: #224466;');
+        expect(result).toContain('--font-heading: Georgia, serif;');
+        expect(result).toContain('--primary-button-bg-color: #0f766e;');
+        expect(result).toContain('--motion-duration-normal: 0ms;');
+        expect(result).not.toContain('fontHeading');
+        expect(JSON.parse(run(['show', 'profile.json']))).toEqual(profile);
+        run(['import', 'profile.json']);
+        expect(readFileSync(stylesheet, 'utf8')).toBe(result);
+        writeFileSync(
+            file,
+            JSON.stringify({
+                ...profile,
+                dark: { ...profile.dark, '--font-sans': 'x; color: red' },
+            }),
+        );
+        expect(() => run(['import', 'profile.json'])).toThrow();
+        expect(readFileSync(stylesheet, 'utf8')).toBe(result);
+    });
+});

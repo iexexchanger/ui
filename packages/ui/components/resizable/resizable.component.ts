@@ -170,6 +170,7 @@ export class UiResizableComponent {
 
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private gesture: ResizeGesture | null = null;
+    private undo: { readonly previous: number; readonly applied: number } | null = null;
     protected readonly panelId = inject(UiIdGenerator).getId('ui-resizable-primary-');
     protected readonly vertical = computed(() => this.orientation() === 'vertical');
     protected readonly minimum = computed(() => {
@@ -188,8 +189,8 @@ export class UiResizableComponent {
 
     /**
      * Changing the axis or limits cancels the gesture. An independent size update preserves the
-     * parent's new value and discards old coordinates. Destruction releases pointer capture without
-     * emitting to the parent.
+     * parent's new value and discards old coordinates. An interrupted drag preserves the previous
+     * committed edit for undo. Destruction releases pointer capture without emitting to the parent.
      */
     constructor() {
         effect(() => {
@@ -199,8 +200,12 @@ export class UiResizableComponent {
             const minimum = this.minimum();
             const maximum = this.maximum();
             const gesture = this.gesture;
+            // Intermediate pointer positions remain reversible until the gesture commits.
+            // A replacement from the owner must invalidate the earlier undo target.
+            const localDrag = gesture && Object.is(model, gesture.lastModel);
+            if (!localDrag && this.undo && !Object.is(model, this.undo.applied)) this.undo = null;
             if (!gesture) return;
-            if (!Object.is(model, gesture.lastModel)) {
+            if (!localDrag) {
                 this.releaseCapture();
             } else if (
                 disabled ||
@@ -215,7 +220,9 @@ export class UiResizableComponent {
     }
 
     /**
-     * Handles only unmodified keys on the active axis. Leaves IME selection to the browser,
+     * Handles arrow keys on the active axis. Shift requests the finest supported step.
+     * Ctrl/Cmd+Z reverts one committed local change.
+     * External size writes invalidate the previous undo target. Leaves IME selection to the browser,
      * including transitional key code 229. Escape cancels a gesture so the next press can reach the
      * enclosing dialog.
      */
@@ -225,10 +232,25 @@ export class UiResizableComponent {
             event.defaultPrevented ||
             event.isComposing ||
             event.keyCode === 229 ||
-            event.altKey ||
-            event.ctrlKey ||
-            event.metaKey
+            event.altKey
         ) {
+            return;
+        }
+        if (event.ctrlKey || event.metaKey) {
+            if (
+                this.undo &&
+                !this.gesture &&
+                !event.shiftKey &&
+                event.ctrlKey !== event.metaKey &&
+                event.key.toLowerCase() === 'z' &&
+                Object.is(this.size(), this.undo.applied)
+            ) {
+                event.preventDefault();
+                const previous = this.undo.previous;
+                this.undo = null;
+                this.size.set(previous);
+                this.resizeEnd.emit(this.percentage());
+            }
             return;
         }
         if (this.gesture) {
@@ -240,13 +262,14 @@ export class UiResizableComponent {
             return;
         }
 
-        const next = this.keyboardSize(event.key);
+        const next = this.keyboardSize(event.key, event.shiftKey);
         if (next === null) {
             return;
         }
         event.preventDefault();
         const value = this.normalize(next);
         if (value !== this.percentage()) {
+            this.undo = { previous: this.size(), applied: value };
             this.size.set(value);
             this.resizeEnd.emit(value);
         }
@@ -323,6 +346,7 @@ export class UiResizableComponent {
             return;
         }
         if (commit) {
+            this.undo = { previous: gesture.initialModel, applied: gesture.lastModel };
             this.resizeEnd.emit(this.percentage());
         } else {
             this.size.set(gesture.initialModel);
@@ -341,10 +365,11 @@ export class UiResizableComponent {
     }
 
     /**
+     * @param precise Uses the same 0.01 point resolution as the pointer.
      * @returns Requested size before clamping, or null for an unrelated key.
      */
-    private keyboardSize(key: string): number | null {
-        const value = this.step();
+    private keyboardSize(key: string, precise: boolean): number | null {
+        const value = precise ? 0.01 : this.step();
         const step = Number.isFinite(value) && value >= 0.01 ? value : 5;
         const current = this.percentage();
         switch (key) {

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { IexUiRegistry } from '@iexexchanger/iex-ui-schema';
 import type { CliContext } from './commands';
+import { runCli } from './index';
 import { loadRegistry } from './registry';
 import { runRegistrySource } from './registry-sources';
 import { requireJsonObject, requireNonEmptyString } from './json';
@@ -50,6 +51,11 @@ function mockSource(catalog: unknown = registry, code = content, angularRange = 
                 version: '1.2.3',
                 scripts: { build: 'ignored' },
                 peerDependencies: { '@angular/core': angularRange },
+                devDependencies: {
+                    typescript: '~6.0.3',
+                    '@angular/cli': '^22.0.0',
+                    unrelated: 'file:local',
+                },
             }),
         ],
         [origin + source, code],
@@ -193,6 +199,66 @@ describe('named CLI registry sources', () => {
         writeFileSync(join(path, source), 'local');
         await expect(runRegistrySource(context, args, options)).rejects.toThrow(/local|snapshot/i);
         expect(readFileSync(join(path, source), 'utf8')).toBe('local');
+    });
+
+    it('retains compiler compatibility checks for offline installs without copying unrelated tools', async () => {
+        await runRegistrySource(context, ['fetch', '@team'], options);
+        const report = requireJsonObject(JSON.parse(output), 'snapshot');
+        const directory = requireNonEmptyString(report['directory'], 'directory');
+        const pin = requireNonEmptyString(report['pin'], 'pin');
+        const args = ['add', 'button', '--cwd', context.cwd, '--snapshot', directory, '--pin', pin];
+        const errors: string[] = [];
+        const packagePath = join(context.cwd, 'package.json');
+        const original = JSON.stringify({ devDependencies: { typescript: '5.7.3' } });
+        writeFileSync(packagePath, original);
+        expect(
+            runCli(args, root, {
+                stdout: context.stdout,
+                stderr: (message) => errors.push(message),
+            }),
+        ).toBe(1);
+        expect(errors.join(' ')).toMatch(/incompatible dependency typescript/i);
+        expect(readFileSync(packagePath, 'utf8')).toBe(original);
+        expect(existsSync(join(context.cwd, 'src'))).toBe(false);
+        const metadata = readFileSync(join(context.cwd, directory, 'package.json'), 'utf8');
+        expect(metadata).not.toContain('unrelated');
+        expect(metadata).toContain('@angular/cli');
+    });
+
+    it('installs a reviewed snapshot offline and checks all sources and dependency ranges', async () => {
+        await runRegistrySource(context, ['fetch', '@team'], options);
+        const report = requireJsonObject(JSON.parse(output), 'snapshot');
+        const path = requireNonEmptyString(report['directory'], 'directory');
+        const pin = requireNonEmptyString(report['pin'], 'pin');
+        const args = ['add', 'button', '--cwd', context.cwd, '--snapshot', path, '--pin', pin];
+        const errors: string[] = [];
+        const io = {
+            stdout: context.stdout,
+            stderr: (value: string): void => {
+                errors.push(value);
+            },
+        };
+        const installed = join(context.cwd, 'src/ui/components/button/button.ts');
+        writeFileSync(join(context.cwd, 'package.json'), '{}');
+        const packagePath = join(context.cwd, path, 'package.json');
+        const metadata = readFileSync(packagePath, 'utf8');
+        const requests = vi.mocked(fetch).mock.calls.length;
+        writeFileSync(packagePath, metadata.replace('^22.0.0', '^21.0.0'));
+        expect(runCli(args, root, io)).toBe(1);
+        expect(existsSync(installed)).toBe(false);
+        writeFileSync(packagePath, metadata);
+        rmSync(join(context.cwd, path, source));
+        expect(runCli(args, root, io)).toBe(1);
+        expect(existsSync(installed)).toBe(false);
+        writeFileSync(join(context.cwd, path, source), 'changed');
+        expect(runCli(args, root, io)).toBe(1);
+        expect(existsSync(installed)).toBe(false);
+        writeFileSync(join(context.cwd, path, source), content);
+        expect(runCli([...args, '--dry-run'], root, io), errors.join(' ')).toBe(0);
+        expect(existsSync(installed)).toBe(false);
+        expect(runCli(args, root, io), errors.join(' ')).toBe(0);
+        expect(readFileSync(installed, 'utf8')).toBe(content);
+        expect(fetch).toHaveBeenCalledTimes(requests);
     });
 
     it('fetches a file shared by two related items only once', async () => {

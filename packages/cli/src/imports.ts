@@ -4,18 +4,20 @@ import { dirname, resolve } from 'node:path';
 import type * as TypeScript from 'typescript';
 import type { InstallOperation } from './registry.js';
 import { formatRelativeImport, relativePosix } from './fs.js';
+import { usesControlSymbols, type InstallationOptions } from './optional-assets.js';
 
 const require = createRequire(import.meta.url);
 type TypeScriptApi = typeof TypeScript;
 
 /**
- * Stores only the module literal's value and offsets in the original text so the registry check
- * can release the AST.
+ * Stores the literal's value and offsets without retaining the syntax tree. A star export can
+ * disappear completely when an application opts out of its optional implementation.
  */
 interface ModuleReference {
     readonly start: number;
     readonly end: number;
     readonly specifier: string;
+    readonly starExport?: { readonly start: number; readonly end: number };
 }
 
 /** Caches references by exact source text for one registry validation run. */
@@ -31,8 +33,7 @@ function collectModuleReferences(sourcePath: string, sourceText: string): Module
     const references: ModuleReference[] = [];
 
     /**
-     * Extracts module paths from supported declarations and calls. External package literals stay
-     * unchanged.
+     * Tracks local references and the one external module that supports package-free substitution.
      */
     const visit = (node: TypeScript.Node): void => {
         let literal: TypeScript.Node | undefined;
@@ -51,13 +52,19 @@ function collectModuleReferences(sourcePath: string, sourceText: string): Module
         }
 
         if (
-            literal && ts.isStringLiteralLike(literal)
-            && (literal.text.startsWith('.') || literal.text.startsWith('@ui/'))
+            literal &&
+            ts.isStringLiteralLike(literal) &&
+            (literal.text.startsWith('.') ||
+                literal.text.startsWith('@ui/') ||
+                literal.text === '@lucide/icons')
         ) {
             references.push({
                 start: literal.getStart(source),
                 end: literal.getEnd(),
                 specifier: literal.text,
+                ...(ts.isExportDeclaration(node) && !node.exportClause
+                    ? { starExport: { start: node.getStart(source), end: node.getEnd() } }
+                    : {}),
             });
         }
         ts.forEachChild(node, visit);
@@ -95,12 +102,14 @@ function resolveInstalledTarget(
  *   separately for each dependency tree.
  * @param knownTargets Dependency targets already planned in this transaction. Blocks can reuse
  *   these without parsing their dependencies again.
+ * @param options Optional assets selected for this installation. Published sources remain unchanged.
  */
 export function rewriteInstalledImports(
     operations: readonly InstallOperation[],
     rootDir: string,
     referenceCache?: ModuleReferenceCache,
     knownTargets: ReadonlyMap<string, string> = new Map(),
+    options: InstallationOptions = {},
 ): InstallOperation[] {
     if (!operations.some((operation) => operation.sourcePath.endsWith('.ts'))) {
         return [...operations];
@@ -127,9 +136,30 @@ export function rewriteInstalledImports(
 
         const chunks: string[] = [];
         let cursor = 0;
-        for (const { start, end, specifier } of references) {
-            const target = resolveInstalledTarget(specifier, operation.sourcePath, registryRoot, targets);
-            const relativePath = relativePosix(dirname(operation.targetPath), target).replace(/(?:\/index)?\.ts$/, '');
+        for (const { start, end, specifier, starExport } of references) {
+            if (
+                starExport &&
+                options.naturalDates === false &&
+                operation.itemName === 'date-picker' &&
+                specifier === './natural-date'
+            ) {
+                chunks.push(sourceText.slice(cursor, starExport.start));
+                cursor = starExport.end;
+                continue;
+            }
+            const isLucide = specifier === '@lucide/icons';
+            if (isLucide && !usesControlSymbols(options)) continue;
+            const planned = isLucide ? '@ui/utils/control-symbols' : specifier;
+            const target = resolveInstalledTarget(
+                planned,
+                operation.sourcePath,
+                registryRoot,
+                targets,
+            );
+            const relativePath = relativePosix(dirname(operation.targetPath), target).replace(
+                /(?:\/index)?\.ts$/,
+                '',
+            );
             const installedSpecifier = formatRelativeImport(relativePath);
             if (installedSpecifier === specifier) {
                 continue;

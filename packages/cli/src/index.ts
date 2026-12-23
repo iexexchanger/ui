@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 
+import { stageDistribution } from './distribution.js';
+import { rollbackUpdate, reportRelease } from './history.js';
+import { runRegistrySource, verifySnapshot } from './registry-sources.js';
+import { inspectUsage, migrateSources } from './application.js';
 import { runBlocks } from './blocks.js';
 import { runTheme } from './theme.js';
 import { inspect } from './inspect.js';
@@ -21,6 +25,10 @@ import {
     runMigrate,
 } from './commands.js';
 
+/**
+ * A command's validated flags and positional arguments. An explicit snapshot replaces the
+ * checkout only for this invocation.
+ */
 interface ParsedArgs {
     readonly command: string;
     readonly values: readonly string[];
@@ -61,6 +69,13 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
     let template = DEFAULT_TEMPLATE;
     let project: string | undefined;
     let commandWasSet = false;
+    let apply = false;
+    let backup = false;
+    let merge = false;
+    let release = false;
+    let saveBase = false;
+    let snapshot: string | undefined;
+    let pin: string | undefined;
 
     for (let index = 0; index < argv.length; index += 1) {
         const arg = argv[index];
@@ -82,6 +97,27 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
                 index += 1;
                 break;
 
+            case '--snapshot':
+                snapshot = optionValue(arg, argv[++index]);
+                break;
+            case '--pin':
+                pin = optionValue(arg, argv[++index]);
+                break;
+            case '--apply':
+                apply = true;
+                break;
+            case '--backup':
+                backup = true;
+                break;
+            case '--merge':
+                merge = true;
+                break;
+            case '--save-base':
+                saveBase = true;
+                break;
+            case '--release':
+                release = true;
+                break;
             case '--json':
                 json = true;
                 break;
@@ -115,11 +151,40 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
         }
     }
 
+    if (command !== 'help') {
+        const install = ['add', 'update', 'migrate'].includes(command);
+        if ((snapshot || pin) && (!snapshot || !pin || !install)) {
+            throw new Error(
+                'Use --snapshot <directory> and --pin <digest> together on add, update or migrate.',
+            );
+        }
+        if ((backup || merge) && command !== 'update') {
+            throw new Error('Only update supports --backup and --merge.');
+        }
+        if ((saveBase || release) && !install) {
+            throw new Error('Use --save-base or --release on add, update or migrate.');
+        }
+        if (apply && (dryRun || !(merge || command === 'rollback' || command === 'codemod'))) {
+            throw new Error(
+                'Use --apply only to commit a merge, rollback or codemod, without --dry-run.',
+            );
+        }
+        if (force && (merge || command === 'rollback' || command === 'codemod')) {
+            throw new Error('Review commands never accept --force.');
+        }
+    }
+
     return {
         command,
         values,
         options: {
             cwd,
+            apply,
+            merge,
+            backup,
+            release,
+            saveBase,
+            ...(snapshot && pin ? { snapshot, pin } : {}),
             json,
             dryRun,
             force,
@@ -140,6 +205,12 @@ Usage:
   iex-ui info [--cwd .] [--json]
   iex-ui doctor|check-compatibility [item...] [--cwd .] [--json]
   iex-ui analyze|size|duplicates [item...] [--json]
+  iex-ui pack <new-directory> [--dry-run]
+  iex-ui impact <item> [--json]
+  iex-ui inventory [--cwd .] [--json]
+  iex-ui release [--cwd .] [--json]
+  iex-ui rollback [--cwd .] [--dry-run|--apply]
+  iex-ui codemod <file.ts|file.html...> [--cwd .] [--dry-run|--apply]
   iex-ui compare <first> <second> [item...] [--json]
   iex-ui explain <item> [--json]
   iex-ui registry list|health [@namespace[@version]] [--json]
@@ -157,6 +228,8 @@ Usage:
   iex-ui status|diff [item...] [--cwd .] [--json]
   iex-ui update [item...] [--cwd .] [--dry-run] [--force]
   iex-ui migrate <item...> [--cwd .] [--dry-run]
+  add, migrate and update also accept --save-base, --release and --snapshot <directory> --pin <digest>.
+  update also accepts --backup and --merge [--apply].
   init also accepts --project <Angular application name>.
 
 Examples:
@@ -194,6 +267,10 @@ function localItemName(name: string): string {
  */
 function runLocalCommand(context: CliContext, parsed: ParsedArgs): number {
     const names = parsed.values.map(localItemName);
+    const { snapshot, pin } = parsed.options;
+    if (snapshot && pin && parsed.command !== 'help') {
+        context = { ...context, rootDir: verifySnapshot(context.cwd, snapshot, pin) };
+    }
     switch (parsed.command) {
         case 'blocks': {
             const [action = ''] = parsed.values;
@@ -203,6 +280,21 @@ function runLocalCommand(context: CliContext, parsed: ParsedArgs): number {
         case 'theme':
             runTheme(context, parsed.values, parsed.options);
             return 0;
+        case 'pack':
+            stageDistribution(context, parsed.values, parsed.options);
+            return 0;
+        case 'inventory':
+        case 'release':
+        case 'rollback':
+            if (names.length) throw new Error('Unexpected arguments for ' + parsed.command);
+            if (parsed.command === 'inventory') inspectUsage(context, parsed.options);
+            if (parsed.command === 'release') reportRelease(context, parsed.options);
+            if (parsed.command === 'rollback') rollbackUpdate(context, parsed.options);
+            return 0;
+        case 'codemod':
+            migrateSources(context, parsed.values, parsed.options);
+            return 0;
+        case 'impact':
         case 'doctor':
         case 'check-compatibility':
         case 'analyze':
@@ -313,7 +405,6 @@ export async function runCliAsync(
         const parsed = parseArgs(argv);
         const context = { rootDir, cwd: normalizeCwd(parsed.options.cwd), ...output };
         if (isRegistrySourceRequest(parsed)) {
-            const { runRegistrySource } = await import('./registry-sources.js');
             return await runRegistrySource(context, parsed.values, parsed.options);
         }
         return runLocalCommand(context, parsed);

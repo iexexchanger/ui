@@ -1,0 +1,33 @@
+{
+  "name": "utils-virtual-list",
+  "type": "registry:lib",
+  "title": "Utils Virtual List",
+  "description": "Windowing, keyboard navigation and logical order for virtual options.",
+  "files": [
+    {
+      "path": "packages/ui/utils/scroll-list-item.ts",
+      "type": "registry:lib",
+      "target": "utils/scroll-list-item.ts"
+    },
+    {
+      "path": "packages/ui/utils/virtual-list.ts",
+      "type": "registry:lib",
+      "target": "utils/virtual-list.ts"
+    },
+    {
+      "path": "packages/ui/utils/virtual-order.ts",
+      "type": "registry:lib",
+      "target": "utils/virtual-order.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "layer": "utils",
+    "contentHash": "8481be2e2df908dc3dd7e5f61af8dc1f4519c4c5f0cf400b88e685aded09605e"
+  }
+}

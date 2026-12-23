@@ -35,6 +35,11 @@
       "target": "components/data-table/data-table.component.ts"
     },
     {
+      "path": "packages/ui/components/data-table/data-table.defaults.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/data-table.defaults.ts"
+    },
+    {
       "path": "packages/ui/components/data-table/data-table.labels.ts",
       "type": "registry:ui",
       "target": "components/data-table/data-table.labels.ts"
@@ -89,6 +94,6 @@
       "pagination"
     ],
     "framework": "angular",
-    "contentHash": "5a279185f999cbacd775b1d0deac58f4f1a37076449331c94f1c36ede37f333d"
+    "contentHash": "8cba66b815c05d0b804f6d2f5e1054f46905f920f72991dfefc7357b3ff751ce"
   }
 }

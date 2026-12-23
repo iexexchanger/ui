@@ -146,12 +146,39 @@ describe('iEX UI CLI', () => {
         const result = runCliWithCapturedOutput(['--help']);
         expect(result.code).toBe(0);
         const usage = result.stdout.join('\n').split('Examples:')[0] ?? '';
-        const commands = [...usage.matchAll(/^  iex-ui ([\w|-]+)/gm)]
-            .flatMap((match) => match[1]?.split('|') ?? []);
+        const commands = [...usage.matchAll(/^  iex-ui ([\w|-]+)/gm)].flatMap(
+            (match) => match[1]?.split('|') ?? [],
+        );
         expect([...new Set(commands)].sort()).toEqual([
-            'add', 'analyze', 'blocks', 'check-compatibility', 'compare', 'diff', 'doctor',
-            'duplicates', 'explain', 'info', 'init', 'list', 'migrate', 'outdated', 'registry',
-            'search', 'size', 'status', 'theme', 'update', 'validate', 'view', 'view-file',
+            'add',
+            'analyze',
+            'blocks',
+            'check-compatibility',
+            'codemod',
+            'compare',
+            'diff',
+            'doctor',
+            'duplicates',
+            'explain',
+            'impact',
+            'info',
+            'init',
+            'inventory',
+            'list',
+            'migrate',
+            'outdated',
+            'pack',
+            'registry',
+            'release',
+            'rollback',
+            'search',
+            'size',
+            'status',
+            'theme',
+            'update',
+            'validate',
+            'view',
+            'view-file',
         ]);
     });
 

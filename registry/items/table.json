@@ -60,6 +60,11 @@
       "target": "components/table/table-row.directive.ts"
     },
     {
+      "path": "packages/ui/components/table/table.defaults.ts",
+      "type": "registry:ui",
+      "target": "components/table/table.defaults.ts"
+    },
+    {
       "path": "packages/ui/components/table/table.directive.ts",
       "type": "registry:ui",
       "target": "components/table/table.directive.ts"
@@ -104,6 +109,6 @@
       "item"
     ],
     "framework": "angular",
-    "contentHash": "97ccf9b4f051bd6516854acf486a27baee593fa633a7baab3774af38f97f6f79"
+    "contentHash": "9af79d380e46d70ba22ecbeabdb5393f39e0591395964986a3490b830a3e34ef"
   }
 }

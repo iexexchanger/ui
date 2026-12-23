@@ -24,7 +24,7 @@ import { UI_FORM_CONTROL_BRIDGE } from '../form/form.tokens';
 import type { UiFormControlBridge, UiFormControlState } from '../form/form.tokens';
 import { mergeIds } from '../form/form.utils';
 import { cn } from '../../utils';
-import { UiInputDirective } from './input.directive';
+import { UI_INPUT_DEFAULTS, UiInputDirective } from './input.directive';
 import { inputSizeVariants } from './input.variants';
 import type { UiInputSize, UiTextInputMode, UiTextInputType } from './input.types';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
@@ -74,9 +74,12 @@ export class UiTextInputComponent implements UiFormControlBridge, FormValueContr
 
     /**
      * Field and clear button size. Choose `xs`, `sm`, `default`/`md`, `lg`, or `xl`. The
-     * default 40 px height gives standard forms more room.
+     * default 40 px height gives standard forms more room. Omit this setting to inherit
+     * the nearest configured input size.
      */
-    readonly size = input<UiInputSize>('default');
+    readonly size = input<UiInputSize>(
+        inject(UI_INPUT_DEFAULTS, { optional: true })?.uiSize ?? 'default',
+    );
 
     /**
      * ID of the underlying input for native label association. The wrapper omits the ID so the

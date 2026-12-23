@@ -34,6 +34,11 @@ import {
 import { rewriteInstalledImports, type ModuleReferenceCache } from './imports.js';
 import { requireJsonObject, requireStringArray, requireStringRecord } from './json.js';
 import { assertAcyclicRegistry } from './registry-graph.js';
+import {
+    installationItem,
+    naturalDateTarget,
+    type InstallationOptions,
+} from './optional-assets.js';
 
 /**
  * The CLI and static catalog use the same item addresses. Angular imports use the application's
@@ -114,27 +119,33 @@ export function loadConfig(cwd: string): IexUiConfig {
  * Resolves the requested items and their dependencies.
  * @param loaded Loaded registry.
  * @param names Requested item names.
+ * @param options Consumer preferences for optional assets. Omit to inspect the published catalog.
  * @returns Items in dependency order, with dependencies first.
  */
 export function resolveRegistryItems(
     loaded: LoadedRegistry,
     names: readonly string[],
+    options: InstallationOptions = {},
 ): IexUiRegistryItem[] {
     const visited = new Set<string>();
     const resolved: IexUiRegistryItem[] = [];
 
+    /**
+     * Follow the same conditional edges for installation records, files and package dependencies.
+     */
     const visit = (name: string): void => {
         if (visited.has(name)) {
             return;
         }
 
-        const item = loaded.itemByName.get(name);
+        const original = loaded.itemByName.get(name);
 
-        if (!item) {
+        if (!original) {
             throw new Error(`Unknown registry item: ${name}`);
         }
 
         visited.add(name);
+        const item = installationItem(original, options);
 
         for (const dependencyName of item.registryDependencies) {
             visit(dependencyName);
@@ -184,6 +195,36 @@ function readInstallOperation(
 }
 
 /**
+ * A broad TypeScript include still compiles a retired parser after its public export disappears.
+ * Replace only a previously managed parser with an empty module. Normal update checks then
+ * protect local edits and a later opt-in or rollback can restore the exact implementation.
+ *
+ * @returns No operation for a fresh installation, a local deletion or an unrelated file.
+ */
+function retiredParser(
+    loaded: LoadedRegistry,
+    config: IexUiConfig,
+    cwd: string,
+    managed: Readonly<Record<string, { readonly item: string }>>,
+): InstallOperation | undefined {
+    const file = loaded.itemByName
+        .get('date-picker')
+        ?.files.find((entry) => entry.target === naturalDateTarget);
+    if (!file) return;
+    const destination = resolveTargetPath(cwd, config, file);
+    const path = relativePosix(cwd, destination.targetPath);
+    if (managed[path]?.item !== 'date-picker' || !isFile(destination.writePath)) return;
+    return readInstallOperation(
+        'date-picker',
+        destination,
+        resolveRegistrySourcePath(loaded.rootDir, file),
+        Buffer.from(
+            '// Set naturalDates to true and run iex-ui update to restore the parser.\nexport {};\n',
+        ),
+    );
+}
+
+/**
  * Plans file writes for the requested items. Reject cycles in this dependency tree before
  * reading source files, while leaving unrelated items available for installation.
  * @param loaded Loaded registry.
@@ -191,6 +232,7 @@ function readInstallOperation(
  * @param cwd Application root.
  * @param itemNames Requested items.
  * @param cache Cache scoped to this checkout, configuration, and working directory.
+ * @param managed Previous owners of files already tracked by this application.
  * @returns Planned copy operations.
  */
 export function createInstallOperations(
@@ -199,10 +241,19 @@ export function createInstallOperations(
     cwd: string,
     itemNames: readonly string[],
     cache?: RegistryValidationCache,
+    managed?: Readonly<Record<string, { readonly item: string }>>,
 ): InstallOperation[] {
-    const items = resolveRegistryItems(loaded, itemNames);
+    const items = resolveRegistryItems(loaded, itemNames, config);
     assertAcyclicRegistry(items);
     const operationByTarget = new Map<string, InstallOperation>();
+    if (
+        managed &&
+        config.naturalDates === false &&
+        items.some((item) => item.name === 'date-picker')
+    ) {
+        const parser = retiredParser(loaded, config, cwd, managed);
+        if (parser) operationByTarget.set(parser.writePath, parser);
+    }
 
     for (const item of items) {
         for (const file of item.files) {
@@ -227,7 +278,13 @@ export function createInstallOperations(
         }
     }
 
-    return rewriteInstalledImports([...operationByTarget.values()], loaded.rootDir, cache?.references);
+    return rewriteInstalledImports(
+        [...operationByTarget.values()],
+        loaded.rootDir,
+        cache?.references,
+        undefined,
+        config,
+    );
 }
 
 /**
@@ -240,8 +297,13 @@ export function resolveRegistryTargetPaths(
     cwd: string,
     itemNames: readonly string[],
 ): string[] {
-    return [...new Set(resolveRegistryItems(loaded, itemNames)
-        .flatMap((item) => item.files.map((file) => resolveTargetPath(cwd, config, file).targetPath)))];
+    return [
+        ...new Set(
+            resolveRegistryItems(loaded, itemNames, config).flatMap((item) =>
+                item.files.map((file) => resolveTargetPath(cwd, config, file).targetPath),
+            ),
+        ),
+    ];
 }
 
 /**
@@ -251,14 +313,17 @@ export function resolveRegistryTargetPaths(
  * @param loaded Loaded registry.
  * @param cwd Application root.
  * @param itemNames Items to install.
+ * @param options Same project choices as the source plan. Standalone compatibility checks read
+ *   the project's configuration if present.
  * @returns Prepared package.json write.
  */
 export function createPackageJsonUpdate(
     loaded: LoadedRegistry,
     cwd: string,
     itemNames: readonly string[],
+    options: InstallationOptions = existsSync(resolveConfigPath(cwd)) ? loadConfig(cwd) : {},
 ): PackageJsonUpdate {
-    const items = resolveRegistryItems(loaded, itemNames);
+    const items = resolveRegistryItems(loaded, itemNames, options);
     const packageJsonPath = assertRealPathInsideDirectory(cwd, join(cwd, 'package.json'), 'cwd');
 
     if (!isFile(packageJsonPath)) {

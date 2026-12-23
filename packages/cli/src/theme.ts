@@ -3,9 +3,9 @@ import { extname, resolve } from 'node:path';
 import {
     getTheme,
     listThemes,
-    parseTheme,
-    serializeTheme,
-    type UiThemeDefinition,
+    parseThemeSource,
+    serializeThemeSource,
+    type UiThemeSource,
     type UiThemeFormat,
 } from '@iexexchanger/iex-ui-schema';
 import type { CliContext, CommandOptions } from './commands.js';
@@ -33,10 +33,10 @@ function projectFile(cwd: string, path: string): string {
 }
 
 /**
- * Loads a preset or a checked local file. Import accepts files only, so a misspelled path cannot
+ * Accepts a preset, a version 1 palette or a portable profile. Import accepts files only, so a misspelled path cannot
  * silently select a preset.
  */
-function readTheme(cwd: string, name: string, fileOnly: boolean): UiThemeDefinition {
+function readTheme(cwd: string, name: string, fileOnly: boolean): UiThemeSource {
     if (!fileOnly && !extname(name)) {
         return getTheme(name);
     }
@@ -44,7 +44,7 @@ function readTheme(cwd: string, name: string, fileOnly: boolean): UiThemeDefinit
     if (!['.css', '.scss', '.json'].includes(extname(source))) {
         throw new Error('Expected a local .json, .css or .scss theme.');
     }
-    return parseTheme(readFileSync(source, 'utf8'));
+    return parseThemeSource(readFileSync(source, 'utf8'));
 }
 
 /**
@@ -151,17 +151,17 @@ function writeTheme(
 }
 
 /**
- * Writes a standalone file or prints to stdout. Only apply can edit the application's full
+ * Preserves recipes in JSON and resolves references for stylesheets. Only apply can edit the application's full
  * stylesheet.
  */
 function exportTheme(
     context: CliContext,
     options: CommandOptions,
-    theme: UiThemeDefinition,
+    theme: UiThemeSource,
     format: UiThemeFormat,
     file: string | undefined,
 ): void {
-    const contents = serializeTheme(theme, format);
+    const contents = serializeThemeSource(theme, format);
     if (!file) {
         context.stdout(contents.trimEnd());
         return;
@@ -183,7 +183,7 @@ function exportTheme(
 }
 
 /**
- * Exchanges presets with the gallery editor and applies both palettes to the configured
+ * Exchanges profiles and legacy themes with the gallery editor and applies both palettes to the configured
  * stylesheet. Preview commands work before init.
  * @param context Application directory and CLI output.
  * @param values Subcommand, source, and optional export settings.
@@ -210,7 +210,7 @@ export function runTheme(
     }
     const theme = readTheme(context.cwd, name, action === 'import');
     if (action === 'show') {
-        context.stdout(serializeTheme(theme, 'json').trimEnd());
+        context.stdout(serializeThemeSource(theme, 'json').trimEnd());
         return;
     }
     if (action === 'export') {
@@ -223,6 +223,9 @@ export function runTheme(
 
     const path = applicationStylesheet(context.cwd);
     const current = existsSync(path) ? readFileSync(path, 'utf8') : null;
-    const { contents, conflict } = replacePalette(current ?? '', serializeTheme(theme, 'css'));
+    const { contents, conflict } = replacePalette(
+        current ?? '',
+        serializeThemeSource(theme, 'css'),
+    );
     writeTheme(context, options, path, contents, current, conflict);
 }

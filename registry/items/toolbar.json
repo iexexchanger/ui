@@ -35,6 +35,21 @@
       "target": "components/toolbar/toolbar-nav.component.ts"
     },
     {
+      "path": "packages/ui/components/toolbar/toolbar-overflow.component.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar-overflow.component.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/toolbar-overflow.layout.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar-overflow.layout.ts"
+    },
+    {
+      "path": "packages/ui/components/toolbar/toolbar-overflow.types.ts",
+      "type": "registry:ui",
+      "target": "components/toolbar/toolbar-overflow.types.ts"
+    },
+    {
       "path": "packages/ui/components/toolbar/toolbar-shell.component.ts",
       "type": "registry:ui",
       "target": "components/toolbar/toolbar-shell.component.ts"
@@ -54,6 +69,7 @@
     "@angular/core"
   ],
   "registryDependencies": [
+    "dropdown-menu",
     "utils"
   ],
   "meta": {
@@ -64,6 +80,7 @@
       "ui-toolbar-brand",
       "ui-toolbar-main",
       "ui-toolbar-nav",
+      "ui-toolbar-overflow",
       "ui-toolbar-shell",
       "ui-toolbar-topbar"
     ],
@@ -76,6 +93,6 @@
       "button-group"
     ],
     "framework": "angular",
-    "contentHash": "d072ccd35f3d5c20de4703550b00689ee3d9c57dbb511229be680d0532a2de4f"
+    "contentHash": "8e15fbd5243672262933dbaec957db90ed922129025b04349826b547569f46e1"
   }
 }

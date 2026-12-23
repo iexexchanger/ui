@@ -1,0 +1,465 @@
+import {
+    chmodSync,
+    cpSync,
+    existsSync,
+    mkdirSync,
+    mkdtempSync,
+    readFileSync,
+    realpathSync,
+    rmSync,
+    statSync,
+    writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { writeFilesAtomically } from './fs';
+import { runCli } from './index';
+import { registryContentHash } from './registry';
+
+let workspace: string;
+let cwd: string;
+let root: string;
+let target: string;
+const original = 'export const alpha = 1;\n// keep\nexport const beta = 2;\n';
+const edited = original.replace('alpha = 1', 'alpha = 3');
+const revised = original.replace('beta = 2', 'beta = 4');
+
+/**
+ * Writes an isolated fixture under the current test directory.
+ */
+function write(path: string, data: string): void {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, data);
+}
+
+/**
+ * Publishes a tiny catalog revision with real checksums so each test can change one input at a time.
+ */
+function publish(source: string, extra = false): void {
+    const files = [{ path: 'packages/ui/components/demo/demo.ts', content: source }];
+    if (extra) {
+        files.push({ path: 'packages/ui/components/demo/extra.ts', content: 'export {};\n' });
+    }
+    for (const file of files) {
+        write(join(root, file.path), file.content);
+    }
+    const item = {
+        name: 'demo',
+        type: 'registry:ui',
+        title: 'Demo',
+        description: 'Review an upgrade.',
+        dependencies: [],
+        registryDependencies: [],
+        files: files.map(({ path }) => ({ path, target: path.slice(12), type: 'registry:ui' })),
+        meta: { contentHash: registryContentHash(files), selectors: ['ui-demo'] },
+    };
+    write(
+        join(root, 'registry/registry.json'),
+        JSON.stringify({
+            name: 'sample',
+            version: '1.0.0',
+            framework: 'angular',
+            homepage: 'https://example.org',
+            items: [item],
+        }),
+    );
+    write(
+        join(root, 'package.json'),
+        JSON.stringify({ name: 'sample', version: '1.0.0', peerDependencies: {} }),
+    );
+}
+
+/**
+ * Exercises argument parsing and the actual command dispatcher without shell output.
+ */
+function cli(...args: string[]): { code: number; output: string } {
+    const lines: string[] = [];
+    const code = runCli([...args, '--cwd', cwd], root, {
+        stdout: (value) => lines.push(value),
+        stderr: (value) => lines.push(value),
+    });
+    return { code, output: lines.join('\n') };
+}
+
+beforeEach(() => {
+    workspace = realpathSync(mkdtempSync(join(tmpdir(), 'iex-review-')));
+    cwd = join(workspace, 'app');
+    root = join(workspace, 'repository');
+    target = join(cwd, 'src/ui/components/demo/demo.ts');
+    write(join(cwd, 'package.json'), '{"dependencies":{}}');
+    cpSync('templates/angular-app/iex-ui.config.json', join(cwd, 'iex-ui.config.json'));
+    publish(original);
+});
+
+afterEach(() => {
+    rmSync(workspace, { recursive: true, force: true });
+});
+
+it('traces reverse impact and identifies an external dependency owner', () => {
+    root = process.cwd();
+    const result = cli('impact', 'button', '--json');
+    expect(result.code, result.output).toBe(0);
+    expect(JSON.parse(result.output)).toMatchObject({
+        affected: expect.arrayContaining([expect.objectContaining({ path: ['input', 'button'] })]),
+        packages: expect.arrayContaining([
+            expect.objectContaining({ name: '@angular/core', path: ['button'] }),
+        ]),
+    });
+});
+
+it('previews a disjoint merge, records the incoming base and can undo a completed write', () => {
+    const add = cli('add', 'demo', '--save-base');
+    expect(add.code, add.output).toBe(0);
+    write(target, edited);
+    const lock = join(cwd, 'iex-ui.lock.json');
+    const before = readFileSync(lock, 'utf8');
+    publish(revised, true);
+    const preview = cli('update', '--merge', '--backup');
+    expect(preview.code, preview.output).toBe(0);
+    expect(preview.output).toContain('+export const beta = 4;');
+    expect(readFileSync(target, 'utf8')).toBe(edited);
+    expect(readFileSync(lock, 'utf8')).toBe(before);
+    const update = cli('update', '--merge', '--backup', '--apply');
+    expect(update.code, update.output).toBe(0);
+    const merged = edited.replace('beta = 2', 'beta = 4');
+    expect(readFileSync(target, 'utf8')).toBe(merged);
+    expect(cli('status').output).toContain('preserve-local');
+    expect(cli('rollback', '--dry-run').code).toBe(0);
+    expect(readFileSync(target, 'utf8')).toBe(merged);
+    write(target, 'local edit');
+    expect(cli('rollback', '--apply').code).toBe(1);
+    expect(readFileSync(target, 'utf8')).toBe('local edit');
+    expect(existsSync(join(dirname(target), 'extra.ts'))).toBe(true);
+    write(target, merged);
+    const rollback = cli('rollback', '--apply');
+    expect(rollback.code, rollback.output).toBe(0);
+    expect(readFileSync(target, 'utf8')).toBe(edited);
+    expect(readFileSync(lock, 'utf8')).toBe(before);
+    expect(existsSync(join(dirname(target), 'extra.ts'))).toBe(false);
+    expect(cli('rollback', '--apply').code).toBe(1);
+});
+
+it('stops an entire update on overlapping edits or a missing ancestor', () => {
+    expect(cli('add', 'demo', '--save-base').code).toBe(0);
+    write(target, edited);
+    publish(original.replace('alpha = 1', 'alpha = 7'), true);
+    const result = cli('update', '--merge', '--apply');
+    expect(result.code).toBe(1);
+    expect(result.output).toMatch(/conflict/i);
+    expect(readFileSync(target, 'utf8')).toBe(edited);
+    expect(existsSync(join(dirname(target), 'extra.ts'))).toBe(false);
+    expect(cli('update', '--merge', '--force').code).toBe(1);
+    rmSync(join(cwd, '.iex-ui/bases'), { recursive: true });
+    publish(revised);
+    expect(cli('update', '--merge', '--apply').output).toMatch(/without a verified base/i);
+    expect(readFileSync(target, 'utf8')).toBe(edited);
+});
+
+it('requires a prior installation when asked to record an inverse update', () => {
+    expect(cli('update', 'demo', '--backup').code).toBe(1);
+    expect(existsSync(target)).toBe(false);
+    expect(existsSync(join(cwd, '.iex-ui/rollback.json'))).toBe(false);
+});
+
+it('refuses to apply or replace an edited inverse patch', () => {
+    expect(cli('add', 'demo').code).toBe(0);
+    publish(revised);
+    expect(cli('update', '--backup').code).toBe(0);
+    const backup = join(cwd, '.iex-ui/rollback.json');
+    const altered = readFileSync(backup, 'utf8').replace(
+        Buffer.from(original).toString('base64'),
+        Buffer.from('unrelated content').toString('base64'),
+    );
+    write(backup, altered);
+    expect(cli('rollback', '--apply').code).toBe(1);
+    expect(readFileSync(target, 'utf8')).toBe(revised);
+    publish(original);
+    expect(cli('update', '--backup').code).toBe(1);
+    expect(readFileSync(backup, 'utf8')).toBe(altered);
+    expect(readFileSync(target, 'utf8')).toBe(revised);
+});
+
+it('keeps a reproducible release record and reports local source drift separately', () => {
+    const result = cli('add', 'demo', '--release');
+    expect(result.code, result.output).toBe(0);
+    const path = join(cwd, '.iex-ui/release.json');
+    const initial = readFileSync(path, 'utf8');
+    expect(JSON.parse(initial)).toMatchObject({
+        schemaVersion: 1,
+        registry: { name: 'sample', revision: expect.any(String) },
+        sourceRevision: expect.any(String),
+        environment: { node: process.versions.node },
+        profile: { style: expect.any(String) },
+    });
+    expect(cli('add', 'demo', '--release').code).toBe(0);
+    expect(readFileSync(path, 'utf8')).toBe(initial);
+    write(join(cwd, 'iex-profile.json'), '{"customBrand":"private"}');
+    const drift = cli('release', '--json');
+    expect(drift.output).not.toContain('private');
+    expect(JSON.parse(drift.output)).toMatchObject({
+        profileChanged: true,
+        environmentChanged: false,
+        registryChanged: false,
+        changed: [],
+    });
+    write(target, 'local edit');
+    const report = cli('release', '--json');
+    expect(report.code, report.output).toBe(0);
+    expect(JSON.parse(report.output)).toMatchObject({
+        changed: ['src/ui/components/demo/demo.ts'],
+    });
+});
+
+it('marks templates and imports as references, distinguishes unknown dynamic usage and never deletes', () => {
+    expect(cli('add', 'demo').code).toBe(0);
+    const html = join(cwd, 'src/main.html');
+    const ts = join(cwd, 'src/main.ts');
+    write(html, '<!-- <ui-demo /> -->');
+    const result = cli('inventory', '--json');
+    expect(result.code, result.output).toBe(0);
+    expect(JSON.parse(result.output)).toMatchObject({ unused: ['demo'] });
+    write(html, '<ui-demo />');
+    expect(JSON.parse(cli('inventory').output)).toMatchObject({ used: ['demo'] });
+    write(html, '');
+    write(ts, 'import { alpha } from "./ui/components/demo/demo";');
+    expect(JSON.parse(cli('inventory').output)).toMatchObject({ used: ['demo'] });
+    write(ts, 'import(path);');
+    expect(JSON.parse(cli('inventory').output)).toMatchObject({ uncertain: ['demo'], unused: [] });
+    expect(readFileSync(target, 'utf8')).toBe(original);
+});
+
+it('rewrites native actions, bindings and moved imports only after explicit review', () => {
+    const path = join(cwd, 'src/page.ts');
+    const source = [
+        "import { Component } from '@angular/core';",
+        "import { UiRangeCalendarComponent as Calendar } from '@ui/components/calendar';",
+        "const note = '<ui-toggle>Example</ui-toggle>';",
+        '@Component({ template: `@if (shown) { <ui-toggle ariaLabel="Label">Toggle</ui-toggle> } <ui-combobox [(values)]="tags" />` })',
+        'class Demo {}',
+    ].join('\n');
+    write(path, source);
+    const preview = cli('codemod', 'src/page.ts', '--dry-run');
+    expect(preview.code, preview.output).toBe(0);
+    expect(preview.output).toContain('uiToggle');
+    expect(readFileSync(path, 'utf8')).toBe(source);
+    const change = cli('codemod', 'src/page.ts', '--apply');
+    expect(change.code, change.output).toBe(0);
+    const current = readFileSync(path, 'utf8');
+    expect(current).toContain('<button type="button" uiToggle aria-label="Label">Toggle</button>');
+    expect(current).toContain('<ui-combobox multiple [(value)]="tags"');
+    expect(current).toContain('@ui/components/range-calendar');
+    expect(current).toContain('UiRangeCalendarComponent as Calendar');
+    expect(current).toContain("const note = '<ui-toggle>Example</ui-toggle>';");
+    expect(cli('codemod', 'src/page.ts', '--apply').output).toMatch(/no changes/i);
+});
+
+it('refuses ambiguous templates as one transaction', () => {
+    const first = join(cwd, 'first.html');
+    write(first, '<ui-toggle>Toggle</ui-toggle>');
+    write(join(cwd, 'other.html'), '<ui-combobox [values]="x" [value]="y" />');
+    expect(cli('codemod', 'first.html', 'other.html', '--apply').code).toBe(1);
+    expect(readFileSync(first, 'utf8')).toBe('<ui-toggle>Toggle</ui-toggle>');
+    write(first, '<ui-toggle><ui-toggle>Nested</ui-toggle></ui-toggle>');
+    expect(cli('codemod', 'first.html', '--apply').code).toBe(1);
+    write(first, '<ui-combobox [multiple]="dynamic" [(values)]="tags" />');
+    expect(cli('codemod', 'first.html', '--apply').code).toBe(1);
+});
+
+/**
+ * Supplies a minimal compiled package tree so archive tests never depend on the checkout build.
+ */
+function preparePackage(): void {
+    write(join(root, 'packages/cli/package.json'), '{"name":"cli","version":"1.0.0"}');
+    write(join(root, 'packages/cli/src/index.ts'), '');
+    write(join(root, 'packages/cli/dist/index.js'), "import '@iexexchanger/iex-ui-schema';");
+    write(join(root, 'packages/schema/src/index.ts'), '');
+    write(join(root, 'packages/schema/dist/index.js'), 'export {};');
+    write(join(root, 'packages/cli/dist/obsolete.js'), 'stale');
+    write(join(root, 'THIRD_PARTY_NOTICES.md'), 'acknowledgments');
+    cpSync('templates', join(root, 'templates'), { recursive: true });
+    cpSync('registry/schema', join(root, 'registry/schema'), { recursive: true });
+}
+
+it('stages a versioned CLI with only checked registry files and reusable templates', () => {
+    preparePackage();
+    const out = join(cwd, 'private-cli');
+    const preview = cli('pack', 'private-cli', '--dry-run');
+    expect(preview.code, preview.output).toBe(0);
+    expect(existsSync(out)).toBe(false);
+    const result = cli('pack', 'private-cli');
+    expect(result.code, result.output).toBe(0);
+    expect(JSON.parse(readFileSync(join(out, 'package.json'), 'utf8'))).toMatchObject({
+        name: 'cli',
+        version: '1.0.0',
+        bin: { 'iex-ui': 'bin/iex-ui.js' },
+        dependencies: { '@angular/compiler': expect.any(String) },
+        iexRegistryRevision: expect.any(String),
+    });
+    expect(readFileSync(join(out, 'catalog/packages/ui/components/demo/demo.ts'), 'utf8')).toBe(
+        original,
+    );
+    expect(existsSync(join(out, 'cli/obsolete.js'))).toBe(false);
+    expect(cli('pack', 'private-cli').code).toBe(1);
+    write(join(root, 'packages/ui/components/demo/demo.ts'), 'modified without a new registry');
+    expect(cli('pack', 'other').code).toBe(1);
+    expect(existsSync(join(cwd, 'other'))).toBe(false);
+});
+
+it('keeps directory contents and all earlier destinations intact on an invalid write', () => {
+    const folder = join(cwd, 'src/nested');
+    const note = join(folder, 'note.md');
+    write(note, 'local notes');
+    write(target, edited);
+    expect(() =>
+        writeFilesAtomically([
+            { targetPath: target, contents: revised },
+            { targetPath: folder, contents: 'overwrite' },
+        ]),
+    ).toThrow();
+    expect(readFileSync(note, 'utf8')).toBe('local notes');
+    expect(readFileSync(target, 'utf8')).toBe(edited);
+});
+
+it('recognizes namespace decorators, JavaScript specifiers and inline template usage', () => {
+    expect(cli('add', 'demo').code).toBe(0);
+    const page = join(cwd, 'src/page.ts');
+    for (const source of [
+        'export * from "./ui/components/demo/demo.js";',
+        'type Result = typeof import("@ui/components/demo/demo.js");',
+        'import * as ng from "@angular/core"; @ng.Component({template:"<ui-demo />"}) class View {}',
+    ]) {
+        write(page, source);
+        expect(JSON.parse(cli('inventory', '--json').output), source).toMatchObject({
+            used: ['demo'],
+            unused: [],
+        });
+    }
+    write(
+        page,
+        'import * as ng from "@angular/core"; @ng.Component({template: dynamic}) class View {}',
+    );
+    expect(JSON.parse(cli('inventory', '--json').output)).toMatchObject({
+        uncertain: ['demo'],
+        unused: [],
+        unresolvedFiles: ['src/page.ts'],
+    });
+});
+
+it('migrates namespace component templates once without rewriting unrelated attributes', () => {
+    const page = join(cwd, 'src/page.ts');
+    write(
+        page,
+        'import * as ng from "@angular/core"; @ng.Component({template:"<ui-toggle />"}) class View {}',
+    );
+    const result = cli('codemod', 'src/page.ts', '--apply');
+    expect(result.code, result.output).toBe(0);
+    expect(readFileSync(page, 'utf8')).toContain("<button type='button' uiToggle");
+    expect(cli('codemod', 'src/page.ts', '--apply').output).toMatch(/no changes/i);
+});
+
+it('refuses a lossy rewrite when any supplied file has invalid UTF-8', () => {
+    const first = join(cwd, 'first.html');
+    const other = join(cwd, 'other.html');
+    const broken = Buffer.concat([
+        Buffer.from('<ui-toggle>'),
+        Buffer.from([0xff]),
+        Buffer.from('</ui-toggle>'),
+    ]);
+    write(first, '<ui-toggle>Toggle</ui-toggle>');
+    writeFileSync(other, broken);
+    expect(cli('codemod', 'first.html', 'other.html', '--apply').code).toBe(1);
+    expect(readFileSync(other)).toEqual(broken);
+    expect(readFileSync(first, 'utf8')).toBe('<ui-toggle>Toggle</ui-toggle>');
+});
+
+it.runIf(process.platform !== 'win32')(
+    'preserves POSIX file permissions through a merge and rejects later mode changes on rollback',
+    () => {
+        expect(cli('add', 'demo', '--save-base').code).toBe(0);
+        write(target, edited);
+        chmodSync(target, 0o600);
+        publish(revised, true);
+        const update = cli('update', '--merge', '--apply', '--backup', '--release');
+        expect(update.code, update.output).toBe(0);
+        expect(statSync(target).mode & 0o777).toBe(0o600);
+        const journal = join(cwd, '.iex-ui/rollback.json');
+        const initial = readFileSync(journal);
+        expect(cli('update', '--merge', '--apply', '--backup', '--release').code).toBe(0);
+        expect(readFileSync(journal)).toEqual(initial);
+        chmodSync(target, 0o640);
+        const rollback = cli('rollback', '--apply');
+        expect(rollback.code, rollback.output).toBe(1);
+        expect(readFileSync(journal)).toEqual(initial);
+        expect(statSync(target).mode & 0o777).toBe(0o640);
+        expect(existsSync(join(dirname(target), 'extra.ts'))).toBe(true);
+        chmodSync(target, 0o600);
+        expect(cli('rollback', '--apply').code).toBe(0);
+        expect(readFileSync(target, 'utf8')).toBe(edited);
+        expect(statSync(target).mode & 0o777).toBe(0o600);
+    },
+);
+
+it.each(['update', 'rollback', 'codemod', 'pack'])(
+    'keeps a concurrent edit made while %s displays its plan',
+    (command) => {
+        expect(cli('add', 'demo').code).toBe(0);
+        publish(revised, true);
+        const args = [command];
+        let destination = target;
+        if (command === 'rollback') {
+            expect(cli('update', '--backup').code).toBe(0);
+            args.push('--apply');
+        } else if (command === 'codemod') {
+            destination = join(cwd, 'src/view.html');
+            write(destination, '<ui-toggle>Toggle</ui-toggle>');
+            args.push('src/view.html', '--apply');
+        } else if (command === 'pack') {
+            preparePackage();
+            destination = join(cwd, 'dist/cli/package.json');
+            args.push('dist/cli');
+        }
+        const lock = readFileSync(join(cwd, 'iex-ui.lock.json'));
+        let written = false;
+        const errors: string[] = [];
+        const code = runCli([...args, '--cwd', cwd], root, {
+            stdout: () => {
+                if (!written) write(destination, 'new local edit');
+                written = true;
+            },
+            stderr: (message) => errors.push(message),
+        });
+        expect(written, errors.join('\n')).toBe(true);
+        expect(code, errors.join('\n')).toBe(1);
+        expect(readFileSync(destination, 'utf8')).toBe('new local edit');
+        expect(readFileSync(join(cwd, 'iex-ui.lock.json'))).toEqual(lock);
+    },
+);
+
+it('protects an unknown or damaged release record during preflight and apply', () => {
+    expect(cli('add', 'demo', '--release').code).toBe(0);
+    publish(revised);
+    const path = join(cwd, '.iex-ui/release.json');
+    const record = readFileSync(path, 'utf8');
+    for (const invalid of [
+        '{"schemaVersion":2,"comment":"local metadata"}',
+        record.replace('demo/demo.ts', 'demo/renamed.ts'),
+    ]) {
+        write(path, invalid);
+        expect(cli('update', '--release', '--dry-run').code).toBe(1);
+        expect(cli('update', '--release').code).toBe(1);
+        expect(cli('release', '--json').code).toBe(1);
+        expect(readFileSync(path, 'utf8')).toBe(invalid);
+        expect(readFileSync(target, 'utf8')).toBe(original);
+    }
+});
+
+it('checks the saved rollback journal during a dry run', () => {
+    expect(cli('add', 'demo').code).toBe(0);
+    publish(revised);
+    const path = join(cwd, '.iex-ui/rollback.json');
+    write(path, '{"schemaVersion":2}');
+    expect(cli('update', '--backup', '--dry-run').code).toBe(1);
+    expect(readFileSync(target, 'utf8')).toBe(original);
+    expect(readFileSync(path, 'utf8')).toBe('{"schemaVersion":2}');
+});

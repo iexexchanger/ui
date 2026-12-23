@@ -5,3 +5,5 @@ export * from './toolbar-main.component';
 export * from './toolbar-brand.component';
 export * from './toolbar-nav.component';
 export * from './toolbar-actions.component';
+export * from './toolbar-overflow.component';
+export * from './toolbar-overflow.types';

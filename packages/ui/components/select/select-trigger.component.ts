@@ -12,6 +12,7 @@ import { UiControlGlyphComponent } from '../../utils/control-glyph.component';
 
 import { cn, UiIdGenerator } from '../../utils';
 import { inputSizeVariants } from '../input/input.variants';
+import { UI_INPUT_DEFAULTS } from '../input/input.directive';
 import type { UiInputSize } from '../input/input.types';
 import { mergeIds } from '../form/form.utils';
 import { UI_SELECT_TRIGGER_ICON } from './select.icons';
@@ -22,6 +23,8 @@ import { UiSelectComponent } from './select.component';
  * value. Required and read-only states belong to the combobox. Removing the virtual panel clears
  * its listbox association even if the open model stays unchanged. An explicit or form-provided ID
  * takes precedence over the fallback generated per SSR render.
+ * @uiPart select-trigger-indicator
+ * @uiTokens --input-control-height --ui-input-icon-size
  */
 @Component({
     selector: 'ui-select-trigger',
@@ -59,6 +62,7 @@ import { UiSelectComponent } from './select.component';
             </span>
 
             <span
+                data-slot="select-trigger-indicator"
                 class="flex size-4 shrink-0 items-center justify-center text-muted-foreground transition-transform duration-150 motion-reduce:transition-none"
                 [class.rotate-180]="select.isOpen()"
                 aria-hidden="true"
@@ -94,9 +98,11 @@ export class UiSelectTriggerComponent implements AfterViewInit, OnDestroy {
     private readonly buttonRef = viewChild.required<AngularElementRef<HTMLButtonElement>>('button');
 
     /**
-     * Trigger size.
+     * Trigger size. Defaults to the scoped input size or the standard field height.
      */
-    readonly size = input<UiInputSize>('default');
+    readonly size = input<UiInputSize>(
+        inject(UI_INPUT_DEFAULTS, { optional: true })?.uiSize ?? 'default',
+    );
 
     /**
      * Associates an external label with the actual trigger button. The wrapper never duplicates an

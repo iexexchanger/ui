@@ -67,7 +67,8 @@
     "button",
     "form",
     "select",
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/calendar",

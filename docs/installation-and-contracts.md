@@ -41,7 +41,20 @@ import { UiButtonComponent } from '@ui/components/button';
 export class SaveComponent {}
 ```
 
-The default icon set is Lucide (`@lucide/icons@1.90.0`). The [icon guide](icons.md) explains how to use Font Awesome Pro with `provideUiIcons` from `@ui/utils`.
+## Choose optional dependencies
+
+Set `icons` and `naturalDates` in `iex-ui.config.json` before adding components. Lucide is the default. Use `"icons": "none"` for built-in control indicators or `"icons": "fontawesome"` to replace them with your own definitions. The [icon guide](icons.md) covers all four modes.
+
+Set `"naturalDates": false` to install Date Picker without the natural language parser or `chrono-node`. Keep the default for `parseNaturalDate`. Numeric input and calendar navigation work in either mode.
+
+When changing an existing application, remove references to features you are disabling from your own code and review the full installation.
+
+```sh
+pnpm run cli update --cwd ../my-app --dry-run
+pnpm run cli update --cwd ../my-app --backup
+```
+
+On opt-out the CLI replaces a previously managed, unmodified parser with an empty TypeScript module. This keeps broad TypeScript include patterns from resolving the disabled package. Local edits produce a conflict. The CLI preserves package declarations. After checking the remaining imports, remove unused dependencies with your package manager. To restore a feature, change the setting, run the update again and install any added dependencies.
 
 ## What `init` configures
 

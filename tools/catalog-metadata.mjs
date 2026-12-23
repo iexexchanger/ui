@@ -253,6 +253,11 @@ const components = {
         aliases: ['навигация', 'меню сайта', 'site navigation'],
         alternatives: ['dropdown-menu', 'tabs'],
     },
+    'decimal-field': {
+        description: 'Edit exact decimal text, constrain precision and choose an optional unit.',
+        aliases: ['exact decimal', 'amount', 'precision', 'scale'],
+        alternatives: ['number-field', 'input'],
+    },
     'number-field': {
         description: 'Enter a number or adjust it in steps within a range.',
         aliases: ['число', 'числовое поле', 'number input', 'spinbutton'],

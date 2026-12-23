@@ -5,6 +5,11 @@
   "description": "Utilities for merging classes and checking DOM availability.",
   "files": [
     {
+      "path": "packages/ui/utils/action.ts",
+      "type": "registry:lib",
+      "target": "utils/action.ts"
+    },
+    {
       "path": "packages/ui/utils/activation.ts",
       "type": "registry:lib",
       "target": "utils/activation.ts"
@@ -28,6 +33,11 @@
       "path": "packages/ui/utils/dom.ts",
       "type": "registry:lib",
       "target": "utils/dom.ts"
+    },
+    {
+      "path": "packages/ui/utils/family-defaults.ts",
+      "type": "registry:lib",
+      "target": "utils/family-defaults.ts"
     },
     {
       "path": "packages/ui/utils/focus.ts",
@@ -70,34 +80,9 @@
       "target": "utils/list-density.ts"
     },
     {
-      "path": "packages/ui/utils/native-checked-state.ts",
-      "type": "registry:lib",
-      "target": "utils/native-checked-state.ts"
-    },
-    {
-      "path": "packages/ui/utils/native-disabled.ts",
-      "type": "registry:lib",
-      "target": "utils/native-disabled.ts"
-    },
-    {
-      "path": "packages/ui/utils/native-form-name.ts",
-      "type": "registry:lib",
-      "target": "utils/native-form-name.ts"
-    },
-    {
-      "path": "packages/ui/utils/native-reset.ts",
-      "type": "registry:lib",
-      "target": "utils/native-reset.ts"
-    },
-    {
       "path": "packages/ui/utils/number.ts",
       "type": "registry:lib",
       "target": "utils/number.ts"
-    },
-    {
-      "path": "packages/ui/utils/scroll-list-item.ts",
-      "type": "registry:lib",
-      "target": "utils/scroll-list-item.ts"
     },
     {
       "path": "packages/ui/utils/snapshot-items-in-dom-order.ts",
@@ -108,22 +93,11 @@
       "path": "packages/ui/utils/typeahead.ts",
       "type": "registry:lib",
       "target": "utils/typeahead.ts"
-    },
-    {
-      "path": "packages/ui/utils/virtual-list.ts",
-      "type": "registry:lib",
-      "target": "utils/virtual-list.ts"
-    },
-    {
-      "path": "packages/ui/utils/virtual-order.ts",
-      "type": "registry:lib",
-      "target": "utils/virtual-order.ts"
     }
   ],
   "dependencies": [
     "@angular/common",
     "@angular/core",
-    "@angular/forms",
     "clsx",
     "tailwind-merge"
   ],
@@ -131,6 +105,6 @@
   "meta": {
     "rootAlias": "@ui/utils",
     "layer": "utils",
-    "contentHash": "438d5317b72a6f5bfab41cc71d60cdd86e201c3f82f5ef54a91a67f84193c3c1"
+    "contentHash": "e0ebf4022be695ff0de206e29ab956e389bd635f4ba06fe16306245631afbefd"
   }
 }

@@ -3,7 +3,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { listSourceDirectories, listSourceFiles as listFiles } from './source-files.mjs';
+import {
+    isLocalWorkspaceInstruction,
+    listSourceDirectories,
+    listSourceFiles as listFiles,
+} from './source-files.mjs';
 
 const rootDir = dirname(dirname(fileURLToPath(import.meta.url)));
 const uiRootDir = join(rootDir, 'packages/ui');
@@ -59,7 +63,11 @@ function read(path) {
  * @returns {boolean}
  */
 function isAuditableTextFile(path) {
-    return auditableTextExtensions.has(extname(path)) && !ignoredSourceFileNames.has(basename(path));
+    return (
+        auditableTextExtensions.has(extname(path)) &&
+        !ignoredSourceFileNames.has(basename(path)) &&
+        !isLocalWorkspaceInstruction(rootDir, path)
+    );
 }
 
 /**

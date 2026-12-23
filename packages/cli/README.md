@@ -41,6 +41,12 @@ Run each command with `pnpm run cli` from the repository root.
 | `status` / `diff` | Inspect installed files and compare versions. |
 | `update` | Apply changes relative to the recorded installation. |
 | `migrate <item...>` | Start tracking an existing installation whose files match the registry. |
+| `impact <item>` / `inventory` | Explain dependencies or find potentially unused sources. |
+| `codemod <files...>` | Preview supported application import and template migrations. |
+| `release` / `rollback` | Compare a recorded release or preview a saved inverse patch. |
+| `pack <new-directory>` | Stage a standalone private CLI with the verified catalog. |
+
+See [Review and reproduce CLI upgrades](../../docs/cli-upgrades.md) for reviewed merges, rollback, pinned snapshots, migration examples and private archives.
 
 ## Configuration and dependencies
 

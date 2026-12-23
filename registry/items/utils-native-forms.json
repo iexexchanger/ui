@@ -1,0 +1,38 @@
+{
+  "name": "utils-native-forms",
+  "type": "registry:lib",
+  "title": "Utils Native Forms",
+  "description": "Native control names, checked state, disabled state and form reset.",
+  "files": [
+    {
+      "path": "packages/ui/utils/native-checked-state.ts",
+      "type": "registry:lib",
+      "target": "utils/native-checked-state.ts"
+    },
+    {
+      "path": "packages/ui/utils/native-disabled.ts",
+      "type": "registry:lib",
+      "target": "utils/native-disabled.ts"
+    },
+    {
+      "path": "packages/ui/utils/native-form-name.ts",
+      "type": "registry:lib",
+      "target": "utils/native-form-name.ts"
+    },
+    {
+      "path": "packages/ui/utils/native-reset.ts",
+      "type": "registry:lib",
+      "target": "utils/native-reset.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "layer": "utils",
+    "contentHash": "0d357ef4d652b824c08b44c0a600b5e562bac8850478d0be77cce600d64a1220"
+  }
+}

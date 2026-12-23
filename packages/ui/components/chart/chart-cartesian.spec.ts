@@ -166,6 +166,36 @@ it('traces the previous layer in reverse to close a stacked area', async () => {
     expect(areas[0].getAttribute('d')).toContain(' 152');
 });
 
+/**
+ * Closing a picker can uncover the SVG without any motion. Keep the selected datum
+ * until the user actually moves the pointer or clicks the plot.
+ */
+it('ignores stationary pointer entry when a menu closes over the plot', async (): Promise<void> => {
+    const { svg, fixture } = await chart('line', {});
+    const picked = vi.fn();
+    fixture.componentInstance.pick.subscribe(picked);
+    const bounds = vi
+        .spyOn(svg, 'getBoundingClientRect')
+        .mockReturnValue(new DOMRect(50, 20, 640, 320));
+    const point = { clientX: 60, clientY: 140, pointerType: 'mouse' };
+    const menu = document.createElement('div');
+    for (const relatedTarget of [menu, null]) {
+        svg.dispatchEvent(new PointerEvent('pointerenter', { ...point, relatedTarget }));
+        await fixture.whenStable();
+        expect(picked).not.toHaveBeenCalled();
+    }
+    expect(bounds).not.toHaveBeenCalled();
+    svg.dispatchEvent(new PointerEvent('pointermove', point));
+    await fixture.whenStable();
+    expect(picked).toHaveBeenCalledWith(0);
+    svg.dispatchEvent(new MouseEvent('click', point));
+    await fixture.whenStable();
+    expect(picked).toHaveBeenCalledTimes(2);
+    svg.dispatchEvent(new PointerEvent('pointerenter', { ...point, pointerType: 'touch' }));
+    await fixture.whenStable();
+    expect(picked).toHaveBeenCalledTimes(3);
+});
+
 it('resolves the original index on hover and click with SVG margins and RTL', async () => {
     const { svg, fixture } = await chart('line', {});
     const indexes: number[] = [];

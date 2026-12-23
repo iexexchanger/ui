@@ -15,6 +15,7 @@ import {
     viewChild,
 } from '@angular/core';
 import {
+    UI_TABLE_DEFAULTS,
     UiTableBodyDirective,
     UiTableCellDirective,
     UiTableContainerComponent,
@@ -24,6 +25,7 @@ import {
     UiTableRowDirective,
     type UiTableDensity,
 } from '../table';
+import { UI_DATA_TABLE_DEFAULTS } from './data-table.defaults';
 import { UiDataTableSettingsComponent } from './data-table-settings.component';
 import {
     positionTableColumns,
@@ -58,6 +60,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
  * a local array. Providing `total` delegates processing and page loading to the caller and emits
  * only the query.
  * @typeParam T Source record type passed to every column accessor.
+ * @uiPart data-table-toolbar data-table-search data-table-selection
  */
 @Component({
     selector: 'ui-data-table',
@@ -476,6 +479,8 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiDataTableComponent<T> {
+    private readonly settingsDefaults = inject(UI_DATA_TABLE_DEFAULTS, { optional: true });
+
     /**
      * Complete local dataset or a single page returned by the server.
      */
@@ -499,9 +504,11 @@ export class UiDataTableComponent<T> {
     });
 
     /**
-     * Message shown when the page is empty and no load is pending.
+     * Message shown when the page is empty and no load is pending. A scoped empty string is valid.
      */
-    readonly emptyText = input<string>($localize`:@@ui.dataTable.empty:Нет данных`);
+    readonly emptyText = input<string>(
+        this.settingsDefaults?.emptyText ?? $localize`:@@ui.dataTable.empty:Нет данных`,
+    );
 
     /**
      * Overrides individual localized labels.
@@ -510,7 +517,7 @@ export class UiDataTableComponent<T> {
 
     /**
      * Current query. `queryChange` emits once per user action, including any page reset triggered
-     * by search, sorting, or a page size change.
+     * by search, sorting, or a page size change. An omitted size uses the scoped size or 10.
      */
     readonly query = model<UiDataTableQuery>({});
 
@@ -558,9 +565,12 @@ export class UiDataTableComponent<T> {
     readonly loading = input(false, { transform: booleanAttribute });
 
     /**
-     * Shows a global search field. External query binding works without it.
+     * Shows a global search field unless disabled by a scoped default or input. External query
+     * binding works without it.
      */
-    readonly searchable = input(true, { transform: booleanAttribute });
+    readonly searchable = input(this.settingsDefaults?.searchable ?? true, {
+        transform: booleanAttribute,
+    });
 
     /**
      * Adds text filters to searchable column headers.
@@ -584,9 +594,11 @@ export class UiDataTableComponent<T> {
     readonly viewportHeight = input<number>(360);
 
     /**
-     * Controls cell padding and virtual row height.
+     * Controls cell padding and virtual row height. Inherits the native table density setting.
      */
-    readonly density = input<UiTableDensity>('default');
+    readonly density = input<UiTableDensity>(
+        inject(UI_TABLE_DEFAULTS, { optional: true })?.density ?? 'default',
+    );
 
     /**
      * Additional classes for the component root.
@@ -702,7 +714,7 @@ export class UiDataTableComponent<T> {
         return Number.isFinite(total) ? Math.max(0, Math.floor(total)) : 0;
     });
     protected readonly pageSize = computed(() => {
-        const requested = this.query().pageSize ?? 10;
+        const requested = this.query().pageSize ?? this.settingsDefaults?.pageSize ?? 10;
         if (requested === 0 && this.total() === null) {
             return 0;
         }

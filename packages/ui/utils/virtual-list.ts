@@ -8,6 +8,8 @@ import {
     type WritableSignal,
 } from '@angular/core';
 
+const virtualDelimiter = '-virtual-';
+
 /**
  * Shared list data. A string stands for an option whose label equals its value. Extra fields
  * remain on the original object.
@@ -25,23 +27,63 @@ export type UiVirtualListOption = string | {
  * projected options so navigation and filtering operate on the same entries.
  */
 export class UiVirtualListEntry {
-    readonly id: string;
+    private encodedId: string | undefined;
     readonly groupId: string | null;
 
     /**
-     * Encodes every code unit of the value into a unique HTML ID. The ID survives reordering and
-     * query changes.
-     * @param option Immutable source entry.
-     * @param listId ID of this panel.
+     * Keeps the key in its original representation until navigation or rendering asks for an ID.
+     * @param option Immutable source entry with a stable key.
+     * @param listId Identifier of the owning listbox.
      */
-    constructor(private readonly option: UiVirtualListOption, listId: string) {
-        const value = this.value();
-        const units: string[] = [];
-        for (let index = 0; index < value.length; index++) {
-            units.push(value.charCodeAt(index).toString(16));
+    constructor(
+        private readonly option: UiVirtualListOption,
+        private readonly listId: string,
+    ) {
+        this.groupId = typeof option === 'string' ? null : (option.group ?? null);
+    }
+
+    /**
+     * Uses a compact path for common slugs and UUIDs. The leading "k" is outside the hexadecimal
+     * alphabet, keeping those IDs disjoint from the fallback for arbitrary UTF-16 code units.
+     * A key containing the list delimiter uses the fallback so a longer explicit list ID
+     * cannot produce the same HTML identifier. Repeated ID reads reuse the cached string.
+     */
+    get id(): string {
+        if (this.encodedId !== undefined) {
+            return this.encodedId;
         }
-        this.id = listId + '-virtual-' + units.join('-');
-        this.groupId = typeof option === 'string' ? null : option.group ?? null;
+        const value = this.value();
+        const prefix = this.listId + virtualDelimiter;
+        if (/^[a-zA-Z0-9_-]+$/.test(value) && !value.includes(virtualDelimiter)) {
+            this.encodedId = prefix + 'k' + value;
+        } else {
+            const units: string[] = [];
+            for (let index = 0; index < value.length; index++) {
+                units.push(value.charCodeAt(index).toString(16));
+            }
+            this.encodedId = prefix + units.join('-');
+        }
+        return this.encodedId;
+    }
+
+    /**
+     * Recovers the source key from a highlighted ID, including an ID from the previous order.
+     * The index checks the candidate against the real row ID before returning it.
+     *
+     * @param id Identifier in the same listbox as this entry.
+     * @returns The candidate value, or undefined for a different listbox.
+     */
+    lookupKey(id: string): string | undefined {
+        const prefix = this.listId + virtualDelimiter;
+        if (!id.startsWith(prefix)) return undefined;
+        const encoded = id.slice(prefix.length);
+        if (encoded.startsWith('k')) return encoded.slice(1);
+        if (!encoded) return '';
+        let value = '';
+        for (const unit of encoded.split('-')) {
+            value += String.fromCharCode(Number.parseInt(unit, 16));
+        }
+        return value;
     }
 
     /**
@@ -74,7 +116,59 @@ export class UiVirtualListEntry {
 }
 
 /**
- * Checks value uniqueness and assigns IDs once per data change.
+ * Indexes one filtered list in source order. Projected children already own their DOM IDs.
+ * Virtual rows use the original string keys so indexing never encodes offscreen identifiers.
+ * Each list contains either virtual rows or projected children.
+ *
+ * @typeParam T Logical row type for this list.
+ */
+export class UiListIndex<T extends { readonly id: string }> {
+    private readonly positions = new Map<string, number>();
+
+    /**
+     * Retains the input array for direct lookup without allocating an intermediate tuple per row.
+     *
+     * @param rows Immutable rows in their current navigation or display order.
+     */
+    constructor(private readonly rows: readonly T[]) {
+        rows.forEach((row, index) => {
+            const key = row instanceof UiVirtualListEntry ? row.value() : row.id;
+            this.positions.set(key, index);
+        });
+    }
+
+    /**
+     * Resolves a mounted or highlighted ID, rejecting foreign and noncanonical encodings.
+     * Only the matching virtual entry needs an encoded ID.
+     *
+     * @returns Zero-based position, or undefined when this ID is outside the current list.
+     */
+    position(id: string): number | undefined {
+        const first = this.rows[0];
+        const key = first instanceof UiVirtualListEntry ? first.lookupKey(id) : id;
+        if (key === undefined) return undefined;
+        const index = this.positions.get(key);
+        return index !== undefined && this.rows[index].id === id ? index : undefined;
+    }
+
+    /**
+     * Checks whether an active descendant can remain highlighted after filtering.
+     */
+    has(id: string): boolean {
+        return this.position(id) !== undefined;
+    }
+
+    /**
+     * Retrieves the logical item even when it has no mounted element.
+     */
+    get(id: string): T | undefined {
+        const index = this.position(id);
+        return index === undefined ? undefined : this.rows[index];
+    }
+}
+
+/**
+ * Checks value uniqueness before any rows are rendered or indexed.
  * @param options All entries before filtering.
  * @param listId Listbox ID used to associate rows with the list.
  * @throws If duplicate values would make selection ambiguous.
@@ -139,7 +233,8 @@ interface VirtualRow {
 /**
  * Renders fixed-pitch rows directly inside a listbox. A CSS probe accounts for rem units, zoom,
  * and density. The server and initial client render use identical bounds. The list retains its
- * filter, highlight, and form value.
+ * filter, highlight, and form value. A value index locates the active row without encoding
+ * offscreen options.
  */
 export class UiVirtualListWindow {
     readonly pitch: Signal<number>;
@@ -174,7 +269,7 @@ export class UiVirtualListWindow {
             const end = Math.ceil((offset() + height()) / pitch()) + overscan;
             return options.slice(start, end).map((entry, index) => ({ entry, index: start + index }));
         });
-        const positions = computed(() => new Map(entries().map((entry, index) => [entry.id, index])));
+        const positions = computed(() => new UiListIndex(entries()));
 
         afterRenderEffect((cleanup) => {
             const sample = probe()?.nativeElement;
@@ -218,7 +313,7 @@ export class UiVirtualListWindow {
             const limit = Math.max(0, this.extent() - viewport);
             const active = highlighted();
             const indices = positions();
-            const index = active === null ? undefined : indices.get(active);
+            const index = active === null ? undefined : indices.position(active);
             // An offset change alone must never undo wheel or touch scrolling.
             const before = untracked(offset);
             let next = Math.min(before, limit);

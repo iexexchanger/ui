@@ -107,7 +107,7 @@ import type { UiDrawerFocusTarget } from './drawer.types';
             </div>
         </ng-template>
     `,
-    styleUrl: './drawer.component.scss',
+    styleUrls: ['./drawer.component.scss', './drawer-scroll-fade.scss'],
     encapsulation: ViewEncapsulation.None,
     host: { style: 'display: contents' },
     changeDetection: ChangeDetectionStrategy.OnPush,

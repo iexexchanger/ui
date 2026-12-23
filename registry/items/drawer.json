@@ -90,6 +90,11 @@
       "target": "components/drawer/drawer-portal.component.ts"
     },
     {
+      "path": "packages/ui/components/drawer/drawer-scroll-fade.scss",
+      "type": "registry:ui",
+      "target": "components/drawer/drawer-scroll-fade.scss"
+    },
+    {
       "path": "packages/ui/components/drawer/drawer-scrollable.component.ts",
       "type": "registry:ui",
       "target": "components/drawer/drawer-scrollable.component.ts"
@@ -179,6 +184,6 @@
       "responsive-overlay"
     ],
     "framework": "angular",
-    "contentHash": "395afeedbe50200ee5758a40a377bd208ea133c85061f32193b52bc9ec426837"
+    "contentHash": "9fa2af9c7f9d23f9f43d999060b164a5e32add79e9a6d0b16ddde1b499d09d75"
   }
 }

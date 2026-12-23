@@ -1,0 +1,67 @@
+/*
+ * Change mask depth only on the selected scroll region. Noninheriting properties spare
+ * individual cards from style updates on scroll.
+ */
+@property --ui-drawer-scroll-fade-top {
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
+}
+@property --ui-drawer-scroll-fade-bottom {
+    syntax: '<length-percentage>';
+    inherits: false;
+    initial-value: 0px;
+}
+
+@keyframes ui-drawer-scroll-fade-top {
+    from {
+        --ui-drawer-scroll-fade-top: 0px;
+    }
+    to {
+        --ui-drawer-scroll-fade-top: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
+    }
+}
+@keyframes ui-drawer-scroll-fade-bottom {
+    from {
+        --ui-drawer-scroll-fade-bottom: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
+    }
+    to {
+        --ui-drawer-scroll-fade-bottom: 0px;
+    }
+}
+
+@layer components {
+    /*
+     * The optional mask signals that the list continues past the visible edge. Native scroll
+     * progress reveals the top mask after scrolling starts and hides the bottom mask at the
+     * end. Without overflow the timeline stays inactive and both depths stay zero. Header and
+     * footer remain unmasked.
+     */
+    .ui-drawer-scroll-fade {
+        mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            #000 var(--ui-drawer-scroll-fade-top),
+            #000 calc(100% - var(--ui-drawer-scroll-fade-bottom)),
+            transparent 100%
+        );
+        mask-repeat: no-repeat;
+
+        @supports (animation-timeline: scroll()) {
+            animation:
+                ui-drawer-scroll-fade-top 1ms ease-in-out,
+                ui-drawer-scroll-fade-bottom 1ms ease-in-out;
+            animation-timeline: scroll(self y), scroll(self y);
+            animation-range:
+                0 var(--ui-drawer-scroll-fade-reveal, 6rem),
+                calc(100% - var(--ui-drawer-scroll-fade-reveal, 6rem)) 100%;
+            animation-fill-mode: both;
+        }
+
+        /* Older browsers use a static mask without extra JavaScript. */
+        @supports not (animation-timeline: scroll()) {
+            --ui-drawer-scroll-fade-top: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
+            --ui-drawer-scroll-fade-bottom: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
+        }
+    }
+}

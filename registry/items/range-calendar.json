@@ -39,7 +39,8 @@
   "registryDependencies": [
     "calendar",
     "form",
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/range-calendar",

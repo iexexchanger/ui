@@ -5,9 +5,19 @@
   "description": "Track viewport dimensions and breakpoints with Angular CDK Layout.",
   "files": [
     {
+      "path": "packages/ui/core/viewport/focus-region.directive.ts",
+      "type": "registry:lib",
+      "target": "core/viewport/focus-region.directive.ts"
+    },
+    {
       "path": "packages/ui/core/viewport/index.ts",
       "type": "registry:lib",
       "target": "core/viewport/index.ts"
+    },
+    {
+      "path": "packages/ui/core/viewport/live-announcements.component.ts",
+      "type": "registry:lib",
+      "target": "core/viewport/live-announcements.component.ts"
     },
     {
       "path": "packages/ui/core/viewport/viewport.service.ts",
@@ -29,6 +39,6 @@
   "meta": {
     "rootAlias": "@ui/core/viewport",
     "layer": "core",
-    "contentHash": "360718145f6c79f3dd093df745f42ac1626ba4e290f6993edc20ad2ec4e85c2c"
+    "contentHash": "2b255370ef51a4433182a7c278d3883d6176314017ebfac51612769c377a26f1"
   }
 }

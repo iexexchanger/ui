@@ -31,7 +31,13 @@ To compare several items, run `pnpm run cli analyze button input --json`. The `s
 | [Registry schema](schema/iex-registry.schema.json) | Manifest structure |
 | [Project schema](schema/iex-ui-config.schema.json) | Supported fields in `iex-ui.config.json` |
 
-Install shared layers individually. Choose from styles, utils, overlay, theme and viewport. [UI SDK](../docs/ui-sdk.md) is optional and has its own registry item.
+## Install shared layers
+
+You can install `styles`, `utils`, `overlay`, `theme`, `viewport` and `behavior` separately. Import headless selection, async options and commands from `@ui/core/behavior`. For worker-backed search, install `local-search` and import `@ui/utils/local-search`. [UI SDK](../docs/ui-sdk.md) has its own optional registry item.
+
+The CLI adds `utils-native-forms` and `utils-virtual-list` only for families that import those helpers. Button keeps the public `@ui/utils` entry point without installing Angular Forms or virtual lists. The helper files keep their existing paths when another family needs them.
+
+Catalog manifests describe the default installation. Set [`icons`](../docs/icons.md) in `iex-ui.config.json` to use the local `control-symbols` item in place of Lucide. Set `"naturalDates": false` to omit Date Picker’s natural-language parser, its public export and `chrono-node`. Use `add --dry-run` to inspect the configured plan. For an existing installation, review `update --dry-run` and any files marked `removed-upstream` before removing obsolete sources or packages.
 
 ## Rebuild the registry
 

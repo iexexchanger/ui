@@ -1,6 +1,7 @@
-import { booleanAttribute, computed, Directive, input } from '@angular/core';
+import { booleanAttribute, computed, Directive, inject, input } from '@angular/core';
 import { cn } from '../../utils';
 import type { UiTableDensity } from './table.types';
+import { UI_TABLE_DEFAULTS } from './table.defaults';
 import { tableDensityClasses } from './table.variants';
 
 /**
@@ -18,6 +19,8 @@ import { tableDensityClasses } from './table.variants';
     },
 })
 export class UiTableDirective {
+    private readonly defaults = inject(UI_TABLE_DEFAULTS, { optional: true });
+
     /**
      * Custom classes override the base table styles. For example, `table-fixed` enables fixed
      * column layout.
@@ -26,15 +29,17 @@ export class UiTableDirective {
 
     /**
      * Sets vertical cell padding to 6 px for `compact`, 8 px for `default`, or 12 px for
-     * `comfortable`. Callers size buttons and fields inside cells independently.
+     * `comfortable`. Inherits the scoped table density when omitted.
      */
-    readonly density = input<UiTableDensity>('default');
+    readonly density = input<UiTableDensity>(this.defaults?.density ?? 'default');
 
     /**
      * Pins `th` cells in `thead` to the top of the nearest scroll region. An overflow container
-     * needs a height constraint for vertical scrolling.
+     * needs a height constraint for vertical scrolling. Off unless enabled by a scoped default.
      */
-    readonly stickyHeader = input(false, { transform: booleanAttribute });
+    readonly stickyHeader = input(this.defaults?.stickyHeader ?? false, {
+        transform: booleanAttribute,
+    });
 
     /**
      * Apply layout to the native `table` without wrapping content in a `div`. Sticky cells use an

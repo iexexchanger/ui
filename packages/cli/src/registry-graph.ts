@@ -50,3 +50,62 @@ export function assertAcyclicRegistry(items: readonly IexUiRegistryItem[]): void
     const [cycle] = registryCycles(items);
     if (cycle) throw new Error('Registry dependency cycle: ' + cycle.join(' → '));
 }
+
+/**
+ * Describes a shortest dependency chain from a consumer to the selected item, or from that item
+ * to the registry entry that imports an external library.
+ */
+interface DependencyRoute {
+    readonly name: string;
+    readonly path: readonly string[];
+}
+
+/**
+ * Walks both directions breadth-first. Every catalog item enters each queue once, including
+ * shared foundations, so cycles cannot keep the report running indefinitely.
+ *
+ * @param items Validated catalog in publication order, used to break ties.
+ * @param name Short registry name to inspect.
+ * @returns Reverse dependencies and one shortest explanation per external package.
+ */
+export function dependencyImpact(
+    items: readonly IexUiRegistryItem[],
+    name: string,
+): {
+    affected: DependencyRoute[];
+    packages: DependencyRoute[];
+} {
+    const entries = new Map(items.map((item) => [item.name, item]));
+    if (!entries.has(name)) throw new Error('Unknown registry item: ' + name);
+    const reverse = new Map<string, string[]>();
+    for (const item of items) {
+        for (const dependency of item.registryDependencies) {
+            const parents = reverse.get(dependency) ?? [];
+            parents.push(item.name);
+            reverse.set(dependency, parents);
+        }
+    }
+    const affected = new Map<string, string[]>([[name, [name]]]);
+    for (const [item, path] of affected) {
+        for (const parent of reverse.get(item) ?? []) {
+            if (!affected.has(parent)) affected.set(parent, [parent, ...path]);
+        }
+    }
+    affected.delete(name);
+    const dependencies = new Map<string, string[]>([[name, [name]]]);
+    const packages = new Map<string, string[]>();
+    for (const [item, path] of dependencies) {
+        const entry = entries.get(item);
+        if (!entry) throw new Error('Unknown registry dependency: ' + item);
+        for (const pkg of entry.dependencies) {
+            if (!packages.has(pkg)) packages.set(pkg, path);
+        }
+        for (const child of entry.registryDependencies) {
+            if (!dependencies.has(child)) dependencies.set(child, [...path, child]);
+        }
+    }
+    return {
+        affected: Array.from(affected, ([name, path]) => ({ name, path })),
+        packages: Array.from(packages, ([name, path]) => ({ name, path })),
+    };
+}

@@ -120,7 +120,8 @@
     "button",
     "input",
     "input-primitive",
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/questionnaire",

@@ -17,6 +17,11 @@
           "target": "styles/animations.scss"
         },
         {
+          "path": "packages/ui/styles/design.css",
+          "type": "registry:style",
+          "target": "styles/design.css"
+        },
+        {
           "path": "packages/ui/styles/foundation.css",
           "type": "registry:style",
           "target": "styles/foundation.css"
@@ -37,7 +42,7 @@
       "meta": {
         "rootAlias": "@ui/styles",
         "layer": "styles",
-        "contentHash": "795528deab64142ac39b359b6b8dc9a8d45adf8d1947655102ea230dc7fc9e77"
+        "contentHash": "c9d34fec0e060602295ce68268556aaad6817a278387eced1fa34629456b4157"
       }
     },
     {
@@ -46,6 +51,11 @@
       "title": "Utils",
       "description": "Utilities for merging classes and checking DOM availability.",
       "files": [
+        {
+          "path": "packages/ui/utils/action.ts",
+          "type": "registry:lib",
+          "target": "utils/action.ts"
+        },
         {
           "path": "packages/ui/utils/activation.ts",
           "type": "registry:lib",
@@ -70,6 +80,11 @@
           "path": "packages/ui/utils/dom.ts",
           "type": "registry:lib",
           "target": "utils/dom.ts"
+        },
+        {
+          "path": "packages/ui/utils/family-defaults.ts",
+          "type": "registry:lib",
+          "target": "utils/family-defaults.ts"
         },
         {
           "path": "packages/ui/utils/focus.ts",
@@ -112,34 +127,9 @@
           "target": "utils/list-density.ts"
         },
         {
-          "path": "packages/ui/utils/native-checked-state.ts",
-          "type": "registry:lib",
-          "target": "utils/native-checked-state.ts"
-        },
-        {
-          "path": "packages/ui/utils/native-disabled.ts",
-          "type": "registry:lib",
-          "target": "utils/native-disabled.ts"
-        },
-        {
-          "path": "packages/ui/utils/native-form-name.ts",
-          "type": "registry:lib",
-          "target": "utils/native-form-name.ts"
-        },
-        {
-          "path": "packages/ui/utils/native-reset.ts",
-          "type": "registry:lib",
-          "target": "utils/native-reset.ts"
-        },
-        {
           "path": "packages/ui/utils/number.ts",
           "type": "registry:lib",
           "target": "utils/number.ts"
-        },
-        {
-          "path": "packages/ui/utils/scroll-list-item.ts",
-          "type": "registry:lib",
-          "target": "utils/scroll-list-item.ts"
         },
         {
           "path": "packages/ui/utils/snapshot-items-in-dom-order.ts",
@@ -150,22 +140,11 @@
           "path": "packages/ui/utils/typeahead.ts",
           "type": "registry:lib",
           "target": "utils/typeahead.ts"
-        },
-        {
-          "path": "packages/ui/utils/virtual-list.ts",
-          "type": "registry:lib",
-          "target": "utils/virtual-list.ts"
-        },
-        {
-          "path": "packages/ui/utils/virtual-order.ts",
-          "type": "registry:lib",
-          "target": "utils/virtual-order.ts"
         }
       ],
       "dependencies": [
         "@angular/common",
         "@angular/core",
-        "@angular/forms",
         "clsx",
         "tailwind-merge"
       ],
@@ -173,7 +152,7 @@
       "meta": {
         "rootAlias": "@ui/utils",
         "layer": "utils",
-        "contentHash": "438d5317b72a6f5bfab41cc71d60cdd86e201c3f82f5ef54a91a67f84193c3c1"
+        "contentHash": "e0ebf4022be695ff0de206e29ab956e389bd635f4ba06fe16306245631afbefd"
       }
     },
     {
@@ -233,7 +212,52 @@
       "meta": {
         "rootAlias": "@ui/core/overlay",
         "layer": "core",
-        "contentHash": "ae036666981d4e7545530dac9db88851d21b9fb9e6c74b513717105e59cf99b8"
+        "contentHash": "a6ad3e39f9ce38e246bbc199bd75d4385a371f8a23710d938eb9ef6d51e038a8"
+      }
+    },
+    {
+      "name": "behavior",
+      "type": "registry:lib",
+      "title": "Behavior",
+      "description": "Headless selection, asynchronous options, commands and scoped preferences.",
+      "files": [
+        {
+          "path": "packages/ui/core/behavior/actions.ts",
+          "type": "registry:lib",
+          "target": "core/behavior/actions.ts"
+        },
+        {
+          "path": "packages/ui/core/behavior/async-options.ts",
+          "type": "registry:lib",
+          "target": "core/behavior/async-options.ts"
+        },
+        {
+          "path": "packages/ui/core/behavior/index.ts",
+          "type": "registry:lib",
+          "target": "core/behavior/index.ts"
+        },
+        {
+          "path": "packages/ui/core/behavior/listbox.ts",
+          "type": "registry:lib",
+          "target": "core/behavior/listbox.ts"
+        },
+        {
+          "path": "packages/ui/core/behavior/preferences.ts",
+          "type": "registry:lib",
+          "target": "core/behavior/preferences.ts"
+        }
+      ],
+      "dependencies": [
+        "@angular/core"
+      ],
+      "registryDependencies": [
+        "utils",
+        "utils-virtual-list"
+      ],
+      "meta": {
+        "rootAlias": "@ui/core/behavior",
+        "layer": "core",
+        "contentHash": "f156ed45237115f8aa965117b92e47d8d16082a31b24c759c978e77ee08afa91"
       }
     },
     {
@@ -298,9 +322,19 @@
       "description": "Track viewport dimensions and breakpoints with Angular CDK Layout.",
       "files": [
         {
+          "path": "packages/ui/core/viewport/focus-region.directive.ts",
+          "type": "registry:lib",
+          "target": "core/viewport/focus-region.directive.ts"
+        },
+        {
           "path": "packages/ui/core/viewport/index.ts",
           "type": "registry:lib",
           "target": "core/viewport/index.ts"
+        },
+        {
+          "path": "packages/ui/core/viewport/live-announcements.component.ts",
+          "type": "registry:lib",
+          "target": "core/viewport/live-announcements.component.ts"
         },
         {
           "path": "packages/ui/core/viewport/viewport.service.ts",
@@ -322,7 +356,124 @@
       "meta": {
         "rootAlias": "@ui/core/viewport",
         "layer": "core",
-        "contentHash": "360718145f6c79f3dd093df745f42ac1626ba4e290f6993edc20ad2ec4e85c2c"
+        "contentHash": "2b255370ef51a4433182a7c278d3883d6176314017ebfac51612769c377a26f1"
+      }
+    },
+    {
+      "name": "utils-native-forms",
+      "type": "registry:lib",
+      "title": "Utils Native Forms",
+      "description": "Native control names, checked state, disabled state and form reset.",
+      "files": [
+        {
+          "path": "packages/ui/utils/native-checked-state.ts",
+          "type": "registry:lib",
+          "target": "utils/native-checked-state.ts"
+        },
+        {
+          "path": "packages/ui/utils/native-disabled.ts",
+          "type": "registry:lib",
+          "target": "utils/native-disabled.ts"
+        },
+        {
+          "path": "packages/ui/utils/native-form-name.ts",
+          "type": "registry:lib",
+          "target": "utils/native-form-name.ts"
+        },
+        {
+          "path": "packages/ui/utils/native-reset.ts",
+          "type": "registry:lib",
+          "target": "utils/native-reset.ts"
+        }
+      ],
+      "dependencies": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms"
+      ],
+      "registryDependencies": [],
+      "meta": {
+        "layer": "utils",
+        "contentHash": "0d357ef4d652b824c08b44c0a600b5e562bac8850478d0be77cce600d64a1220"
+      }
+    },
+    {
+      "name": "utils-virtual-list",
+      "type": "registry:lib",
+      "title": "Utils Virtual List",
+      "description": "Windowing, keyboard navigation and logical order for virtual options.",
+      "files": [
+        {
+          "path": "packages/ui/utils/scroll-list-item.ts",
+          "type": "registry:lib",
+          "target": "utils/scroll-list-item.ts"
+        },
+        {
+          "path": "packages/ui/utils/virtual-list.ts",
+          "type": "registry:lib",
+          "target": "utils/virtual-list.ts"
+        },
+        {
+          "path": "packages/ui/utils/virtual-order.ts",
+          "type": "registry:lib",
+          "target": "utils/virtual-order.ts"
+        }
+      ],
+      "dependencies": [
+        "@angular/core"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "meta": {
+        "layer": "utils",
+        "contentHash": "8481be2e2df908dc3dd7e5f61af8dc1f4519c4c5f0cf400b88e685aded09605e"
+      }
+    },
+    {
+      "name": "control-symbols",
+      "type": "registry:lib",
+      "title": "Control Symbols",
+      "description": "Built-in indicators for installations without Lucide.",
+      "files": [
+        {
+          "path": "packages/ui/utils/control-symbols.ts",
+          "type": "registry:lib",
+          "target": "utils/control-symbols.ts"
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "utils"
+      ],
+      "meta": {
+        "layer": "utils",
+        "contentHash": "116d7321802501fa8d84bae37a3d211f6ceefebfef27e751a7d3dcb49a2ee212"
+      }
+    },
+    {
+      "name": "local-search",
+      "type": "registry:lib",
+      "title": "Local Search",
+      "description": "Search an immutable list of labels locally or in a dedicated worker.",
+      "files": [
+        {
+          "path": "packages/ui/utils/local-search.ts",
+          "type": "registry:lib",
+          "target": "utils/local-search.ts"
+        },
+        {
+          "path": "packages/ui/utils/local-search.worker.ts",
+          "type": "registry:lib",
+          "target": "utils/local-search.worker.ts"
+        }
+      ],
+      "dependencies": [],
+      "registryDependencies": [],
+      "meta": {
+        "layer": "utils",
+        "entrypoint": "@ui/utils/local-search",
+        "contentHash": "b59fba72e146d802f867204c9696708cfe7819da9804b11d6f0cfe5dc3fdc084"
       }
     },
     {
@@ -427,7 +578,7 @@
         ],
         "framework": "angular",
         "layer": "primitive",
-        "contentHash": "8e9d47536c303bbaf05f450b32d7624db9459aa83f02843ed30ecc5c41a074ec"
+        "contentHash": "add4481bbdc9a284912817062edecae7883b116158b2b58643235f2cbb929c2a"
       }
     },
     {
@@ -1201,6 +1352,11 @@
           "target": "components/button/button.component.ts"
         },
         {
+          "path": "packages/ui/components/button/button.defaults.ts",
+          "type": "registry:ui",
+          "target": "components/button/button.defaults.ts"
+        },
+        {
           "path": "packages/ui/components/button/button.types.ts",
           "type": "registry:ui",
           "target": "components/button/button.types.ts"
@@ -1245,7 +1401,7 @@
           "toggle"
         ],
         "framework": "angular",
-        "contentHash": "845fd861759208a91d9815e0e7ee3eeff16d182bb6c5f2d5cc3ee1594f6e6c10"
+        "contentHash": "cfa26c7fc1d8d97949466a747f56e6a8208aba5d8bb7e5fb701353d535c89d4c"
       }
     },
     {
@@ -1401,7 +1557,8 @@
         "button",
         "form",
         "select",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/calendar",
@@ -1820,7 +1977,7 @@
           "data-table"
         ],
         "framework": "angular",
-        "contentHash": "f227d0883905b02f7cd69c6dde6bb6052ffa84e97f65d4f5acee24644b672be8"
+        "contentHash": "2d2365d791df4ce2c18a009931ce712163a486df349c6360211ce6fa3ba504e3"
       }
     },
     {
@@ -1876,7 +2033,8 @@
       ],
       "registryDependencies": [
         "form",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/checkbox",
@@ -2218,7 +2376,8 @@
       ],
       "registryDependencies": [
         "input-primitive",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/color-picker",
@@ -2383,7 +2542,9 @@
         "input-group",
         "input-primitive",
         "overlay",
-        "utils"
+        "utils",
+        "utils-native-forms",
+        "utils-virtual-list"
       ],
       "meta": {
         "entrypoint": "@ui/components/combobox",
@@ -2415,7 +2576,7 @@
           "command"
         ],
         "framework": "angular",
-        "contentHash": "e3b61ca8a6af634a1b6d19f8ad8c08c33563be4e10a61fd0bdb72bd9d8756315"
+        "contentHash": "825454d5e319969e5dccc6e1154e5ccfe208b96f99c573995c840e51ee4f2e71"
       }
     },
     {
@@ -2497,7 +2658,8 @@
       ],
       "registryDependencies": [
         "input-primitive",
-        "utils"
+        "utils",
+        "utils-virtual-list"
       ],
       "meta": {
         "entrypoint": "@ui/components/command",
@@ -2522,7 +2684,7 @@
           "dropdown-menu"
         ],
         "framework": "angular",
-        "contentHash": "17eeedfe6b0514deb3ef8c91784a656110da1d6f8840be779037e39bac5aaa41"
+        "contentHash": "5b2767d96610a97955e421965a09beb84ebd5e839288d0307fc41c6c48724fa6"
       }
     },
     {
@@ -2615,6 +2777,11 @@
           "target": "components/data-table/data-table.component.ts"
         },
         {
+          "path": "packages/ui/components/data-table/data-table.defaults.ts",
+          "type": "registry:ui",
+          "target": "components/data-table/data-table.defaults.ts"
+        },
+        {
           "path": "packages/ui/components/data-table/data-table.labels.ts",
           "type": "registry:ui",
           "target": "components/data-table/data-table.labels.ts"
@@ -2669,7 +2836,7 @@
           "pagination"
         ],
         "framework": "angular",
-        "contentHash": "5a279185f999cbacd775b1d0deac58f4f1a37076449331c94f1c36ede37f333d"
+        "contentHash": "8cba66b815c05d0b804f6d2f5e1054f46905f920f72991dfefc7357b3ff751ce"
       }
     },
     {
@@ -2714,9 +2881,24 @@
           "target": "components/date-picker/date-picker.utils.ts"
         },
         {
+          "path": "packages/ui/components/date-picker/date-time-range.component.ts",
+          "type": "registry:ui",
+          "target": "components/date-picker/date-time-range.component.ts"
+        },
+        {
+          "path": "packages/ui/components/date-picker/date-time-range.ts",
+          "type": "registry:ui",
+          "target": "components/date-picker/date-time-range.ts"
+        },
+        {
           "path": "packages/ui/components/date-picker/index.ts",
           "type": "registry:ui",
           "target": "components/date-picker/index.ts"
+        },
+        {
+          "path": "packages/ui/components/date-picker/natural-date.ts",
+          "type": "registry:ui",
+          "target": "components/date-picker/natural-date.ts"
         },
         {
           "path": "packages/ui/components/date-picker/public-api.ts",
@@ -2741,12 +2923,15 @@
         "input-group",
         "input-primitive",
         "popover",
-        "utils"
+        "time-input",
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/date-picker",
         "selectors": [
-          "ui-date-picker"
+          "ui-date-picker",
+          "ui-date-time-range"
         ],
         "aliases": [
           "выбор даты",
@@ -2758,7 +2943,76 @@
           "range-calendar"
         ],
         "framework": "angular",
-        "contentHash": "cde98c4411476a346fdcf639791e2a770b71f6a1ce44732cdef914ccb42f4633"
+        "contentHash": "77ebf3b6c1a816271e12422f3cadc1c1a08af3fb4295d74b2afff72675d2cfad"
+      }
+    },
+    {
+      "name": "decimal-field",
+      "type": "registry:ui",
+      "title": "Decimal Field",
+      "description": "Edit exact decimal text, constrain precision and choose an optional unit.",
+      "files": [
+        {
+          "path": "packages/ui/components/decimal-field/amount-field.component.ts",
+          "type": "registry:ui",
+          "target": "components/decimal-field/amount-field.component.ts"
+        },
+        {
+          "path": "packages/ui/components/decimal-field/amount.tokens.ts",
+          "type": "registry:ui",
+          "target": "components/decimal-field/amount.tokens.ts"
+        },
+        {
+          "path": "packages/ui/components/decimal-field/decimal-field.component.ts",
+          "type": "registry:ui",
+          "target": "components/decimal-field/decimal-field.component.ts"
+        },
+        {
+          "path": "packages/ui/components/decimal-field/decimal.ts",
+          "type": "registry:ui",
+          "target": "components/decimal-field/decimal.ts"
+        },
+        {
+          "path": "packages/ui/components/decimal-field/index.ts",
+          "type": "registry:ui",
+          "target": "components/decimal-field/index.ts"
+        },
+        {
+          "path": "packages/ui/components/decimal-field/public-api.ts",
+          "type": "registry:ui",
+          "target": "components/decimal-field/public-api.ts"
+        }
+      ],
+      "dependencies": [
+        "@angular/core",
+        "@angular/forms",
+        "@angular/localize"
+      ],
+      "registryDependencies": [
+        "form",
+        "input-primitive",
+        "native-select",
+        "utils",
+        "utils-native-forms"
+      ],
+      "meta": {
+        "entrypoint": "@ui/components/decimal-field",
+        "selectors": [
+          "ui-amount-field",
+          "ui-decimal-field"
+        ],
+        "aliases": [
+          "exact decimal",
+          "amount",
+          "precision",
+          "scale"
+        ],
+        "alternatives": [
+          "number-field",
+          "input"
+        ],
+        "framework": "angular",
+        "contentHash": "dfe1099c441a1dd908c977cee114f5a759af10faa9c5ca403b1035c3e34daab7"
       }
     },
     {
@@ -3014,6 +3268,11 @@
           "target": "components/drawer/drawer-portal.component.ts"
         },
         {
+          "path": "packages/ui/components/drawer/drawer-scroll-fade.scss",
+          "type": "registry:ui",
+          "target": "components/drawer/drawer-scroll-fade.scss"
+        },
+        {
           "path": "packages/ui/components/drawer/drawer-scrollable.component.ts",
           "type": "registry:ui",
           "target": "components/drawer/drawer-scrollable.component.ts"
@@ -3103,7 +3362,7 @@
           "responsive-overlay"
         ],
         "framework": "angular",
-        "contentHash": "395afeedbe50200ee5758a40a377bd208ea133c85061f32193b52bc9ec426837"
+        "contentHash": "9fa2af9c7f9d23f9f43d999060b164a5e32add79e9a6d0b16ddde1b499d09d75"
       }
     },
     {
@@ -3551,6 +3810,11 @@
       "description": "Group related fields and show validation feedback.",
       "files": [
         {
+          "path": "packages/ui/components/form/conditional-section.directive.ts",
+          "type": "registry:ui",
+          "target": "components/form/conditional-section.directive.ts"
+        },
+        {
           "path": "packages/ui/components/form/form-control.component.ts",
           "type": "registry:ui",
           "target": "components/form/form-control.component.ts"
@@ -3564,6 +3828,21 @@
           "path": "packages/ui/components/form/form-description.component.ts",
           "type": "registry:ui",
           "target": "components/form/form-description.component.ts"
+        },
+        {
+          "path": "packages/ui/components/form/form-draft.ts",
+          "type": "registry:ui",
+          "target": "components/form/form-draft.ts"
+        },
+        {
+          "path": "packages/ui/components/form/form-error-summary.component.ts",
+          "type": "registry:ui",
+          "target": "components/form/form-error-summary.component.ts"
+        },
+        {
+          "path": "packages/ui/components/form/form-errors.ts",
+          "type": "registry:ui",
+          "target": "components/form/form-errors.ts"
         },
         {
           "path": "packages/ui/components/form/form-field.component.ts",
@@ -3584,6 +3863,11 @@
           "path": "packages/ui/components/form/form-message.component.ts",
           "type": "registry:ui",
           "target": "components/form/form-message.component.ts"
+        },
+        {
+          "path": "packages/ui/components/form/form-repeat.component.ts",
+          "type": "registry:ui",
+          "target": "components/form/form-repeat.component.ts"
         },
         {
           "path": "packages/ui/components/form/form.component.ts",
@@ -3612,6 +3896,7 @@
         }
       ],
       "dependencies": [
+        "@angular/common",
         "@angular/core",
         "@angular/forms",
         "@angular/localize",
@@ -3624,13 +3909,17 @@
         "entrypoint": "@ui/components/form",
         "selectors": [
           "[uiFormControl]",
+          "fieldset[uiConditionalSection]",
           "label[uiFormLabel]",
+          "ng-template[uiRepeatRow]",
           "ui-form",
           "ui-form-control",
           "ui-form-description",
+          "ui-form-error-summary",
           "ui-form-field",
           "ui-form-item",
-          "ui-form-message"
+          "ui-form-message",
+          "ui-form-repeat"
         ],
         "aliases": [
           "форма",
@@ -3641,7 +3930,7 @@
           "field"
         ],
         "framework": "angular",
-        "contentHash": "ded90560721baeb596821ce372cbc72770e7ff6f2de6e16ae39f5c9b01677fdb"
+        "contentHash": "588e2c8d26ee1b2cd41c796723e392561b03558634e68ba25560104ba82cfb1c"
       }
     },
     {
@@ -3838,7 +4127,7 @@
           "aspect-ratio"
         ],
         "framework": "angular",
-        "contentHash": "c40e3fd690d81f743f54b2191a6ec53e8390dddbaf6f3574e7ad6fd5bbcb71d2"
+        "contentHash": "2d8e5191f7b30a83a5dccb181423851f8cf10b916170c4ce70026833342ecd50"
       }
     },
     {
@@ -3861,6 +4150,11 @@
           "path": "packages/ui/components/input/index.ts",
           "type": "registry:ui",
           "target": "components/input/index.ts"
+        },
+        {
+          "path": "packages/ui/components/input/input-mask.directive.ts",
+          "type": "registry:ui",
+          "target": "components/input/input-mask.directive.ts"
         },
         {
           "path": "packages/ui/components/input/input.directive.ts",
@@ -3901,11 +4195,13 @@
       "registryDependencies": [
         "button",
         "form",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/input",
         "selectors": [
+          "input[uiInputMask]",
           "input[uiInput]",
           "ui-text-input"
         ],
@@ -3919,7 +4215,7 @@
           "textarea"
         ],
         "framework": "angular",
-        "contentHash": "0cf02271c14510d7e842fc27a752d5fcbe0327164758f8bb4503a432c79fd5b0"
+        "contentHash": "9b5faf403312c1052abfbf760f4db9852d0427fa8da027389ab8124ed7e38d6e"
       }
     },
     {
@@ -4080,7 +4376,8 @@
         "@lucide/icons"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/input-otp",
@@ -4936,7 +5233,8 @@
         "form",
         "input-group",
         "input-primitive",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/number-field",
@@ -5115,7 +5413,8 @@
         "button",
         "form",
         "input-primitive",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/password-input",
@@ -5435,7 +5734,8 @@
         "button",
         "input",
         "input-primitive",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/questionnaire",
@@ -5528,7 +5828,8 @@
       ],
       "registryDependencies": [
         "form",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/radio-group",
@@ -5590,7 +5891,8 @@
       "registryDependencies": [
         "calendar",
         "form",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/range-calendar",
@@ -5655,7 +5957,8 @@
       ],
       "registryDependencies": [
         "form",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/rating",
@@ -5725,7 +6028,7 @@
           "sidebar"
         ],
         "framework": "angular",
-        "contentHash": "1902e1a0c83ad5e60044d8618ec3b8e21b7b420df7bc8da91686dccf7be2403d"
+        "contentHash": "435a7fcf8c30903beb3052fd399b86301eebd6a56ef8ff919fadf811bfd27c03"
       }
     },
     {
@@ -5782,7 +6085,7 @@
           "popover"
         ],
         "framework": "angular",
-        "contentHash": "9637aaf128d6b33aa68b2a1198a33fa64b804ed3ba48f80d63701adb21777e5e"
+        "contentHash": "499f864223ca27f42c242e35f0b7005893f3f8ea938ca74b47c2d173ca409e39"
       }
     },
     {
@@ -6059,7 +6362,9 @@
         "form",
         "input-primitive",
         "overlay",
-        "utils"
+        "utils",
+        "utils-native-forms",
+        "utils-virtual-list"
       ],
       "meta": {
         "entrypoint": "@ui/components/select",
@@ -6085,7 +6390,7 @@
           "radio-group"
         ],
         "framework": "angular",
-        "contentHash": "07938f6990928ce4fc1c7917bdd9b3d733b95d461a9a387fec070bc435fe40d3"
+        "contentHash": "7ee38e19a4c68b37c18da60c09cbd8cc4daa370eaedea3c886f5fea93750b73d"
       }
     },
     {
@@ -6710,7 +7015,8 @@
       ],
       "registryDependencies": [
         "form",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/switch",
@@ -6792,6 +7098,11 @@
           "target": "components/table/table-row.directive.ts"
         },
         {
+          "path": "packages/ui/components/table/table.defaults.ts",
+          "type": "registry:ui",
+          "target": "components/table/table.defaults.ts"
+        },
+        {
           "path": "packages/ui/components/table/table.directive.ts",
           "type": "registry:ui",
           "target": "components/table/table.directive.ts"
@@ -6836,7 +7147,7 @@
           "item"
         ],
         "framework": "angular",
-        "contentHash": "97ccf9b4f051bd6516854acf486a27baee593fa633a7baab3774af38f97f6f79"
+        "contentHash": "9af79d380e46d70ba22ecbeabdb5393f39e0591395964986a3490b830a3e34ef"
       }
     },
     {
@@ -7339,7 +7650,8 @@
       "registryDependencies": [
         "form",
         "input-primitive",
-        "utils"
+        "utils",
+        "utils-native-forms"
       ],
       "meta": {
         "entrypoint": "@ui/components/token-input",
@@ -7396,6 +7708,21 @@
           "target": "components/toolbar/toolbar-nav.component.ts"
         },
         {
+          "path": "packages/ui/components/toolbar/toolbar-overflow.component.ts",
+          "type": "registry:ui",
+          "target": "components/toolbar/toolbar-overflow.component.ts"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar-overflow.layout.ts",
+          "type": "registry:ui",
+          "target": "components/toolbar/toolbar-overflow.layout.ts"
+        },
+        {
+          "path": "packages/ui/components/toolbar/toolbar-overflow.types.ts",
+          "type": "registry:ui",
+          "target": "components/toolbar/toolbar-overflow.types.ts"
+        },
+        {
           "path": "packages/ui/components/toolbar/toolbar-shell.component.ts",
           "type": "registry:ui",
           "target": "components/toolbar/toolbar-shell.component.ts"
@@ -7415,6 +7742,7 @@
         "@angular/core"
       ],
       "registryDependencies": [
+        "dropdown-menu",
         "utils"
       ],
       "meta": {
@@ -7425,6 +7753,7 @@
           "ui-toolbar-brand",
           "ui-toolbar-main",
           "ui-toolbar-nav",
+          "ui-toolbar-overflow",
           "ui-toolbar-shell",
           "ui-toolbar-topbar"
         ],
@@ -7437,7 +7766,7 @@
           "button-group"
         ],
         "framework": "angular",
-        "contentHash": "d072ccd35f3d5c20de4703550b00689ee3d9c57dbb511229be680d0532a2de4f"
+        "contentHash": "8e15fbd5243672262933dbaec957db90ed922129025b04349826b547569f46e1"
       }
     },
     {
@@ -7674,7 +8003,8 @@
         "@angular/localize"
       ],
       "registryDependencies": [
-        "utils"
+        "utils",
+        "utils-virtual-list"
       ],
       "meta": {
         "entrypoint": "@ui/components/tree",

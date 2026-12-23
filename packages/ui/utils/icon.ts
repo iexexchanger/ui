@@ -11,12 +11,16 @@ type IconNode = readonly [
 ];
 
 /**
- * Icon data for a named Lucide shape or a single-layer or multilayer Font Awesome definition.
+ * Icon data for a built-in indicator, a named Lucide shape or a Font Awesome definition.
  * Dimensions describe the SVG coordinate system. CSS determines the displayed size.
  */
 export type UiIcon =
     | {
           readonly name?: string;
+          /**
+           * Marks a built-in indicator so controls can expose the active provider in the DOM.
+           */
+          readonly native?: boolean;
           readonly node: readonly IconNode[];
           readonly aliases?: readonly string[];
           readonly size?: number;
@@ -56,7 +60,7 @@ function iconKey(name: string): string {
 }
 
 /**
- * Overrides named Lucide icons for an application or a component subtree. Nested providers inherit
+ * Overrides named icons for an application or a component subtree. Nested providers inherit
  * all mappings except the keys they replace. Direct Font Awesome inputs pass through unchanged.
  * @param overrides Icons indexed by Lucide name. Single-layer and multilayer Font Awesome
  *   definitions work without global registration.

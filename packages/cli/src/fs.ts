@@ -1,7 +1,9 @@
 import {
+    chmodSync,
     existsSync,
     lstatSync,
     mkdirSync,
+    mkdtempSync,
     readFileSync,
     realpathSync,
     renameSync,
@@ -156,33 +158,101 @@ export interface AtomicWrite {
     readonly mode?: number;
 }
 
+/**
+ * Tracks which steps must be undone after a failed write. Removing a file only moves it
+ * to a backup, so its original bytes stay available until the entire batch commits.
+ */
 interface PreparedAtomicWrite extends AtomicWrite {
     readonly stagePath: string;
     readonly backupPath: string;
     readonly existed: boolean;
+    readonly remove: boolean;
     backupMoved: boolean;
     committed: boolean;
 }
 
-let transactionSequence = 0;
+/**
+ * Preserves exact reviewed bytes and permissions until commit. A missing target is represented
+ * by null, so concurrent creation is distinguishable from an existing zero-byte file.
+ */
+export type FileSnapshot = { readonly contents: Buffer; readonly mode: number } | null;
 
 /**
- * Stages each prepared file beside its destination. Rename files only once all staging succeeds.
- * On failure, restore existing files and remove new ones.
- * @param writes Writes to apply together. Read and validate the contents before calling.
+ * Captures consumer data before printing a review plan, including any local modifications.
+ * @throws When the destination is a directory or a symbolic link.
  */
-export function writeFilesAtomically(writes: readonly AtomicWrite[]): void {
-    if (writes.length === 0) {
+export function snapshotFile(path: string): FileSnapshot {
+    const file = lstatSync(path, { throwIfNoEntry: false });
+    if (!file) return null;
+    if (!file.isFile()) throw new Error('Expected a regular file: ' + path);
+    return { contents: readFileSync(path), mode: file.mode & 0o777 };
+}
+
+/**
+ * Compares reviewed inputs after staging, before any rename. This catches editors that save
+ * while the CLI is preparing an upgrade, including saves that keep the original file size.
+ */
+function checkReviewedFiles(expected: ReadonlyMap<string, FileSnapshot>): void {
+    for (const [path, prior] of expected) {
+        const current = snapshotFile(path);
+        if (prior === null && current === null) continue;
+        if (
+            prior &&
+            current &&
+            prior.mode === current.mode &&
+            prior.contents.equals(current.contents)
+        )
+            continue;
+        throw new Error('File changed during review: ' + path + '. Run the command again.');
+    }
+}
+
+/**
+ * Predicts the final ordinary permission bits for the rollback journal and staging. Preserve
+ * explicit modes for existing files. A newly created file must respect the process umask.
+ * @param write The resolved write including its source permissions when available.
+ * @returns The intended POSIX rwx bits, excluding special permission flags.
+ */
+export function plannedFileMode(write: AtomicWrite): number {
+    const existing = lstatSync(write.targetPath, { throwIfNoEntry: false });
+    if (existing && !existing.isFile()) {
+        throw new Error('Expected a regular file: ' + write.targetPath);
+    }
+    const mode = (write.mode ?? existing?.mode ?? 0o666) & 0o777;
+    return existing ? mode : mode & ~process.umask();
+}
+
+/**
+ * Reserves private staging directories on each target filesystem. Existing directories,
+ * symbolic links and pre-existing staging files must never be moved or discarded as backups.
+ * Rename files only once all staging succeeds. On failure, restore the previous contents.
+ * @param writes Writes to apply together. Read and validate the contents before calling.
+ * @param removals Previously verified new files to remove during a reviewed rollback. Move each
+ *   aside in the ordinary backup phase so an exception can restore it with the rest of the batch.
+ * @param expected File snapshots captured by the caller before it presented the plan.
+ */
+export function writeFilesAtomically(
+    writes: readonly AtomicWrite[],
+    removals: readonly string[] = [],
+    expected: ReadonlyMap<string, FileSnapshot> = new Map(),
+): void {
+    const changes: AtomicWrite[] = [
+        ...writes,
+        ...removals.map((targetPath) => ({ targetPath, contents: '' })),
+    ];
+    if (new Set(changes.map(({ targetPath }) => targetPath)).size !== changes.length) {
+        throw new Error('Duplicate transaction destination.');
+    }
+    if (changes.length === 0) {
         return;
     }
 
-    transactionSequence += 1;
-    const transactionId = `${process.pid}-${transactionSequence}`;
+    const staging = new Map<string, string>();
     const createdDirectories: string[] = [];
     const prepared: PreparedAtomicWrite[] = [];
 
     try {
-        writes.forEach((write, index) => {
+        changes.forEach((write, index) => {
             const targetDirectory = dirname(write.targetPath);
             const missingDirectories: string[] = [];
             let cursor = targetDirectory;
@@ -201,34 +271,57 @@ export function writeFilesAtomically(writes: readonly AtomicWrite[]): void {
             mkdirSync(targetDirectory, { recursive: true });
             createdDirectories.push(...missingDirectories.reverse());
 
-            const stagePath = join(targetDirectory, `.iex-ui-${transactionId}-${index}.stage`);
-            const backupPath = join(targetDirectory, `.iex-ui-${transactionId}-${index}.backup`);
+            const mode = plannedFileMode(write);
+            let temporary = staging.get(targetDirectory);
+            if (!temporary) {
+                temporary = mkdtempSync(join(targetDirectory, '.iex-ui-'));
+                staging.set(targetDirectory, temporary);
+            }
+            const stagePath = join(temporary, index + '.stage');
+            const backupPath = join(temporary, index + '.backup');
             const preparedWrite: PreparedAtomicWrite = {
                 ...write,
                 stagePath,
                 backupPath,
                 existed: existsSync(write.targetPath),
+                remove: index >= writes.length,
                 backupMoved: false,
                 committed: false,
             };
 
             prepared.push(preparedWrite);
-            writeFileSync(stagePath, write.contents, {
-                flag: 'wx',
-                ...(write.mode === undefined ? {} : { mode: write.mode }),
-            });
+            if (preparedWrite.remove) {
+                if (!lstatSync(write.targetPath).isFile())
+                    throw new Error('Expected a regular rollback file.');
+                return;
+            }
+            writeFileSync(stagePath, write.contents, { flag: 'wx', mode });
+            if (
+                preparedWrite.existed &&
+                process.platform !== 'win32' &&
+                (mode & process.umask()) !== 0
+            ) {
+                chmodSync(stagePath, mode);
+            }
         });
 
+        checkReviewedFiles(expected);
         for (const write of prepared) {
+            const current = lstatSync(write.targetPath, { throwIfNoEntry: false });
+            if (write.existed ? !current?.isFile() : current !== undefined) {
+                throw new Error('Transaction destination changed: ' + write.targetPath);
+            }
             if (write.existed) {
                 renameSync(write.targetPath, write.backupPath);
                 write.backupMoved = true;
             }
 
+            if (write.remove) continue;
             renameSync(write.stagePath, write.targetPath);
             write.committed = true;
         }
 
+        createdDirectories.length = 0;
         for (const write of prepared) {
             if (write.backupMoved) {
                 try {
@@ -250,10 +343,18 @@ export function writeFilesAtomically(writes: readonly AtomicWrite[]): void {
                 renameSync(write.backupPath, write.targetPath);
             }
 
-            rmSync(write.stagePath, { force: true });
-            rmSync(write.backupPath, { force: true });
+            if (!write.remove) rmSync(write.stagePath, { force: true });
         }
 
+        throw error;
+    } finally {
+        for (const directory of staging.values()) {
+            try {
+                rmdirSync(directory);
+            } catch {
+                // Never remove a backup that could not be restored or cleaned up.
+            }
+        }
         for (const directory of [...new Set(createdDirectories)].reverse()) {
             try {
                 rmdirSync(directory);
@@ -261,8 +362,6 @@ export function writeFilesAtomically(writes: readonly AtomicWrite[]): void {
                 // The user or another process added files to this directory.
             }
         }
-
-        throw error;
     }
 }
 

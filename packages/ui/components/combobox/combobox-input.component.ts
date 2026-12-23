@@ -18,6 +18,7 @@ import {
     UiInputGroupInputDirective,
     UiInputGroupButtonDirective,
 } from '../input-group';
+import { UI_INPUT_DEFAULTS } from '../input/input.directive';
 import type { UiInputSize } from '../input/input.types';
 import { mergeIds } from '../form/form.utils';
 import { UI_COMBOBOX_CONTEXT, UI_COMBOBOX_POPUP } from './combobox.tokens';
@@ -68,6 +69,8 @@ import { handleComboboxKeydown } from './combobox-keyboard';
                 [value]="displayValue()"
                 (focus)="open()"
                 (click)="open()"
+                (compositionstart)="beginComposition()"
+                (compositionend)="finishComposition(inputElement)"
                 (input)="onInput($event)"
                 (keydown)="onKeydown($event)"
             />
@@ -125,6 +128,7 @@ export class UiComboboxInputComponent implements AfterViewInit, OnDestroy {
     protected readonly insidePopup = inject(UI_COMBOBOX_POPUP, { optional: true }) ?? false;
     private readonly groupElement = viewChild.required('group', { read: ElementRef<HTMLElement> });
     private readonly inputElement = viewChild.required<ElementRef<HTMLInputElement>>('inputElement');
+    private composing = false;
     private readonly fallbackId = inject(UiIdGenerator).getId('ui-combobox-input-');
     protected readonly chevronIcon = ChevronDown;
     protected readonly clearIcon = X;
@@ -143,7 +147,12 @@ export class UiComboboxInputComponent implements AfterViewInit, OnDestroy {
     readonly ariaLabelledBy = input<string | null>(null, { alias: 'aria-labelledby' });
     readonly ariaDescribedBy = input<string | null>(null, { alias: 'aria-describedby' });
     readonly placeholder = input<string | null>(null);
-    readonly size = input<UiInputSize>('default');
+    /**
+     * Sets the control size. Defaults to the nearest configured input size or `default`.
+     */
+    readonly size = input<UiInputSize>(
+        inject(UI_INPUT_DEFAULTS, { optional: true })?.uiSize ?? 'default',
+    );
     readonly className = input('', { alias: 'class' });
     readonly showTrigger = input(true, { transform: booleanAttribute });
     readonly showClear = input(false, { transform: booleanAttribute });
@@ -204,20 +213,64 @@ export class UiComboboxInputComponent implements AfterViewInit, OnDestroy {
     }
 
     /**
-     * Updates the search model after narrowing the event target type.
+     * A new composition can start after Escape left focus in the field. Open once at the
+     * start so a late completion cannot reopen a list the application has since closed.
      */
-    protected onInput(event: Event): void {
-        if (event.target instanceof HTMLInputElement) {
-            this.open();
-            this.combobox.setSearchValue(event.target.value);
-        }
+    protected beginComposition(): void {
+        this.composing = true;
+        this.open();
     }
 
     /**
-     * Shares keyboard behavior across both input layouts.
+     * Some browsers omit the last input event. Commit the final text here and restore
+     * the selected label if the editor was closed or disabled before completion.
+     */
+    protected finishComposition(field: HTMLInputElement): void {
+        this.composing = false;
+        if (!this.combobox.isOpen() || field.matches(':disabled') || field.readOnly) {
+            field.value = this.displayValue();
+            return;
+        }
+        this.combobox.setSearchValue(field.value);
+    }
+
+    /**
+     * Do not send interim composition text to a remote loader. A trailing composition input
+     * after dismissal belongs to the previous session and must leave the panel closed.
+     */
+    protected onInput(event: Event): void {
+        const field = event.target;
+        if (
+            !(field instanceof HTMLInputElement) ||
+            this.composing ||
+            field.readOnly ||
+            field.matches(':disabled') ||
+            ('isComposing' in event && event.isComposing)
+        ) {
+            return;
+        }
+        if (!this.combobox.isOpen()) {
+            const type = 'inputType' in event ? event.inputType : '';
+            const trailingInput =
+                type === 'insertFromComposition' || type === 'insertCompositionText';
+            // A final input may omit its type and report the text restored on compositionend.
+            if (trailingInput || (!type && field.value === this.displayValue())) {
+                field.value = this.displayValue();
+                return;
+            }
+        }
+        this.open();
+        this.combobox.setSearchValue(field.value);
+    }
+
+    /**
+     * Keep navigation with the IME while its candidate list is active, including platforms
+     * where the keyboard event itself omits the composition flag.
      */
     protected onKeydown(event: KeyboardEvent): void {
-        handleComboboxKeydown(event, this.combobox, true);
+        if (!this.composing) {
+            handleComboboxKeydown(event, this.combobox, true);
+        }
     }
 
     /**

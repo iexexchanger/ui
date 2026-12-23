@@ -13,6 +13,7 @@ import { ChevronDown } from '@lucide/icons';
 import { UiButtonComponent } from '../button';
 import { cn, UiIdGenerator } from '../../utils';
 import { inputButtonVariants } from '../input/input.variants';
+import { UI_INPUT_DEFAULTS } from '../input/input.directive';
 import type { UiInputSize } from '../input/input.types';
 import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
 
@@ -20,6 +21,8 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
  * Button for a combobox with search inside its panel. Keeps native Enter and Space behavior and
  * passes arrows to the open list. The accessible name combines the field label with visible
  * content, including projected text. The decorative arrow rotates independently.
+ * @uiPart combobox-trigger-indicator
+ * @uiTokens --input-control-height --ui-input-icon-size
  */
 @Component({
     selector: 'ui-combobox-trigger',
@@ -49,6 +52,7 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
                 <ng-content>{{ combobox.getSelectedLabel() ?? combobox.getPlaceholder() }}</ng-content>
             </span>
             <svg
+                data-slot="combobox-trigger-indicator"
                 [uiControlGlyph]="icon"
                 class="size-[var(--ui-input-icon-size,0.75rem)] opacity-50 transition-transform duration-150 motion-reduce:transition-none"
                 [class.rotate-180]="combobox.isOpen()"
@@ -79,7 +83,12 @@ export class UiComboboxTriggerComponent implements AfterViewInit, OnDestroy {
             : this.combobox.isOpen() ? this.combobox.getContentId() : null,
     );
     readonly className = input('', { alias: 'class' });
-    readonly size = input<UiInputSize>('default');
+    /**
+     * Sets the control size. Defaults to the nearest configured input size or `default`.
+     */
+    readonly size = input<UiInputSize>(
+        inject(UI_INPUT_DEFAULTS, { optional: true })?.uiSize ?? 'default',
+    );
     readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
     /**
      * Styles the trigger as a field using the shared palette. The default size follows list height

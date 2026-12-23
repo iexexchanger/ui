@@ -1,4 +1,9 @@
-import { createVirtualEntries, UiVirtualListEntry, UiVirtualNavigation } from '../../utils/virtual-list';
+import {
+    createVirtualEntries,
+    UiListIndex,
+    UiVirtualListEntry,
+    UiVirtualNavigation,
+} from '../../utils/virtual-list';
 import { UiProjectedListOrder } from '../../utils/virtual-order';
 import { UiNativeFormName } from '../../utils/native-form-name';
 import { UiNativeDisabledState } from '../../utils/native-disabled';
@@ -266,13 +271,18 @@ export class UiComboboxComponent
             .filter(({ fields }) => fields.some((field) => field.includes(search)))
             .map(({ item }) => item);
     });
-    private readonly visibleIds = computed(() => new Set(this.visibleItems().map((item) => item.id)));
-    private readonly visibleGroups = computed(() =>
-        new Set(this.visibleItems().map((item) =>
-            item instanceof UiVirtualListEntry ? item.groupId : item.getGroupId(),
-        )),
+    private readonly visibleIds = computed(() => new UiListIndex(this.visibleItems()));
+    private readonly visibleGroups = computed(
+        () =>
+            new Set(
+                this.visibleItems().map((item) =>
+                    item instanceof UiVirtualListEntry ? item.groupId : item.getGroupId(),
+                ),
+            ),
     );
-    private readonly navigableItems = computed(() => this.visibleItems().filter((item) => !item.disabled()));
+    private readonly navigableItems = computed(() =>
+        this.visibleItems().filter((item) => !item.disabled()),
+    );
 
     /**
      * Mounted rows and the full dataset have separate lifetimes. Virtual rows retain their filtered
@@ -290,9 +300,7 @@ export class UiComboboxComponent
     private readonly virtualByValue = computed(() =>
         new Map(this.virtualItems().map((item) => [item.value(), item])),
     );
-    private readonly virtualIndices = computed(() =>
-        new Map(this.navigableItems().map((item, index) => [item.id, index])),
-    );
+    private readonly virtualIndices = computed(() => new UiListIndex(this.navigableItems()));
 
     /**
      * Keeps a manually highlighted option while available. On search or open, picks the first
@@ -314,11 +322,14 @@ export class UiComboboxComponent
                 return untracked(() => this.getNavigableItems()[0]?.id ?? null);
             }
             const previousId = previous?.value;
-            return source.items.some((item) => item.id === previousId)
-                ? (previousId ?? null)
-                : source.automatic
-                  ? untracked(() => this.getNavigableItems()[0]?.id ?? null)
-                  : null;
+            if (previousId != null) {
+                const retained = this.virtualScroll()
+                    ? this.virtualIndices().has(previousId)
+                    : source.items.some((item) => item.id === previousId);
+                if (retained) return previousId;
+            }
+            if (!source.automatic) return null;
+            return untracked(() => this.getNavigableItems()[0]?.id ?? null);
         },
     });
 
@@ -911,7 +922,7 @@ export class UiComboboxComponent
     selectHighlightedItem(): void {
         const id = this.highlightedId();
         if (!id) return;
-        const index = this.virtualScroll() ? this.virtualIndices().get(id) : undefined;
+        const index = this.virtualScroll() ? this.virtualIndices().position(id) : undefined;
         const item = index === undefined ? this.itemRegistry.get(id) : this.navigableItems()[index];
         if (item && !item.disabled()) this.selectValue(item.value());
     }
@@ -997,9 +1008,10 @@ export class UiComboboxComponent
             return;
         }
         const currentId = this.highlightedId();
-        const current = this.virtualScroll() && currentId !== null
-            ? this.virtualIndices().get(currentId) ?? -1
-            : items.findIndex((item) => item.id === currentId);
+        const current =
+            this.virtualScroll() && currentId !== null
+                ? (this.virtualIndices().position(currentId) ?? -1)
+                : items.findIndex((item) => item.id === currentId);
         const next =
             current < 0
                 ? step > 0

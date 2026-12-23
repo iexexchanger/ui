@@ -1,7 +1,42 @@
-import { Directive, ElementRef, Renderer2, booleanAttribute, computed, effect, inject, input } from '@angular/core';
+import {
+    Directive,
+    ElementRef,
+    InjectionToken,
+    Renderer2,
+    booleanAttribute,
+    computed,
+    effect,
+    inject,
+    input,
+    type Provider,
+} from '@angular/core';
 
+import { provideFamilyDefaults } from '../../utils/family-defaults';
 import type { UiInputAriaInvalid, UiInputSize } from './input.types';
 import { inputVariants } from './input.variants';
+
+/**
+ * Native inputs, text inputs, select triggers and combobox fields inherit these choices.
+ * Omitted fields retain their nearest ancestor value.
+ */
+export interface UiInputDefaults {
+    readonly uiSize?: UiInputSize;
+}
+
+/**
+ * Exposes this family’s resolved overrides for development inspection or a custom host.
+ */
+export const UI_INPUT_DEFAULTS = new InjectionToken<UiInputDefaults>('UI_INPUT_DEFAULTS');
+
+/**
+ * Overrides only the specified settings for one injector. Register once per scope.
+ * Explicit component inputs take precedence and retain their original public types.
+ * @param defaults Family settings for an application, route or component subtree.
+ * @param origin Optional name displayed by the development inspector.
+ */
+export function provideUiInputDefaults(defaults: UiInputDefaults, origin?: string): Provider {
+    return provideFamilyDefaults(UI_INPUT_DEFAULTS, defaults, origin);
+}
 
 /**
  * Styles a native input while preserving browser behavior and Angular Forms integration.
@@ -9,6 +44,7 @@ import { inputVariants } from './input.variants';
  * The directive leaves the value, events, type, name, autocomplete, and validation to the
  * native element. Text, number, and file inputs all use the same element. Compose the label,
  * description, and validation message separately with Label, Field, or Form.
+ * @uiTokens --ui-input-height --input-control-height --field-container-radius
  */
 @Directive({
     selector: 'input[uiInput]',
@@ -32,11 +68,14 @@ export class UiInputDirective {
     readonly className = input<string>('', { alias: 'class' });
 
     /**
-     * Sets the field density independently of the native `size` attribute. For example,
+     * Sets the field density independently of the native `size` attribute. Defaults to the
+     * nearest configured input size or `default`. For example,
      * `uiSize="lg"` sets a 48 px height, while `[size]="30"` still sets the native width in
      * characters and works with Angular Forms.
      */
-    readonly uiSize = input<UiInputSize>('default');
+    readonly uiSize = input<UiInputSize>(
+        inject(UI_INPUT_DEFAULTS, { optional: true })?.uiSize ?? 'default',
+    );
 
     /**
      * Shorthand for marking an error with `invalid` or `[invalid]`. When enabled, sets

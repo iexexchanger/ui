@@ -1,6 +1,6 @@
 # Responsive Overlay
 
-One trigger opens a Popover on wide screens and a modal Drawer on narrow screens. This works well for filters and option pickers that share form values but need different layouts, headings, or scrolling regions.
+One trigger opens a Popover in wide layouts and a modal Drawer in narrow layouts. This works well for filters and option pickers that share form values but need different layouts, headings, or scrolling regions.
 
 ## Installation
 
@@ -48,7 +48,8 @@ readonly search = signal('');
 
 ## Behavior
 
-- At viewport widths of `breakpoint` and above, the overlay uses Popover. Below that width, it uses Drawer. The default threshold is 768 CSS pixels.
+- With the default `widthSource="viewport"`, at viewport widths of `breakpoint` and above, the overlay uses Popover. Below that width, it uses Drawer. The default threshold is 768 CSS pixels.
+- Set `widthSource="container"` for a sidebar or split pane. The smaller of the viewport width and the parent’s content width determines the presentation. Give the parent its own box. Only an open overlay observes the parent. Without ResizeObserver, opening the panel and changing the viewport width both trigger a measurement.
 - The trigger retains its DOM node and native keyboard activation. `aria-expanded` and `aria-controls` reflect the panel state. The required `panelLabel` supplies the accessible name in both layouts.
 - `[(open)]` tracks opening, Escape, outside dismissal, and programmatic changes. Resizing preserves the open state. On a normal close, the active primitive handles focus restoration.
 - Set the same `data-responsive-focus` key on the actual focusable element in each layout. Keys must be unique within the template. If an input or textarea has focus when the screen rotates, the new layout restores focus and the selection range and direction. Elements without a key use the new layout's usual initial focus behavior.

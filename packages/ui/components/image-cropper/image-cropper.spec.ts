@@ -125,6 +125,25 @@ it('leaves keys to the editor and respects previously canceled keystrokes', asyn
     expect(component.crop()).toEqual({ x: 0.5, y: 0.5, zoom: 1 });
 });
 
+it('keeps the last committed crop available for undo after an interrupted drag', async () => {
+    const { fixture, photo, component, viewport } = await setupCropper();
+    photo.dispatchEvent(new Event('load'));
+    await fixture.whenStable();
+    vi.spyOn(viewport, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 200));
+    viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    await fixture.whenStable();
+    move(viewport, 'pointerdown', 100);
+    move(viewport, 'pointermove', 150);
+    await fixture.whenStable();
+    expect(component.crop().x).toBeLessThan(0.5);
+    move(viewport, 'pointercancel', 150);
+    await fixture.whenStable();
+    expect(component.crop().x).toBeCloseTo(0.52);
+    viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true }));
+    await fixture.whenStable();
+    expect(component.crop().x).toBe(0.5);
+});
+
 it('moves the photo with the pointer, constrains its edges, and cancels unfinished gestures', async () => {
     const { fixture, photo, component, viewport } = await setupCropper();
     photo.dispatchEvent(new Event('load'));
@@ -296,4 +315,45 @@ it('encodes only the visible area at the specified width and proportional height
     } finally {
         create.mockRestore();
     }
+});
+
+it('undoes a single crop command while leaving browser shortcuts alone after undo', async () => {
+    const { fixture, viewport, photo, component } = await setupCropper();
+    photo.dispatchEvent(new Event('load'));
+    await fixture.whenStable();
+    viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    await fixture.whenStable();
+    expect(component.crop().x).toBeGreaterThan(0.5);
+    const undo = new KeyboardEvent('keydown', { key: 'z', metaKey: true, cancelable: true });
+    viewport.dispatchEvent(undo);
+    await fixture.whenStable();
+    expect(component.crop().x).toBe(0.5);
+    expect(undo.defaultPrevented).toBe(true);
+    const ignored = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true });
+    viewport.dispatchEvent(ignored);
+    expect(ignored.defaultPrevented).toBe(false);
+});
+
+it('lets users enter precise fractions only on movable axes, then undo on the frame', async () => {
+    const { fixture, root, photo, component, viewport } = await setupCropper();
+    expect(root.querySelector('input[type="number"]')).toBeNull();
+    fixture.componentRef.setInput('positionLabels', { x: 'Horizontal', y: 'Vertical' });
+    photo.dispatchEvent(new Event('load'));
+    await fixture.whenStable();
+    const fields = root.querySelectorAll<HTMLInputElement>('input[type="number"]');
+    expect(fields.length).toBe(2);
+    expect(fields[0].disabled).toBe(false);
+    expect(fields[1].disabled).toBe(true);
+    fields[0].value = '0.63254';
+    fields[0].dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(component.crop().x).toBe(0.63254);
+    fields[0].value = '';
+    fields[0].dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(fields[0].value).toBe('0.63254');
+    viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }));
+    await fixture.whenStable();
+    expect(component.crop().x).toBe(0.5);
+    expect(fields[0].value).toBe('0.5');
 });

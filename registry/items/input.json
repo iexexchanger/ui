@@ -20,6 +20,11 @@
       "target": "components/input/index.ts"
     },
     {
+      "path": "packages/ui/components/input/input-mask.directive.ts",
+      "type": "registry:ui",
+      "target": "components/input/input-mask.directive.ts"
+    },
+    {
       "path": "packages/ui/components/input/input.directive.ts",
       "type": "registry:ui",
       "target": "components/input/input.directive.ts"
@@ -58,11 +63,13 @@
   "registryDependencies": [
     "button",
     "form",
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/input",
     "selectors": [
+      "input[uiInputMask]",
       "input[uiInput]",
       "ui-text-input"
     ],
@@ -76,6 +83,6 @@
       "textarea"
     ],
     "framework": "angular",
-    "contentHash": "0cf02271c14510d7e842fc27a752d5fcbe0327164758f8bb4503a432c79fd5b0"
+    "contentHash": "9b5faf403312c1052abfbf760f4db9852d0427fa8da027389ab8124ed7e38d6e"
   }
 }

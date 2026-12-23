@@ -54,8 +54,10 @@ import { UiCommandComponent } from './command.component';
             aria-autocomplete="list"
             [attr.aria-controls]="command.getAriaControls()"
             [attr.aria-activedescendant]="command.getActiveDescendantId()"
-            (input)="command.setSearchValue(searchInput.value)"
-            (keydown)="command.onInputKeydown($event)"
+            (compositionstart)="composing = true"
+            (compositionend)="finishComposition(searchInput)"
+            (input)="onInput(searchInput, $event)"
+            (keydown)="onKeydown($event)"
         />
     `,
     styles: [`
@@ -76,6 +78,7 @@ export class UiCommandInputComponent {
      * Root command palette.
      */
     protected readonly command = inject(UiCommandComponent);
+    protected composing = false;
 
     /**
      * Placeholder shown when the input is empty.
@@ -128,4 +131,39 @@ export class UiCommandInputComponent {
         );
     });
 
+    /**
+     * Publish the committed text even on platforms without a trailing input event. The
+     * command model suppresses an identical value from a duplicate browser event.
+     */
+    protected finishComposition(field: HTMLInputElement): void {
+        this.composing = false;
+        if (field.matches(':disabled')) {
+            field.value = this.command.getSearchValue();
+            return;
+        }
+        this.command.setSearchValue(field.value);
+    }
+
+    /**
+     * Keep IME candidates in the native field until the user commits a search term.
+     */
+    protected onInput(field: HTMLInputElement, event: Event): void {
+        if (
+            this.composing ||
+            ('isComposing' in event && event.isComposing) ||
+            field.matches(':disabled')
+        ) {
+            return;
+        }
+        this.command.setSearchValue(field.value);
+    }
+
+    /**
+     * Reserve arrows and Enter for the input method until it releases the field.
+     */
+    protected onKeydown(event: KeyboardEvent): void {
+        if (!this.composing) {
+            this.command.onInputKeydown(event);
+        }
+    }
 }

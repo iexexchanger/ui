@@ -8,3 +8,4 @@ export * from './table-head.directive';
 export * from './table-cell.directive';
 export * from './table-caption.directive';
 export * from './table-container.component';
+export * from './table.defaults';

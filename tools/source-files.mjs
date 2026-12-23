@@ -1,5 +1,6 @@
 // @ts-check
-import { readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ignoredDirectories = new Set(['.angular', '.git', 'coverage', 'dist', 'node_modules']);
@@ -42,4 +43,21 @@ export function listSourceFiles(rootDirectory) {
     }
     visit(rootDirectory);
     return files.sort();
+}
+
+/**
+ * Identifies the root instruction file when it is excluded only in this local checkout.
+ * Tracked files, project ignore rules and source copies without Git remain subject to audit.
+ *
+ * @param {string} root Absolute workspace root.
+ * @param {string} file Candidate file in the source tree.
+ * @returns {boolean} Whether Git confirms a private workspace exclusion.
+ */
+export function isLocalWorkspaceInstruction(root, file) {
+    if (file !== join(root, 'AGENTS.md') || !existsSync(join(root, '.git'))) return false;
+    const result = spawnSync('git', ['check-ignore', '--verbose', '--', 'AGENTS.md'], {
+        cwd: root,
+        encoding: 'utf8',
+    });
+    return result.status === 0 && result.stdout.startsWith('.git/info/exclude:');
 }

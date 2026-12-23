@@ -2,6 +2,11 @@ import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
     {
+        path: 'adaptive-controls',
+        loadComponent: () =>
+            import('./adaptive-controls.component').then((m) => m.AdaptiveControlsComponent),
+    },
+    {
         path: 'sidebar-navigation',
         loadComponent: () =>
             import('./sidebar-navigation-fixture.component').then(

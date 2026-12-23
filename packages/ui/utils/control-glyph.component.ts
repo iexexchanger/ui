@@ -15,7 +15,8 @@ import { UI_ICON_OVERRIDES, type UiIcon } from './icon';
 type LucideGeometry = Extract<UiIcon, { readonly node: unknown }>;
 
 /**
- * Draws a decorative icon in an existing SVG. The fixed shape and attribute bindings keep SSR and
+ * Draws a decorative icon or built-in control indicator in an existing SVG. An override replaces
+ * both the artwork and its provider marker. The fixed shape and attribute bindings keep SSR and
  * hydration consistent and exclude arbitrary attributes, external links, and nested markup. The
  * button names the action. The caller sets size and color.
  */
@@ -89,7 +90,7 @@ type LucideGeometry = Extract<UiIcon, { readonly node: unknown }>;
         'aria-hidden': 'true',
         focusable: 'false',
         '[attr.viewBox]': 'viewBox()',
-        '[attr.data-provider]': 'lucide() ? "lucide" : "fontawesome"',
+        '[attr.data-provider]': 'provider()',
         '[attr.fill]': 'lucide() ? "none" : "currentColor"',
         '[attr.stroke]': 'lucide() ? "currentColor" : null',
         '[attr.stroke-width]': 'lucide() ? 2 : null',
@@ -113,6 +114,12 @@ export class UiControlGlyphComponent {
     protected readonly lucide: Signal<LucideGeometry | null> = computed(() => {
         const icon = this.resolved();
         return 'node' in icon ? icon : null;
+    });
+
+    protected readonly provider = computed(() => {
+        const geometry = this.lucide();
+        if (!geometry) return 'fontawesome';
+        return geometry.native ? 'native' : 'lucide';
     });
 
     protected readonly viewBox = computed(() => {

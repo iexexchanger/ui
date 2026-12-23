@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { IexUiRegistry } from '@iexexchanger/iex-ui-schema';
 import type { CliContext, CommandOptions } from './commands.js';
+import { dependencyImpact } from './registry-graph.js';
 import { analyzeRegistry, checkCompatibility, registryCycles } from './diagnostics.js';
 import { readInstallManifest } from './installation.js';
 import { loadRegistry, validateWorkspace, type ValidationIssue } from './registry.js';
@@ -47,6 +48,12 @@ export function inspect(
      */
     function report(payload: object): void {
         context.stdout(JSON.stringify(payload, null, options.json ? 0 : 2));
+    }
+    if (command === 'impact') {
+        const [name] = values;
+        if (!name || values.length !== 1) throw new Error('Pass exactly one item to impact.');
+        report(dependencyImpact(registry.items, name));
+        return 0;
     }
     if (command === 'registry') {
         if (values.length !== 1) throw new Error('Use registry list or registry health.');

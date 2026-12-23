@@ -71,6 +71,24 @@ function drag(handle: HTMLElement, type: string, x: number, pointerId = 1): void
     handle.dispatchEvent(event);
 }
 
+it('keeps the last committed resize available for undo after an interrupted drag', async () => {
+    const { host, fixture, handle, root } = await setupPanels();
+    vi.spyOn(root, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 424, 120));
+    vi.spyOn(handle, 'getBoundingClientRect').mockReturnValue(new DOMRect(200, 0, 24, 120));
+    key(handle, 'ArrowRight');
+    await fixture.whenStable();
+    drag(handle, 'pointerdown', 200);
+    drag(handle, 'pointermove', 240);
+    await fixture.whenStable();
+    expect(host.size()).toBe(60);
+    key(handle, 'Escape');
+    await fixture.whenStable();
+    expect(host.size()).toBe(50);
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true }));
+    await fixture.whenStable();
+    expect(host.size()).toBe(45);
+});
+
 it('links the separator to the first panel and clamps the displayed external size', async () => {
     const { fixture, root, handle, host } = await setupPanels();
     expect(handle.getAttribute('aria-label')).toBe('Навигация');
@@ -262,4 +280,37 @@ it('distinguishes constraint updates during a gesture from user edits', async ()
     } finally {
         subscription.unsubscribe();
     }
+});
+
+it('undoes one local keyboard resize and never replaces a new external size', async () => {
+    const { host, fixture, handle } = await setupPanels();
+    key(handle, 'ArrowRight');
+    await fixture.whenStable();
+    expect(host.size()).toBe(50);
+    const undo = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, cancelable: true });
+    handle.dispatchEvent(undo);
+    await fixture.whenStable();
+    expect(host.size()).toBe(45);
+    expect(host.last()).toBe(45);
+    expect(undo.defaultPrevented).toBe(true);
+
+    key(handle, 'End');
+    await fixture.whenStable();
+    host.size.set(39);
+    await fixture.whenStable();
+    const ignored = new KeyboardEvent('keydown', { key: 'z', metaKey: true, cancelable: true });
+    handle.dispatchEvent(ignored);
+    await fixture.whenStable();
+    expect(host.size()).toBe(39);
+    expect(ignored.defaultPrevented).toBe(false);
+});
+
+it('reaches a hundredth of a percentage point without changing the configured arrow step', async () => {
+    const { fixture, handle, host } = await setupPanels();
+    handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', shiftKey: true }));
+    await fixture.whenStable();
+    expect(host.size()).toBe(45.01);
+    key(handle, 'ArrowLeft');
+    await fixture.whenStable();
+    expect(host.size()).toBe(40.01);
 });

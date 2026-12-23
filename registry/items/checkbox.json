@@ -51,7 +51,8 @@
   ],
   "registryDependencies": [
     "form",
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/checkbox",

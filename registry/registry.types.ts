@@ -124,9 +124,9 @@ export interface UiRegistryCatalogItemMeta {
     readonly alternatives?: readonly string[];
 
     /**
-     * Public entry point for a component.
+     * Public entry point for a component or a separately installable utility.
      */
-    readonly entrypoint?: `@ui/components/${string}`;
+    readonly entrypoint?: `@ui/components/${string}` | `@ui/utils/${string}`;
 
     /**
      * Angular selectors provided by the item.

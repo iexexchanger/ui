@@ -55,3 +55,24 @@ it.each([
 ])('recognizes dates in %s', async (locale, text) => {
     expect((await parseNaturalDate(text, parserContext(locale)))?.toString()).toBe('2026-10-03');
 });
+
+it('allows removing natural language code without removing the numeric parser', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const root = 'packages/ui/components/date-picker';
+    const imports = readdirSync(root).filter(
+        (name) =>
+            name.endsWith('.ts') &&
+            !name.endsWith('.spec.ts') &&
+            readFileSync(root + '/' + name, 'utf8').includes('chrono-node'),
+    );
+    expect(imports).toEqual(['natural-date.ts']);
+    expect(readFileSync(root + '/public-api.ts', 'utf8')).toContain(
+        "export * from './natural-date';",
+    );
+});
+
+it('honors an aborted request before the numeric fast path', async () => {
+    const abort = new AbortController();
+    abort.abort();
+    expect(await parseNaturalDate('2026-04-05', parserContext('en', abort.signal))).toBeNull();
+});

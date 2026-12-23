@@ -25,7 +25,43 @@ const integrationsDir = join(uiRootDir, 'integrations');
 const overlayDir = join(coreDir, 'overlay');
 const themeDir = join(coreDir, 'theme');
 const viewportDir = join(coreDir, 'viewport');
+const behaviorDir = join(coreDir, 'behavior');
 const stylesDir = join(uiRootDir, 'styles');
+// Keep the public @ui/utils barrel intact. Group only private files reached through explicit
+// imports, so a simple control does not install virtual lists or Angular Forms helpers.
+const utilityUnits = [
+    {
+        name: 'utils-native-forms',
+        description: 'Native control names, checked state, disabled state and form reset.',
+        modules: ['native-checked-state', 'native-disabled', 'native-form-name', 'native-reset'],
+    },
+    {
+        name: 'utils-virtual-list',
+        description: 'Windowing, keyboard navigation and logical order for virtual options.',
+        modules: ['scroll-list-item', 'virtual-list', 'virtual-order'],
+    },
+    {
+        name: 'control-symbols',
+        description: 'Built-in indicators for installations without Lucide.',
+        modules: ['control-symbols'],
+    },
+    {
+        name: 'local-search',
+        description: 'Search an immutable list of labels locally or in a dedicated worker.',
+        modules: ['local-search', 'local-search.worker'],
+    },
+];
+
+/**
+ * Returns the owner of a utility for either an extensionless import or a registry source file.
+ * Assigning each module once prevents overlapping install and update records.
+ * @param {string} path Absolute utility path.
+ * @returns {string} Registry identifier shared by the dependency graph and file list.
+ */
+function utilityOwner(path) {
+    const module = basename(path, '.ts');
+    return utilityUnits.find((unit) => unit.modules.includes(module))?.name ?? 'utils';
+}
 const inputPrimitiveFiles = [
     join(componentsDir, 'input/input.directive.ts'),
     join(componentsDir, 'input/input.types.ts'),
@@ -154,6 +190,57 @@ function resolvePackageName(specifier) {
 }
 
 /**
+ * Reads the named constants exported by the module that replaces Lucide in package-free installs.
+ * Read the syntax tree without importing the module or running any component code.
+ *
+ * @returns {Set<string>} Public runtime bindings offered by the built-in indicators.
+ */
+function readControlSymbols() {
+    const file = join(utilsDir, 'control-symbols.ts');
+    const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest);
+    const names = new Set();
+    for (const statement of source.statements) {
+        if (!ts.isVariableStatement(statement)) continue;
+        if (!statement.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword))
+            continue;
+        for (const declaration of statement.declarationList.declarations) {
+            if (ts.isIdentifier(declaration.name) && declaration.initializer)
+                names.add(declaration.name.text);
+        }
+    }
+    return names;
+}
+
+const controlSymbols = readControlSymbols();
+
+/**
+ * Installation rewrites a named Lucide import to the local indicator module. Reject unsupported
+ * imports during publication so the first consumer without Lucide can compile the same catalog.
+ *
+ * @param {ts.Node} node Module reference in a distributed source file.
+ * @param {string} specifier Original module path before rewriting.
+ * @param {string} file Source file to show in a generator diagnostic.
+ */
+function validateControlImport(node, specifier, file) {
+    const clause = ts.isImportDeclaration(node) ? node.importClause : undefined;
+    const bindings = clause?.namedBindings;
+    if (
+        specifier !== '@lucide/icons' ||
+        clause?.name ||
+        !bindings ||
+        !ts.isNamedImports(bindings)
+    ) {
+        throw new Error('Use named imports from @lucide/icons in ' + rel(file));
+    }
+    for (const entry of bindings.elements) {
+        const name = (entry.propertyName ?? entry.name).text;
+        if (!controlSymbols.has(name)) {
+            throw new Error('Missing control symbol ' + name + ' for ' + rel(file));
+        }
+    }
+}
+
+/**
  * Inspect only real module references. Examples in comments add no dependencies. Type imports,
  * dynamic imports, re-exports, and import assignments must resolve alongside regular imports.
  * @param {string} file TypeScript file included in the distribution.
@@ -171,10 +258,19 @@ function readSourceMetadata(file) {
     const selectors = [];
     let localize = false;
     let animationStyles = false;
-    /** @param {ts.Node} node Node in the original syntax tree. */
+    /**
+     * Collects the dependencies and public selectors of an installable file. Validate
+     * icon imports before adding them to the registry so every provider remains optional.
+     * @param {ts.Node} node Node in the original syntax tree.
+     */
     const visit = (node) => {
         const specifier = moduleSpecifier(node);
-        if (specifier !== undefined) modules.add(specifier);
+        if (specifier !== undefined) {
+            if (resolvePackageName(specifier) === '@lucide/icons') {
+                validateControlImport(node, specifier, file);
+            }
+            modules.add(specifier);
+        }
         if (ts.isClassDeclaration(node) && !isInternalComponent(node)) {
             const metadata = angularMetadata(node);
             const selector = metadata && objectProperty(metadata, 'selector');
@@ -301,14 +397,21 @@ function resolveRegistryDependencyName(currentComponentName, resolvedPath) {
     );
     if (integrationDirectory) {
         const integrationName = basename(integrationDirectory);
-        if (['theme', 'overlay', 'viewport', 'utils', 'styles'].includes(currentComponentName)) {
-            throw new Error(`Base layer ${currentComponentName} must not depend on optional integration ${integrationName}.`);
+        if (
+            ['theme', 'overlay', 'viewport', 'behavior', 'utils', 'styles'].includes(
+                currentComponentName,
+            ) ||
+            utilityUnits.some((unit) => unit.name === currentComponentName)
+        ) {
+            throw new Error(
+                `Base layer ${currentComponentName} must not depend on optional integration ${integrationName}.`,
+            );
         }
         return currentComponentName === integrationName ? null : integrationName;
     }
 
     if (isInsideDirectory(utilsDir, resolvedPath)) {
-        return 'utils';
+        return utilityOwner(resolvedPath);
     }
 
     if (isInsideDirectory(stylesDir, resolvedPath)) {
@@ -325,6 +428,10 @@ function resolveRegistryDependencyName(currentComponentName, resolvedPath) {
 
     if (isInsideDirectory(viewportDir, resolvedPath)) {
         return 'viewport';
+    }
+
+    if (isInsideDirectory(behaviorDir, resolvedPath)) {
+        return 'behavior';
     }
 
     if (isInsideDirectory(coreDir, resolvedPath)) {
@@ -420,10 +527,11 @@ const integrationDirs = existsSync(integrationsDir)
 
 const baseLayerFiles = {
     styles: listSourceFiles(stylesDir),
-    utils: listSourceFiles(utilsDir),
+    utils: listSourceFiles(utilsDir).filter((file) => utilityOwner(file) === 'utils'),
     overlay: listSourceFiles(overlayDir),
     theme: listSourceFiles(themeDir),
     viewport: listSourceFiles(viewportDir),
+    behavior: listSourceFiles(behaviorDir),
 };
 
 /**
@@ -484,6 +592,18 @@ const baseLayerCatalogItems = [
         collectRegistryDependencies('overlay', baseLayerFiles.overlay),
         {
             rootAlias: '@ui/core/overlay',
+            layer: 'core',
+        },
+    ),
+    createCatalogItem(
+        'behavior',
+        'registry:lib',
+        'Behavior',
+        'Headless selection, asynchronous options, commands and scoped preferences.',
+        baseLayerFiles.behavior,
+        collectRegistryDependencies('behavior', baseLayerFiles.behavior),
+        {
+            rootAlias: '@ui/core/behavior',
             layer: 'core',
         },
     ),
@@ -557,6 +677,21 @@ const inputPrimitiveCatalogItem = createCatalogItem(
 /** @type {UiRegistryCatalogItem[]} */
 const catalogItems = [
     ...baseLayerCatalogItems,
+    ...utilityUnits.map(({ name, description, modules }) => {
+        const files = modules.map((module) => join(utilsDir, module + '.ts'));
+        return createCatalogItem(
+            name,
+            'registry:lib',
+            buildTitle(name),
+            description,
+            files,
+            collectRegistryDependencies(name, files),
+            {
+                layer: 'utils',
+                ...(name === 'local-search' ? { entrypoint: '@ui/utils/local-search' } : {}),
+            },
+        );
+    }),
     ...integrationCatalogItems,
     inputPrimitiveCatalogItem,
 ];

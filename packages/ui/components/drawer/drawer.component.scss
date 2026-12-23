@@ -29,76 +29,10 @@
 }
 
 /*
- * Change mask depth only on the selected scroll region. Noninheriting properties spare
- * individual cards from style updates on scroll.
- */
-@property --ui-drawer-scroll-fade-top {
-    syntax: '<length-percentage>';
-    inherits: false;
-    initial-value: 0px;
-}
-@property --ui-drawer-scroll-fade-bottom {
-    syntax: '<length-percentage>';
-    inherits: false;
-    initial-value: 0px;
-}
-
-@keyframes ui-drawer-scroll-fade-top {
-    from {
-        --ui-drawer-scroll-fade-top: 0px;
-    }
-    to {
-        --ui-drawer-scroll-fade-top: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
-    }
-}
-@keyframes ui-drawer-scroll-fade-bottom {
-    from {
-        --ui-drawer-scroll-fade-bottom: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
-    }
-    to {
-        --ui-drawer-scroll-fade-bottom: 0px;
-    }
-}
-
-/*
  * The component layer lets caller-supplied `h-*`, `w-*`, `p-*`, and Tailwind variants take
  * precedence.
  */
 @layer components {
-    /*
-     * The optional mask signals that the list continues past the visible edge. Native scroll
-     * progress reveals the top mask after scrolling starts and hides the bottom mask at the
-     * end. Without overflow the timeline stays inactive and both depths stay zero. Header and
-     * footer remain unmasked.
-     */
-    .ui-drawer-scroll-fade {
-        mask-image: linear-gradient(
-            to bottom,
-            transparent 0,
-            #000 var(--ui-drawer-scroll-fade-top),
-            #000 calc(100% - var(--ui-drawer-scroll-fade-bottom)),
-            transparent 100%
-        );
-        mask-repeat: no-repeat;
-
-        @supports (animation-timeline: scroll()) {
-            animation:
-                ui-drawer-scroll-fade-top 1ms ease-in-out,
-                ui-drawer-scroll-fade-bottom 1ms ease-in-out;
-            animation-timeline: scroll(self y), scroll(self y);
-            animation-range:
-                0 var(--ui-drawer-scroll-fade-reveal, 6rem),
-                calc(100% - var(--ui-drawer-scroll-fade-reveal, 6rem)) 100%;
-            animation-fill-mode: both;
-        }
-
-        /* Older browsers use a static mask without extra JavaScript. */
-        @supports not (animation-timeline: scroll()) {
-            --ui-drawer-scroll-fade-top: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
-            --ui-drawer-scroll-fade-bottom: var(--ui-drawer-scroll-fade-size, min(12%, 2.5rem));
-        }
-    }
-
     .ui-drawer-viewport[hidden] {
         display: none;
     }
@@ -188,20 +122,32 @@
         border-bottom-right-radius: 0;
     }
     /*
-     * Extend the default drawer background to the screen edge while keeping content clear of
-     * cutouts and the home indicator. Body padding leaves the drawer itself in place.
+     * Safe areas apply to inset drawers too. Subtract the margin already reserved outside the
+     * body. Embedded web views can supply the physical insets when env() reports zero.
      */
-    .ui-drawer-popup[data-variant='default'] > .ui-drawer-body {
-        padding-top: env(safe-area-inset-top, 0px);
-        padding-right: env(safe-area-inset-right, 0px);
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-        padding-left: env(safe-area-inset-left, 0px);
+    .ui-drawer-popup > .ui-drawer-body {
+        @each $edge in top, right, bottom, left {
+            padding-#{$edge}: max(
+                0px,
+                var(--ui-drawer-safe-#{$edge}, env(safe-area-inset-#{$edge}, 0px)) - var(
+                        --drawer-inset
+                    )
+            );
+        }
     }
     .dark .ui-drawer-popup {
         border-color: var(--border);
     }
     .ui-drawer-popup[data-swipe-axis='y'] {
         --drawer-content-max-height: calc(var(--drawer-viewport-height, 100dvh) - 6rem);
+        /*
+         * A caller's vh or dvh limit may still include the area under the soft keyboard.
+         * Clamp to the measured visual viewport once, including the outer margins.
+         */
+        max-height: min(
+            var(--drawer-content-max-height),
+            var(--drawer-viewport-height, 100dvh) - 2 * var(--drawer-inset)
+        );
         inset-inline: 0;
     }
     .ui-drawer-popup[data-swipe-axis='y'][data-snap-points] {
@@ -213,7 +159,7 @@
         flex-direction: row;
     }
     .ui-drawer-popup[data-swipe-direction='down'] {
-        --closed-transform: translate3d(0, calc(100% + var(--drawer-inset, 0px) + 2px), 0);
+        --closed-transform: translate3d(0, calc(100% + var(--drawer-inset) + 2px), 0);
         --translate-y: calc(
             var(--drawer-snap-point-offset) +
                 var(--drawer-swipe-movement-y) - var(--stack-peek-offset) - var(--stack-shrink) *
@@ -223,7 +169,7 @@
         transform-origin: bottom;
     }
     .ui-drawer-popup[data-swipe-direction='up'] {
-        --closed-transform: translate3d(0, calc(-100% - var(--drawer-inset, 0px) - 2px), 0);
+        --closed-transform: translate3d(0, calc(-100% - var(--drawer-inset) - 2px), 0);
         --translate-y: calc(
             var(--drawer-snap-point-offset) + var(--drawer-swipe-movement-y) + var(--stack-peek-offset) +
                 var(--stack-shrink) * var(--stack-height)
@@ -232,7 +178,7 @@
         transform-origin: top;
     }
     .ui-drawer-popup[data-swipe-direction='left'] {
-        --closed-transform: translate3d(calc(-100% - var(--drawer-inset, 0px) - 2px), 0, 0);
+        --closed-transform: translate3d(calc(-100% - var(--drawer-inset) - 2px), 0, 0);
         --translate-x: calc(
             var(--drawer-swipe-movement-x) + var(--stack-peek-offset) + var(--stack-shrink) * 100%
         );
@@ -240,7 +186,7 @@
         transform-origin: left;
     }
     .ui-drawer-popup[data-swipe-direction='right'] {
-        --closed-transform: translate3d(calc(100% + var(--drawer-inset, 0px) + 2px), 0, 0);
+        --closed-transform: translate3d(calc(100% + var(--drawer-inset) + 2px), 0, 0);
         --translate-x: calc(
             var(--drawer-swipe-movement-x) - var(--stack-peek-offset) - var(--stack-shrink) * 100%
         );
@@ -251,7 +197,7 @@
     .ui-drawer-popup::after {
         content: '';
         position: absolute;
-        background: var(--drawer-bleed-background, var(--popover));
+        background: var(--drawer-bleed-background);
         pointer-events: none;
     }
     .ui-drawer-popup[data-swipe-axis='y']::after {

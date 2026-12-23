@@ -7,9 +7,16 @@ import {
     linkedSignal,
     input,
     output,
+    signal,
 } from '@angular/core';
 
 import {normalizeText} from './form.utils';
+
+/**
+ * The default reveals local errors after an edit, blur or submit. Other policies postpone the
+ * first announcement until the named interaction. Submission always reveals settled errors.
+ */
+export type UiValidationTiming = 'interaction' | 'change' | 'blur' | 'submit';
 
 /**
  * Adapts one field's state from Angular Forms, Signal Forms, or an external validation source
@@ -23,6 +30,8 @@ import {normalizeText} from './form.utils';
     host: {
         class: 'block w-full',
         'data-slot': 'form-field',
+        '(compositionstart)': 'composing.set(true)',
+        '(compositionend)': 'finishComposition($event)',
         '(input)': 'onNativeValueChange($event)',
         '(change)': 'onNativeValueChange($event)',
     },
@@ -71,6 +80,26 @@ export class UiFormFieldComponent {
      * Explicit override for form submission.
      */
     readonly submitted = input<boolean | null>(null);
+
+    /**
+     * When to show local errors. Explicit server messages remain visible until a committed edit.
+     */
+    readonly validationTiming = input<UiValidationTiming>('interaction');
+
+    /**
+     * While composing, keep the previously announced error until the browser accepts the edit.
+     */
+    readonly composing = signal(false);
+
+    /**
+     * Ends composition even when cancelled. Some browsers do not emit a final input event.
+     */
+    protected finishComposition(event: CompositionEvent): void {
+        this.composing.set(false);
+        if (event.data) {
+            this.onNativeValueChange(event);
+        }
+    }
 
     /**
      * Explicit error from a server, Signal Forms, or another validation source.
@@ -223,6 +252,9 @@ export class UiFormFieldComponent {
      * @param event Native input or change event from the inner field.
      */
     protected onNativeValueChange(event: Event): void {
+        if (this.composing() || ('isComposing' in event && event.isComposing === true)) {
+            return;
+        }
         const target = event.target;
         const view = this.hostElement.ownerDocument.defaultView;
         if (view && target instanceof view.Element && target.hasAttribute('data-ui-form-managed-change')) {

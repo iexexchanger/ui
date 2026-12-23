@@ -105,7 +105,10 @@ export function angularMetadata(declaration) {
         }
         let argument = call.arguments[0];
         // Angular accepts parentheses and type assertions around a metadata literal.
-        while (argument && (ts.isParenthesizedExpression(argument) || ts.isAsExpression(argument))) {
+        while (
+            argument &&
+            (ts.isParenthesizedExpression(argument) || ts.isAsExpression(argument))
+        ) {
             argument = argument.expression;
         }
         if (argument && ts.isObjectLiteralExpression(argument)) {
@@ -114,4 +117,78 @@ export function angularMetadata(declaration) {
     }
 
     return undefined;
+}
+
+/**
+ * Reads styling and template contracts only from symbols the family entry point actually exports.
+ * Literal data-slot host names are public. Internal markup and CSS implementation details require
+ * an explicit uiPart or uiTokens annotation before they are listed for consumers.
+ * @param {ts.SourceFile} entry Family index module.
+ * @param {ts.TypeChecker} checker Program shared by the reference generator.
+ * @returns {{parts:string[], variables:string[], contexts:string[], variants:Record<string,string[]>}}
+ *   Stable data-slot names, supported custom properties, public template contexts and choices.
+ */
+export function componentContract(entry, checker) {
+    const module = checker.getSymbolAtLocation(entry);
+    if (!module) throw new Error('Missing family module: ' + entry.fileName);
+    const parts = new Set();
+    const variables = new Set();
+    const contexts = new Set();
+    /** @type {Record<string, string[]>} */
+    const variants = {};
+    for (const binding of checker.getExportsOfModule(module)) {
+        const target =
+            binding.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(binding) : binding;
+        for (const node of target.declarations ?? []) {
+            if (ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node)) {
+                if (binding.name.endsWith('Context')) contexts.add(binding.name);
+                continue;
+            }
+            if (!ts.isClassDeclaration(node) || isInternalComponent(node)) continue;
+            const metadata = angularMetadata(node);
+            if (!metadata) continue;
+            const host = objectProperty(metadata, 'host');
+            if (host && ts.isObjectLiteralExpression(host)) {
+                const slot = objectProperty(host, 'data-slot');
+                if (slot && ts.isStringLiteralLike(slot)) parts.add(slot.text);
+            }
+            for (const tag of ts.getJSDocTags(node)) {
+                if (typeof tag.comment !== 'string') continue;
+                if (tag.tagName.text === 'uiPart') {
+                    for (const name of tag.comment.trim().split(/\s+/)) {
+                        if (!/^[a-z][a-z0-9-]*$/.test(name))
+                            throw new Error('Invalid UI part: ' + name);
+                        parts.add(name);
+                    }
+                }
+                if (tag.tagName.text === 'uiTokens') {
+                    for (const name of tag.comment.trim().split(/\s+/)) {
+                        if (!/^--[a-z][a-z0-9-]*$/.test(name))
+                            throw new Error('Invalid UI token: ' + name);
+                        variables.add(name);
+                    }
+                }
+            }
+            for (const member of componentProperties(node, checker)) {
+                if (!ts.isIdentifier(member.name)) continue;
+                const name = member.name.text;
+                if (!['size', 'uiSize', 'variant', 'density', 'align', 'side'].includes(name))
+                    continue;
+                const input = checker.getTypeAtLocation(member);
+                if (!input.getSymbol()?.name.startsWith('InputSignal')) continue;
+                const value = checker.getTypeArguments(/** @type {ts.TypeReference} */ (input))[0];
+                if (!value?.isUnion()) continue;
+                const choices = value.types.flatMap((type) =>
+                    type.isStringLiteral() ? [type.value] : [],
+                );
+                if (choices.length) variants[binding.name + '.' + name] = choices.sort();
+            }
+        }
+    }
+    return {
+        parts: [...parts].sort(),
+        variables: [...variables].sort(),
+        contexts: [...contexts].sort(),
+        variants,
+    };
 }

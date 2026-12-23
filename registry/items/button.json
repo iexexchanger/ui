@@ -20,6 +20,11 @@
       "target": "components/button/button.component.ts"
     },
     {
+      "path": "packages/ui/components/button/button.defaults.ts",
+      "type": "registry:ui",
+      "target": "components/button/button.defaults.ts"
+    },
+    {
       "path": "packages/ui/components/button/button.types.ts",
       "type": "registry:ui",
       "target": "components/button/button.types.ts"
@@ -64,6 +69,6 @@
       "toggle"
     ],
     "framework": "angular",
-    "contentHash": "845fd861759208a91d9815e0e7ee3eeff16d182bb6c5f2d5cc3ee1594f6e6c10"
+    "contentHash": "cfa26c7fc1d8d97949466a747f56e6a8208aba5d8bb7e5fb701353d535c89d4c"
   }
 }

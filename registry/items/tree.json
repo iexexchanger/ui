@@ -40,7 +40,8 @@
     "@angular/localize"
   ],
   "registryDependencies": [
-    "utils"
+    "utils",
+    "utils-virtual-list"
   ],
   "meta": {
     "entrypoint": "@ui/components/tree",

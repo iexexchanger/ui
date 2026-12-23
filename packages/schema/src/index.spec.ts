@@ -103,6 +103,24 @@ describe('iEX UI schema runtime validation', () => {
         expect(result.errors).toEqual([]);
     });
 
+    it.each(['lucide', 'fontawesome', 'both', 'none'])(
+        'accepts %s with optional natural date parsing in both schemas',
+        (icons) => {
+            const config = { ...createValidConfig(), icons, naturalDates: false };
+            expect(validateIexUiConfig(config).ok).toBe(true);
+            expect(validateConfigJsonSchema(config)).toBe(true);
+        },
+    );
+
+    it.each([{ icons: 'other' }, { icons: null }, { naturalDates: 'false' }])(
+        'rejects malformed installation options %j in both schemas',
+        (options) => {
+            const config = { ...createValidConfig(), ...options };
+            expect(validateIexUiConfig(config).ok).toBe(false);
+            expect(validateConfigJsonSchema(config)).toBe(false);
+        },
+    );
+
     it('rejects unsupported static themes and explains which CSS variables are required', () => {
         const config = createValidConfig();
         config['tailwind'] = { css: 'src/styles.scss', cssVariables: false };

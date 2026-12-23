@@ -5,6 +5,12 @@
 
 export type IexUiFramework = 'angular';
 
+/**
+ * Selects installed artwork. Applications supply their own Font Awesome definitions through
+ * provideUiIcons, so the installer never needs registry credentials or a licensed icon package.
+ */
+export type IexUiIconMode = 'lucide' | 'fontawesome' | 'both' | 'none';
+
 export type IexUiRegistryItemType =
     | 'registry:ui'
     | 'registry:component'
@@ -21,6 +27,16 @@ export type IexUiRegistryFileType = IexUiRegistryItemType;
 export interface IexUiConfig {
     readonly $schema?: string;
     readonly style: string;
+    /**
+     * Defaults to Lucide. Both keeps Lucide for unmapped names. Font Awesome and none use
+     * package-free control indicators until the application provides an override.
+     */
+    readonly icons?: IexUiIconMode;
+    /**
+     * Defaults to true for existing projects. Disable to omit Date Picker's optional parser,
+     * public parser export and chrono-node dependency from a new installation.
+     */
+    readonly naturalDates?: boolean;
     readonly framework: IexUiFramework;
     readonly typescript: true;
     readonly tailwind: {
@@ -244,12 +260,36 @@ export function validateIexUiConfig(value: unknown): ValidationResult {
     rejectUnknownFields(
         context,
         value,
-        ['$schema', 'style', 'framework', 'typescript', 'tailwind', 'aliases', 'registries'],
+        [
+            '$schema',
+            'style',
+            'icons',
+            'naturalDates',
+            'framework',
+            'typescript',
+            'tailwind',
+            'aliases',
+            'registries',
+        ],
         'config',
     );
     validateOptionalString(context, value, '$schema', 'config');
 
     requireString(context, value, 'style', 'config');
+
+    const icons = value['icons'];
+    if (
+        Object.hasOwn(value, 'icons') &&
+        icons !== 'lucide' &&
+        icons !== 'fontawesome' &&
+        icons !== 'both' &&
+        icons !== 'none'
+    ) {
+        context.errors.push('config.icons must be lucide, fontawesome, both or none');
+    }
+    if (Object.hasOwn(value, 'naturalDates') && typeof value['naturalDates'] !== 'boolean') {
+        context.errors.push('config.naturalDates must be a boolean');
+    }
 
     if (value['framework'] !== 'angular') {
         context.errors.push('config.framework must be "angular"');
@@ -482,3 +522,6 @@ export function asIexUiRegistry(value: unknown): IexUiRegistry {
 
 export { createCatalogSearch, type CatalogSearchEntry } from './search.js';
 export * from './theme.js';
+
+export * from './profile.js';
+export * from './design-tokens.js';

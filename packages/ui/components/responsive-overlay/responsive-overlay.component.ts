@@ -8,12 +8,14 @@ import {
     Renderer2,
     TemplateRef,
     afterNextRender,
+    afterRenderEffect,
     booleanAttribute,
     computed,
     contentChild,
     effect,
     inject,
     input,
+    linkedSignal,
     model,
     signal,
     untracked,
@@ -30,7 +32,7 @@ import { UiPopoverComponent, UiPopoverContentComponent } from '../popover';
 import type { UiPopoverAlign } from '../popover';
 
 /**
- * Selects the presentation for the same content at the current viewport width.
+ * Selects the presentation at the current viewport or container width.
  */
 export type UiResponsiveOverlayMode = 'popover' | 'drawer';
 
@@ -168,7 +170,7 @@ export class UiResponsiveOverlayTriggerDirective implements OnInit {
 }
 
 /**
- * Renders the same template in a Popover on wide screens and a modal Drawer on narrow ones. A
+ * Renders one template in a Popover or modal Drawer at the requested width threshold. A
  * shared model, stable trigger, and `data-responsive-focus` keys connect both views. Until the
  * first client render, the markup contains only the button at every width.
  */
@@ -199,7 +201,7 @@ export class UiResponsiveOverlayTriggerDirective implements OnInit {
             @case ('popover') {
                 <ui-popover
                     [id]="rootId"
-                    [open]="open()"
+                    [open]="panelOpen()"
                     (openChange)="updateOpen('popover', $event)"
                 >
                     <ui-popover-content
@@ -215,7 +217,7 @@ export class UiResponsiveOverlayTriggerDirective implements OnInit {
             @case ('drawer') {
                 <ui-drawer
                     [id]="rootId"
-                    [open]="open()"
+                    [open]="panelOpen()"
                     (openChange)="updateOpen('drawer', $event)"
                 >
                     <ui-drawer-content
@@ -236,7 +238,15 @@ export class UiResponsiveOverlayTriggerDirective implements OnInit {
 export class UiResponsiveOverlayComponent {
     /** Open state of the single panel. Resizing preserves its value. */
     readonly open = model(false);
-    /** Minimum viewport width in CSS pixels for the Popover presentation. */
+    /**
+     * Measures the viewport by default. Set to `container` to also constrain the presentation
+     * to the parent element’s content width. Only open overlays observe their container.
+     * Switching sources while open preserves keyed focus until the new layout is ready.
+     */
+    readonly widthSource = input<'viewport' | 'container'>('viewport');
+    /**
+     * Minimum available width in CSS pixels for a Popover. Defaults to 768.
+     */
     readonly breakpoint = input(768);
     /** Accessible name of the active dialog in either mode. */
     readonly panelLabel = input.required<string>();
@@ -249,8 +259,22 @@ export class UiResponsiveOverlayComponent {
     readonly drawerShowCloseButton = input(false, { transform: booleanAttribute });
 
     private readonly document = inject(DOCUMENT);
+    private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    private readonly containerWidth = signal<number | null>(null);
     private readonly viewport = inject(UiViewportService);
     private readonly destroyRef = inject(DestroyRef);
+    /**
+     * Wait for the first container measurement on each opening. Switching an existing viewport
+     * panel to container sizing must keep the old view mounted until focus can be captured.
+     */
+    protected readonly panelOpen = linkedSignal<boolean, boolean>({
+        source: this.open,
+        computation: (open, previous) =>
+            open &&
+            (this.widthSource() === 'viewport' ||
+                this.containerWidth() !== null ||
+                previous?.value === true),
+    });
     protected readonly rootId = inject(UiIdGenerator).getId('ui-responsive-overlay-');
     private readonly ready = signal(false);
     private readonly activeMode = signal<UiResponsiveOverlayMode | null>(null);
@@ -275,15 +299,55 @@ export class UiResponsiveOverlayComponent {
     };
 
     /**
-     * Synchronizes the mode with viewport width after hydration. Both presentations use the same
+     * Synchronizes the mode with available space after hydration. Both presentations use the same
      * button for positioning and focus restoration.
      */
     constructor() {
         afterNextRender(() => this.ready.set(true));
+        afterRenderEffect({
+            read: (cleanup) => {
+                if (this.widthSource() !== 'container' || !this.open()) {
+                    this.containerWidth.set(null);
+                    return;
+                }
+                const parent = this.host.parentElement;
+                const view = this.document.defaultView;
+                if (!parent || !view) {
+                    this.containerWidth.set(this.viewport.width());
+                    return;
+                }
+                // Read once before mounting either portal. ResizeObserver also reports the
+                // content box, so padding cannot push a narrow parent over the breakpoint.
+                const style = view.getComputedStyle(parent);
+                const padding =
+                    (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+                this.containerWidth.set(Math.max(0, parent.clientWidth - padding));
+                if (!view.ResizeObserver) {
+                    this.viewport.width();
+                    return;
+                }
+                let observing = true;
+                const observer = new view.ResizeObserver(([entry]) => {
+                    if (observing && entry) this.containerWidth.set(entry.contentRect.width);
+                });
+                observer.observe(parent);
+                cleanup(() => {
+                    observing = false;
+                    observer.disconnect();
+                });
+            },
+        });
         effect(() => {
             if (!this.ready()) return;
-            const next = this.viewport.width() >= this.breakpoint() ? 'popover' : 'drawer';
             const open = this.open();
+            const viewport = this.viewport.width();
+            const container = this.widthSource() === 'container' ? this.containerWidth() : null;
+            if (this.widthSource() === 'container' && container === null) {
+                if (!open) untracked(() => this.finishTransfer());
+                return;
+            }
+            const available = Math.min(viewport, container ?? viewport);
+            const next = available >= this.breakpoint() ? 'popover' : 'drawer';
             untracked(() => this.synchronizeMode(next, open));
         });
         let previousTrigger: ElementRef<HTMLButtonElement> | undefined;

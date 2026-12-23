@@ -1,5 +1,10 @@
 import { revealListItem } from '../../utils/scroll-list-item';
-import { createVirtualEntries, UiVirtualListEntry, UiVirtualNavigation } from '../../utils/virtual-list';
+import {
+    createVirtualEntries,
+    UiListIndex,
+    UiVirtualListEntry,
+    UiVirtualNavigation,
+} from '../../utils/virtual-list';
 import { UiProjectedListOrder } from '../../utils/virtual-order';
 import {
     ChangeDetectionStrategy,
@@ -210,13 +215,16 @@ export class UiCommandComponent {
     });
 
     /** Build the indexes once per filter change instead of once per rendered item. */
-    private readonly visibleIds = computed<ReadonlySet<string>>(() =>
-        new Set(this.visibleItems().map((item) => item.id)));
-    private readonly visibleGroups = computed<ReadonlySet<string | null>>(() =>
-        new Set(this.visibleItems().map((item) =>
-            typeof item.groupId === 'function' ? item.groupId() : item.groupId)));
-    private readonly navigableById = computed<ReadonlyMap<string, UiLogicalCommandItem>>(() =>
-        new Map(this.navigableItems().map((item) => [item.id, item])));
+    private readonly visibleIds = computed(() => new UiListIndex(this.visibleItems()));
+    private readonly visibleGroups = computed<ReadonlySet<string | null>>(
+        () =>
+            new Set(
+                this.visibleItems().map((item) =>
+                    typeof item.groupId === 'function' ? item.groupId() : item.groupId,
+                ),
+            ),
+    );
+    private readonly navigableById = computed(() => new UiListIndex(this.navigableItems()));
 
     /**
      * Mounted registrations and the full collection have different lifetimes. Virtual rows retain
@@ -228,9 +236,6 @@ export class UiCommandComponent {
     private readonly projectedNavigable = computed(() =>
         this.navigableItems().filter((item) => 'element' in item),
     );
-    private readonly virtualIndices = computed(() =>
-        new Map(this.navigableItems().map((item, index) => [item.id, index])),
-    );
 
     /**
      * Keep a manual highlight while the item remains available after filtering or deletion. Resolve
@@ -238,7 +243,7 @@ export class UiCommandComponent {
      * registration order. The snapshot adds no reactive dependencies and runs once for the list.
      */
     private readonly highlightedItemId = linkedSignal<
-        ReadonlyMap<string, UiLogicalCommandItem>,
+        UiListIndex<UiLogicalCommandItem>,
         string | null
     >({
         source: this.navigableById,
@@ -479,9 +484,10 @@ export class UiCommandComponent {
         }
 
         const currentId = this.highlightedItemId();
-        const currentIndex = this.virtualScroll() && currentId !== null
-            ? this.virtualIndices().get(currentId) ?? -1
-            : items.findIndex((item) => item.id === currentId);
+        const currentIndex =
+            this.virtualScroll() && currentId !== null
+                ? (this.navigableById().position(currentId) ?? -1)
+                : items.findIndex((item) => item.id === currentId);
 
         if (currentIndex === -1) {
             this.keyboardNavigation.move(items[0]?.id ?? null);

@@ -14,3 +14,5 @@ export * from './typeahead';
 export { UiControlGlyphComponent } from './control-glyph.component';
 export { UiIconComponent } from './icon.component';
 export { provideUiIcons, type UiIcon } from './icon';
+
+export type { UiAction } from './action';

@@ -41,6 +41,7 @@ function readTokenMap(value, label) {
 }
 
 /**
+ * Validates the version and each palette before generating selectors or declarations.
  * @param {unknown} raw Raw file contents before validation.
  * @returns {Tokens}
  */
@@ -84,21 +85,54 @@ function renderBlock(selector, values, colorScheme = null) {
     return `${selector} {\n${declarations.join('\n')}\n}`;
 }
 
+/**
+ * Reuses the existing density scales for task presets. Repeating the default scale lets an
+ * account panel restore its normal spacing inside a compact workspace. Explicit density on
+ * the same element is emitted last so callers can still override each sizing scale.
+ *
+ * @param {Tokens} tokens Validated source palettes and sizing scales.
+ * @returns {string[]} Scoped sizing rules with no changes to standalone controls.
+ */
+function renderTasks(tokens) {
+    const compact = tokens.density['compact'];
+    const comfortable = tokens.density['comfortable'];
+    if (!compact || !comfortable) {
+        throw new Error('Task presets require compact and comfortable scales.');
+    }
+    const defaults = Object.keys(compact).map((name) => {
+        if (!Object.hasOwn(tokens.light, name) || !Object.hasOwn(comfortable, name)) {
+            throw new Error(`Incomplete control scale for ${name}.`);
+        }
+        return [name, tokens.light[name]];
+    });
+    return [
+        renderBlock('[data-ui-task="operator"]', compact),
+        renderBlock('[data-ui-task="account"]', Object.fromEntries(defaults)),
+        renderBlock('[data-ui-task="touch"]', comfortable),
+    ];
+}
+
 const raw = /** @type {unknown} */ (JSON.parse(readFileSync(join(root, 'packages/ui/styles/tokens.json'), 'utf8')));
 const tokens = readTokens(raw);
 const reducedMotion = renderBlock(':root', tokens.reducedMotion)
     .split('\n')
     .map((line) => `  ${line}`)
     .join('\n');
-const contents = [
-    '/* Generated from tokens.json. Run pnpm run tokens:check to detect manual edits. */',
-    '@custom-variant dark (&:where(.dark, .dark *));',
-    renderBlock('@theme inline', tokens.tailwind),
-    renderBlock(':root', tokens.light, 'light'),
-    renderBlock('.dark', tokens.dark, 'dark'),
-    ...Object.entries(tokens.density).map(([name, values]) => renderBlock(`[data-ui-density="${name}"]`, values)),
-    `@media (prefers-reduced-motion: reduce) {\n${reducedMotion}\n}`,
-].join('\n\n') + '\n';
+const contents =
+    [
+        '/* Generated from tokens.json and foundation-states.css. Run pnpm run tokens:check to detect manual edits. */',
+        '@custom-variant dark (&:where(.dark, .dark *));',
+        renderBlock('@theme inline', tokens.tailwind),
+        renderBlock(':root', tokens.light, 'light'),
+        renderBlock('.dark', tokens.dark, 'dark'),
+        ...renderTasks(tokens),
+        ...Object.entries(tokens.density).map(([name, values]) =>
+            renderBlock(`[data-ui-density="${name}"]`, values),
+        ),
+        renderBlock('[data-ui-motion="reduced"]', tokens.reducedMotion),
+        `@media (prefers-reduced-motion: reduce) {\n${reducedMotion}\n}`,
+        readFileSync(join(root, 'tools/foundation-states.css'), 'utf8').trim(),
+    ].join('\n\n') + '\n';
 
 emitGeneratedFile(join(root, 'packages/ui/styles/foundation.css'), contents, checkOnly, 'pnpm run tokens:build');
 process.stdout.write(

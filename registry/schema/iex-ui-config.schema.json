@@ -16,6 +16,17 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "icons": {
+      "type": "string",
+      "enum": ["lucide", "fontawesome", "both", "none"],
+      "default": "lucide",
+      "description": "Install Lucide for lucide and both. Supply Font Awesome definitions in your app. Other modes use built-in control indicators."
+    },
+    "naturalDates": {
+      "type": "boolean",
+      "default": true,
+      "description": "Include the natural date parser and chrono-node when installing Date Picker."
+    },
     "framework": {
       "const": "angular"
     },

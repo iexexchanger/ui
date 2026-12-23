@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    Injector,
+    afterNextRender,
+    computed,
+    inject,
+    input,
+    output,
+} from '@angular/core';
 import { serializeColumns, type TableColumn } from './data-table.columns';
 import type { UiDataTableColumnState, UiDataTableLabels } from './data-table.types';
 
@@ -39,13 +48,14 @@ import type { UiDataTableColumnState, UiDataTableLabels } from './data-table.typ
                             />
                             <span class="truncate">{{ column.definition.header }}</span>
                         </label>
-                        <div class="order">
+                        <div class="order" (keydown)="undoMove($event, index, before, after)">
                             <button
                                 type="button"
                                 [attr.aria-label]="labels().before + ' ' + column.definition.header"
+                                #before
                                 [attr.data-move-before]="column.id"
                                 [disabled]="!canMove(index, -1)"
-                                (click)="move(index, -1)"
+                                (click)="move(index, -1, before, after)"
                             >
                                 <svg aria-hidden="true" viewBox="0 0 24 24">
                                     <path d="M12 20V4m-6 6 6-6 6 6" />
@@ -54,9 +64,10 @@ import type { UiDataTableColumnState, UiDataTableLabels } from './data-table.typ
                             <button
                                 type="button"
                                 [attr.aria-label]="labels().after + ' ' + column.definition.header"
+                                #after
                                 [attr.data-move-after]="column.id"
                                 [disabled]="!canMove(index, 1)"
-                                (click)="move(index, 1)"
+                                (click)="move(index, 1, before, after)"
                             >
                                 <svg aria-hidden="true" viewBox="0 0 24 24">
                                     <path d="M12 4v16m-6-6 6 6 6-6" />
@@ -102,6 +113,12 @@ export class UiDataTableSettingsComponent<T> {
     readonly columns = input.required<readonly TableColumn<T>[]>();
     readonly labels = input.required<UiDataTableLabels>();
     readonly changed = output<readonly UiDataTableColumnState[]>();
+    private readonly injector = inject(Injector);
+    private lastMove: {
+        readonly order: readonly string[];
+        readonly index: number;
+        readonly step: number;
+    } | null = null;
     protected readonly lastVisible = computed(
         () => this.columns().filter((column) => !column.hidden).length === 1,
     );
@@ -162,14 +179,68 @@ export class UiDataTableSettingsComponent<T> {
     }
 
     /**
-     * Moves a column while preserving its settings and Angular row identity.
+     * Moves a column one position within the same pinned group. Keep focus on an enabled move
+     * control when the active button reaches an edge or loses focus during DOM reordering.
      */
-    protected move(index: number, step: number): void {
-        if (this.canMove(index, step)) {
-            const next = serializeColumns(this.columns());
-            const [moved] = next.splice(index, 1);
-            next.splice(index + step, 0, moved);
-            this.changed.emit(next);
-        }
+    protected move(
+        index: number,
+        step: number,
+        before: HTMLButtonElement,
+        after: HTMLButtonElement,
+    ): void {
+        if (!this.canMove(index, step)) return;
+        const next = serializeColumns(this.columns());
+        const [moved] = next.splice(index, 1);
+        next.splice(index + step, 0, moved);
+        this.lastMove = { order: next.map((column) => column.id), index: index + step, step };
+        const owner = before.ownerDocument;
+        const active = owner.activeElement;
+        this.changed.emit(next);
+        if (active !== before && active !== after) return;
+        afterNextRender(
+            () => {
+                if (owner.activeElement !== owner.body && owner.activeElement !== active) return;
+                const preferred = active === before ? before : after;
+                const fallback = preferred === before ? after : before;
+                const target = preferred.disabled ? fallback : preferred;
+                target.focus();
+            },
+            { injector: this.injector },
+        );
+    }
+
+    /**
+     * Ctrl/Cmd+Z on the moved column reverses the last local move. Validate current order and
+     * group membership before applying the inverse so parent changes survive the undo.
+     */
+    protected undoMove(
+        event: KeyboardEvent,
+        index: number,
+        before: HTMLButtonElement,
+        after: HTMLButtonElement,
+    ): void {
+        const move = this.lastMove;
+        if (
+            !move ||
+            move.index !== index ||
+            event.defaultPrevented ||
+            event.altKey ||
+            event.shiftKey ||
+            event.isComposing ||
+            event.keyCode === 229 ||
+            event.ctrlKey === event.metaKey ||
+            event.key.toLowerCase() !== 'z'
+        )
+            return;
+        const columns = this.columns();
+        if (
+            columns.length !== move.order.length ||
+            columns.some((column, position) => column.id !== move.order[position]) ||
+            !this.canMove(index, -move.step)
+        )
+            return;
+        event.preventDefault();
+        this.move(index, -move.step, before, after);
+        this.lastMove = null;
     }
 }

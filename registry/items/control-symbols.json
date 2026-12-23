@@ -1,0 +1,21 @@
+{
+  "name": "control-symbols",
+  "type": "registry:lib",
+  "title": "Control Symbols",
+  "description": "Built-in indicators for installations without Lucide.",
+  "files": [
+    {
+      "path": "packages/ui/utils/control-symbols.ts",
+      "type": "registry:lib",
+      "target": "utils/control-symbols.ts"
+    }
+  ],
+  "dependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "layer": "utils",
+    "contentHash": "116d7321802501fa8d84bae37a3d211f6ceefebfef27e751a7d3dcb49a2ee212"
+  }
+}

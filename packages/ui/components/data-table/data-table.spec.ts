@@ -408,6 +408,27 @@ describe('Data Table', () => {
         expect(find('th[data-column=count]').style.insetInlineEnd).toBe('0px');
     });
 
+    it('keeps focus on the moved column and undoes the last reorder from its move button', async () => {
+        const { fixture, click, find } = await createTable();
+        await click('summary');
+        find('[data-move-before=count]').focus();
+        await click('[data-move-before=count]');
+        const next = find('[data-move-after=count]');
+        expect(document.activeElement).toBe(next);
+        expect(find('thead th').getAttribute('data-column')).toBe('count');
+        const undo = new KeyboardEvent('keydown', {
+            key: 'z',
+            ctrlKey: true,
+            cancelable: true,
+            bubbles: true,
+        });
+        next.dispatchEvent(undo);
+        await fixture.whenStable();
+        expect(undo.defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(find('[data-move-before=count]'));
+        expect(find('thead th').getAttribute('data-column')).toBe('name');
+    });
+
     it('reorders, resizes, pins, and hides columns while keeping at least one visible', async () => {
         const { fixture, click, enter, find } = await createTable();
         await click('summary');

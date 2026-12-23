@@ -15,8 +15,8 @@ import { loadRegistry, resolveRegistryItems } from '../packages/cli/src/registry
 
 /**
  * Builds a minimal checkout for the real catalog generator. Test imports intentionally differ from
- * runtime imports. Run the generator in a child process inside a temporary directory to isolate
- * the working tree and test order.
+ * runtime imports. Include the shared helper units to catch overlapping file ownership. Run the
+ * generator in a child process inside a temporary directory to isolate the working tree.
  * @param parent Parent directory for the fixture.
  * @returns Prepared checkout path.
  */
@@ -86,7 +86,18 @@ function createRegistryFixture(parent: string = tmpdir()): string {
         'components/button/dist/compiled.js': 'export const build = 1;',
         'core/viewport/index.ts': "export { watch } from './watch';",
         'core/viewport/watch.ts': "export { utility as watch } from '@ui/utils';",
+        'core/behavior/index.ts': "export { scroll } from '../../utils/scroll-list-item';",
         'utils/index.ts': 'export const utility = true;',
+        'utils/native-checked-state.ts': 'export {};',
+        'utils/native-disabled.ts': 'export {};',
+        'utils/native-form-name.ts': "export { NgControl } from '@angular/forms';",
+        'utils/native-reset.ts': 'export {};',
+        'utils/scroll-list-item.ts': 'export const scroll = true;',
+        'utils/virtual-list.ts': 'export {};',
+        'utils/virtual-order.ts': 'export {};',
+        'utils/control-symbols.ts': 'export const LoaderCircle = {};',
+        'utils/local-search.ts': 'export {};',
+        'utils/local-search.worker.ts': "import './local-search';",
         'core/theme/index.ts': `export { theme } from './color-scheme.service';`,
         'core/theme/color-scheme.service.ts': `
             import { Injectable } from '@angular/core';
@@ -200,6 +211,25 @@ describe('Registry dependencies of installed code', () => {
         expect(resolveRegistryItems(registry, ['viewport']).map((item) => item.name)).toEqual([
             'utils',
             'viewport',
+        ]);
+    });
+
+    it('keeps utility ownership unique and loads helper groups on demand', () => {
+        const registry = loadRegistry(directory);
+        const targets = registry.registry.items
+            .flatMap((item) => item.files.map((file) => file.target))
+            .filter((target) => target.startsWith('utils/'));
+        expect(new Set(targets).size).toBe(targets.length);
+        expect(registry.itemByName.get('behavior')?.registryDependencies).toEqual([
+            'utils-virtual-list',
+        ]);
+        expect(registry.itemByName.get('utils-native-forms')?.dependencies).toEqual([
+            '@angular/forms',
+        ]);
+        expect(registry.itemByName.get('utils')?.dependencies).toEqual([]);
+        expect(registry.itemByName.get('local-search')?.files.map((file) => file.target)).toEqual([
+            'utils/local-search.ts',
+            'utils/local-search.worker.ts',
         ]);
     });
 
@@ -383,6 +413,28 @@ describe('Registry dependencies of installed code', () => {
             }
         },
     );
+
+    it('refuses to publish icons with no replacement in package-free installations', () => {
+        const invalidDirectory = createRegistryFixture();
+        try {
+            writeFileSync(
+                join(invalidDirectory, 'packages/ui/utils/control-symbols.ts'),
+                'export const OtherSymbol = {};',
+            );
+            expect(() =>
+                execFileSync(
+                    process.execPath,
+                    [join(invalidDirectory, 'tools/build-registry.mjs')],
+                    {
+                        encoding: 'utf8',
+                        stdio: 'pipe',
+                    },
+                ),
+            ).toThrow('Missing control symbol LoaderCircle');
+        } finally {
+            rmSync(invalidDirectory, { recursive: true, force: true });
+        }
+    });
 
     it('accepts a catalog without optional integrations', () => {
         const minimalDirectory = createRegistryFixture();

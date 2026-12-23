@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { backupUpdate, previewMerges, releaseRecord, reviewHistory, saveBases } from './history.js';
 import {
     formatFileDiff,
     hashContents,
@@ -15,6 +16,7 @@ import {
     readTextFile,
     relativePosix,
     resolveConfigPath,
+    snapshotFile,
     writeFilesAtomically,
     type AtomicWrite,
 } from './fs.js';
@@ -37,7 +39,18 @@ export interface CliContext {
     readonly stderr: (message: string) => void;
 }
 
+/**
+ * Shared installation and inspection flags. Commands with reviewable content remain read-only
+ * until an explicit apply flag is supplied.
+ */
 export interface CommandOptions {
+    readonly apply?: boolean;
+    readonly merge?: boolean;
+    readonly backup?: boolean;
+    readonly release?: boolean;
+    readonly saveBase?: boolean;
+    readonly snapshot?: string;
+    readonly pin?: string;
     readonly json: boolean;
     readonly dryRun: boolean;
     readonly force: boolean;
@@ -207,8 +220,9 @@ export function runAdd(
 
 /**
  * Reports retained files during preview and installation so consumers can review stale imports.
- * Plans sources, dependencies, and installation records together. Validate extra block files
+ * Uses one configuration snapshot for sources, dependencies, and records. Validate extra block files
  * before writing, but keep them out of registry management and the component update log.
+ * Preserve permissions on existing consumer files even when their contents are merged.
  * @param context Target directory and output streams.
  * @param names Items to check, including dependencies.
  * @param options Planning and conflict resolution flags.
@@ -225,14 +239,18 @@ export function installRegistryItems(
     if (names.length === 0) {
         throw new Error('Pass at least one registry item name.');
     }
+    if (options.backup && !readInstallManifest(context.cwd)) {
+        throw new Error('Install components before recording a reversible update.');
+    }
 
     const loaded = loadRegistry(context.rootDir);
-    const plan = planInstallation(loaded, loadConfig(context.cwd), context.cwd, names, mode);
+    const config = loadConfig(context.cwd);
+    const plan = planInstallation(loaded, config, context.cwd, names, mode);
     // Files from a removed item remain available for review. Its previous npm requirements cannot
     // be inferred from a missing manifest.
     const dependencyItems =
         mode === 'update' ? names.filter((name) => loaded.itemByName.has(name)) : names;
-    const dependencies = createPackageJsonUpdate(loaded, context.cwd, dependencyItems);
+    const dependencies = createPackageJsonUpdate(loaded, context.cwd, dependencyItems, config);
     const extraWrites = planExtra?.(plan) ?? [];
     if (extraWrites.length > 0) {
         const destinations = new Set([
@@ -248,6 +266,21 @@ export function installRegistryItems(
         }
     }
 
+    // Capture only writable targets. Reading all unchanged components again on large
+    // installations would make a no-op upgrade unnecessarily expensive.
+    const reviewed = reviewHistory(context.cwd, options);
+    if (!options.dryRun && (!options.merge || options.apply)) {
+        const paths = [
+            plan.manifestWrite.targetPath,
+            ...plan.files
+                .filter(({ action }) => action !== 'unchanged' && action !== 'preserve-local')
+                .map(({ operation }) => operation.writePath),
+            ...extraWrites.map((write) => write.targetPath),
+        ];
+        if (dependencies.additions.length > 0 && mode !== 'migrate')
+            paths.push(dependencies.targetPath);
+        for (const path of paths) reviewed.set(path, snapshotFile(path));
+    }
     for (const file of plan.files) {
         context.stdout(`${file.action} ${file.path} (${file.operation.itemName})`);
     }
@@ -269,11 +302,15 @@ export function installRegistryItems(
     for (const dependency of mode === 'migrate' ? [] : dependencies.additions) {
         context.stdout(`add dependency ${dependency.name}@${dependency.version}`);
     }
-    if (options.dryRun) {
+    const merged = options.merge ? previewMerges(context, plan.files) : new Map<string, Buffer>();
+    if (options.dryRun || (options.merge && !options.apply)) {
         return;
     }
 
-    if (!options.force && plan.files.some((file) => file.action === 'conflict')) {
+    if (
+        !options.force &&
+        plan.files.some((file) => file.action === 'conflict' && !merged.has(file.path))
+    ) {
         if (mode === 'migrate') {
             throw new Error(
                 'Migration requires every selected source file to exist and match the registry. Nothing was written; review diff first.',
@@ -289,12 +326,12 @@ export function installRegistryItems(
         (file) =>
             file.action === 'create' ||
             file.action === 'update' ||
-            (file.action === 'conflict' && options.force),
+            (file.action === 'conflict' && (options.force || merged.has(file.path))),
     );
     const files = { ...plan.manifest.files };
 
-    // An explicit overwrite sets the new baseline to the bytes we write. Keep the previous hash
-    // for local edits we skip.
+    // Merged files keep the publisher revision as their base so the next update can still
+    // distinguish the local portion of the merge from fresh upstream edits.
     for (const file of changed) {
         files[file.path] = {
             item: file.operation.itemName,
@@ -306,16 +343,32 @@ export function installRegistryItems(
         existsSync(plan.manifestWrite.targetPath) &&
         readFileSync(plan.manifestWrite.targetPath, 'utf8') === manifestContents;
 
-    writeFilesAtomically([
-        ...changed.map(({ operation }) => ({
+    const writes: AtomicWrite[] = [
+        ...changed.map(({ operation, path }) => ({
             targetPath: operation.writePath,
-            contents: operation.contents,
-            mode: operation.mode,
+            contents: merged.get(path) ?? operation.contents,
+            mode: operation.exists ? statSync(operation.writePath).mode : operation.mode,
         })),
         ...(mode !== 'migrate' && dependencies.additions.length > 0 ? [dependencies] : []),
         ...extraWrites,
         ...(manifestUnchanged ? [] : [{ ...plan.manifestWrite, contents: manifestContents }]),
-    ]);
+    ];
+    if (options.release) {
+        const record = releaseRecord(context.cwd, { ...plan.manifest, files });
+        if (
+            !existsSync(record.targetPath) ||
+            readFileSync(record.targetPath, 'utf8') !== record.contents
+        ) {
+            writes.push(record);
+        }
+    }
+    if (options.backup && writes.length > 0) {
+        writes.push(backupUpdate(context.cwd, writes));
+    }
+    if (options.merge || options.saveBase) {
+        writes.push(...saveBases(context.cwd, plan.files));
+    }
+    writeFilesAtomically(writes, [], reviewed);
 
     if (mode !== 'migrate' && dependencies.additions.length > 0) {
         context.stdout('Run your package manager install to install added dependencies.');

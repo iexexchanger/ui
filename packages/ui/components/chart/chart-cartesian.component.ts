@@ -10,7 +10,7 @@ import type { UiChartCartesianVariant, UiChartRow, UiChartSeries } from './chart
 /**
  * Renders line, area, and bar charts in a shared coordinate system. The parent owns row selection,
  * the accessible slider, and the data table. Changing the active index updates markers without
- * rebuilding paths.
+ * rebuilding paths. Revealing the plot beneath a stationary pointer preserves the active row.
  *
  * @internal Used only by `UiChartComponent` and excluded from the chart entry point.
  */
@@ -132,12 +132,18 @@ export class UiChartCartesianComponent {
      * Maps a pointer position to a category index, accounting for a centered `viewBox`, aspect
      * ratio changes, and RTL mirroring. The parent selects the nearest nonempty row.
      *
+     * Mouse hover follows movement. Closing a menu can generate a new entry event with no
+     * movement or related target, while a touch can begin directly on a category.
+     *
      * @param svg Chart that received the event.
      * @param event Pointer movement, touch, or click.
      */
     protected pickCategory(svg: Element, event: MouseEvent): void {
         const count = this.rows().length;
         if (!count || event.defaultPrevented) return;
+        if (event.type === 'pointerenter' && 'pointerType' in event && event.pointerType === 'mouse') {
+            return;
+        }
         const bounds = svg.getBoundingClientRect();
         const zoom = Math.min(bounds.width / 320, bounds.height / 160);
         if (!zoom) return;

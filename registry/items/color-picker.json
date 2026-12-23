@@ -69,7 +69,8 @@
   ],
   "registryDependencies": [
     "input-primitive",
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/color-picker",

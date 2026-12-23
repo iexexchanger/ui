@@ -139,7 +139,9 @@
     "input-group",
     "input-primitive",
     "overlay",
-    "utils"
+    "utils",
+    "utils-native-forms",
+    "utils-virtual-list"
   ],
   "meta": {
     "entrypoint": "@ui/components/combobox",
@@ -171,6 +173,6 @@
       "command"
     ],
     "framework": "angular",
-    "contentHash": "e3b61ca8a6af634a1b6d19f8ad8c08c33563be4e10a61fd0bdb72bd9d8756315"
+    "contentHash": "825454d5e319969e5dccc6e1154e5ccfe208b96f99c573995c840e51ee4f2e71"
   }
 }

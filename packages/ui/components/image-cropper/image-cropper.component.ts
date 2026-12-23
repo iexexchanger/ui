@@ -112,6 +112,26 @@ interface CropGesture {
             }
         </div>
         <p [id]="hintId" class="text-xs text-muted-foreground">{{ hint() }}</p>
+        @if (positionLabels(); as labels) {
+            <div class="flex flex-wrap gap-2 text-sm">
+                @for (axis of axes; track axis) {
+                    <label class="grid min-w-0 flex-1 gap-1">
+                        {{ labels[axis] }}
+                        <input
+                            #coordinate
+                            type="number"
+                            min="0"
+                            max="1"
+                            step="any"
+                            class="w-full min-w-0 rounded-md border bg-background px-2 py-1"
+                            [value]="current()[axis]"
+                            [disabled]="!canPosition(axis)"
+                            (change)="changePosition(axis, coordinate)"
+                        />
+                    </label>
+                }
+            </div>
+        }
         <div class="flex flex-wrap items-center gap-2 text-sm">
             <label class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
                 {{ zoomLabel() }}
@@ -177,6 +197,12 @@ export class UiImageCropperComponent {
     readonly disabled = input(false, { transform: booleanAttribute });
 
     /**
+     * Optional labels for precise horizontal and vertical inputs. Each takes a fraction from
+     * 0 to 1 of available travel. Omit the labels to keep only the frame and zoom controls.
+     */
+    readonly positionLabels = input<Readonly<Record<'x' | 'y', string>> | null>(null);
+
+    /**
      * Position and zoom. The image starts centered until the first interaction.
      */
     readonly crop = model<UiImageCrop>({ x: 0.5, y: 0.5, zoom: 1 });
@@ -210,6 +236,8 @@ export class UiImageCropperComponent {
         $localize`:@@uiImageCropper.hint:Перемещайте кадр стрелками, меняйте масштаб клавишами + и −.`,
     );
 
+    protected readonly axes = ['x', 'y'] as const;
+    private undo: { readonly previous: UiImageCrop; readonly applied: UiImageCrop } | null = null;
     private readonly photo = viewChild<ElementRef<HTMLImageElement>>('photo');
     private gesture: CropGesture | null = null;
     protected readonly hintId = inject(UiIdGenerator).getId('ui-crop-hint-');
@@ -251,6 +279,7 @@ export class UiImageCropperComponent {
     /**
      * The request may have succeeded or failed before hydration. After the first browser
      * render, apply the same size checks and duplicate event handling as for a regular load.
+     * Retain the last undo target during a drag until a new crop is committed or supplied.
      */
     constructor() {
         afterNextRender(() => {
@@ -265,8 +294,13 @@ export class UiImageCropperComponent {
             const ratio = this.proportion();
             const limit = this.limit();
             const gesture = this.gesture;
+            // A canceled pointer preview restores the previous crop, along with its undo target.
+            const localDrag = gesture && sameCrop(gesture.lastModel, model);
+            if (!interactive || (!localDrag && this.undo && !sameCrop(this.undo.applied, model))) {
+                this.undo = null;
+            }
             if (!gesture) return;
-            if (!sameCrop(gesture.lastModel, model)) {
+            if (!localDrag) {
                 // The external crop supersedes the gesture snapshot. Rolling back would discard
                 // the new data.
                 untracked(() => this.end(false));
@@ -293,6 +327,7 @@ export class UiImageCropperComponent {
             this.end(false);
             const center = { x: 0.5, y: 0.5, zoom: 1 };
             if (!sameCrop(center, this.crop())) {
+                this.undo = { previous: this.crop(), applied: center };
                 this.crop.set(center);
             }
         }
@@ -380,6 +415,26 @@ export class UiImageCropperComponent {
     }
 
     /**
+     * Disables exact positioning along axes where the entire source already fits the frame.
+     */
+    protected canPosition(axis: 'x' | 'y'): boolean {
+        const preview = this.preview();
+        if (!this.interactive() || !preview) return false;
+        return (axis === 'x' ? preview.width : preview.height) > 100;
+    }
+
+    /**
+     * Commits only a finished edit, so an empty field or a partially typed decimal cannot
+     * overwrite the current crop. Native undo remains available while editing the number.
+     */
+    protected changePosition(axis: 'x' | 'y', field: HTMLInputElement): void {
+        if (this.canPosition(axis) && Number.isFinite(field.valueAsNumber)) {
+            this.applyControl({ ...this.current(), [axis]: field.valueAsNumber });
+        }
+        field.value = String(this.current()[axis]);
+    }
+
+    /**
      * Changes zoom while preserving the relative position along each axis.
      */
     protected changeZoom(zoom: number): void {
@@ -397,6 +452,7 @@ export class UiImageCropperComponent {
         const result = normalizeCrop(next, this.limit());
         if (!sameCrop(result, this.current())) {
             this.end(false);
+            this.undo = { previous: this.crop(), applied: result };
             this.crop.set(result);
         }
     }
@@ -404,7 +460,8 @@ export class UiImageCropperComponent {
     /**
      * Arrow keys move the frame in source coordinates regardless of text direction. Shift
      * increases the step from 2% to 10% of available travel. The page can still scroll along an
-     * axis with no room to move.
+     * axis with no room to move. Ctrl/Cmd+Z reverts the last committed local edit without
+     * overriding a subsequently loaded image or an external crop.
      */
     protected onKeydown(event: KeyboardEvent): void {
         const preview = this.preview();
@@ -414,10 +471,24 @@ export class UiImageCropperComponent {
             event.defaultPrevented ||
             event.isComposing ||
             event.keyCode === 229 ||
-            event.altKey ||
-            event.ctrlKey ||
-            event.metaKey
+            event.altKey
         ) {
+            return;
+        }
+        if (event.ctrlKey || event.metaKey) {
+            if (
+                this.undo &&
+                !this.gesture &&
+                !event.shiftKey &&
+                event.ctrlKey !== event.metaKey &&
+                event.key.toLowerCase() === 'z' &&
+                sameCrop(this.crop(), this.undo.applied)
+            ) {
+                event.preventDefault();
+                const previous = this.undo.previous;
+                this.undo = null;
+                this.crop.set(previous);
+            }
             return;
         }
         if (event.key === 'Escape' && this.gesture) {
@@ -512,8 +583,11 @@ export class UiImageCropperComponent {
         if (gesture.viewport.hasPointerCapture?.(gesture.pointerId)) {
             gesture.viewport.releasePointerCapture(gesture.pointerId);
         }
-        if (cancelled && !sameCrop(gesture.lastModel, gesture.initialModel)) {
+        if (sameCrop(gesture.lastModel, gesture.initialModel)) return;
+        if (cancelled) {
             this.crop.set(gesture.initialModel);
+        } else if (this.interactive() && sameCrop(this.crop(), gesture.lastModel)) {
+            this.undo = { previous: gesture.initialModel, applied: gesture.lastModel };
         }
     }
 }

@@ -77,7 +77,8 @@
   ],
   "registryDependencies": [
     "input-primitive",
-    "utils"
+    "utils",
+    "utils-virtual-list"
   ],
   "meta": {
     "entrypoint": "@ui/components/command",
@@ -102,6 +103,6 @@
       "dropdown-menu"
     ],
     "framework": "angular",
-    "contentHash": "17eeedfe6b0514deb3ef8c91784a656110da1d6f8840be779037e39bac5aaa41"
+    "contentHash": "5b2767d96610a97955e421965a09beb84ebd5e839288d0307fc41c6c48724fa6"
   }
 }

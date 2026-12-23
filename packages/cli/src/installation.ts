@@ -160,7 +160,10 @@ function classifyFileChange(
     return 'conflict';
 }
 
-/** Advance the baseline only when the corresponding source write succeeds. */
+/**
+ * Track the configured dependency closure, including built-in control symbols when Lucide is off.
+ * Advance the baseline only when the corresponding source write succeeds.
+ */
 export function planInstallation(
     loaded: LoadedRegistry,
     config: IexUiConfig,
@@ -184,10 +187,17 @@ export function planInstallation(
     }
     const liveNames = names.filter((name) => loaded.itemByName.has(name));
     const selectedItems = [
-        ...resolveRegistryItems(loaded, liveNames).map((item) => item.name),
+        ...resolveRegistryItems(loaded, liveNames, config).map((item) => item.name),
         ...retiredItems,
     ];
-    const operations = createInstallOperations(loaded, config, cwd, liveNames);
+    const operations = createInstallOperations(
+        loaded,
+        config,
+        cwd,
+        liveNames,
+        undefined,
+        previous?.files,
+    );
     const baselines = new Map(Object.entries(previous?.files ?? {}));
     const files = operations.map((operation): PlannedFile => {
         const path = relativePosix(cwd, operation.targetPath);

@@ -52,7 +52,8 @@
     "@lucide/icons"
   ],
   "registryDependencies": [
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/input-otp",
