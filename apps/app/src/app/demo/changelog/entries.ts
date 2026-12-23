@@ -18,9 +18,27 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'server-rendered-documentation',
+        date: '2026-12-12',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Read component guides before JavaScript loads',
+        description:
+            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
+        details: [
+            'Each component page has its own title, description and permanent link.',
+            'Component pages use permanent links under /components/. Missing pages return a 404.',
+        ],
+        components: ['button'],
+        links: [
+            { title: 'Button API', path: '/components/button#api-reference' },
+            { title: 'Installation', path: '/docs/installation' },
+        ],
+    },
+    {
         id: 'consistent-example-controls',
         date: '2026-12-23',
-        status: 'unreleased',
+        status: 'published',
         category: 'improvement',
         title: 'Use iEX UI controls throughout the interactive examples',
         description:
@@ -54,7 +72,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'iex-ui-example-branding',
         date: '2026-12-23',
-        status: 'unreleased',
+        status: 'published',
         category: 'improvement',
         title: 'Use the iEX UI logo in navigation examples',
         description:
@@ -73,7 +91,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'preserve-edits-across-transitions',
         date: '2026-12-23',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Keep edits intact across resets, navigation and source updates',
         description:
@@ -93,8 +111,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'portable-design-profiles',
-        date: '2026-12-22',
-        status: 'unreleased',
+        date: '2026-12-23',
+        status: 'published',
         category: 'feature',
         title: 'Carry one design across the editors and your Angular app',
         description:
@@ -112,8 +130,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'precise-fields-and-form-workflows',
-        date: '2026-12-22',
-        status: 'unreleased',
+        date: '2026-12-23',
+        status: 'published',
         category: 'feature',
         title: 'Keep decimal precision through editing and submission',
         description:
@@ -131,8 +149,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'scoped-angular-defaults',
-        date: '2026-12-22',
-        status: 'unreleased',
+        date: '2026-12-23',
+        status: 'published',
         category: 'feature',
         title: 'Set defaults by feature and adapt panels to narrow containers',
         description:
@@ -159,8 +177,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'reviewable-source-upgrades',
-        date: '2026-12-22',
-        status: 'unreleased',
+        date: '2026-12-23',
+        status: 'published',
         category: 'improvement',
         title: 'Choose optional dependencies and review source updates',
         description:
@@ -173,24 +191,6 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         links: [
             { title: 'CLI and registry', path: '/docs/cli' },
             { title: 'Select', path: '/components/select' },
-        ],
-    },
-    {
-        id: 'server-rendered-documentation',
-        date: '2026-12-12',
-        status: 'unreleased',
-        category: 'improvement',
-        title: 'Read component guides before JavaScript loads',
-        description:
-            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
-        details: [
-            'Each component page has its own title, description and permanent link.',
-            'Component pages use permanent links under /components/. Missing pages return a 404.',
-        ],
-        components: ['button'],
-        links: [
-            { title: 'Button API', path: '/components/button#api-reference' },
-            { title: 'Installation', path: '/docs/installation' },
         ],
     },
     {
