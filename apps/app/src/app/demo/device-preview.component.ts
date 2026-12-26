@@ -232,22 +232,49 @@ export class DevicePreviewComponent {
             const view = frame?.ownerDocument.defaultView;
             if (!frame || !doc || !view || !this.fitting()) return;
             let pending: number | undefined;
+            let pressed = false;
+            let requested = false;
+
             /**
-             * A focused field can be visible while its bottom drawer sits below the outer
-             * viewport. Finish the current interaction before revealing the fitted frame.
+             * Reveal the entire fitted frame so a bottom drawer stays reachable. A press can
+             * start after focus schedules this callback but before the browser paints it.
              */
-            const reveal = (): void => {
-                if (pending !== undefined) return;
+            const schedule = (): void => {
+                if (pressed || !requested || pending !== undefined) return;
                 pending = view.requestAnimationFrame(() => {
                     pending = undefined;
-                    if (doc.hasFocus()) {
+                    if (pressed) return;
+                    if (requested && doc.hasFocus()) {
                         frame.scrollIntoView({ block: 'nearest', inline: 'nearest' });
                     }
+                    requested = false;
                 });
             };
-            doc.addEventListener('focusin', reveal);
+
+            /**
+             * WebKit can focus the document during pointerdown. Scrolling at that point
+             * moves the target away from the pointer before the browser dispatches click.
+             * Keyboard focus does not need to wait for a release outside the frame.
+             *
+             * @param event Focus or primary pointer activity in the preview document.
+             */
+            const interact = (event: Event): void => {
+                if ('isPrimary' in event && !event.isPrimary) return;
+                if (event.type === 'focusin') {
+                    requested = true;
+                } else {
+                    pressed = event.type === 'pointerdown';
+                    if (event.type === 'pointercancel' || event.type === 'blur') requested = false;
+                }
+                schedule();
+            };
+
+            const events = ['pointerdown', 'pointerup', 'pointercancel', 'focusin', 'keydown'];
+            for (const name of events) doc.addEventListener(name, interact, true);
+            doc.defaultView?.addEventListener('blur', interact);
             cleanup(() => {
-                doc.removeEventListener('focusin', reveal);
+                for (const name of events) doc.removeEventListener(name, interact, true);
+                doc.defaultView?.removeEventListener('blur', interact);
                 if (pending !== undefined) view.cancelAnimationFrame(pending);
             });
         });

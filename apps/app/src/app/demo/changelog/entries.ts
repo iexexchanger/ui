@@ -18,6 +18,20 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'device-preview-pointer-release',
+        date: '2026-12-26',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Keep the device preview still while pressing a control',
+        description:
+            'The fitted preview waits for you to release the pointer before scrolling a focused field into view. A press on Select now opens its drawer even when part of the phone is below the fold.',
+        details: [
+            'Open Devices on the Select page. Press and hold the field, then release it without moving the pointer. The drawer opens and its close button stays within reach.',
+        ],
+        components: ['select', 'drawer'],
+        links: [{ title: 'Select preview', path: '/components/select#preview' }],
+    },
+    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',

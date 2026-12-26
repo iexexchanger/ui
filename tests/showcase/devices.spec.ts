@@ -1,5 +1,33 @@
 import { expect, test } from '@playwright/test';
 
+/**
+ * Hold the pointer through the focus and scroll frames. Moving the iframe between press and
+ * release redirects the click to another element in WebKit, even though both events fire.
+ */
+test('keeps a fitted device still until the pointer releases the Select', async ({ page }) => {
+    await page.goto('/components/select');
+    await page.getByRole('button', { name: 'Devices', exact: true }).click();
+    const device = page.locator('iframe[title="Device preview"]');
+    const preview = device.contentFrame();
+    const trigger = preview.getByRole('combobox').first();
+    await trigger.hover();
+    const initial = await device.boundingBox();
+    await page.mouse.down();
+    try {
+        await page.evaluate(async () => {
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+        });
+        expect(await device.boundingBox()).toEqual(initial);
+    } finally {
+        await page.mouse.up();
+    }
+    await expect(preview.getByRole('dialog')).toBeVisible();
+    await expect(device).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+});
+
 test('the device preview isolates live overlays and rotates without losing the field', async ({
     page,
 }) => {
