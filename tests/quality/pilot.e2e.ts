@@ -1,5 +1,6 @@
+import { capture } from './capture';
 import { execFileSync } from 'node:child_process';
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { formField } from '../helpers/ui-actions';
 
 /**
@@ -15,7 +16,6 @@ function buildRevision(): string {
 }
 
 const revision = buildRevision();
-const compare = process.env['QUALITY_COMPARE'] === '1';
 const sizes = { desktop: 1440, column: 1440, phone: 320 } as const;
 
 /**
@@ -51,21 +51,6 @@ async function openWorkspace(
     });
     expect(fontReady, 'The local Geist font must be available').toBe(true);
     return workspace;
-}
-
-/**
- * Saves a reviewable image on every run. In comparison mode Playwright also produces actual,
- * expected and diff images for a failed assertion. Never update local baselines implicitly.
- */
-async function capture(target: Locator, name: string, info: TestInfo): Promise<void> {
-    const options = { animations: 'disabled', caret: 'hide', scale: 'css' } as const;
-    await info.attach(name, {
-        body: await target.screenshot(options),
-        contentType: 'image/png',
-    });
-    if (compare) {
-        await expect(target).toHaveScreenshot(name + '.png', { ...options, maxDiffPixels: 0 });
-    }
 }
 
 for (const layout of ['desktop', 'column', 'phone'] as const) {

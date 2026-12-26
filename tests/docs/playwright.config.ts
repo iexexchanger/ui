@@ -1,7 +1,12 @@
 import { defineConfig } from '@playwright/test';
 import { isolatedFirefoxLaunchOptions } from '../browser/firefox-launch';
 
-const origin = process.env['DOCS_ORIGIN'];
+// Local release checks must exercise the build produced in this checkout, even if a
+// previous live acceptance run left DOCS_ORIGIN in the shell environment.
+const origin =
+    process.env['npm_lifecycle_event'] === 'docs:verify'
+        ? undefined
+        : process.env['DOCS_ORIGIN']?.trim() || undefined;
 
 export default defineConfig({
     testDir: '.',

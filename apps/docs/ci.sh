@@ -14,6 +14,7 @@ trap 'rm -rf "$tools"' EXIT
 
 pnpm install --lockfile-only --ignore-scripts
 pnpm install --frozen-lockfile
+pnpm run i18n:check
 pnpm run docs:check
 pnpm run registry:check
 pnpm run registry:validate

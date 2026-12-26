@@ -100,7 +100,8 @@ function readSourceReferences(file, text) {
 }
 
 /**
- * Detects SDK imports and paths into integrations even when they contain parent segments.
+ * Reject SDK and cross-adapter imports. Relative references within the importing adapter
+ * may load its own views lazily. Resolve parent segments before comparing directory names.
  * @param {string} file Absolute path of the importing file.
  * @param {string} specifier Module reference from the syntax tree.
  * @param {string} integrations Absolute path to the integrations directory.
@@ -115,10 +116,12 @@ function isIntegrationReference(file, specifier, integrations) {
     ) {
         return true;
     }
-    return (
-        (normalized.startsWith('.') || path.isAbsolute(normalized)) &&
-        isWithin(path.resolve(path.dirname(file), normalized), integrations)
-    );
+    if (!normalized.startsWith('.') && !path.isAbsolute(normalized)) return false;
+    const target = path.resolve(path.dirname(file), normalized);
+    if (!isWithin(target, integrations)) return false;
+    if (!isWithin(file, integrations)) return true;
+    const owner = path.relative(integrations, file).split(path.sep)[0];
+    return !isWithin(target, path.join(integrations, owner));
 }
 
 /**
@@ -327,7 +330,9 @@ export function verifyIntegrationStats(value) {
         }
         initial.add(file);
         if (output.javascript && output.sdkInputs.length > 0) {
-            throw new Error(`The initial JavaScript includes SDK code: ${file} → ${output.sdkInputs[0]}`);
+            throw new Error(
+                `The initial JavaScript includes SDK code: ${file} → ${output.sdkInputs[0]}`,
+            );
         }
         for (const dependency of output.imports) {
             if (dependency.kind === 'dynamic-import') {
@@ -382,7 +387,9 @@ async function main() {
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) {
     main().catch((error) => {
         const message =
-            error instanceof Error ? error.message : 'Unknown error while checking integration boundaries.';
+            error instanceof Error
+                ? error.message
+                : 'Unknown error while checking integration boundaries.';
         process.stderr.write(`${JSON.stringify({ ok: false, error: message })}\n`);
         process.exitCode = 1;
     });

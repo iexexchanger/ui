@@ -109,6 +109,20 @@ function output(stats, name) {
 }
 
 describe('Optional UI SDK boundary in source files', () => {
+    it('allows a lazy view within an adapter but rejects imports across adapters', async () => {
+        const root = await sourceFixture({
+            'packages/ui/integrations/devtools/index.ts':
+                "export const load = () => import('./panel');",
+            'packages/ui/integrations/devtools/panel.ts': 'export const panel = true;',
+        });
+        await expect(verifyIntegrationSources(root)).resolves.toMatchObject({ files: 6 });
+        await writeFile(
+            join(root, 'packages/ui/integrations/devtools/panel.ts'),
+            "export * from '../ui-sdk';",
+        );
+        await expect(verifyIntegrationSources(root)).rejects.toThrow('boundary violation');
+    });
+
     it('permits SDK imports only in the integration module and keeps the core independent', async () => {
         const root = await sourceFixture();
         await expect(verifyIntegrationSources(root)).resolves.toMatchObject({

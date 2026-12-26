@@ -40,6 +40,22 @@ describe('Sequential child processes during full verification', () => {
         });
     });
 
+    it('keeps the release checks on the same production reports and includes the docs website', () => {
+        const ordinary = verificationStages('pnpm');
+        const stages = verificationStages('pnpm', undefined, true);
+        expect(stages.slice(0, ordinary.length)).toEqual(ordinary);
+        expect(stages.slice(ordinary.length).map((stage) => stage.name)).toEqual([
+            'adaptive:report',
+            'i18n:report',
+            'icons:verify',
+            'quality:examples',
+            'sdk:verify',
+            'docs:verify',
+            'quality:pilot',
+            'performance:runtime',
+        ]);
+    });
+
     it('bounds workers without parallelizing the gallery or performance measurements', () => {
         const stages = verificationStages('pnpm', '4');
         expect(stages.find((stage) => stage.name === 'consumers:verify')?.args).toEqual([
@@ -361,7 +377,9 @@ describe('Sequential child processes during full verification', () => {
     it('stops subsequent stages on failure and removes signal handlers', async () => {
         const root = await mkdtemp(join(tmpdir(), 'iex-ui-verify-all-'));
         const output = join(root, 'must-not-exist');
-        const listeners = ['SIGINT', 'SIGTERM'].map((signal) => process.listenerCount(signal));
+        const listeners = ['SIGINT', 'SIGTERM', 'SIGHUP'].map((signal) =>
+            process.listenerCount(signal),
+        );
         try {
             await expect(
                 runVerificationStages(
@@ -386,9 +404,9 @@ describe('Sequential child processes during full verification', () => {
                 ),
             ).rejects.toThrow('failed build');
             await expect(readFile(output)).rejects.toMatchObject({ code: 'ENOENT' });
-            expect(['SIGINT', 'SIGTERM'].map((signal) => process.listenerCount(signal))).toEqual(
-                listeners,
-            );
+            expect(
+                ['SIGINT', 'SIGTERM', 'SIGHUP'].map((signal) => process.listenerCount(signal)),
+            ).toEqual(listeners);
         } finally {
             await rm(root, { recursive: true, force: true });
         }
