@@ -89,7 +89,9 @@ test('opens provider deep links from the changelog and setup', async ({ page }) 
     await page.goto('/docs/changelog');
     const main = page.getByRole('main');
     await main.getByRole('searchbox', { name: 'Search changelog' }).fill('Try Angular provider');
-    await main.getByRole('link', { name: 'Provider reference' }).click();
+    await expect(main.locator('article time[datetime]')).toHaveCount(1);
+    const entry = main.locator('#providers-and-configuration');
+    await entry.getByRole('link', { name: 'Provider reference' }).click();
     await expect(page).toHaveURL(/\/docs\/providers#reference$/);
     const search = main.getByRole('searchbox', { name: 'Find a provider' });
     await expect(search).toBeInViewport();
