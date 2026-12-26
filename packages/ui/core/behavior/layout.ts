@@ -6,14 +6,50 @@ import type { Provider, Signal } from '@angular/core';
  * takes precedence. Automatic table cards require column metadata unless requested globally.
  */
 export interface UiLayoutOptions {
+    /**
+     * Width in CSS pixels below which the shell uses compact navigation.
+     * @defaultValue 640
+     */
     readonly mobile?: number;
+    /**
+     * Width in CSS pixels at which automatic navigation expands to a sidebar.
+     * @defaultValue 1024
+     */
     readonly desktop?: number;
+    /**
+     * Choose a table or cards. Automatic cards require column metadata or a summary template.
+     * @defaultValue auto
+     */
     readonly table?: 'auto' | 'cards' | 'table';
+    /**
+     * Choose the App Shell navigation pattern independently of picker width.
+     * @defaultValue auto
+     */
     readonly navigation?: 'auto' | 'side' | 'rail' | 'bottom';
+    /**
+     * Switch narrow tab lists to a selector or keep a scrollable strip.
+     * @defaultValue scroll without provideUi, auto with provideUi
+     */
     readonly tabs?: 'auto' | 'select' | 'scroll';
+    /**
+     * Allow supported rows to reveal actions by swiping.
+     * @defaultValue true
+     */
     readonly swipeActions?: boolean;
+    /**
+     * Request comfortable targets through the preference scope.
+     * @defaultValue auto
+     */
     readonly touchTargets?: 'auto' | 'comfortable' | 'inherit';
+    /**
+     * Allow feedback through a connected host that supports it.
+     * @defaultValue auto
+     */
     readonly haptics?: 'auto' | 'off';
+    /**
+     * Request extra contrast within the preference scope.
+     * @defaultValue system
+     */
     readonly contrast?: 'system' | 'more';
 }
 
@@ -27,6 +63,7 @@ export const UI_LAYOUT = new InjectionToken<UiLayoutOptions>('UI_LAYOUT', {
 
 /**
  * Inherit local choices from the parent injector without changing sibling applications.
+ * @example provideUiLayout({ table: 'table', swipeActions: false })
  */
 export function provideUiLayout(options: UiLayoutOptions): Provider {
     return {

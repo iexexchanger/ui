@@ -9,6 +9,8 @@ export const GUIDE_ICONS: Record<(typeof DOC_LINKS)[number]['path'], string> = {
     '/docs/changelog': 'M4 6h4V2M4 6a9 9 0 1 1-1 9m9-8v5l3 2',
     '/components': 'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
     '/docs/installation': 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+    '/docs/providers':
+        'M3 7h3m4 0h11M3 17h11m4 0h3M6 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
     '/docs/theming':
         'M12 3a9 9 0 0 0 0 18c3 0 1-3 1-4 0-3 8 1 8-5a9 9 0 0 0-9-9ZM7 12h.4M9 8h.4M14 7h.4M17 11h.4',
     '/docs/theme-builder': 'M3 7h4m4 0h10M3 17h10m4 0h4M7 4h4v6H7zM13 14h4v6h-4z',

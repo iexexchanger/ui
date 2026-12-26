@@ -5,6 +5,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { format } from 'prettier';
+import { providerReference } from './provider-reference.mjs';
 import { discoveryFor } from './catalog-metadata.mjs';
 import { emitGeneratedFile } from './generation.mjs';
 import { componentCapabilities, renderCapabilities } from './component-capabilities.mjs';
@@ -418,6 +419,9 @@ const docs = families.map((name) => {
 });
 /** @type {Map<string, string>} */
 const outputs = new Map();
+const providerDocs = providerReference(program, root);
+outputs.set('apps/app/src/app/provider-reference.generated.ts', providerDocs.source);
+outputs.set('docs/providers.md', providerDocs.markdown);
 /** @type {Map<string, string>} */
 const sourceAssets = new Map();
 /** @type {Map<string, string>} */

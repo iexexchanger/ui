@@ -20,12 +20,14 @@ export interface ProvideThemeOptions {
     /**
      * Override individual settings such as the cookie name, dark class, system mode availability,
      * or theme data attribute.
+     * @defaultValue Built-in theme settings
      */
     config?: Partial<UiThemeConfig>;
 
     /**
      * Initial mode supplied by the server, for example from a request cookie or a saved user
      * preference.
+     * @defaultValue null
      */
     initialMode?: ThemeMode | null;
 }
@@ -48,6 +50,7 @@ function buildThemeConfig(partialConfig?: Partial<UiThemeConfig>): UiThemeConfig
  * persistence.
  * @param options Theme settings and initial mode.
  * @returns Environment providers for the application.
+ * @example provideTheme({ config: { defaultMode: 'light' } })
  */
 export function provideTheme(options: ProvideThemeOptions = {}): EnvironmentProviders {
     return makeEnvironmentProviders([

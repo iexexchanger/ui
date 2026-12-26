@@ -16,10 +16,30 @@ import {
  * Language changes affect DOM semantics only. The application owns translations and formatting.
  */
 export interface UiPreferences {
+    /**
+     * Set spacing for controls that follow the local density.
+     * @defaultValue Inherited
+     */
     readonly density?: 'default' | 'compact' | 'comfortable';
+    /**
+     * Set the lang attribute. The application supplies translations and formatting.
+     * @defaultValue Inherited
+     */
     readonly language?: string;
+    /**
+     * Set the reading direction for descendants and their panels.
+     * @defaultValue Inherited
+     */
     readonly direction?: 'ltr' | 'rtl';
+    /**
+     * Reduce motion locally or follow the system preference.
+     * @defaultValue Inherited
+     */
     readonly motion?: 'system' | 'reduced';
+    /**
+     * Select a task context for the subtree, including its active overlays.
+     * @defaultValue Inherited
+     */
     readonly task?: 'operator' | 'account' | 'touch';
 }
 
@@ -46,6 +66,7 @@ function inheritPreferences(read: () => UiPreferences | ''): Signal<UiPreference
 /**
  * Sets preferences for an application or a route. A signal input supports switching preferences
  * without replacing the injector. Use uiPreferences on a container to reflect the result in CSS.
+ * @example provideUiPreferences({ density: 'compact', motion: 'reduced' })
  */
 export function provideUiPreferences(preferences: UiPreferences | Signal<UiPreferences>): Provider {
     return {

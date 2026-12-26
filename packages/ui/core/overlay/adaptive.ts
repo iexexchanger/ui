@@ -27,25 +27,79 @@ export type UiPanelTask = 'select' | 'combobox' | 'menu' | 'calendar' | 'popover
  * compact-width rule while retaining the minimum-height check.
  */
 export interface UiAdaptiveOptions {
+    /**
+     * Minimum width for anchored panels in CSS pixels. Zero keeps only the space check.
+     * @defaultValue 768
+     */
     readonly breakpoint?: number;
+    /**
+     * Use container to limit the viewport width to the parent content box.
+     * @defaultValue viewport
+     */
     readonly widthSource?: 'viewport' | 'container';
+    /**
+     * Choose a panel mode when neither the component nor its family sets one.
+     * @defaultValue auto
+     */
     readonly presentation?: UiPanelPresentation | undefined;
+    /**
+     * Override select, combobox, menu, calendar or popover individually. Other keys inherit.
+     * @defaultValue {}
+     */
     readonly families?: Partial<Record<UiPanelTask, UiPanelPresentation>>;
+    /**
+     * Choose dialog geometry separately from picker presentation.
+     * @defaultValue auto
+     */
     readonly dialogs?: 'auto' | 'centered' | 'bottom' | 'fullscreen';
+    /**
+     * Allow Cascade Select to open its compact drawer.
+     * @defaultValue true
+     */
     readonly cascadeDrawer?: boolean;
+    /**
+     * Fallback title when the control supplies no accessible label.
+     * @defaultValue Options
+     */
     readonly panelLabel?: string;
+    /**
+     * Name the action that finishes a multiple selection.
+     * @defaultValue Done
+     */
     readonly doneLabel?: string;
+    /**
+     * Accessible name of the close icon on a single selection panel.
+     * @defaultValue Close
+     */
     readonly closeLabel?: string;
+    /**
+     * Name the action that returns to the parent panel.
+     * @defaultValue Back
+     */
     readonly backLabel?: string;
-    /** Enable three snap positions for long lists. Defaults to true. */
+    /**
+     * Allow long drawers to snap between three heights.
+     * @defaultValue true
+     */
     readonly expandable?: boolean;
-    /** Offer local search above this item count. Zero disables automatic search. */
+    /**
+     * Minimum Select option count for automatic local search. Zero disables it.
+     * @defaultValue 100
+     */
     readonly searchThreshold?: number;
+    /**
+     * Accessible name for increasing the drawer height.
+     * @defaultValue Expand
+     */
     readonly expandLabel?: string;
+    /**
+     * Accessible name for decreasing the drawer height.
+     * @defaultValue Collapse
+     */
     readonly collapseLabel?: string;
     /**
-     * Subscribes while a layer is open. Stop dispatching as soon as one handler returns true.
-     * Return a function that unregisters the handler from the native host.
+     * Subscribe while open. Stop at the first handled event and return an unsubscribe function.
+     * @defaultValue Host or inherited listener, if available
      */
     readonly listenBack?: (handle: () => boolean) => () => void;
 }

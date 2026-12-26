@@ -33,6 +33,7 @@ export const DOC_LINKS = [
     { path: '/docs/introduction', title: 'Introduction' },
     { path: '/components', title: 'Components' },
     { path: '/docs/installation', title: 'Installation' },
+    { path: '/docs/providers', title: 'Providers & Configuration' },
     { path: '/docs/changelog', title: 'Changelog' },
     { path: '/docs/theming', title: 'Themes' },
     { path: '/docs/theme-builder', title: 'Theme Builder' },

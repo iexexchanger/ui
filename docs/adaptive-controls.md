@@ -5,6 +5,8 @@ application so a change of layout can recreate a view without losing the user's 
 
 Register one provider to let controls choose a presentation when they open. Use the same form, options, validation, labels and selection model at every width. The showcase and the SSR site register this provider in their shared application configuration.
 
+See the [provider reference](providers.md#provideuiadaptivecontrols) for all options and [example profiles](providers.md#profiles) for desktop, mobile, tablet and WebView.
+
 ## Install and enable
 
 Make sure the document declares the device viewport. Browsers that use a wide virtual layout viewport on phones can otherwise select the desktop presentation. The CLI leaves the application document under the host's control.

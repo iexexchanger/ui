@@ -20,6 +20,10 @@ import { inputVariants } from './input.variants';
  * Omitted fields retain their nearest ancestor value.
  */
 export interface UiInputDefaults {
+    /**
+     * Set the size of native inputs, text fields, select triggers and combobox fields.
+     * @defaultValue default
+     */
     readonly uiSize?: UiInputSize;
 }
 
@@ -32,7 +36,8 @@ export const UI_INPUT_DEFAULTS = new InjectionToken<UiInputDefaults>('UI_INPUT_D
  * Overrides only the specified settings for one injector. Register once per scope.
  * Explicit component inputs take precedence and retain their original public types.
  * @param defaults Family settings for an application, route or component subtree.
- * @param origin Optional name displayed by the development inspector.
+ * @param origin Name in the development inspector. Defaults to 'local provider'.
+ * @example provideUiInputDefaults({ uiSize: 'sm' })
  */
 export function provideUiInputDefaults(defaults: UiInputDefaults, origin?: string): Provider {
     return provideFamilyDefaults(UI_INPUT_DEFAULTS, defaults, origin);

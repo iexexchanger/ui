@@ -15,16 +15,32 @@ import { provideUiAdaptiveControls } from './adaptive-controls';
  * The picker breakpoint is independent from the mobile and desktop shell thresholds.
  */
 export interface UiOptions {
-    /** Browser-safe factory evaluated per injector. Never instantiate adapters at module scope. */
+    /**
+     * Create a native host adapter once per injector. Keep browser access inside the factory.
+     * @defaultValue Inherited host, if available
+     */
     readonly host?: () => UiHost;
+    /**
+     * Pass provideUiAdaptiveControls options or use false to disable inherited picker adaptation.
+     * @defaultValue Enabled
+     */
     readonly adaptive?: UiAdaptiveOptions | false;
+    /**
+     * Override individual provideUiLayout settings for this scope.
+     * @defaultValue Inherited layout with automatic tabs at the root
+     */
     readonly layout?: UiLayoutOptions;
+    /**
+     * Pass a value or signal to provideUiPreferences. Apply it with uiPreferences.
+     * @defaultValue Inherited preferences
+     */
     readonly preferences?: UiPreferences | Signal<UiPreferences>;
 }
 
 /**
  * Provides application or route defaults. Pass adaptive false on a route to opt out of
  * inherited picker adaptation. A bare uiPreferences directive applies preferences to its subtree.
+ * @example provideUi({ layout: { tabs: 'auto' } })
  */
 export function provideUi(options: UiOptions = {}): Provider[] {
     return [

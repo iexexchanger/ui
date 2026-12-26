@@ -1,0 +1,218 @@
+<div class="docs-layout">
+    <div class="docs-topline">
+        <nav class="docs-breadcrumb" aria-label="Breadcrumb">
+            <a routerLink="/docs/introduction">Docs</a>
+            <span aria-hidden="true">/</span>
+            <span>Getting started</span>
+        </nav>
+        <iex-table-of-contents [entries]="toc" />
+    </div>
+    <article class="docs-article">
+        <header class="docs-page-header"><h1>Providers &amp; Configuration</h1></header>
+        <p class="docs-lead">
+            Set defaults for your Angular application and override them for a route or a single
+            component.
+            <a iexPageFragment="reference">Find a provider</a>
+        </p>
+
+        <section class="docs-section" id="setup">
+            <h2>Application setup</h2>
+            <p>
+                <a routerLink="/docs/installation" fragment="adaptive-controls">
+                    Install Drawer and your pickers
+                </a>
+                and add
+                <code>provideUi()</code>
+                to the existing providers in
+                <code>app.config.ts</code>
+                at startup. A Select opens beside its trigger when there is room. At widths below
+                768 CSS pixels it uses a drawer, or the full screen in a short window.
+            </p>
+            <iex-code-block [code]="setup" language="typescript" label="app.config.ts" />
+            <p>
+                The default adapts to available space without detecting devices. For pickers alone,
+                register
+                <a iexPageFragment="provideUiAdaptiveControls" (click)="clearSearch()">
+                    provideUiAdaptiveControls()
+                </a>
+                directly. Without either provider, a connected picker keeps its anchored panel.
+            </p>
+        </section>
+
+        <section class="docs-section" id="profiles">
+            <h2>Try a profile</h2>
+            <p>
+                Choose a policy and open the same Select. These examples override the defaults for
+                comparison. Copy the provider list into your application or route.
+            </p>
+            <div class="preview">
+                <div class="profiles" role="group" aria-label="Example profile">
+                    @for (item of profiles; track item.name) {
+                        <button
+                            uiButton
+                            type="button"
+                            [variant]="profile() === item ? 'default' : 'ghost'"
+                            [attr.aria-pressed]="profile() === item"
+                            (click)="profile.set(item)"
+                        >
+                            {{ item.name }}
+                        </button>
+                    }
+                </div>
+                <ng-container
+                    [ngTemplateOutlet]="picker"
+                    [ngTemplateOutletInjector]="profile().injector"
+                />
+                <ng-template #picker>
+                    <div class="picker" uiPreferences>
+                        <span>Time zone</span>
+                        <ui-select [(value)]="zone">
+                            <ui-select-trigger aria-label="Time zone">
+                                <ui-select-value />
+                            </ui-select-trigger>
+                            <ui-select-content [alignItemWithTrigger]="false">
+                                <ui-select-item value="london">London</ui-select-item>
+                                <ui-select-item value="tokyo">Tokyo</ui-select-item>
+                                <ui-select-item value="toronto">Toronto</ui-select-item>
+                            </ui-select-content>
+                        </ui-select>
+                    </div>
+                </ng-template>
+                <div aria-live="polite">
+                    @for (item of profiles; track item.name) {
+                        <div [hidden]="item !== profile()">
+                            <p>
+                                <strong>{{ item.name }}.</strong>
+                                {{ item.description }}
+                            </p>
+                            <iex-code-block [code]="item.code" language="typescript" />
+                        </div>
+                    }
+                </div>
+            </div>
+            <p>
+                For embedded apps, install
+                <code>&#64;iex-ui/mobile-host</code>
+                and import
+                <code>UiHostSurfaceDirective</code>
+                from
+                <code>&#64;ui/integrations/mobile-host</code>
+                in your shell component. Put
+                <code>uiHostSurface</code>
+                on the shell to apply host insets and theme. See the
+                <a routerLink="/docs/installation" fragment="mobile-host">embedded browsers</a>
+                guide for setup steps.
+            </p>
+        </section>
+
+        <section class="docs-section" id="scope">
+            <h2>Local overrides</h2>
+            <p>
+                Assign
+                <code>providers: editorProviders</code>
+                to a route or component. Its Select always opens in a drawer. A menu stays anchored.
+                Other panel families inherit the parent settings and sibling routes keep their own
+                defaults.
+            </p>
+            <iex-code-block [code]="local" language="typescript" />
+            <ol>
+                <li>
+                    Register each setting once per injector.
+                    <code>provideUi()</code>
+                    already installs adaptive controls, layout and preferences. Put those options
+                    inside the same call.
+                </li>
+                <li>
+                    For a panel, an explicit component input wins, followed by the matching
+                    <code>families</code>
+                    entry, the shared
+                    <code>presentation</code>
+                    and finally automatic placement. Set
+                    <code>presentation="auto"</code>
+                    on a Select content panel to request measurement.
+                </li>
+                <li>
+                    Use
+                    <code>provideUi(&#123; adaptive: false &#125;)</code>
+                    in a child scope to disable inherited picker adaptation. Layout and preferences
+                    remain available. To change only layout, use
+                    <code>provideUiLayout</code>
+                    in the child scope.
+                </li>
+                <li>
+                    Apply
+                    <code>uiPreferences</code>
+                    from
+                    <code>UiPreferencesDirective</code>
+                    on a container to reflect preferences in the DOM. Pass a signal to
+                    <code>provideUiPreferences</code>
+                    to change the scope while a panel is open.
+                </li>
+            </ol>
+            <p>
+                Register
+                <a routerLink="/docs/theming">provideTheme()</a>
+                at application startup. The optional
+                <a routerLink="/docs/ui-sdk">UI SDK integration</a>
+                offers two entry points for the same typeahead provider. Register just one on the
+                application or a lazy route. Angular reserves
+                <code>EnvironmentProviders</code>
+                for environment injectors.
+            </p>
+        </section>
+
+        <section class="docs-section" id="reference">
+            <h2>Provider reference</h2>
+            <p>
+                Defaults apply when no ancestor overrides the option. Each example includes the
+                import path for the installed source.
+            </p>
+            <input
+                #search
+                uiInput
+                type="search"
+                dir="auto"
+                aria-label="Find a provider"
+                placeholder="Search providers and options"
+                (input)="query.set(search.value)"
+            />
+            <div class="count" role="status">
+                @if (matches().length) {
+                    {{ matches().length }} {{ matches().length === 1 ? 'provider' : 'providers' }}
+                } @else {
+                    No matching providers.
+                }
+            </div>
+            @for (provider of matches(); track provider.name) {
+                <section [id]="provider.name" class="entry">
+                    <h3>
+                        <a [iexPageFragment]="provider.name">{{ provider.name }}</a>
+                    </h3>
+                    <p>
+                        <code dir="ltr">{{ provider.signature }}</code>
+                    </p>
+                    <p>{{ provider.description }}</p>
+                    @for (parameter of provider.parameters; track parameter.name) {
+                        <p>
+                            <code>{{ parameter.name }}</code>
+                            — {{ parameter.description }}
+                        </p>
+                    }
+                    <iex-code-block [code]="provider.code" language="typescript" />
+                    @if (provider.options.length) {
+                        <ul>
+                            @for (option of provider.options; track option.name) {
+                                <li>
+                                    <strong>{{ option.name }}&ngsp;</strong>
+                                    <code dir="ltr">{{ option.type }}&ngsp;</code>
+                                    <span>{{ option.description }}&ngsp;</span>
+                                    <span class="fallback">Default · {{ option.fallback }}</span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </section>
+            }
+        </section>
+    </article>
+</div>

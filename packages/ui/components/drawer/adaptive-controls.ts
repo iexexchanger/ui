@@ -37,6 +37,7 @@ export type {
  *
  * @param options Local overrides for layout, localization and host navigation.
  * @returns A provider for an application, route or component subtree.
+ * @example provideUiAdaptiveControls({ families: { select: 'drawer' } })
  */
 export function provideUiAdaptiveControls(options: UiAdaptiveOptions = {}): Provider {
     return {

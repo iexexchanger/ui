@@ -5,6 +5,16 @@ preferences, command definitions, asynchronous options, the inspector or the uns
 Use `@ui/core/behavior` in TypeScript. A standalone Button needs none of these features.
 See [installation and entry points](installation-and-contracts.md) and [icon providers](icons.md).
 
+## Choose a provider
+
+Use the [provider reference](providers.md#provider-reference) to find the import, signature, defaults and a copyable example. In the showcase, open `/docs/providers` and search by function or setting, such as `searchThreshold`.
+
+- Add `provideUi()` to your existing application providers to enable adaptive panels, layout and preferences together. Use [adaptive controls](adaptive-controls.md#install-and-enable) to set up the viewport and install the required registry items.
+- Use `provideUiAdaptiveControls()` from `@ui/components/drawer` for panels alone. Pass options directly. With `provideUi()`, put those options under `adaptive` instead.
+- Place `provideUi({ adaptive: false })` on a route to opt out of inherited picker adaptation. The route keeps its layout and preferences.
+- Use [family defaults](#choose-defaults-for-a-feature) to configure a group of components. For one instance, bind the input on that instance.
+- Register `provideTheme()` at application startup. Install the optional [UI SDK integration](ui-sdk.md) only when you need it. Choose one of its typeahead entry points per environment injector.
+
 ## Choose defaults for a feature
 
 Register each provider once per injector. A setting starts with its built-in default, then

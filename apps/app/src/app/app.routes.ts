@@ -40,6 +40,12 @@ export const routes: Routes = [
     },
     { path: 'docs', pathMatch: 'full', redirectTo: 'docs/introduction' },
     {
+        path: 'docs/providers',
+        title: 'Providers & Configuration — iEX UI',
+        loadComponent: () =>
+            import('./demo/providers-page.component').then((m) => m.ProvidersPageComponent),
+    },
+    {
         path: 'docs/changelog',
         title: 'Changelog — iEX UI',
         loadComponent: () =>

@@ -65,7 +65,7 @@ function iconKey(name: string): string {
  * @param overrides Icons indexed by Lucide name. Single-layer and multilayer Font Awesome
  *   definitions work without global registration.
  * @returns Provider for the application or component's providers array.
- * @example providers: [provideUiIcons({ 'chevron-down': myChevron, check: myCheck })]
+ * @example provideUiIcons({ check: { node: [['path', { d: 'M5 12l4 4L19 6' }]] } })
  */
 export function provideUiIcons(overrides: Readonly<Record<string, UiIcon>>): Provider {
     return {

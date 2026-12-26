@@ -2,6 +2,8 @@
 
 The CLI copies Angular component source files into your application. You can edit the files, track them in Git, and compare your changes with later versions of the library.
 
+See [Providers & Configuration](providers.md) for provider imports, defaults and example profiles.
+
 ## Install your first components
 
 Use Node.js 24.15.0 or later in the 24.x line and pnpm 12.21.0 for the iEX UI repository. Check that your application supports Angular `^22.2.6`, CDK `^22.2.2`, and TypeScript `~6.0.3`. See [package.json](../package.json) for the full version ranges.

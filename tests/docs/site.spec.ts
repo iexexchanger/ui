@@ -222,3 +222,18 @@ test('the server renders navigation and replays the first preview toggle exactly
     await compact.click();
     await expect(compact).toHaveAttribute('aria-pressed', 'false');
 });
+
+/**
+ * Keep a query typed into the server-rendered search box while Angular attaches event handlers.
+ */
+test('preserves a provider search entered before hydration', async ({ page }) => {
+    const resume = await openBeforeHydration(page, '/docs/providers#reference');
+    const search = page.getByRole('searchbox', { name: 'Find a provider' });
+    try {
+        await search.fill('cascadeDrawer');
+    } finally {
+        resume();
+    }
+    await expect(page.locator('#reference h3')).toHaveText(['provideUiAdaptiveControls']);
+    await expect(search).toHaveValue('cascadeDrawer');
+});
