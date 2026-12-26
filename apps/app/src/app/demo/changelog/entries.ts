@@ -18,24 +18,6 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
-        id: 'providers-and-configuration',
-        date: '2026-12-26',
-        status: 'unreleased',
-        category: 'feature',
-        title: 'Try Angular provider settings before copying them',
-        description:
-            'Compare the same Select on desktop, mobile, tablet and WebView profiles. Search the provider reference for an option, its default and a working import.',
-        details: [
-            'Choose Mobile, open the drawer and select a time zone. Switch to Desktop to see the same choice in an anchored list.',
-            'Check how application defaults, route overrides and explicit component inputs interact.',
-        ],
-        components: ['drawer', 'select', 'button', 'input', 'table', 'data-table'],
-        links: [
-            { title: 'Try a profile', path: '/docs/providers#profiles' },
-            { title: 'Provider reference', path: '/docs/providers#reference' },
-        ],
-    },
-    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',
@@ -51,6 +33,24 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         links: [
             { title: 'Button API', path: '/components/button#api-reference' },
             { title: 'Installation', path: '/docs/installation' },
+        ],
+    },
+    {
+        id: 'providers-and-configuration',
+        date: '2026-12-26',
+        status: 'published',
+        category: 'feature',
+        title: 'Try Angular provider settings before copying them',
+        description:
+            'Compare the same Select on desktop, mobile, tablet and WebView profiles. Search the provider reference for an option, its default and a working import.',
+        details: [
+            'Choose Mobile, open the drawer and select a time zone. Switch to Desktop to see the same choice in an anchored list.',
+            'Check how application defaults, route overrides and explicit component inputs interact.',
+        ],
+        components: ['drawer', 'select', 'button', 'input', 'table', 'data-table'],
+        links: [
+            { title: 'Try a profile', path: '/docs/providers#profiles' },
+            { title: 'Provider reference', path: '/docs/providers#reference' },
         ],
     },
     {
