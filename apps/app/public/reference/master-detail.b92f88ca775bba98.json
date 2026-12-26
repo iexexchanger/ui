@@ -1,0 +1,35 @@
+{
+  "name": "master-detail",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-3\">\n                <ui-master-detail [(detailOpen)]=\"open\">\n                    <div uiMasterList class=\"grid gap-1\">\n                        @for (item of items; track item) {\n                            <button\n                                type=\"button\"\n                                class=\"min-h-11 rounded-md border px-3 text-start\"\n                                (click)=\"active.set(item); open.set(true)\"\n                            >\n                                {{ item }}\n                            </button>\n                        }\n                    </div>\n                    <article class=\"rounded-md border p-3\">\n                        <h3 class=\"font-medium\">{{ active() }}</h3>\n                        <p class=\"text-muted-foreground\">Delivery preferences</p>\n                    </article>\n                </ui-master-detail>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiMasterDetailComponent",
+      "selector": "ui-master-detail",
+      "members": [
+        {
+          "name": "breakpoint",
+          "binding": "breakpoint",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "detailOpen",
+          "binding": "detailOpen",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "backLabel",
+          "binding": "backLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Back\""
+        }
+      ]
+    }
+  ]
+}

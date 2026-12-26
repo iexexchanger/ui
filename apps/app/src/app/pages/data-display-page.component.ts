@@ -47,6 +47,11 @@ import { ExamplesNavComponent } from '../demo/examples-nav.component';
                 <iex-example-slot name="tree" wide />
                 <iex-example-slot name="chart" wide />
                 <iex-example-slot name="data-table" wide />
+                <iex-example-slot name="app-shell" wide />
+                <iex-example-slot name="master-detail" wide />
+                <iex-example-slot name="pull-to-refresh" wide />
+                <iex-example-slot name="connectivity" wide />
+                <iex-example-slot name="onboarding" wide />
             </div>
         </section>
     `,

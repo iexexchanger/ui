@@ -18,6 +18,8 @@ Import from `@ui/components/form`.
 - `fieldset[uiConditionalSection]` → [`UiConditionalSectionDirective`](../../packages/ui/components/form/conditional-section.directive.ts)
 - `ng-template[uiRepeatRow]` → [`UiRepeatRowDirective`](../../packages/ui/components/form/form-repeat.component.ts)
 - `ui-form-repeat` → [`UiFormRepeatComponent`](../../packages/ui/components/form/form-repeat.component.ts)
+- `ui-form-step` → [`UiFormStepComponent`](../../packages/ui/components/form/adaptive-form.component.ts)
+- `form[uiAdaptiveForm]` → [`UiAdaptiveFormComponent`](../../packages/ui/components/form/adaptive-form.component.ts)
 
 ## API
 
@@ -118,6 +120,22 @@ Import from `@ui/components/form`.
 | rows | model | import("@angular/core").ModelSignal&lt;readonly UiRepeatRow&lt;T&gt;[]&gt; | Immutable row list with unique keys. Updated once per successful action. |
 | create | input | import("@angular/core").InputSignal&lt;(source?: T) =&gt; UiRepeatRow&lt;T&gt;&gt; | Create a new row or clone the supplied value with a unique key. |
 | labels | input | import("@angular/core").InputSignal&lt;UiRepeatLabels&gt; | Localized action names and group title. |
+
+### UiFormStepComponent
+
+| Binding | Kind | Type | Description |
+| --- | --- | --- | --- |
+| heading | input | import("@angular/core").InputSignal&lt;string&gt; | Localized heading displayed at the start of the step. |
+
+### UiAdaptiveFormComponent
+
+| Binding | Kind | Type | Description |
+| --- | --- | --- | --- |
+| previousFieldLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Localized labels for the action row. |
+| nextFieldLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Name for moving focus to the next visible field. |
+| backLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Returns to the preceding group without clearing its draft. |
+| nextLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Advances to the next group after native validation succeeds. |
+| remainingLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Identifies the count of invalid required controls. |
 
 ## Keyboard interaction
 

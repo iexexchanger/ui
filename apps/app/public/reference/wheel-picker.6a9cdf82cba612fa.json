@@ -1,0 +1,49 @@
+{
+  "name": "wheel-picker",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-3\">\n                <ui-wheel-picker label=\"Start time\" [items]=\"times\" [(value)]=\"time\" />\n                <output class=\"text-sm text-muted-foreground\">Start time {{ time() }}</output>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiWheelPickerComponent",
+      "selector": "ui-wheel-picker",
+      "members": [
+        {
+          "name": "items",
+          "binding": "items",
+          "kind": "input",
+          "valueType": "readonly string[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "name",
+          "binding": "name",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    }
+  ]
+}

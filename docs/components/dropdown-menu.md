@@ -46,6 +46,8 @@ Import from `@ui/components/dropdown-menu`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
+| presentation | input | import("@angular/core").InputSignal&lt;UiPanelPresentation \| undefined&gt; | Overrides the adaptive profile for this panel. Omit to use the nearest family policy. |
+| panelLabel | input | import("@angular/core").InputSignal&lt;string \| undefined&gt; | Accessible name for a modal presentation. Defaults to the trigger label. |
 | side | input | import("@angular/core").InputSignal&lt;UiDropdownMenuSide&gt; | Preferred position. Fallback sides are selected automatically. |
 | align | input | import("@angular/core").InputSignal&lt;UiDropdownMenuAlign&gt; |  |
 | sideOffset | input | import("@angular/core").InputSignal&lt;number&gt; |  |

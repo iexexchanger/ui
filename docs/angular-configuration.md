@@ -47,6 +47,34 @@ A development build returns `{ value: 'compact', origin: 'operations', reason: '
 Other reasons are `input` and `built-in`. Origins are recorded only in development. The
 inspector returns `null` in optimized Angular builds. Keep diagnostics out of rendering logic.
 
+## Scope layout and touch settings
+
+Register [`provideUi()`](adaptive-controls.md#install-and-enable) from `@ui/components/drawer` for adaptive panels, layout defaults and preferences. To override just layout policy on a route, import `provideUiLayout` from `@ui/core/behavior`. It merges local settings with the parent injector's layout. This example keeps comparison tables intact and turns off both swipe shortcuts and host feedback for one route.
+
+```ts
+import { provideUiLayout } from '@ui/core/behavior';
+
+export const comparisonProviders = [
+    provideUiLayout({
+        table: 'table',
+        swipeActions: false,
+        haptics: 'off',
+        touchTargets: 'comfortable',
+        contrast: 'more',
+    }),
+];
+```
+
+| Setting | Choices and effect |
+| --- | --- |
+| `mobile`, `desktop` | Defaults of 640 and 1024 local CSS pixels. The picker breakpoint belongs to `adaptive` and defaults to 768. |
+| `navigation` | `auto`, `bottom`, `rail` or `side` for App Shell. |
+| `table` | `auto` uses metadata or a summary template. `cards` enables summaries under the threshold. `table` keeps the native table. |
+| `tabs` | `provideUi()` enables `auto`. Choose `select` or `scroll` for horizontal tabs. An unconfigured tab list retains its strip. |
+| `touchTargets` | Use `auto` for adaptive panels, `comfortable` for larger targets or `inherit` for the surrounding task. |
+| `contrast` | `system` or `more`. Reflect contrast and task settings through `uiPreferences` on the surrounding element. |
+| `swipeActions`, `haptics` | Set `swipeActions: false` to keep explicit commands without a swipe. Choose `haptics: 'off'` to suppress optional [host feedback](mobile-host.md). |
+
 ## Change preferences while a panel is open
 
 Use a signal for settings that change within the same injector. Supply a literal or signal

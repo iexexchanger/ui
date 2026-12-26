@@ -1,0 +1,56 @@
+{
+  "name": "connectivity",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-3\">\n                <ui-connectivity-banner [showOnline]=\"true\" (retry)=\"requested.set(true)\" />\n                @if (requested()) {\n                    <p>Retry requested</p>\n                }\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiConnectivityBannerComponent",
+      "selector": "ui-connectivity-banner,ui-offline-indicator",
+      "members": [
+        {
+          "name": "showOnline",
+          "binding": "showOnline",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "offlineLabel",
+          "binding": "offlineLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Offline\""
+        },
+        {
+          "name": "onlineLabel",
+          "binding": "onlineLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Connected\""
+        },
+        {
+          "name": "retryLabel",
+          "binding": "retryLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Try again\""
+        },
+        {
+          "name": "retry",
+          "binding": "retry",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        },
+        {
+          "name": "changed",
+          "binding": "changed",
+          "kind": "output",
+          "valueType": "boolean",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

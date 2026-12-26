@@ -52,6 +52,7 @@ Import from `@ui/components/dialog`.
 | scrollMode | input | import("@angular/core").InputSignal&lt;UiDialogScrollMode&gt; | Defaults to `viewport`, which scrolls the whole panel. Use `content` with `ui-dialog-scrollable` for an inner scroll region. Below 16 rem of available viewport height the entire panel scrolls so pinned actions cannot cover the content. |
 | placement | input | import("@angular/core").InputSignal&lt;UiDialogPlacement&gt; | Dialog placement. Defaults to the center. |
 | size | input | import("@angular/core").InputSignal&lt;UiDialogSize&gt; | Maximum width preset. Defaults to `md` (32 rem). Use `sm` for a compact 24 rem form. |
+| presentation | input | import("@angular/core").InputSignal&lt;UiDialogPresentation&gt; | Overrides compact layout for this dialog without recreating the form on resize. Defaults to auto with an adaptive profile and centered otherwise. |
 | width | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Explicit panel width, such as `520px`, `42rem`, or `min(92vw, 680px)`. |
 | maxWidth | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Maximum panel width. Defaults to the width from `size`. |
 | maxHeight | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Maximum panel height in `scrollMode="content"`. |

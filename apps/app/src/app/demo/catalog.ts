@@ -24,6 +24,15 @@ export interface ComponentCatalogEntry {
 export const CATALOG = COMPONENT_CATALOG;
 /** Shared list of new components for the catalog and sidebar badges. */
 export const NEW_FAMILIES: ReadonlySet<string> = new Set([
+    'onboarding',
+    'search-bar',
+    'connectivity',
+    'media-gallery',
+    'wheel-picker',
+    'pull-to-refresh',
+    'swipe-actions',
+    'master-detail',
+    'app-shell',
     'aspect-ratio',
     'breadcrumb',
     'chart',

@@ -230,7 +230,7 @@ interface ConversationMessage {
                     <summary class="cursor-pointer text-sm font-medium">
                         Settings and scroll behavior
                     </summary>
-                    <div class="mt-4 grid gap-4">
+                    <div class="mt-4 grid grid-cols-1 gap-4 wrap-anywhere">
                         <p class="text-sm leading-relaxed text-muted-foreground">
                             While a reply is streaming, scroll up or select text. The conversation
                             preserves your reading position. The arrow below takes you to the latest

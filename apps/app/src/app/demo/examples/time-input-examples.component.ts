@@ -40,7 +40,7 @@ import { ExampleCardComponent } from '../../example-card.component';
                 </label>
                 <button
                     type="reset"
-                    class="justify-self-start text-primary underline underline-offset-4"
+                    class="justify-self-start text-primary underline underline-offset-4 pointer-coarse:min-h-11"
                 >
                     Reset times
                 </button>

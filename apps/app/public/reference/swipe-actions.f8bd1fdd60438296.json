@@ -1,0 +1,42 @@
+{
+  "name": "swipe-actions",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-3\">\n                <ui-swipe-actions [actions]=\"actions\" (invoked)=\"last.set($event)\">\n                    Project notes\n                </ui-swipe-actions>\n                <output class=\"text-sm text-muted-foreground\">{{ last() }}</output>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiSwipeActionsComponent",
+      "selector": "ui-swipe-actions",
+      "members": [
+        {
+          "name": "actions",
+          "binding": "actions",
+          "kind": "input",
+          "valueType": "readonly UiAction<string>[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Actions\""
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "invoked",
+          "binding": "invoked",
+          "kind": "output",
+          "valueType": "string",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,189 @@
+{
+  "name": "toolbar",
+  "keys": [],
+  "example": "<div class=\"toolbar-example\">\n                <div class=\"settings\" role=\"group\" aria-label=\"Header settings\">\n                    @for (option of settings; track option.label) {\n                        <button\n                            type=\"button\"\n                            [attr.aria-label]=\"option.label\"\n                            [attr.aria-pressed]=\"option.enabled()\"\n                            (click)=\"option.enabled.set(!option.enabled())\"\n                        >\n                            <ui-icon aria-hidden=\"true\" [icon]=\"option.icon\" />\n                            {{ option.text }}\n                        </button>\n                    }\n                </div>\n\n                <section\n                    class=\"viewport\"\n                    [class.pinned]=\"pinned()\"\n                    [class.compact]=\"compact()\"\n                    tabindex=\"0\"\n                    aria-label=\"Documentation preview\"\n                >\n                    <ui-toolbar\n                        [compact]=\"compact()\"\n                        [class]=\"pinned() ? '!sticky !top-0 !z-10' : '!relative !top-auto !z-auto'\"\n                    >\n                        <ui-toolbar-shell\n                            [compact]=\"compact()\"\n                            class=\"rounded-none lg:rounded-none border-x-0 border-t-0\"\n                        >\n                            <ui-toolbar-topbar [collapsed]=\"compact()\" [desktopOnly]=\"false\">\n                                <div class=\"meta\">\n                                    <span>Developer resources</span>\n                                    <a\n                                        class=\"pointer-coarse:inline-flex pointer-coarse:min-h-6 pointer-coarse:items-center\"\n                                        routerLink=\"/docs/introduction\"\n                                    >\n                                        Help\n                                    </a>\n                                </div>\n                            </ui-toolbar-topbar>\n                            <ui-toolbar-main [compact]=\"compact()\">\n                                <ui-toolbar-brand>\n                                    <!-- Copy apps/app/public/brand into public/brand or use your own SVG files. -->\n                                    <a class=\"brand\" routerLink=\"/\" aria-label=\"iEX UI home\">\n                                        <svg\n                                            class=\"wordmark\"\n                                            aria-hidden=\"true\"\n                                            viewBox=\"0 0 108 32\"\n                                        >\n                                            <use href=\"brand/logo.svg#iex-ui\" />\n                                        </svg>\n                                        <svg class=\"mark\" aria-hidden=\"true\" viewBox=\"0 0 24 24\">\n                                            <use href=\"brand/icon.svg#iex-mark\" />\n                                        </svg>\n                                    </a>\n                                </ui-toolbar-brand>\n                                <ui-toolbar-nav [compact]=\"compact()\" [desktopOnly]=\"false\">\n                                    <ui-navigation-menu aria-label=\"Header navigation\">\n                                        <ui-navigation-menu-list>\n                                            <ui-navigation-menu-item value=\"library\">\n                                                <ui-navigation-menu-trigger>\n                                                    Menu\n                                                </ui-navigation-menu-trigger>\n                                                <ui-navigation-menu-content\n                                                    origin=\"center\"\n                                                    class=\"w-48\"\n                                                    [sideOffset]=\"10\"\n                                                >\n                                                    @for (item of menu(); track item.route) {\n                                                        <a\n                                                            uiNavigationMenuLink\n                                                            [routerLink]=\"item.route\"\n                                                            exact\n                                                        >\n                                                            {{ item.title }}\n                                                        </a>\n                                                    }\n                                                </ui-navigation-menu-content>\n                                            </ui-navigation-menu-item>\n                                        </ui-navigation-menu-list>\n                                        <ui-navigation-menu-indicator />\n                                    </ui-navigation-menu>\n                                </ui-toolbar-nav>\n                                <ui-toolbar-actions [compact]=\"compact()\">\n                                    <a uiButton size=\"sm\" routerLink=\"/docs/installation\">\n                                        Install\n                                        <ui-icon aria-hidden=\"true\" [icon]=\"icons.install\" />\n                                    </a>\n                                </ui-toolbar-actions>\n                            </ui-toolbar-main>\n                        </ui-toolbar-shell>\n                    </ui-toolbar>\n                    <nav aria-label=\"Guides\" class=\"guides\">\n                        @for (guide of guides; track guide.route) {\n                            <a [routerLink]=\"guide.route\">\n                                <ui-icon aria-hidden=\"true\" [icon]=\"guide.icon\" />\n                                <span>{{ guide.title }}</span>\n                                <ui-icon class=\"arrow\" aria-hidden=\"true\" [icon]=\"icons.next\" />\n                            </a>\n                        }\n                    </nav>\n                </section>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiToolbarComponent",
+      "selector": "ui-toolbar",
+      "members": [
+        {
+          "name": "compact",
+          "binding": "compact",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiToolbarShellComponent",
+      "selector": "ui-toolbar-shell",
+      "members": [
+        {
+          "name": "compact",
+          "binding": "compact",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "blurred",
+          "binding": "blurred",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiToolbarTopbarComponent",
+      "selector": "ui-toolbar-topbar",
+      "members": [
+        {
+          "name": "collapsed",
+          "binding": "collapsed",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "desktopOnly",
+          "binding": "desktopOnly",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiToolbarMainComponent",
+      "selector": "ui-toolbar-main",
+      "members": [
+        {
+          "name": "compact",
+          "binding": "compact",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiToolbarBrandComponent",
+      "selector": "ui-toolbar-brand",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiToolbarNavComponent",
+      "selector": "ui-toolbar-nav",
+      "members": [
+        {
+          "name": "compact",
+          "binding": "compact",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "desktopOnly",
+          "binding": "desktopOnly",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiToolbarActionsComponent",
+      "selector": "ui-toolbar-actions",
+      "members": [
+        {
+          "name": "compact",
+          "binding": "compact",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiToolbarOverflowComponent",
+      "selector": "ui-toolbar-overflow",
+      "members": [
+        {
+          "name": "actions",
+          "binding": "actions",
+          "kind": "input",
+          "valueType": "readonly UiToolbarAction[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "moreLabel",
+          "binding": "moreLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "invoked",
+          "binding": "invoked",
+          "kind": "output",
+          "valueType": "string",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

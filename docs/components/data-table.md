@@ -17,6 +17,12 @@ Import from `@ui/components/data-table`.
 | rows | input | import("@angular/core").InputSignal&lt;readonly T[]&gt; | Complete local dataset or a single page returned by the server. |
 | columns | input | import("@angular/core").InputSignal&lt;readonly UiDataTableColumn&lt;T&gt;[]&gt; | Columns in initial order with their accessors and display functions. |
 | rowKey | input | import("@angular/core").InputSignal&lt;(row: T) =&gt; UiDataTableKey&gt; | Stable, unique row key independent of array position. |
+| summary | input | import("@angular/core").InputSignal&lt;TemplateRef&lt;UiDataTableSummaryContext&lt;T&gt;&gt; \| null&gt; | Optional compact record template. The native table remains available through the view switch. Fixed-pitch virtual lists keep their table layout at every width. |
+| summaryBreakpoint | input | import("@angular/core").InputSignal&lt;number&gt; | Show the summary switch below this local viewport width in CSS pixels. Zero disables it. |
+| compactView | input | import("@angular/core").InputSignal&lt;"auto" \| "cards" \| "table"&gt; | Keep the table, show cards or infer cards from column metadata. An explicit summary template has precedence over generated fields. |
+| detailsLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Names the disclosure for lower-priority fields. |
+| controlsLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Labels the compact sorting and filter controls. |
+| summaryLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Accessible and visible name for the pressed summary toggle. |
 | aria-label | input | import("@angular/core").InputSignal&lt;string&gt; | Accessible name for the native table and its scrolling region. |
 | emptyText | input | import("@angular/core").InputSignal&lt;string&gt; | Message shown when the page is empty and no load is pending. A scoped empty string is valid. |
 | labels | input | import("@angular/core").InputSignal&lt;Partial&lt;UiDataTableLabels&gt;&gt; | Overrides individual localized labels. |

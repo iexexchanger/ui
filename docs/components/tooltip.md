@@ -53,6 +53,7 @@ Import from `@ui/components/tooltip`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
+| touchHelp | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Enable tap-to-toggle for dedicated help buttons. Leave ordinary action buttons unchanged. |
 | tooltip | input | import("@angular/core").InputSignal&lt;UiTooltipComponent \| null&gt; | Only triggers outside the root need an explicit reference to it. |
 | delay | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
 | closeDelay | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
@@ -170,7 +171,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                 <ui-tooltip>
                     <a
                         uiTooltipTrigger
-                        class="text-sm underline underline-offset-4"
+                        class="inline-flex items-center text-sm underline underline-offset-4 pointer-coarse:min-h-11"
                         href="components/tooltip"
                     >
                         Tooltip documentation

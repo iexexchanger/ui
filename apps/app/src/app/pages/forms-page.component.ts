@@ -53,6 +53,8 @@ import { ExamplesNavComponent } from '../demo/examples-nav.component';
                 <iex-example-slot name="color-picker" />
                 <iex-example-slot name="token-input" />
                 <iex-example-slot name="image-cropper" wide />
+                <iex-example-slot name="wheel-picker" wide />
+                <iex-example-slot name="search-bar" wide />
             </div>
         </section>
     `,

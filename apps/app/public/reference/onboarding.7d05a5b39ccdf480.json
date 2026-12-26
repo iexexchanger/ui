@@ -1,0 +1,70 @@
+{
+  "name": "onboarding",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-3\">\n                <ui-onboarding [steps]=\"steps\" [(open)]=\"open\" [(index)]=\"index\" />\n                @if (!open()) {\n                    <button\n                        type=\"button\"\n                        class=\"min-h-11 rounded-md border px-3\"\n                        (click)=\"index.set(0); open.set(true)\"\n                    >\n                        Start again\n                    </button>\n                }\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiOnboardingComponent",
+      "selector": "ui-onboarding",
+      "members": [
+        {
+          "name": "steps",
+          "binding": "steps",
+          "kind": "input",
+          "valueType": "readonly { readonly title: string; readonly description: string; }[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "index",
+          "binding": "index",
+          "kind": "model",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "skipLabel",
+          "binding": "skipLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Skip\""
+        },
+        {
+          "name": "backLabel",
+          "binding": "backLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Back\""
+        },
+        {
+          "name": "nextLabel",
+          "binding": "nextLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Next\""
+        },
+        {
+          "name": "doneLabel",
+          "binding": "doneLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Done\""
+        },
+        {
+          "name": "finished",
+          "binding": "finished",
+          "kind": "output",
+          "valueType": "\"skipped\" | \"completed\"",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

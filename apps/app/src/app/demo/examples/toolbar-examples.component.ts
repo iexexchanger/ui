@@ -102,7 +102,12 @@ import { ExampleCardComponent } from '../../example-card.component';
                             <ui-toolbar-topbar [collapsed]="compact()" [desktopOnly]="false">
                                 <div class="meta">
                                     <span>Developer resources</span>
-                                    <a routerLink="/docs/introduction">Help</a>
+                                    <a
+                                        class="pointer-coarse:inline-flex pointer-coarse:min-h-6 pointer-coarse:items-center"
+                                        routerLink="/docs/introduction"
+                                    >
+                                        Help
+                                    </a>
                                 </div>
                             </ui-toolbar-topbar>
                             <ui-toolbar-main [compact]="compact()">
@@ -309,6 +314,9 @@ import { ExampleCardComponent } from '../../example-card.component';
             }
 
             .settings button {
+                min-width: 0;
+                overflow-wrap: anywhere;
+                white-space: normal;
                 padding-inline: 0.125rem;
                 font-size: 0.75rem;
             }

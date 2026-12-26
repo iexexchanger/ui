@@ -33,7 +33,7 @@ Import from `@ui/components/date-picker`.
 | placeholder | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | invalidText | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | size | input | import("@angular/core").InputSignal&lt;UiInputSize&gt; |  |
-| calendarSize | input | import("@angular/core").InputSignal&lt;UiCalendarSize&gt; |  |
+| calendarSize | input | import("@angular/core").InputSignal&lt;UiCalendarSize&gt; | Sets the calendar grid size. Without an explicit binding the modal layout uses large touch cells and the connected layout keeps the default grid. |
 | captionLayout | input | import("@angular/core").InputSignal&lt;UiCalendarCaptionLayout&gt; |  |
 | numberOfMonths | input | import("@angular/core").InputSignal&lt;number \| null&gt; |  |
 | minValue | input | import("@angular/core").InputSignal&lt;UiCalendarExternalDate&gt; |  |
@@ -66,6 +66,7 @@ Import from `@ui/components/date-picker`.
 | aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | contentClass | input | import("@angular/core").InputSignal&lt;string&gt; |  |
+| presentation | input | import("@angular/core").InputSignal&lt;UiPanelPresentation \| undefined&gt; | Optional calendar presentation. Defaults to the nearest adaptive policy and keeps the native popover lifecycle when no policy is installed. |
 
 ### UiDateTimeRangeComponent
 

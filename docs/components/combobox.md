@@ -73,6 +73,8 @@ Import from `@ui/components/combobox`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
+| presentation | input | import("@angular/core").InputSignal&lt;UiPanelPresentation \| undefined&gt; | Overrides the adaptive profile for this panel. Omit to use the nearest family policy. |
+| panelLabel | input | import("@angular/core").InputSignal&lt;string \| undefined&gt; | Accessible name for a modal presentation. Defaults to the trigger label. |
 | side | input | import("@angular/core").InputSignal&lt;UiComboboxSide&gt; | Uses the same positioning options as other overlays. A 6 px gap separates the list from the field. |
 | align | input | import("@angular/core").InputSignal&lt;UiComboboxAlign&gt; |  |
 | sideOffset | input | import("@angular/core").InputSignal&lt;number&gt; |  |

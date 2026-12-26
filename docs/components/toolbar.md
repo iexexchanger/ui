@@ -118,7 +118,12 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                 <ui-toolbar-topbar [collapsed]="compact()" [desktopOnly]="false">
                     <div class="meta">
                         <span>Developer resources</span>
-                        <a routerLink="/docs/introduction">Help</a>
+                        <a
+                            class="pointer-coarse:inline-flex pointer-coarse:min-h-6 pointer-coarse:items-center"
+                            routerLink="/docs/introduction"
+                        >
+                            Help
+                        </a>
                     </div>
                 </ui-toolbar-topbar>
                 <ui-toolbar-main [compact]="compact()">

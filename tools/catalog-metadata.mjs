@@ -8,6 +8,51 @@
 
 /** @type {Readonly<Record<string, ComponentDiscovery>>} */
 const components = {
+    'onboarding': {
+        description: 'Guide readers through a sequence and distinguish completion from dismissal.',
+        aliases: ['walkthrough', 'introduction'],
+        alternatives: ['stepper'],
+    },
+    'search-bar': {
+        description: 'Submit a query and optionally keep recent searches in memory.',
+        aliases: ['search history', 'suggestions'],
+        alternatives: ['input'],
+    },
+    'connectivity': {
+        description: 'Show browser connectivity changes and offer a manual retry when offline.',
+        aliases: ['offline indicator', 'online status'],
+        alternatives: ['alert'],
+    },
+    'media-gallery': {
+        description: 'Open images at full height, zoom and move between slides.',
+        aliases: ['image viewer', 'zoom'],
+        alternatives: ['carousel'],
+    },
+    'wheel-picker': {
+        description: 'Select a value with native scrolling, a tap or arrow keys.',
+        aliases: ['scroll picker', 'time wheel'],
+        alternatives: ['time-input'],
+    },
+    'pull-to-refresh': {
+        description: 'Request a refresh at the top of a scroll region or use the refresh button.',
+        aliases: ['reload', 'scroll to top'],
+        alternatives: ['load-more'],
+    },
+    'swipe-actions': {
+        description: 'Reveal row commands with a swipe or use the visible action button.',
+        aliases: ['row commands', 'swipe'],
+        alternatives: ['dropdown-menu'],
+    },
+    'master-detail': {
+        description: 'Keep the same selection and editor when a two-pane view narrows.',
+        aliases: ['split view', 'two panes'],
+        alternatives: ['resizable'],
+    },
+    'app-shell': {
+        description: 'Move one set of destinations from a bottom bar to a rail or a full sidebar.',
+        aliases: ['bottom bar', 'navigation rail'],
+        alternatives: ['sidebar'],
+    },
     'accordion': {
         description: 'Group related content into panels that readers can expand individually.',
         aliases: ['аккордеон', 'панели', 'faq'],

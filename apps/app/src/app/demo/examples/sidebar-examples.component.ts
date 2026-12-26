@@ -103,7 +103,7 @@ interface SidebarSettings {
             <div class="sidebar-demo grid min-w-0 gap-4">
                 <div class="sidebar-settings grid grid-cols-2 gap-3 text-xs font-medium">
                     @for (control of controls; track control.label) {
-                        <label uiLabel class="grid min-w-0 gap-1.5 text-xs">
+                        <label uiLabel class="grid min-w-0 grid-cols-1 gap-1.5 text-xs">
                             {{ control.label }}
                             <ui-select [items]="control.items" [formField]="control.field">
                                 <ui-select-trigger size="sm" [aria-label]="control.label">
@@ -297,6 +297,12 @@ interface SidebarSettings {
     styles: `
         .sidebar-demo {
             container: sidebar-demo / inline-size;
+        }
+
+        @container sidebar-demo (width < 12em) {
+            .sidebar-settings {
+                grid-template-columns: minmax(0, 1fr);
+            }
         }
 
         @container sidebar-demo (width >= 30rem) {

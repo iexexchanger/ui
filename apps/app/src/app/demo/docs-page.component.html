@@ -165,6 +165,171 @@
                         Try Button
                     </a>
                 </section>
+                <section id="adaptive-controls" class="docs-section">
+                    <h2>Adaptive controls</h2>
+                    <p>
+                        Install Drawer with your pickers. Keep the same form, options and validation
+                        in every layout. Include the device viewport in your application's HTML
+                        head.
+                    </p>
+                    <iex-code-block [code]="commands.adaptiveViewport" language="html" />
+                    <iex-code-block [code]="commands.adaptiveInstall" language="terminal" />
+                    <p>
+                        Add
+                        <code>provideUi()</code>
+                        to your application or route providers. The defaults below work without
+                        configuration. Existing installations retain their connected panels until
+                        you enable the provider.
+                    </p>
+                    <iex-code-block [code]="commands.adaptive" language="typescript" />
+                    <p>
+                        Open
+                        <a routerLink="/components/select">Select</a>
+                        on a phone. The list rises from the bottom. With nine or more options, drag
+                        the handle or tap Expand to change height. At 100 options, a modal Select
+                        offers search. Set
+                        <code>searchThreshold</code>
+                        to zero under
+                        <code>adaptive</code>
+                        to disable automatic search. The X icon dismisses a single-choice list. Use
+                        <code>closeLabel</code>
+                        to localize the accessible name. Multiple selection is immediate unless you
+                        enable
+                        <code>staged</code>
+                        for Apply and Cancel.
+                    </p>
+                    <p>
+                        <a routerLink="/components/combobox">Combobox</a>
+                        can fill the visible screen for editing. A
+                        <a routerLink="/components/date-picker">Date Picker</a>
+                        shows one month in a drawer. When there is room on a tablet or desktop,
+                        connected panels stay near the field. Set
+                        <code>widthSource</code>
+                        to
+                        <code>container</code>
+                        under
+                        <code>adaptive</code>
+                        for narrow desktop columns.
+                    </p>
+                </section>
+                <section id="responsive-layout" class="docs-section">
+                    <h2>Responsive layout</h2>
+                    <p>
+                        Use
+                        <a routerLink="/components/app-shell">App Shell</a>
+                        for one set of destinations that moves between a bottom bar, a rail and a
+                        sidebar.
+                        <a routerLink="/components/master-detail">Master Detail</a>
+                        preserves both panes when the list becomes a single-screen editor.
+                    </p>
+                    <p>
+                        Give
+                        <a routerLink="/components/data-table">Data Table</a>
+                        columns a
+                        <code>mobileRole</code>
+                        and a priority to generate compact records. Supply your own summary for
+                        specialized content. Lower priority numbers come first. The details section
+                        keeps secondary fields available. Virtual rows keep their fixed height.
+                    </p>
+                    <iex-code-block [code]="commands.adaptiveColumns" language="typescript" />
+                    <p>
+                        Import
+                        <code>UiAdaptiveFormComponent</code>
+                        and
+                        <code>UiFormStepComponent</code>
+                        from
+                        <code>&#64;ui/components/form</code>
+                        in the component that owns the form. Use
+                        <code>uiAdaptiveForm</code>
+                        on a native
+                        <a routerLink="/components/form">form</a>
+                        for a responsive grid, field navigation and optional steps. Continue checks
+                        the current group. Enabled fields from earlier steps remain in the submitted
+                        form. Attach your own submit handler.
+                    </p>
+                    <iex-code-block [code]="commands.adaptiveForm" language="html" />
+                    <p>
+                        Horizontal
+                        <a routerLink="/components/tabs">Tabs</a>
+                        can switch to a selector. Set
+                        <code>compactMode="scroll"</code>
+                        to keep the strip.
+                        <a routerLink="/components/pagination">Pagination</a>
+                        replaces pages by default. Enable
+                        <code>more</code>
+                        or
+                        <code>infinite</code>
+                        only when the application can append results and set
+                        <code>busy</code>
+                        during loading.
+                    </p>
+                    <p>
+                        Use
+                        <a routerLink="/components/wheel-picker">Wheel Picker</a>
+                        to select a value by scrolling.
+                        <a routerLink="/components/swipe-actions">Swipe Actions</a>
+                        reveals row commands without running them.
+                        <a routerLink="/components/pull-to-refresh">Pull to Refresh</a>
+                        requests fresh content and
+                        <a routerLink="/components/media-gallery">Media Gallery</a>
+                        opens a fullscreen viewer. Each gesture has a button or keyboard
+                        alternative.
+                    </p>
+                    <p>
+                        <a routerLink="/components/search-bar">Search Bar</a>
+                        keeps history in memory only when you set a positive limit.
+                        <a routerLink="/components/onboarding">Onboarding</a>
+                        distinguishes skipping from completion.
+                        <a routerLink="/components/connectivity">Connectivity</a>
+                        reports the browser's network status. The application decides when a request
+                        can be retried.
+                    </p>
+                </section>
+                <section id="mobile-host" class="docs-section">
+                    <h2>Embedded browsers</h2>
+                    <p>
+                        Install the optional host integration when a native shell owns navigation or
+                        geometry. Choose
+                        <code>browserHost</code>
+                        for a browser or PWA,
+                        <code>webViewHost</code>
+                        for a WebView,
+                        <code>telegramHost</code>
+                        for Telegram or
+                        <code>capacitorHost</code>
+                        for Capacitor.
+                    </p>
+                    <iex-code-block [code]="commands.hostInstall" language="terminal" />
+                    <iex-code-block [code]="commands.mobileHost" language="typescript" />
+                    <p>
+                        Import
+                        <code>UiHostSurfaceDirective</code>
+                        and attach
+                        <code>uiHostSurface</code>
+                        to the application container. Dispatch a cancelable
+                        <code>ui-host-back</code>
+                        event on the document. Navigate only when the event is unhandled. Supply
+                        native measurements once and keep sharing under explicit user control.
+                    </p>
+                </section>
+                <section id="devices" class="docs-section">
+                    <h2>Test a device</h2>
+                    <p>
+                        On a component page, choose Devices. Fit starts with a phone that fits the
+                        available space. Choose a preset for an exact viewport or enter custom
+                        dimensions. Scroll inside the preview to explore larger screens. Try the
+                        keyboard, safe area, enlarged text, RTL and dark appearance. Compare shows a
+                        separate desktop example. Rotate keeps the original example mounted.
+                    </p>
+                    <p>
+                        The preview changes layout and touch target sizes. Test real keyboards,
+                        screen readers, camera handoff and operating system gestures on the target
+                        device.
+                    </p>
+                    <a class="demo-button demo-button--outline" routerLink="/components/select">
+                        Try Select
+                    </a>
+                </section>
             }
             @case ('theming') {
                 <section id="preview-theme" class="docs-section">

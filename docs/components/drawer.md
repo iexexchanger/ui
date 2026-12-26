@@ -18,6 +18,8 @@ Import from `@ui/components/drawer`.
 - `ui-drawer-footer` → [`UiDrawerFooterComponent`](../../packages/ui/components/drawer/drawer-footer.component.ts)
 - `ui-drawer-title` → [`UiDrawerTitleComponent`](../../packages/ui/components/drawer/drawer-title.component.ts)
 - `ui-drawer-description` → [`UiDrawerDescriptionComponent`](../../packages/ui/components/drawer/drawer-description.component.ts)
+- `ui-action-sheet` → [`UiActionSheetComponent`](../../packages/ui/components/drawer/action-sheet.component.ts)
+- `ui-filter-sheet` → [`UiFilterSheetComponent`](../../packages/ui/components/drawer/action-sheet.component.ts)
 
 ## API
 
@@ -130,6 +132,28 @@ Import from `@ui/components/drawer`.
 | --- | --- | --- | --- |
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; |  |
+
+### UiActionSheetComponent
+
+| Binding | Kind | Type | Description |
+| --- | --- | --- | --- |
+| actions | input | import("@angular/core").InputSignal&lt;readonly UiAction&lt;string&gt;[]&gt; | Actions in display order. |
+| label | input | import("@angular/core").InputSignal&lt;string&gt; | Localized heading shared with the trigger. |
+| cancelLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Dismiss the sheet without a selection. |
+| open | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Request an open or closed state. |
+| invoked | output | import("@angular/core").OutputEmitterRef&lt;string&gt; | Enabled action key, after closing the panel. |
+
+### UiFilterSheetComponent
+
+| Binding | Kind | Type | Description |
+| --- | --- | --- | --- |
+| label | input | import("@angular/core").InputSignal&lt;string&gt; | Localized heading and trigger name. |
+| applyLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Label for committing the current draft. |
+| cancelLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Dismiss the editor and request draft restoration. |
+| disabled | input | import("@angular/core").InputSignal&lt;boolean&gt; | Disable confirmation while a filter is invalid or pending. |
+| open | model | import("@angular/core").ModelSignal&lt;boolean&gt; | Allows the parent to open the sheet. Programmatic closes remain silent. |
+| applied | output | import("@angular/core").OutputEmitterRef&lt;void&gt; | Fired once for explicit confirmation. |
+| canceled | output | import("@angular/core").OutputEmitterRef&lt;void&gt; | Emitted for user cancellation, including Escape or a swipe. |
 
 ## Keyboard interaction
 
@@ -261,7 +285,7 @@ Open `/overlays` in the gallery to try this example. See the [Angular source](..
                 </ui-drawer>
             }
         </div>
-        <label class="flex items-center gap-2 text-sm">
+        <label class="flex items-center gap-2 text-sm pointer-coarse:min-h-11">
             <input
                 type="checkbox"
                 class="size-4 accent-primary"

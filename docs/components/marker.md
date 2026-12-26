@@ -46,7 +46,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
     [class.dark]="dark()"
     data-example="marker-showcase"
 >
-    <section class="grid min-w-0 gap-4">
+    <section class="grid min-w-0 grid-cols-1 gap-4">
         <h3 class="text-sm font-medium">System records</h3>
         <ui-marker>
             <ui-marker-icon><ui-icon [icon]="icons.check" /></ui-marker-icon>
@@ -66,7 +66,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
         </ui-marker>
     </section>
 
-    <section class="grid min-w-0 gap-4">
+    <section class="grid min-w-0 grid-cols-1 gap-4">
         <h3 class="text-sm font-medium">Three variants</h3>
         <ui-marker><ui-marker-content>Standard record</ui-marker-content></ui-marker>
         <ui-marker variant="border">
@@ -77,7 +77,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
         </ui-marker>
     </section>
 
-    <section class="grid min-w-0 gap-4">
+    <section class="grid min-w-0 grid-cols-1 gap-4">
         <h3 class="text-sm font-medium">Statuses</h3>
         <ui-marker role="status">
             <ui-marker-icon><ui-spinner size="sm" [showTrack]="false" /></ui-marker-icon>
@@ -93,7 +93,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
         </ui-marker>
     </section>
 
-    <section class="grid min-w-0 gap-4">
+    <section class="grid min-w-0 grid-cols-1 gap-4">
         <h3 class="text-sm font-medium">Shimmering text</h3>
         <ui-marker role="status">
             <ui-marker-icon><ui-spinner size="sm" [showTrack]="false" /></ui-marker-icon>
@@ -111,7 +111,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
         </ui-marker>
     </section>
 
-    <section class="grid min-w-0 gap-4">
+    <section class="grid min-w-0 grid-cols-1 gap-4">
         <h3 class="text-sm font-medium">Feed separators</h3>
         <ui-marker variant="separator">
             <ui-marker-content>September 12</ui-marker-content>
@@ -126,7 +126,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
         </ui-marker>
     </section>
 
-    <section class="grid min-w-0 gap-4">
+    <section class="grid min-w-0 grid-cols-1 gap-4">
         <h3 class="text-sm font-medium">Links and buttons</h3>
         <a uiMarker routerLink="/foundations" fragment="badge-examples">
             <ui-marker-icon><ui-icon [icon]="icons.arrow" /></ui-marker-icon>
@@ -154,7 +154,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
         </p>
     </section>
 
-    <section class="grid min-w-0 gap-4">
+    <section class="grid min-w-0 grid-cols-1 gap-4">
         <h3 class="text-sm font-medium">Placement and size</h3>
         <ui-marker class="flex-col gap-1">
             <ui-marker-icon><ui-icon [icon]="icons.success" /></ui-marker-icon>
@@ -169,7 +169,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
         </ui-marker>
     </section>
 
-    <section class="grid min-w-0 gap-4">
+    <section class="grid min-w-0 grid-cols-1 gap-4">
         <h3 class="text-sm font-medium">Theme and direction</h3>
         <div class="flex flex-wrap gap-2">
             <button

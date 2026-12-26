@@ -1,0 +1,113 @@
+{
+  "name": "app-shell",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-3\">\n                <ui-app-shell [items]=\"pages\" [(active)]=\"page\">\n                    <ui-mobile-header>Workspace</ui-mobile-header>\n                    <p class=\"p-4\">{{ page() }}</p>\n                </ui-app-shell>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiShellNavigationComponent",
+      "selector": "ui-bottom-navigation,ui-navigation-rail,ui-shell-navigation",
+      "members": [
+        {
+          "name": "items",
+          "binding": "items",
+          "kind": "input",
+          "valueType": "readonly UiDestination[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "active",
+          "binding": "active",
+          "kind": "model",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Navigation\""
+        },
+        {
+          "name": "position",
+          "binding": "position",
+          "kind": "input",
+          "valueType": "\"bottom\" | \"rail\" | \"side\"",
+          "defaultValue": "See source"
+        }
+      ]
+    },
+    {
+      "name": "UiAppShellComponent",
+      "selector": "ui-app-shell",
+      "members": [
+        {
+          "name": "items",
+          "binding": "items",
+          "kind": "input",
+          "valueType": "readonly UiDestination[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "active",
+          "binding": "active",
+          "kind": "model",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "navigationLabel",
+          "binding": "navigationLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Navigation\""
+        },
+        {
+          "name": "navigation",
+          "binding": "navigation",
+          "kind": "input",
+          "valueType": "\"auto\" | \"bottom\" | \"rail\" | \"side\"",
+          "defaultValue": "See source"
+        }
+      ]
+    },
+    {
+      "name": "UiMobileHeaderComponent",
+      "selector": "ui-mobile-header",
+      "members": []
+    },
+    {
+      "name": "UiActionBarComponent",
+      "selector": "ui-action-bar,ui-sticky-actions",
+      "members": [
+        {
+          "name": "actions",
+          "binding": "actions",
+          "kind": "input",
+          "valueType": "readonly UiToolbarAction[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "moreLabel",
+          "binding": "moreLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"More actions\""
+        },
+        {
+          "name": "invoked",
+          "binding": "invoked",
+          "kind": "output",
+          "valueType": "string",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiFloatingActionButtonComponent",
+      "selector": "button[uiFloatingActionButton]",
+      "members": []
+    }
+  ]
+}

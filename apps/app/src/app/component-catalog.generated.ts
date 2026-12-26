@@ -83,6 +83,32 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "sourceAsset": "examples/alert-dialog-examples.5833cbf53bae7a02.txt"
   },
   {
+    "name": "app-shell",
+    "title": "App Shell",
+    "description": "Move one set of destinations from a bottom bar to a rail or a full sidebar.",
+    "selectors": [
+      "ui-bottom-navigation",
+      "ui-navigation-rail",
+      "ui-shell-navigation",
+      "ui-app-shell",
+      "ui-mobile-header",
+      "ui-action-bar",
+      "ui-sticky-actions",
+      "button[uiFloatingActionButton]"
+    ],
+    "aliases": [
+      "bottom bar",
+      "navigation rail"
+    ],
+    "alternatives": [
+      "sidebar"
+    ],
+    "section": "data-display",
+    "parts": 5,
+    "referenceAsset": "reference/app-shell.1573e51af19e17ef.json",
+    "sourceAsset": "examples/app-shell-examples.3700cadd08cf918b.txt"
+  },
+  {
     "name": "aspect-ratio",
     "title": "Aspect Ratio",
     "description": "Switch between 16:9, square, and portrait frames to see how much space each reserves.",
@@ -161,7 +187,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 6,
-    "referenceAsset": "reference/avatar.2fab51652f435e32.json",
+    "referenceAsset": "reference/avatar.bc25c05af49341c9.json",
     "sourceAsset": "examples/avatar-preview.e9c0769f5938ab21.txt"
   },
   {
@@ -379,7 +405,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 1,
-    "referenceAsset": "reference/cascade-select.69dc6bb373847f7e.json",
+    "referenceAsset": "reference/cascade-select.60154af3b4b8f58a.json",
     "sourceAsset": "examples/cascade-select-examples.af1a7d9db8ea6846.txt"
   },
   {
@@ -550,7 +576,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 15,
-    "referenceAsset": "reference/combobox.b197429e482dc632.json",
+    "referenceAsset": "reference/combobox.feffc1ddff520324.json",
     "sourceAsset": "examples/combobox-examples.05c0690f12faae85.txt"
   },
   {
@@ -581,6 +607,26 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "parts": 8,
     "referenceAsset": "reference/command.c6bec114727d4d46.json",
     "sourceAsset": "examples/command-preview.817f0341603df58d.txt"
+  },
+  {
+    "name": "connectivity",
+    "title": "Connectivity",
+    "description": "Show browser connectivity changes and offer a manual retry when offline.",
+    "selectors": [
+      "ui-connectivity-banner",
+      "ui-offline-indicator"
+    ],
+    "aliases": [
+      "offline indicator",
+      "online status"
+    ],
+    "alternatives": [
+      "alert"
+    ],
+    "section": "data-display",
+    "parts": 1,
+    "referenceAsset": "reference/connectivity.6e8fa56309c36878.json",
+    "sourceAsset": "examples/connectivity-examples.4c583cb11c9eb7cc.txt"
   },
   {
     "name": "context-menu",
@@ -621,7 +667,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 1,
-    "referenceAsset": "reference/data-table.ec08826e8144834f.json",
+    "referenceAsset": "reference/data-table.5e9f334d1d3264a2.json",
     "sourceAsset": "examples/data-table-preview.bb0e38d049fb56ec.txt"
   },
   {
@@ -643,7 +689,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 2,
-    "referenceAsset": "reference/date-picker.05b17dad961631e8.json",
+    "referenceAsset": "reference/date-picker.8009c4a6db818114.json",
     "sourceAsset": "examples/date-picker-preview.d511d9aaf58f1381.txt"
   },
   {
@@ -697,7 +743,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 10,
-    "referenceAsset": "reference/dialog.a7486a344b3945e7.json",
+    "referenceAsset": "reference/dialog.6d672ddecb762254.json",
     "sourceAsset": "examples/dialog-preview.b1c45150a3860274.txt"
   },
   {
@@ -718,7 +764,9 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "ui-drawer-header",
       "ui-drawer-footer",
       "ui-drawer-title",
-      "ui-drawer-description"
+      "ui-drawer-description",
+      "ui-action-sheet",
+      "ui-filter-sheet"
     ],
     "aliases": [
       "шторка",
@@ -730,9 +778,9 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "responsive-overlay"
     ],
     "section": "overlays",
-    "parts": 12,
-    "referenceAsset": "reference/drawer.978d017b03f329d6.json",
-    "sourceAsset": "examples/drawer-examples.edc3d6edb5b4deec.txt"
+    "parts": 14,
+    "referenceAsset": "reference/drawer.1c54f50e6b944fd6.json",
+    "sourceAsset": "examples/drawer-examples.166b5e2d6df9e809.txt"
   },
   {
     "name": "dropdown-menu",
@@ -766,7 +814,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 15,
-    "referenceAsset": "reference/dropdown-menu.cbf23e1175911ff9.json",
+    "referenceAsset": "reference/dropdown-menu.604833f820fff3db.json",
     "sourceAsset": "examples/dropdown-menu-examples.efbdc1157b7229e2.txt"
   },
   {
@@ -821,8 +869,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 10,
-    "referenceAsset": "reference/field.639fc7b8eb919be6.json",
-    "sourceAsset": "examples/field-examples.3f648d35a8356c7e.txt"
+    "referenceAsset": "reference/field.5f51fc0138788914.json",
+    "sourceAsset": "examples/field-examples.8bf557ebe1f0551b.txt"
   },
   {
     "name": "file-picker",
@@ -862,7 +910,9 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "ui-form-error-summary",
       "fieldset[uiConditionalSection]",
       "ng-template[uiRepeatRow]",
-      "ui-form-repeat"
+      "ui-form-repeat",
+      "ui-form-step",
+      "form[uiAdaptiveForm]"
     ],
     "aliases": [
       "форма",
@@ -873,8 +923,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "field"
     ],
     "section": "forms",
-    "parts": 12,
-    "referenceAsset": "reference/form.ebf1dcddae1ef7e2.json",
+    "parts": 14,
+    "referenceAsset": "reference/form.c2b7a01b0c5989c7.json",
     "sourceAsset": "examples/form-examples.bb95907414dfa93d.txt"
   },
   {
@@ -917,8 +967,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 3,
-    "referenceAsset": "reference/hover-card.c8144de73f5d41dd.json",
-    "sourceAsset": "examples/hover-card-examples.55bb16ea99544041.txt"
+    "referenceAsset": "reference/hover-card.a6054fa1f3f1b9ba.json",
+    "sourceAsset": "examples/hover-card-examples.56cc0bf161b74d16.txt"
   },
   {
     "name": "image-cropper",
@@ -1112,7 +1162,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 1,
-    "referenceAsset": "reference/load-more.e205e9625d73a631.json",
+    "referenceAsset": "reference/load-more.e6f8c54d241bb9bf.json",
     "sourceAsset": "examples/load-more-examples.5b7674d3f2c28e97.txt"
   },
   {
@@ -1137,8 +1187,47 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 3,
-    "referenceAsset": "reference/marker.55901dd022e0ed40.json",
-    "sourceAsset": "examples/marker-examples.d6454766d746a610.txt"
+    "referenceAsset": "reference/marker.6c2175f80c060eae.json",
+    "sourceAsset": "examples/marker-examples.00eceae3cd008791.txt"
+  },
+  {
+    "name": "master-detail",
+    "title": "Master Detail",
+    "description": "Keep the same selection and editor when a two-pane view narrows.",
+    "selectors": [
+      "ui-master-detail"
+    ],
+    "aliases": [
+      "split view",
+      "two panes"
+    ],
+    "alternatives": [
+      "resizable"
+    ],
+    "section": "data-display",
+    "parts": 1,
+    "referenceAsset": "reference/master-detail.b92f88ca775bba98.json",
+    "sourceAsset": "examples/master-detail-examples.7383eb29cae392bb.txt"
+  },
+  {
+    "name": "media-gallery",
+    "title": "Media Gallery",
+    "description": "Open images at full height, zoom and move between slides.",
+    "selectors": [
+      "ui-media-gallery",
+      "ui-image-viewer"
+    ],
+    "aliases": [
+      "image viewer",
+      "zoom"
+    ],
+    "alternatives": [
+      "carousel"
+    ],
+    "section": "overlays",
+    "parts": 1,
+    "referenceAsset": "reference/media-gallery.7aba389dfbe92e78.json",
+    "sourceAsset": "examples/media-gallery-examples.10b8da9158bfd505.txt"
   },
   {
     "name": "menubar",
@@ -1222,8 +1311,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 6,
-    "referenceAsset": "reference/message-scroller.d89ae8f4ae4e5650.json",
-    "sourceAsset": "examples/message-scroller-examples.250b66af4c9be235.txt"
+    "referenceAsset": "reference/message-scroller.512411c51ca04f68.json",
+    "sourceAsset": "examples/message-scroller-examples.1f4b930ecfe18bb4.txt"
   },
   {
     "name": "native-select",
@@ -1300,6 +1389,25 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "sourceAsset": "examples/number-field-preview.776e367730881aaa.txt"
   },
   {
+    "name": "onboarding",
+    "title": "Onboarding",
+    "description": "Guide readers through a sequence and distinguish completion from dismissal.",
+    "selectors": [
+      "ui-onboarding"
+    ],
+    "aliases": [
+      "walkthrough",
+      "introduction"
+    ],
+    "alternatives": [
+      "stepper"
+    ],
+    "section": "data-display",
+    "parts": 1,
+    "referenceAsset": "reference/onboarding.7d05a5b39ccdf480.json",
+    "sourceAsset": "examples/onboarding-examples.d2ff128d9fd0001c.txt"
+  },
+  {
     "name": "pagination",
     "title": "Pagination",
     "description": "Use numbered links or let the component generate page numbers and ellipses.",
@@ -1324,7 +1432,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 9,
-    "referenceAsset": "reference/pagination.74f174e3b3cdbbc2.json",
+    "referenceAsset": "reference/pagination.b3a3345e6ed6c86b.json",
     "sourceAsset": "examples/pagination-examples.1b30472cf59297c4.txt"
   },
   {
@@ -1370,7 +1478,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 6,
-    "referenceAsset": "reference/popover.2cac7af8df1a3987.json",
+    "referenceAsset": "reference/popover.6d13f7c622c17904.json",
     "sourceAsset": "examples/popover-preview.202a0d91af9e3896.txt"
   },
   {
@@ -1393,6 +1501,26 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "parts": 1,
     "referenceAsset": "reference/progress.6b349fccee12e221.json",
     "sourceAsset": "examples/progress-preview.221aa0752078a146.txt"
+  },
+  {
+    "name": "pull-to-refresh",
+    "title": "Pull to Refresh",
+    "description": "Request a refresh at the top of a scroll region or use the refresh button.",
+    "selectors": [
+      "ui-pull-to-refresh",
+      "ui-scroll-to-top"
+    ],
+    "aliases": [
+      "reload",
+      "scroll to top"
+    ],
+    "alternatives": [
+      "load-more"
+    ],
+    "section": "data-display",
+    "parts": 2,
+    "referenceAsset": "reference/pull-to-refresh.4038718decb9c1ac.json",
+    "sourceAsset": "examples/pull-to-refresh-examples.77349aa078f759c2.txt"
   },
   {
     "name": "questionnaire",
@@ -1565,6 +1693,25 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "sourceAsset": "examples/scroll-area-examples.5846e2c1beb6a2e7.txt"
   },
   {
+    "name": "search-bar",
+    "title": "Search Bar",
+    "description": "Submit a query and optionally keep recent searches in memory.",
+    "selectors": [
+      "ui-search-bar"
+    ],
+    "aliases": [
+      "search history",
+      "suggestions"
+    ],
+    "alternatives": [
+      "input"
+    ],
+    "section": "forms",
+    "parts": 1,
+    "referenceAsset": "reference/search-bar.3e1a7cf031327c4b.json",
+    "sourceAsset": "examples/search-bar-examples.c6d1223c0c59ef6f.txt"
+  },
+  {
     "name": "segmented-control",
     "title": "Segmented Control",
     "description": "Switch between automatic and manual verification while the third option stays disabled.",
@@ -1612,7 +1759,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 10,
-    "referenceAsset": "reference/select.2a2828850201a30e.json",
+    "referenceAsset": "reference/select.c867bfc58bf2cd02.json",
     "sourceAsset": "examples/select-preview.5e3d02f2b17b884e.txt"
   },
   {
@@ -1711,8 +1858,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 23,
-    "referenceAsset": "reference/sidebar.3ff845c68f9fa8bb.json",
-    "sourceAsset": "examples/sidebar-examples.837bf094daf64ac8.txt"
+    "referenceAsset": "reference/sidebar.6a9bb8755ac5eff9.json",
+    "sourceAsset": "examples/sidebar-examples.0c3f36cf59d4a9e5.txt"
   },
   {
     "name": "skeleton",
@@ -1732,7 +1879,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 1,
-    "referenceAsset": "reference/skeleton.dc2ebeb47000f5a8.json",
+    "referenceAsset": "reference/skeleton.8fb94b9437c54dc2.json",
     "sourceAsset": "examples/skeleton-preview.8c4253ce42760f2f.txt"
   },
   {
@@ -1822,8 +1969,27 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 7,
-    "referenceAsset": "reference/stepper.64a42a98521c107c.json",
+    "referenceAsset": "reference/stepper.e66090db2c836f4e.json",
     "sourceAsset": "examples/stepper-examples.43ea09dc41f573b6.txt"
+  },
+  {
+    "name": "swipe-actions",
+    "title": "Swipe Actions",
+    "description": "Reveal row commands with a swipe or use the visible action button.",
+    "selectors": [
+      "ui-swipe-actions"
+    ],
+    "aliases": [
+      "row commands",
+      "swipe"
+    ],
+    "alternatives": [
+      "dropdown-menu"
+    ],
+    "section": "overlays",
+    "parts": 1,
+    "referenceAsset": "reference/swipe-actions.f8bd1fdd60438296.json",
+    "sourceAsset": "examples/swipe-actions-examples.c53048029762e7c8.txt"
   },
   {
     "name": "switch",
@@ -1899,7 +2065,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 4,
-    "referenceAsset": "reference/tabs.81551df49c62eabc.json",
+    "referenceAsset": "reference/tabs.549defada87fe232.json",
     "sourceAsset": "examples/tabs-preview.0f8c7f99010faf2c.txt"
   },
   {
@@ -1939,8 +2105,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 1,
-    "referenceAsset": "reference/time-input.2bd7f55f70e0562b.json",
-    "sourceAsset": "examples/time-input-examples.474d3ab5d4ef1350.txt"
+    "referenceAsset": "reference/time-input.b9ab526d1f5e4531.json",
+    "sourceAsset": "examples/time-input-examples.d5d9510de32f148c.txt"
   },
   {
     "name": "toast",
@@ -2023,8 +2189,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 1,
-    "referenceAsset": "reference/token-input.701deda6e3718430.json",
-    "sourceAsset": "examples/token-input-examples.8cbdce0034254901.txt"
+    "referenceAsset": "reference/token-input.74426f31e6040007.json",
+    "sourceAsset": "examples/token-input-examples.ec3da817eaa0e2b3.txt"
   },
   {
     "name": "toolbar",
@@ -2050,8 +2216,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 8,
-    "referenceAsset": "reference/toolbar.feb7bcbffc29c8f3.json",
-    "sourceAsset": "examples/toolbar-examples.ee75f10f32007697.txt"
+    "referenceAsset": "reference/toolbar.74edf5ecd6c99f65.json",
+    "sourceAsset": "examples/toolbar-examples.92afcaeb0848b940.txt"
   },
   {
     "name": "tooltip",
@@ -2074,8 +2240,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 4,
-    "referenceAsset": "reference/tooltip.c669b093d474c070.json",
-    "sourceAsset": "examples/tooltip-examples.ac46ca6a1065375f.txt"
+    "referenceAsset": "reference/tooltip.3aa42d57b8a904a7.json",
+    "sourceAsset": "examples/tooltip-examples.45aaa58af64692e2.txt"
   },
   {
     "name": "trace",
@@ -2113,7 +2279,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 10,
-    "referenceAsset": "reference/trace.ac836180e0ec6949.json",
+    "referenceAsset": "reference/trace.3452fbebf29d1171.json",
     "sourceAsset": "examples/trace-preview.57868c494697bc84.txt"
   },
   {
@@ -2158,5 +2324,24 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "parts": 1,
     "referenceAsset": "reference/typography.4535d9915f28aeca.json",
     "sourceAsset": "examples/typography-examples.cccd5132c91776af.txt"
+  },
+  {
+    "name": "wheel-picker",
+    "title": "Wheel Picker",
+    "description": "Select a value with native scrolling, a tap or arrow keys.",
+    "selectors": [
+      "ui-wheel-picker"
+    ],
+    "aliases": [
+      "scroll picker",
+      "time wheel"
+    ],
+    "alternatives": [
+      "time-input"
+    ],
+    "section": "forms",
+    "parts": 1,
+    "referenceAsset": "reference/wheel-picker.6a9cdf82cba612fa.json",
+    "sourceAsset": "examples/wheel-picker-examples.ddb564259fab41cd.txt"
   }
 ];

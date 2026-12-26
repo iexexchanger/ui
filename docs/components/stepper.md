@@ -21,6 +21,7 @@ Import from `@ui/components/stepper`.
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
 | defaultValue | input | import("@angular/core").InputSignal&lt;number&gt; | Initial selection. |
+| compactBelow | input | import("@angular/core").InputSignal&lt;number&gt; | Collapse inactive labels when columns are narrower than the requested CSS pixel width. Zero disables the compact layout. Step buttons and accessible names stay available. |
 | value | model | import("@angular/core").ModelSignal&lt;number \| null&gt; | Currently active step. |
 | orientation | input | import("@angular/core").InputSignal&lt;UiStepperOrientation&gt; | Layout direction of the stepper. |
 | linear | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether navigation is linear. |

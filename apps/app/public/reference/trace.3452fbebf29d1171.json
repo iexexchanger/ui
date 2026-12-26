@@ -1,0 +1,208 @@
+{
+  "name": "trace",
+  "keys": [],
+  "example": "<div class=\"w-full space-y-4\">\n            <ol uiTrace aria-label=\"Document processing\">\n                <li uiTraceStep status=\"success\">\n                    <ui-trace-line>\n                        <ui-trace-title>Read attachment</ui-trace-title>\n                        <ui-trace-meta>120 ms</ui-trace-meta>\n                    </ui-trace-line>\n                    <ui-trace-description>Source file is available.</ui-trace-description>\n                </li>\n                <li uiTraceStep [status]=\"status()\" [(open)]=\"expanded\">\n                    <ui-trace-line>\n                        <button uiTraceTrigger>\n                            <ui-trace-title>Extract content</ui-trace-title>\n                        </button>\n                        <ui-trace-meta>Step 2 of 3</ui-trace-meta>\n                    </ui-trace-line>\n                    <ui-trace-details>\n                        <p>Details stay mounted while the step is collapsed.</p>\n                        <label class=\"grid gap-1\">\n                            Note\n                            <input\n                                class=\"min-w-0 max-w-full rounded border border-input px-2 py-1\"\n                                value=\"Review extracted text\"\n                            />\n                        </label>\n                    </ui-trace-details>\n                </li>\n                <li uiTraceStep [status]=\"status() === 'success' ? 'running' : 'pending'\">\n                    <ui-trace-title>Prepare summary</ui-trace-title>\n                </li>\n            </ol>\n            <button uiButton variant=\"outline\" (click)=\"complete()\">Complete current step</button>\n        </div>",
+  "preview": "<ol uiTrace aria-label=\"Search progress\">\n    <li uiTraceStep status=\"success\">\n        <ui-trace-title>Search documents</ui-trace-title>\n        <ui-trace-description>Found 3 relevant files.</ui-trace-description>\n    </li>\n    <li uiTraceStep status=\"running\" defaultOpen>\n        <button uiTraceTrigger><ui-trace-title>Prepare response</ui-trace-title></button>\n        <ui-trace-details>Combining the selected sources.</ui-trace-details>\n    </li>\n</ol>",
+  "parts": [
+    {
+      "name": "UiTraceComponent",
+      "selector": "ui-trace, ol[uiTrace], ul[uiTrace]",
+      "members": [
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiTraceOrientation",
+          "defaultValue": "\"vertical\""
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "aria-label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Execution trace"
+        },
+        {
+          "name": "ariaLive",
+          "binding": "aria-live",
+          "kind": "input",
+          "valueType": "\"off\" | \"polite\" | \"assertive\"",
+          "defaultValue": "\"off\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTraceStepComponent",
+      "selector": "ui-trace-step, li[uiTraceStep]",
+      "members": [
+        {
+          "name": "status",
+          "binding": "status",
+          "kind": "input",
+          "valueType": "UiTraceStatus",
+          "defaultValue": "\"pending\""
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "openChange",
+          "binding": "openChange",
+          "kind": "output",
+          "valueType": "boolean",
+          "defaultValue": "—"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTraceTriggerDirective",
+      "selector": "button[uiTraceTrigger]",
+      "members": [
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTraceDetailsComponent",
+      "selector": "ui-trace-details, [uiTraceDetails]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTraceLineComponent",
+      "selector": "ui-trace-line, [uiTraceLine]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTraceIconComponent",
+      "selector": "ui-trace-icon, [uiTraceIcon]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTraceTitleComponent",
+      "selector": "ui-trace-title, [uiTraceTitle]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTraceDescriptionComponent",
+      "selector": "ui-trace-description, [uiTraceDescription]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTraceMetaComponent",
+      "selector": "ui-trace-meta, [uiTraceMeta]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTraceActionsComponent",
+      "selector": "ui-trace-actions, [uiTraceActions]",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

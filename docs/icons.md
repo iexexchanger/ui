@@ -24,6 +24,10 @@ The CLI rewrites the copied imports to use small local indicators when Lucide is
 
 To switch an existing application, change `icons`, preview `pnpm run cli update --cwd ../my-app --dry-run`, and update the full installation. Review local conflicts and any imports you added yourself. The CLI preserves existing package declarations. Once the application has no remaining imports from an unused package, remove it with your package manager. Calling `provideUiIcons()` alone changes the appearance at runtime and leaves the installed dependencies intact.
 
+## Close an adaptive panel
+
+The [adaptive drawer](adaptive-controls.md#use-a-short-list-or-a-searchable-drawer) uses the shared `uiControlGlyph` renderer for its X icon. The button keeps a minimum 44 × 44 CSS pixel target. Localize the button's accessible name through `provideUi({ adaptive: { closeLabel: 'Close' } })`. The name remains available to assistive technology even when the button has no visible text. The glyph is decorative. Back and Done keep their visible labels because they perform distinct actions.
+
 ## Add an icon to a button
 
 With `@lucide/icons` installed, add `UiIconComponent` to the Angular component’s `imports` and expose the icon as a field for the template.

@@ -119,7 +119,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                 <label class="grid gap-1">
                     Note
                     <input
-                        class="rounded border border-input px-2 py-1"
+                        class="min-w-0 max-w-full rounded border border-input px-2 py-1"
                         value="Review extracted text"
                     />
                 </label>

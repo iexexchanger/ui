@@ -55,7 +55,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
             <h3 class="text-sm font-medium">Avatar</h3>
             <div class="flex w-full items-center gap-4">
                 <ui-skeleton class="size-10 shrink-0 rounded-full" />
-                <div class="grid min-w-0 gap-2">
+                <div class="grid min-w-0 grid-cols-1 gap-2">
                     <ui-skeleton class="h-4 w-37.5 max-w-full" />
                     <ui-skeleton class="h-4 w-25 max-w-full" />
                 </div>
@@ -116,7 +116,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
             <h3 class="text-sm font-medium">واجهة عربية · RTL</h3>
             <div class="flex w-full items-center gap-4">
                 <ui-skeleton class="size-10 shrink-0 rounded-full" />
-                <div class="grid min-w-0 gap-2">
+                <div class="grid min-w-0 grid-cols-1 gap-2">
                     <ui-skeleton class="h-4 w-37.5 max-w-full" />
                     <ui-skeleton class="h-4 w-25 max-w-full" />
                 </div>
@@ -141,7 +141,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
             <div [attr.aria-busy]="loading()" class="flex h-10 w-full items-center gap-4">
                 @if (loading()) {
                     <ui-skeleton class="size-10 shrink-0 rounded-full" />
-                    <div class="grid min-w-0 gap-2">
+                    <div class="grid min-w-0 grid-cols-1 gap-2">
                         <ui-skeleton class="h-4 w-37.5 max-w-full" />
                         <ui-skeleton class="h-4 w-25 max-w-full" />
                     </div>
@@ -152,7 +152,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                     >
                         AK
                     </div>
-                    <div class="grid min-w-0 gap-2 text-xs leading-4">
+                    <div class="grid min-w-0 grid-cols-1 gap-2 text-xs leading-4">
                         <p class="truncate font-medium">Alexander Kim</p>
                         <p class="truncate text-muted-foreground">Team member</p>
                     </div>

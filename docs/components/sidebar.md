@@ -99,7 +99,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
 <div class="sidebar-demo grid min-w-0 gap-4">
     <div class="sidebar-settings grid grid-cols-2 gap-3 text-xs font-medium">
         @for (control of controls; track control.label) {
-            <label uiLabel class="grid min-w-0 gap-1.5 text-xs">
+            <label uiLabel class="grid min-w-0 grid-cols-1 gap-1.5 text-xs">
                 {{ control.label }}
                 <ui-select [items]="control.items" [formField]="control.field">
                     <ui-select-trigger size="sm" [aria-label]="control.label">

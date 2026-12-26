@@ -1,3 +1,4 @@
+import { provideUi } from '@ui/components/drawer';
 import type { ApplicationConfig } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter, type Routes, withInMemoryScrolling } from '@angular/router';
@@ -7,13 +8,14 @@ import { provideTheme } from '@ui/core/theme';
 import { routes } from './app.routes';
 
 /**
- * Настраивает общие навигацию и тему для витрины и сайта документации.
- * @param pages Маршруты конкретного приложения, включая его обработчик неизвестного адреса.
- * @returns Конфигурация с одинаковыми настройками на сервере и в браузере.
+ * Shares navigation, adaptive controls and theming between the showcase and the documentation.
+ * @param pages Routes including the application-specific fallback.
+ * @returns The same provider configuration for server rendering and hydration.
  */
 export function showcaseConfig(pages: Routes): ApplicationConfig {
     return {
         providers: [
+            provideUi(),
             provideHttpClient(),
             provideRouter(
                 pages,

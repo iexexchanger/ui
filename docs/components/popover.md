@@ -40,6 +40,8 @@ Import from `@ui/components/popover`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
+| presentation | input | import("@angular/core").InputSignal&lt;UiPanelPresentation \| undefined&gt; | Overrides the adaptive profile. Fixed presentations are useful for popovers inside a responsive overlay that already chooses its own surface. |
+| panelTask | input | import("@angular/core").InputSignal&lt;"popover" \| "calendar"&gt; | Calendars reserve space for an entire month before choosing an anchored surface. |
 | side | input | import("@angular/core").InputSignal&lt;UiPopoverSide&gt; | Preferred side of the trigger for the panel. |
 | align | input | import("@angular/core").InputSignal&lt;UiPopoverAlign&gt; | Alignment relative to the trigger. |
 | alignOffset | input | import("@angular/core").InputSignal&lt;number&gt; | Offsets the panel along the alignment axis, following the logical direction in RTL. |

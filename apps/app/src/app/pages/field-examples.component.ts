@@ -158,7 +158,7 @@ interface ProfileData {
                                         </ui-field-content>
                                     </ui-field>
                                 </ui-form-item>
-                                <ui-field orientation="horizontal">
+                                <ui-field orientation="horizontal" class="pe-3">
                                     <label uiFieldLabel for="field-profile-news">
                                         Receive newsletters
                                     </label>
@@ -260,7 +260,7 @@ interface ProfileData {
                                 (input)="updateBudget(budgetInput)"
                                 aria-labelledby="field-budget-title"
                                 aria-describedby="field-budget-hint"
-                                class="w-full accent-primary"
+                                class="w-full accent-primary pointer-coarse:min-h-11"
                             />
                             <output class="text-sm tabular-nums">{{ budget() }}</output>
                         </ui-field>

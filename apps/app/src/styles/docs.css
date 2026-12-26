@@ -480,6 +480,7 @@
     .installation-methods,
     .package-manager-tabs {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
         gap: 0.875rem;
         border-block-end: 1px solid var(--border);

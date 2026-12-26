@@ -103,14 +103,14 @@ import {
                         <a
                             uiHoverCardTrigger
                             href="foundations"
-                            class="text-sm underline underline-offset-4"
+                            class="inline-flex items-center text-sm underline underline-offset-4 pointer-coarse:min-h-11"
                         >
                             Foundations
                         </a>
                         <a
                             uiHoverCardTrigger
                             href="forms"
-                            class="text-sm underline underline-offset-4"
+                            class="inline-flex items-center text-sm underline underline-offset-4 pointer-coarse:min-h-11"
                         >
                             Forms
                         </a>

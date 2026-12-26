@@ -293,3 +293,9 @@
         display: none;
     }
 }
+
+@container (width < 18rem) {
+    .toolbar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

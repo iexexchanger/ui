@@ -8,6 +8,8 @@ Use Node.js 24.15.0 or later in the 24.x line and pnpm 12.21.0 for the iEX UI re
 
 The repository keeps `pnpm-lock.yaml` local. On a fresh checkout, generate it once with `--lockfile-only`, then install the resolved versions with `--frozen-lockfile`. Separate checkouts can resolve different versions within the ranges in `package.json`.
 
+On an existing checkout, a local lockfile created before a change to the CLI requirements or workspace overrides can fail the frozen install. Refresh the local resolution with `pnpm install --lockfile-only --ignore-scripts`, review the changed versions and rerun `pnpm install --frozen-lockfile`. Run `pnpm audit --prod` for the installed CLI dependencies and `pnpm audit` to include the build and test tools. Workspace overrides apply only to this repository. The CLI does not copy them into your application.
+
 Replace `../my-app` with the directory containing your application’s `angular.json` and `package.json`. Run all `pnpm run cli` commands from the root of the iEX UI repository. Use `--dry-run` to review the proposed changes before writing files.
 
 ```sh
@@ -40,6 +42,15 @@ import { UiButtonComponent } from '@ui/components/button';
 })
 export class SaveComponent {}
 ```
+
+For automatic compact layouts, install Drawer and register [`provideUi()`](adaptive-controls.md#install-and-enable) once in the application or a route. Existing form bindings work in both anchored and modal presentations. Add the component families that your templates actually use.
+
+```sh
+pnpm run cli add drawer select app-shell master-detail form data-table --cwd ../my-app --dry-run
+pnpm run cli add drawer select app-shell master-detail form data-table --cwd ../my-app
+```
+
+[Mobile host integration](mobile-host.md) is a separate `mobile-host` registry item. Applications supply their own bridge and any platform plugins they use. Review the [responsive layout options](angular-configuration.md#scope-layout-and-touch-settings) before customizing individual controls.
 
 ## Choose optional dependencies
 

@@ -28,7 +28,7 @@ Import from `@ui/components/cascade-select`.
 | searchable | input | import("@angular/core").InputSignal&lt;boolean&gt; | Shows the search field. |
 | clearable | input | import("@angular/core").InputSignal&lt;boolean&gt; | Shows a button for clearing the selection. |
 | closeOnSelect | input | import("@angular/core").InputSignal&lt;boolean&gt; | Closes the panel after the user selects a child. |
-| mobileDrawer | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Uses a drawer below 1024 px. The default is an overlay. Defer the width check until after the first browser render to keep hydration consistent. |
+| mobileDrawer | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Uses a drawer below 1024 px when the adaptive profile enables it. Standalone installs keep the overlay by default. An explicit binding takes priority. |
 
 ## Keyboard interaction
 

@@ -12,6 +12,42 @@ export type ExampleLoaders = Readonly<Partial<Record<string, () => Promise<Type<
  * component routes skip the section module and its unrelated forms, icons, and handlers.
  */
 export const EXAMPLE_LOADERS: ExampleLoaders = Object.freeze({
+    onboarding: () =>
+        import('./onboarding-examples.component').then(
+            (module) => module.OnboardingDetailedExamplesComponent,
+        ),
+    'search-bar': () =>
+        import('./search-bar-examples.component').then(
+            (module) => module.SearchBarDetailedExamplesComponent,
+        ),
+    connectivity: () =>
+        import('./connectivity-examples.component').then(
+            (module) => module.ConnectivityDetailedExamplesComponent,
+        ),
+    'media-gallery': () =>
+        import('./media-gallery-examples.component').then(
+            (module) => module.MediaGalleryDetailedExamplesComponent,
+        ),
+    'wheel-picker': () =>
+        import('./wheel-picker-examples.component').then(
+            (module) => module.WheelPickerDetailedExamplesComponent,
+        ),
+    'pull-to-refresh': () =>
+        import('./pull-to-refresh-examples.component').then(
+            (module) => module.PulltoRefreshDetailedExamplesComponent,
+        ),
+    'swipe-actions': () =>
+        import('./swipe-actions-examples.component').then(
+            (module) => module.SwipeActionsDetailedExamplesComponent,
+        ),
+    'master-detail': () =>
+        import('./master-detail-examples.component').then(
+            (module) => module.MasterDetailDetailedExamplesComponent,
+        ),
+    'app-shell': () =>
+        import('./app-shell-examples.component').then(
+            (module) => module.AppShellDetailedExamplesComponent,
+        ),
     'context-menu': () =>
         import('./context-menu-examples.component').then(
             (module) => module.ContextMenuDetailedExamplesComponent,

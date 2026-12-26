@@ -1,0 +1,223 @@
+{
+  "name": "tooltip",
+  "keys": [
+    "Escape"
+  ],
+  "example": "<ui-tooltip-provider>\n            <div\n                class=\"min-w-0 space-y-8 rounded-xl bg-background text-foreground\"\n                [class.dark]=\"dark()\"\n            >\n                <button\n                    uiButton\n                    variant=\"outline\"\n                    size=\"sm\"\n                    [attr.aria-pressed]=\"dark()\"\n                    (click)=\"dark.set(!dark())\"\n                >\n                    Dark Tooltip theme\n                </button>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Default tooltip</h3>\n                    <ui-tooltip>\n                        <button\n                            uiButton\n                            uiTooltipTrigger\n                            variant=\"outline\"\n                            aria-label=\"Add to library\"\n                        >\n                            Add to library\n                        </button>\n                        <ui-tooltip-content>Add to library</ui-tooltip-content>\n                    </ui-tooltip>\n                </section>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Placement and RTL</h3>\n                    <button\n                        uiButton\n                        variant=\"outline\"\n                        size=\"sm\"\n                        [attr.aria-pressed]=\"rtl()\"\n                        (click)=\"rtl.set(!rtl())\"\n                    >\n                        Direction: {{ rtl() ? 'RTL' : 'LTR' }}\n                    </button>\n                    <div class=\"flex flex-wrap gap-2\" [attr.dir]=\"rtl() ? 'rtl' : 'ltr'\">\n                        @for (side of sides; track side) {\n                            <ui-tooltip>\n                                <button\n                                    uiButton\n                                    uiTooltipTrigger\n                                    variant=\"outline\"\n                                    [attr.aria-label]=\"'Placement: ' + side\"\n                                >\n                                    {{ side }}\n                                </button>\n                                <ui-tooltip-content [side]=\"side\">\n                                    Placement: {{ side }}\n                                </ui-tooltip-content>\n                            </ui-tooltip>\n                        }\n                    </div>\n                </section>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Icon and keyboard shortcut</h3>\n                    <div class=\"flex flex-wrap items-center gap-2\">\n                        <ui-tooltip>\n                            <button\n                                uiButton\n                                uiTooltipTrigger\n                                variant=\"outline\"\n                                size=\"icon-sm\"\n                                aria-label=\"Save changes\"\n                                aria-keyshortcuts=\"Control+s Meta+s\"\n                            >\n                                <ui-icon [icon]=\"icons.save\" />\n                            </button>\n                            <ui-tooltip-content>\n                                Save changes\n                                <ui-kbd\n                                    class=\"border-0 bg-background/20 text-background shadow-none\"\n                                >\n                                    ⌘ S\n                                </ui-kbd>\n                            </ui-tooltip-content>\n                        </ui-tooltip>\n                        <ui-tooltip>\n                            <button\n                                uiButton\n                                uiTooltipTrigger\n                                variant=\"ghost\"\n                                size=\"icon-sm\"\n                                aria-label=\"Additional information\"\n                            >\n                                <ui-icon [icon]=\"icons.info\" />\n                            </button>\n                            <ui-tooltip-content>Additional information</ui-tooltip-content>\n                        </ui-tooltip>\n                    </div>\n                </section>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Disabled button</h3>\n                    <ui-tooltip>\n                        <span\n                            uiTooltipTrigger\n                            class=\"inline-flex w-fit\"\n                            tabindex=\"0\"\n                            aria-label=\"Export unavailable: select at least one file\"\n                        >\n                            <button uiButton variant=\"outline\" disabled>Export</button>\n                        </span>\n                        <ui-tooltip-content>Select at least one file</ui-tooltip-content>\n                    </ui-tooltip>\n                </section>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Links and formatting</h3>\n                    <div class=\"flex flex-wrap items-center gap-3\">\n                        <ui-tooltip>\n                            <a\n                                uiTooltipTrigger\n                                class=\"inline-flex items-center text-sm underline underline-offset-4 pointer-coarse:min-h-11\"\n                                href=\"components/tooltip\"\n                            >\n                                Tooltip documentation\n                            </a>\n                            <ui-tooltip-content>Open Tooltip documentation</ui-tooltip-content>\n                        </ui-tooltip>\n                        <ui-tooltip>\n                            <button\n                                uiButton\n                                uiTooltipTrigger\n                                variant=\"outline\"\n                                aria-label=\"Status: active, updated two minutes ago\"\n                            >\n                                Status\n                            </button>\n                            <ui-tooltip-content>\n                                <div class=\"flex flex-col gap-1\">\n                                    <p class=\"font-semibold\">Active</p>\n                                    <p class=\"opacity-80\">Updated two minutes ago</p>\n                                </div>\n                            </ui-tooltip-content>\n                        </ui-tooltip>\n                    </div>\n                </section>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Long text</h3>\n                    <ui-tooltip>\n                        <button uiButton uiTooltipTrigger variant=\"outline\">Learn more</button>\n                        <ui-tooltip-content>\n                            The tooltip wraps long text, stays inside the viewport and lets you move\n                            the pointer into the content. Important information should always remain\n                            accessible without hovering.\n                        </ui-tooltip-content>\n                    </ui-tooltip>\n                </section>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Shared delay</h3>\n                    <p class=\"text-sm text-muted-foreground\">\n                        The first tooltip appears after 600 ms. Nearby tooltips open immediately for\n                        400 ms after closing.\n                    </p>\n                    <ui-tooltip-provider [delay]=\"600\" [timeout]=\"400\">\n                        <div class=\"flex flex-wrap gap-1\">\n                            @for (item of formatting; track item.label) {\n                                <ui-tooltip>\n                                    <button\n                                        uiButton\n                                        uiTooltipTrigger\n                                        variant=\"outline\"\n                                        size=\"icon-sm\"\n                                        [attr.aria-label]=\"item.label\"\n                                    >\n                                        <ui-icon [icon]=\"item.icon\" />\n                                    </button>\n                                    <ui-tooltip-content>{{ item.label }}</ui-tooltip-content>\n                                </ui-tooltip>\n                            }\n                        </div>\n                    </ui-tooltip-provider>\n                </section>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">One tooltip for multiple buttons</h3>\n                    <ui-tooltip #shared=\"uiTooltip\">\n                        <div class=\"flex flex-wrap gap-2\">\n                            <button uiButton uiTooltipTrigger variant=\"outline\">Files</button>\n                            <button uiButton uiTooltipTrigger variant=\"outline\">All files</button>\n                        </div>\n                        <ui-tooltip-content>Open file list</ui-tooltip-content>\n                    </ui-tooltip>\n                    <button uiButton uiTooltipTrigger [tooltip]=\"shared\" variant=\"outline\">\n                        External button\n                    </button>\n                </section>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Controlled opening</h3>\n                    <div class=\"flex flex-wrap items-center gap-2\">\n                        <button\n                            uiButton\n                            variant=\"outline\"\n                            [attr.aria-pressed]=\"controlled()\"\n                            (click)=\"controlled.set(!controlled())\"\n                        >\n                            {{ controlled() ? 'Hide' : 'Show' }} tooltip\n                        </button>\n                        <ui-tooltip [(open)]=\"controlled\">\n                            <button\n                                uiButton\n                                uiTooltipTrigger\n                                variant=\"secondary\"\n                                [closeOnClick]=\"false\"\n                            >\n                                Angular signal\n                            </button>\n                            <ui-tooltip-content>State controlled by a signal</ui-tooltip-content>\n                        </ui-tooltip>\n                    </div>\n                </section>\n                <section class=\"space-y-3\">\n                    <h3 class=\"text-sm font-medium\">Button and dialog triggers</h3>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <ui-tooltip>\n                            <button uiTooltipTrigger uiButton variant=\"outline\">Details</button>\n\n                            <ui-tooltip-content>\n                                The button keeps its native focus behavior\n                            </ui-tooltip-content>\n                        </ui-tooltip>\n                        <ui-dialog>\n                            <button uiButton uiDialogTrigger variant=\"outline\">\n                                Dialog with a tooltip\n                            </button>\n                            <ui-dialog-content>\n                                <ui-dialog-title>Tooltip inside a dialog</ui-dialog-title>\n                                <ui-dialog-description>\n                                    Tab opens the tooltip. Escape closes it first, then the dialog.\n                                </ui-dialog-description>\n                                <ui-tooltip>\n                                    <button\n                                        uiButton\n                                        uiTooltipTrigger\n                                        variant=\"outline\"\n                                        aria-label=\"Additional dialog details\"\n                                    >\n                                        Description\n                                    </button>\n                                    <ui-tooltip-content>\n                                        Additional dialog details\n                                    </ui-tooltip-content>\n                                </ui-tooltip>\n                            </ui-dialog-content>\n                        </ui-dialog>\n                    </div>\n                </section>\n            </div>\n        </ui-tooltip-provider>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiTooltipProviderComponent",
+      "selector": "ui-tooltip-provider",
+      "members": [
+        {
+          "name": "delay",
+          "binding": "delay",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "closeDelay",
+          "binding": "closeDelay",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "timeout",
+          "binding": "timeout",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "400"
+        },
+        {
+          "name": "disableHoverablePopup",
+          "binding": "disableHoverablePopup",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiTooltipComponent",
+      "selector": "ui-tooltip",
+      "members": [
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "openChange",
+          "binding": "openChange",
+          "kind": "output",
+          "valueType": "boolean",
+          "defaultValue": "—"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "triggerId",
+          "binding": "triggerId",
+          "kind": "input",
+          "valueType": "string | null | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "defaultTriggerId",
+          "binding": "defaultTriggerId",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "triggerIdChange",
+          "binding": "triggerIdChange",
+          "kind": "output",
+          "valueType": "string | null",
+          "defaultValue": "—"
+        },
+        {
+          "name": "delay",
+          "binding": "delay",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "closeDelay",
+          "binding": "closeDelay",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disableHoverablePopup",
+          "binding": "disableHoverablePopup",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        }
+      ]
+    },
+    {
+      "name": "UiTooltipContentComponent",
+      "selector": "ui-tooltip-content",
+      "members": [
+        {
+          "name": "side",
+          "binding": "side",
+          "kind": "input",
+          "valueType": "import(\"../../core/overlay/anchored-overlay\").UiAnchoredSide",
+          "defaultValue": "\"top\""
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "UiTooltipAlign",
+          "defaultValue": "\"center\""
+        },
+        {
+          "name": "sideOffset",
+          "binding": "sideOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "4"
+        },
+        {
+          "name": "alignOffset",
+          "binding": "alignOffset",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "collisionPadding",
+          "binding": "collisionPadding",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "8"
+        },
+        {
+          "name": "showArrow",
+          "binding": "showArrow",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiTooltipTriggerDirective",
+      "selector": "[uiTooltipTrigger]",
+      "members": [
+        {
+          "name": "touchHelp",
+          "binding": "touchHelp",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "tooltip",
+          "binding": "tooltip",
+          "kind": "input",
+          "valueType": "UiTooltipComponent | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "delay",
+          "binding": "delay",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "closeDelay",
+          "binding": "closeDelay",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "closeOnClick",
+          "binding": "closeOnClick",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "tooltipDisabled",
+          "binding": "tooltipDisabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    }
+  ]
+}

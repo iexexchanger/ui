@@ -163,6 +163,35 @@
       ]
     },
     {
+      "name": "app-shell",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*",
+        "ui-mobile-header"
+      ],
+      "models": [
+        {
+          "owner": "UiShellNavigationComponent",
+          "binding": "active",
+          "change": "activeChange",
+          "initial": "null",
+          "type": "string | null",
+          "behavior": "Current local view. Links defer navigation and current state to the host router."
+        },
+        {
+          "owner": "UiAppShellComponent",
+          "binding": "active",
+          "change": "activeChange",
+          "initial": "null",
+          "type": "string | null",
+          "behavior": "Preserve this key in the router or in a parent signal."
+        }
+      ]
+    },
+    {
       "name": "aspect-ratio",
       "parts": [
         "aspect-ratio"
@@ -767,6 +796,15 @@
       ]
     },
     {
+      "name": "connectivity",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": []
+    },
+    {
       "name": "context-menu",
       "parts": [
         "context-menu",
@@ -801,7 +839,8 @@
       "variables": [],
       "contexts": [
         "UiDataTableCellContext",
-        "UiDataTableHeaderContext"
+        "UiDataTableHeaderContext",
+        "UiDataTableSummaryContext"
       ],
       "variants": {
         "UiDataTableComponent.density": [
@@ -1052,6 +1091,22 @@
           "initial": "undefined",
           "type": "UiDrawerSnapPoint | null | undefined",
           "behavior": ""
+        },
+        {
+          "owner": "UiActionSheetComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Request an open or closed state."
+        },
+        {
+          "owner": "UiFilterSheetComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Allows the parent to open the sheet. Programmatic closes remain silent."
         }
       ]
     },
@@ -1207,6 +1262,7 @@
     {
       "name": "form",
       "parts": [
+        "adaptive-form",
         "form",
         "form-control",
         "form-control-input",
@@ -1222,7 +1278,8 @@
       "contexts": [],
       "variants": {},
       "projection": [
-        "*"
+        "*",
+        "[uiFormActions]"
       ],
       "models": [
         {
@@ -1551,6 +1608,45 @@
       "models": []
     },
     {
+      "name": "master-detail",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*",
+        "[uiMasterList]"
+      ],
+      "models": [
+        {
+          "owner": "UiMasterDetailComponent",
+          "binding": "detailOpen",
+          "change": "detailOpenChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Open the detail after selecting a record. Back requests false only in compact mode."
+        }
+      ]
+    },
+    {
+      "name": "media-gallery",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiMediaGalleryComponent",
+          "binding": "index",
+          "change": "indexChange",
+          "initial": "0",
+          "type": "number",
+          "behavior": "Selected zero-based position. The display clamps stale indexes after removal."
+        }
+      ]
+    },
+    {
       "name": "menubar",
       "parts": [
         "menubar",
@@ -1732,6 +1828,32 @@
           "initial": "false",
           "type": "boolean",
           "behavior": "Separate touched state and blur event for Signal Forms."
+        }
+      ]
+    },
+    {
+      "name": "onboarding",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiOnboardingComponent",
+          "binding": "index",
+          "change": "indexChange",
+          "initial": "0",
+          "type": "number",
+          "behavior": "Current zero-based position."
+        },
+        {
+          "owner": "UiOnboardingComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "true",
+          "type": "boolean",
+          "behavior": "A host can reopen the introduction by setting this model to true."
         }
       ]
     },
@@ -1920,6 +2042,17 @@
         ]
       },
       "projection": [],
+      "models": []
+    },
+    {
+      "name": "pull-to-refresh",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
       "models": []
     },
     {
@@ -2222,6 +2355,24 @@
         "*"
       ],
       "models": []
+    },
+    {
+      "name": "search-bar",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiSearchBarComponent",
+          "binding": "query",
+          "change": "queryChange",
+          "initial": "\"\"",
+          "type": "string",
+          "behavior": "Raw editor value, including unfinished input."
+        }
+      ]
     },
     {
       "name": "segmented-control",
@@ -2560,6 +2711,26 @@
           "initial": "null",
           "type": "number | null",
           "behavior": "Currently active step."
+        }
+      ]
+    },
+    {
+      "name": "swipe-actions",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiSwipeActionsComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Reflects the visibility of this row's actions."
         }
       ]
     },
@@ -2945,6 +3116,24 @@
         "*"
       ],
       "models": []
+    },
+    {
+      "name": "wheel-picker",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiWheelPickerComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "null",
+          "type": "string | null",
+          "behavior": "A missing selection has no successful native entry."
+        }
+      ]
     }
   ]
 }

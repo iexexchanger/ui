@@ -29,6 +29,15 @@ const circle = 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0Z';
  * example-specific libraries.
  */
 export const COMPONENT_ICONS: Readonly<Record<string, string>> = {
+    onboarding: 'M2 4h20v13H2zM6 21h.1M12 21h.1M18 21h.1',
+    'search-bar': 'M19 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6',
+    connectivity: 'M2 9Q12 0 22 9M5 13q7-6 14 0M9 17q3-3 6 0M12 20h.1',
+    'media-gallery': 'M3 4h18v16H3zM3 16l6-7 6 6 2-2 4 4',
+    'wheel-picker': 'M5 4h14M3 9h18v6H3zM5 20h14',
+    'pull-to-refresh': 'M4 5v6h6M4 11a8 8 0 1 1 1 6',
+    'swipe-actions': 'M21 12H3m7-7-7 7 7 7M16 5h5M16 19h5',
+    'master-detail': 'M3 4h18v16H3zM10 4v16M5 8h3M5 12h3M13 8h5',
+    'app-shell': 'M3 4h18v16H3zM9 4v16M9 15h12',
     accordion: 'M3 5h11m2-1 3 3 3-3M3 12h18M3 19h11m2 1 3-3 3 3',
     alert: 'M12 3 1.8 21h20.4zM12 9v5m0 3v.2',
     'alert-dialog': panel + 'M12 7v6m0 4v.2',

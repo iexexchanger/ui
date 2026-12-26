@@ -30,6 +30,9 @@ Import from `@ui/components/pagination`.
 | siblingCount | input | import("@angular/core").InputSignal&lt;number&gt; | Number of pages to show on either side of the current page. |
 | showEdges | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether to display the first and last pages with ellipses for gaps. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Disables navigation across all pagination controls. |
+| compactMode | input | import("@angular/core").InputSignal&lt;"pages" \| "more" \| "infinite"&gt; | Applications that append pages can opt into a button or one intersection request per visible entry. Replacing rows remains the default for ordinary pagination. |
+| busy | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Disable requests while a page is pending. |
+| moreLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Name of the visible fallback action, including in infinite mode. |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Additional classes for the navigation region. |
 
 ### UiPaginationContentComponent

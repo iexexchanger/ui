@@ -1,0 +1,287 @@
+{
+  "name": "dialog",
+  "keys": [
+    "ArrowDown",
+    "Enter",
+    "Space"
+  ],
+  "example": "<div class=\"flex flex-wrap justify-center gap-2\">\n                <ui-dialog [attr.dir]=\"direction()\">\n                    <button uiButton uiDialogTrigger variant=\"outline\">\n                        {{ showDetails ? 'Custom close button' : 'Open dialog' }}\n                    </button>\n                    <ui-dialog-content size=\"sm\" [showCloseButton]=\"false\">\n                        <ui-dialog-header>\n                            <ui-dialog-title>Direction settings</ui-dialog-title>\n                            <ui-dialog-description>\n                                <bdi>\n                                    Change the reading direction of this dialog. The rest of the\n                                    page keeps its original layout.\n                                </bdi>\n                            </ui-dialog-description>\n                        </ui-dialog-header>\n                        <ui-dialog-footer>\n                            <button uiButton variant=\"outline\" (click)=\"toggleDirection()\">\n                                {{ direction() === 'ltr' ? 'Switch to RTL' : 'Switch to LTR' }}\n                            </button>\n                            <button uiButton uiDialogClose>Done</button>\n                        </ui-dialog-footer>\n                    </ui-dialog-content>\n                </ui-dialog>\n                @if (showDetails) {\n                    <ui-dialog>\n                        <button uiButton uiDialogTrigger variant=\"outline\">No close button</button>\n                        <ui-dialog-content size=\"sm\" [showCloseButton]=\"false\">\n                            <ui-dialog-header>\n                                <ui-dialog-title>No close button</ui-dialog-title>\n                                <ui-dialog-description>\n                                    Press Escape or tap outside the dialog to return to the page.\n                                </ui-dialog-description>\n                            </ui-dialog-header>\n                        </ui-dialog-content>\n                    </ui-dialog>\n                    @for (sticky of [true, false]; track sticky) {\n                        <ui-dialog>\n                            <button uiButton uiDialogTrigger variant=\"outline\">\n                                {{ sticky ? 'Sticky footer' : 'Scrollable content' }}\n                            </button>\n                            <ui-dialog-content\n                                size=\"sm\"\n                                scrollMode=\"content\"\n                                [stickyFooter]=\"sticky\"\n                            >\n                                <ui-dialog-header>\n                                    <ui-dialog-title>Writing your profile</ui-dialog-title>\n                                    <ui-dialog-description>\n                                        {{\n                                            sticky\n                                                ? 'Scroll through the tips. The Close button stays in view.'\n                                                : 'Scroll through the tips without losing the heading.'\n                                        }}\n                                    </ui-dialog-description>\n                                </ui-dialog-header>\n                                <ui-dialog-scrollable\n                                    class=\"max-h-[50dvh]\"\n                                    role=\"region\"\n                                    aria-label=\"Profile tips\"\n                                    tabindex=\"0\"\n                                >\n                                    <div class=\"grid gap-4\" [class.pb-4]=\"sticky\">\n                                        @for (tip of profileTips; track tip.title) {\n                                            <section class=\"grid gap-1\">\n                                                <h3 class=\"font-medium\">{{ tip.title }}</h3>\n                                                <p class=\"text-muted-foreground\">\n                                                    {{ tip.detail }}\n                                                </p>\n                                            </section>\n                                        }\n                                    </div>\n                                    @if (sticky) {\n                                        <ui-dialog-footer showCloseButton />\n                                    }\n                                </ui-dialog-scrollable>\n                            </ui-dialog-content>\n                        </ui-dialog>\n                    }\n                }\n            </div>",
+  "preview": "<ui-dialog #dialog (openChange)=\"$event && form.reset()\">\n    <button uiButton uiDialogTrigger variant=\"outline\">Open dialog</button>\n    <ui-dialog-content size=\"sm\">\n        <ui-dialog-header>\n            <ui-dialog-title>Edit profile</ui-dialog-title>\n            <ui-dialog-description>\n                <bdi>\n                    Update your name and username. Save changes to keep them in this preview.\n                </bdi>\n            </ui-dialog-description>\n        </ui-dialog-header>\n        <form\n            #form\n            class=\"grid min-w-0 gap-4\"\n            (submit)=\"saveProfile($event, dialog, name.value, username.value)\"\n        >\n            <ui-field-group>\n                <ui-field>\n                    <label uiLabel for=\"preview-name\">Name</label>\n                    <input\n                        #name\n                        uiInput\n                        uiSize=\"sm\"\n                        class=\"dark:bg-input/30\"\n                        id=\"preview-name\"\n                        dir=\"auto\"\n                        name=\"name\"\n                        autocomplete=\"name\"\n                        [defaultValue]=\"profile().name\"\n                        required\n                    />\n                </ui-field>\n                <ui-field>\n                    <label uiLabel for=\"preview-username\">Username</label>\n                    <input\n                        #username\n                        uiInput\n                        uiSize=\"sm\"\n                        class=\"dark:bg-input/30\"\n                        id=\"preview-username\"\n                        dir=\"auto\"\n                        name=\"username\"\n                        autocomplete=\"username\"\n                        [defaultValue]=\"profile().username\"\n                        required\n                    />\n                </ui-field>\n            </ui-field-group>\n            <ui-dialog-footer>\n                <button uiButton uiDialogClose variant=\"outline\" class=\"px-2.5\">Cancel</button>\n                <button uiButton type=\"submit\" class=\"px-2.5\">Save changes</button>\n            </ui-dialog-footer>\n        </form>\n    </ui-dialog-content>\n</ui-dialog>",
+  "parts": [
+    {
+      "name": "UiDialogComponent",
+      "selector": "ui-dialog",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiDialogTriggerDirective",
+      "selector": "[uiDialogTrigger]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiDialogCloseDirective",
+      "selector": "[uiDialogClose]",
+      "members": []
+    },
+    {
+      "name": "UiDialogScrollableComponent",
+      "selector": "ui-dialog-scrollable",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogContentComponent",
+      "selector": "ui-dialog-content",
+      "members": [
+        {
+          "name": "showCloseButton",
+          "binding": "showCloseButton",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnOutsideClick",
+          "binding": "closeOnOutsideClick",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnEscape",
+          "binding": "closeOnEscape",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "lockBodyScroll",
+          "binding": "lockBodyScroll",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "scrollMode",
+          "binding": "scrollMode",
+          "kind": "input",
+          "valueType": "UiDialogScrollMode",
+          "defaultValue": "\"viewport\""
+        },
+        {
+          "name": "placement",
+          "binding": "placement",
+          "kind": "input",
+          "valueType": "UiDialogPlacement",
+          "defaultValue": "\"center\""
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiDialogSize",
+          "defaultValue": "\"md\""
+        },
+        {
+          "name": "presentation",
+          "binding": "presentation",
+          "kind": "input",
+          "valueType": "UiDialogPresentation",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "width",
+          "binding": "width",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "maxWidth",
+          "binding": "maxWidth",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "maxHeight",
+          "binding": "maxHeight",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "viewportPadding",
+          "binding": "viewportPadding",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "fitVisualViewport",
+          "binding": "fitVisualViewport",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "topOffset",
+          "binding": "topOffset",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "stickyHeader",
+          "binding": "stickyHeader",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "stickyFooter",
+          "binding": "stickyFooter",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogHeaderComponent",
+      "selector": "ui-dialog-header",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogFooterComponent",
+      "selector": "ui-dialog-footer",
+      "members": [
+        {
+          "name": "showCloseButton",
+          "binding": "showCloseButton",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogTitleComponent",
+      "selector": "ui-dialog-title",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogDescriptionComponent",
+      "selector": "ui-dialog-description",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiDialogOverlayContainerComponent",
+      "selector": "ui-dialog-overlay-container",
+      "members": []
+    }
+  ]
+}

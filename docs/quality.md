@@ -2,6 +2,30 @@
 
 Use the same source revision, browser binaries and operating system for each visual comparison. Run these commands from the checkout with Node.js 24 and the pnpm version in `package.json`. Keep screenshots, traces, local reports and assistive technology review notes outside the published source.
 
+Run `pnpm run verify:all` for the full production suite, then `pnpm run docs:verify` for the documentation site. On a machine with enough memory, `UI_VERIFY_WORKERS=4 pnpm run verify:all` lets isolated consumer builds and functional tests of the verification app use up to four workers. Values from 1 to 4 are supported. Leave the variable unset for the usual defaults. Stages still run in order. Gallery and performance tests retain a single worker to keep other browsers from competing with timed scenarios.
+
+## Adaptive layout and touch
+
+Build the verification application and the showcase before checking the production bundles. Both suites write Playwright reports. Run them sequentially and reserve the report directories for this checkout.
+
+```sh
+pnpm run verification:build
+pnpm run examples:build
+E2E_FIXTURE_BUILD=production E2E_SHOWCASE_BUILD=production pnpm run adaptive:check
+```
+
+The combined check runs panel, workspace and touch scenarios followed by the Devices preview and catalog reflow checks. It writes `dist/verification/adaptive.json` with the run dates, project, test title and outcome. `pnpm run adaptive:report` reads the most recent fixture and showcase reports. Regenerate both if a different suite has replaced either report. Review skipped and flaky results separately.
+
+| Command | Scope |
+| --- | --- |
+| `pnpm run adaptive:mobile` | Touch tests on the Pixel 7 Chromium and iPhone 13 WebKit profiles. |
+| `pnpm run adaptive:tablet` | Tablet control tests on the iPad WebKit profile. |
+| `pnpm run adaptive:touch` | Both phone profiles and the tablet profile. |
+| `pnpm run ssr:verify` | Server HTML, hydration and early edits, including the mobile workspace. |
+| `pnpm run docs:verify` | The production documentation site, navigation and generated content. |
+
+Open **Devices** on a component page. Change width while a panel is open and confirm that the query and focus survive. Test a narrow container on a desktop as well as a phone viewport. Check 320 px with double text, reduced motion, dark mode, RTL, safe areas and keyboard space. On a real device verify keyboard dismissal, system Back, cutouts, native sharing, vibration and screen reader announcements. Browser profiles and [host doubles](../packages/ui/integrations/mobile-host/mobile-host.spec.ts) cover only part of that behavior.
+
 ## Pilot acceptance
 
 Run `pnpm run quality:pilot`. The [Playwright project](../tests/quality/playwright.config.ts) starts a client-only development server on port 4289, checks the component reference and runs 48 [workspace cases](../tests/quality/pilot.e2e.ts) in Chromium. It records an image and a JSON attachment with focus, selected record, edited value and build revision. A dirty checkout is marked explicitly. Set `QUALITY_REVISION` to identify an exact build in a source archive.

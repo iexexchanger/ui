@@ -1,0 +1,398 @@
+{
+  "name": "pagination",
+  "keys": [],
+  "example": "<div\n            [class.dark]=\"dark()\"\n            class=\"min-w-0 space-y-8 rounded-xl bg-background text-foreground\"\n        >\n            <button\n                uiButton\n                variant=\"outline\"\n                size=\"sm\"\n                [attr.aria-pressed]=\"dark()\"\n                (click)=\"dark.set(!dark())\"\n            >\n                Dark Pagination theme\n            </button>\n            <section data-example=\"pagination-links\" class=\"space-y-3\">\n                <h3 class=\"text-sm font-medium\">Standard links</h3>\n                <ui-pagination ariaLabel=\"Standard link pages\">\n                    <ui-pagination-content>\n                        <ui-pagination-item>\n                            <ui-pagination-previous\n                                href=\"data-display?page=1#pagination-examples\"\n                            />\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-link href=\"data-display?page=1#pagination-examples\">\n                                1\n                            </ui-pagination-link>\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-link\n                                href=\"data-display?page=2#pagination-examples\"\n                                isActive\n                            >\n                                2\n                            </ui-pagination-link>\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-link href=\"data-display?page=3#pagination-examples\">\n                                3\n                            </ui-pagination-link>\n                        </ui-pagination-item>\n                        <ui-pagination-item><ui-pagination-ellipsis /></ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-next href=\"data-display?page=3#pagination-examples\" />\n                        </ui-pagination-item>\n                    </ui-pagination-content>\n                </ui-pagination>\n            </section>\n            <section data-example=\"pagination-generated\" class=\"space-y-3\">\n                <h3 class=\"text-sm font-medium\">Page generation</h3>\n                <ui-pagination\n                    #pager=\"uiPagination\"\n                    ariaLabel=\"Generated pages\"\n                    [(page)]=\"page\"\n                    [total]=\"146\"\n                    [itemsPerPage]=\"10\"\n                    [siblingCount]=\"0\"\n                    showEdges\n                >\n                    <ui-pagination-content>\n                        <ui-pagination-item><ui-pagination-previous /></ui-pagination-item>\n                        @for (\n                            item of pager.items();\n                            track item.type === 'page' ? item.value : item.id\n                        ) {\n                            <ui-pagination-item>\n                                @if (item.type === 'page') {\n                                    <ui-pagination-link [page]=\"item.value\">\n                                        {{ item.value }}\n                                    </ui-pagination-link>\n                                } @else {\n                                    <ui-pagination-ellipsis />\n                                }\n                            </ui-pagination-item>\n                        }\n                        <ui-pagination-item><ui-pagination-next /></ui-pagination-item>\n                    </ui-pagination-content>\n                </ui-pagination>\n                <p role=\"status\" class=\"text-center text-sm text-muted-foreground\">\n                    Page {{ page() }} of 15\n                </p>\n            </section>\n            <section data-example=\"pagination-sizes\" class=\"space-y-3\">\n                <h3 class=\"text-sm font-medium\">Page number sizes</h3>\n                @for (size of sizes; track size) {\n                    <ui-pagination [ariaLabel]=\"'Size ' + size\">\n                        <ui-pagination-content>\n                            @for (number of [1, 2, 3, 4, 5]; track number) {\n                                <ui-pagination-item>\n                                    <ui-pagination-link [size]=\"size\" [isActive]=\"number === 2\">\n                                        {{ number }}\n                                    </ui-pagination-link>\n                                </ui-pagination-item>\n                            }\n                        </ui-pagination-content>\n                    </ui-pagination>\n                }\n            </section>\n            <section data-example=\"pagination-icons\" class=\"space-y-3\">\n                <h3 class=\"text-sm font-medium\">Icons and boundary pages only</h3>\n                <ui-pagination ariaLabel=\"Boundary pages\" [total]=\"100\" [defaultPage]=\"5\">\n                    <ui-pagination-content>\n                        <ui-pagination-item>\n                            <ui-pagination-first text=\"\" size=\"icon\" />\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-previous text=\"\" size=\"icon\" />\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-next text=\"\" size=\"icon\" />\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-last text=\"\" size=\"icon\" />\n                        </ui-pagination-item>\n                    </ui-pagination-content>\n                </ui-pagination>\n            </section>\n            <section data-example=\"pagination-disabled\" class=\"space-y-3\">\n                <h3 class=\"text-sm font-medium\">Disabled navigation</h3>\n                <ui-pagination ariaLabel=\"Disabled pages\" disabled [total]=\"50\">\n                    <ui-pagination-content>\n                        <ui-pagination-item><ui-pagination-previous /></ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-link [page]=\"1\">1</ui-pagination-link>\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-link href=\"data-display?page=2#pagination-examples\">\n                                2\n                            </ui-pagination-link>\n                        </ui-pagination-item>\n                        <ui-pagination-item><ui-pagination-next /></ui-pagination-item>\n                    </ui-pagination-content>\n                </ui-pagination>\n            </section>\n            <section data-example=\"pagination-rtl\" dir=\"rtl\" class=\"space-y-3\">\n                <h3 class=\"text-sm font-medium\">RTL direction</h3>\n                <ui-pagination ariaLabel=\"Right-to-left pages\" [total]=\"30\" [defaultPage]=\"2\">\n                    <ui-pagination-content>\n                        <ui-pagination-item>\n                            <ui-pagination-previous text=\"السابق\" />\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-link [page]=\"1\">١</ui-pagination-link>\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-link [page]=\"2\">٢</ui-pagination-link>\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-link [page]=\"3\">٣</ui-pagination-link>\n                        </ui-pagination-item>\n                        <ui-pagination-item>\n                            <ui-pagination-next text=\"التالي\" />\n                        </ui-pagination-item>\n                    </ui-pagination-content>\n                </ui-pagination>\n            </section>\n        </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiPaginationComponent",
+      "selector": "ui-pagination",
+      "members": [
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Pagination"
+        },
+        {
+          "name": "itemsPerPage",
+          "binding": "itemsPerPage",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "10"
+        },
+        {
+          "name": "total",
+          "binding": "total",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "defaultPage",
+          "binding": "defaultPage",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "1"
+        },
+        {
+          "name": "page",
+          "binding": "page",
+          "kind": "model",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "siblingCount",
+          "binding": "siblingCount",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "2"
+        },
+        {
+          "name": "showEdges",
+          "binding": "showEdges",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "compactMode",
+          "binding": "compactMode",
+          "kind": "input",
+          "valueType": "\"pages\" | \"more\" | \"infinite\"",
+          "defaultValue": "\"pages\""
+        },
+        {
+          "name": "busy",
+          "binding": "busy",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "moreLabel",
+          "binding": "moreLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Show more\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPaginationContentComponent",
+      "selector": "ui-pagination-content",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPaginationItemComponent",
+      "selector": "ui-pagination-item",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPaginationLinkComponent",
+      "selector": "ui-pagination-link",
+      "members": [
+        {
+          "name": "page",
+          "binding": "page",
+          "kind": "input",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "isActive",
+          "binding": "isActive",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "href",
+          "binding": "href",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"icon\""
+        },
+        {
+          "name": "target",
+          "binding": "target",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "rel",
+          "binding": "rel",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPaginationEllipsisComponent",
+      "selector": "ui-pagination-ellipsis",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPaginationPreviousComponent",
+      "selector": "ui-pagination-previous",
+      "members": [
+        {
+          "name": "text",
+          "binding": "text",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Previous"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Go to previous page"
+        },
+        {
+          "name": "href",
+          "binding": "href",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPaginationNextComponent",
+      "selector": "ui-pagination-next",
+      "members": [
+        {
+          "name": "text",
+          "binding": "text",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Next"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Go to next page"
+        },
+        {
+          "name": "href",
+          "binding": "href",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPaginationFirstComponent",
+      "selector": "ui-pagination-first",
+      "members": [
+        {
+          "name": "text",
+          "binding": "text",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "First"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Go to first page"
+        },
+        {
+          "name": "href",
+          "binding": "href",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPaginationLastComponent",
+      "selector": "ui-pagination-last",
+      "members": [
+        {
+          "name": "text",
+          "binding": "text",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Last"
+        },
+        {
+          "name": "ariaLabel",
+          "binding": "ariaLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Go to last page"
+        },
+        {
+          "name": "href",
+          "binding": "href",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "size",
+          "binding": "size",
+          "kind": "input",
+          "valueType": "UiButtonSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

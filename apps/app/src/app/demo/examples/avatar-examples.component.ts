@@ -118,9 +118,11 @@ import { ExampleCardComponent } from '../../example-card.component';
                     </div>
                 </div>
 
-                <div class="@container col-span-full grid gap-4 border-y py-5">
+                <div class="@container col-span-full grid min-w-0 grid-cols-1 gap-4 border-y py-5">
                     <h3 class="text-sm font-semibold">Team members</h3>
-                    <div class="flex gap-2 @min-[30rem]:flex-col @min-[30rem]:gap-3">
+                    <div
+                        class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7rem),1fr))] gap-2 @min-[30rem]:flex @min-[30rem]:flex-col @min-[30rem]:gap-3"
+                    >
                         @for (invited of [false, true]; track invited) {
                             <div
                                 class="flex min-w-0 flex-1 flex-col items-center gap-3 @min-[30rem]:flex-row @min-[30rem]:justify-between"
@@ -134,9 +136,7 @@ import { ExampleCardComponent } from '../../example-card.component';
                                 @for (size of avatarSizes; track size) {
                                     <ui-avatar-group
                                         [class]="
-                                            size === 'lg'
-                                                ? '-space-x-4 @min-[18rem]:-space-x-2'
-                                                : ''
+                                            size === 'lg' ? '-space-x-4 @min-[18em]:-space-x-2' : ''
                                         "
                                         role="group"
                                         [attr.aria-label]="
@@ -176,14 +176,14 @@ import { ExampleCardComponent } from '../../example-card.component';
                     </div>
                 </div>
 
-                <div class="grid content-start justify-items-start gap-3">
+                <div class="grid min-w-0 grid-cols-1 content-start justify-items-start gap-3">
                     <h3 class="text-sm font-semibold">Account menu</h3>
                     <ui-dropdown-menu>
                         <button
                             uiButton
                             uiDropdownMenuTrigger
                             variant="outline"
-                            class="h-auto gap-3 rounded-xl p-2 pe-3"
+                            class="h-auto max-w-full gap-2 rounded-xl p-2"
                         >
                             <ui-avatar>
                                 <ui-avatar-image [src]="avatarUsers[1].src" alt="" />

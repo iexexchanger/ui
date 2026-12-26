@@ -17,6 +17,8 @@ Import from `@ui/components/tabs`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
+| compactMode | input | import("@angular/core").InputSignal&lt;"auto" \| "scroll" \| "select"&gt; | Choose a native picker for constrained horizontal tabs, or preserve a scrollable list. |
+| compactLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Accessible name of the compact picker. |
 | value | input | import("@angular/core").InputSignal&lt;UiTabsValue \| undefined&gt; |  |
 | defaultValue | input | import("@angular/core").InputSignal&lt;UiTabsValue \| undefined&gt; |  |
 | orientation | input | import("@angular/core").InputSignal&lt;UiTabsOrientation&gt; |  |

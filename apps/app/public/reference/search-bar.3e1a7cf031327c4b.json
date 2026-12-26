@@ -1,0 +1,56 @@
+{
+  "name": "search-bar",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-3\">\n                <ui-search-bar\n                    [historyLimit]=\"3\"\n                    [suggestions]=\"places\"\n                    (submitted)=\"result.set($event)\"\n                />\n                @if (result()) {\n                    <output class=\"wrap-anywhere\">Submitted {{ result() }}</output>\n                }\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiSearchBarComponent",
+      "selector": "ui-search-bar",
+      "members": [
+        {
+          "name": "query",
+          "binding": "query",
+          "kind": "model",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Search\""
+        },
+        {
+          "name": "suggestions",
+          "binding": "suggestions",
+          "kind": "input",
+          "valueType": "readonly string[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "historyLimit",
+          "binding": "historyLimit",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "clearLabel",
+          "binding": "clearLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Clear history\""
+        },
+        {
+          "name": "submitted",
+          "binding": "submitted",
+          "kind": "output",
+          "valueType": "string",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

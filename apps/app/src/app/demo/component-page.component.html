@@ -103,6 +103,14 @@
                         >
                             <button
                                 type="button"
+                                [attr.aria-pressed]="devices()"
+                                (click)="devices.set(!devices())"
+                            >
+                                Devices
+                            </button>
+                            <button
+                                type="button"
+                                [disabled]="devices()"
                                 aria-label="Compact preview"
                                 title="Compact preview"
                                 [attr.aria-pressed]="compact()"
@@ -194,7 +202,13 @@
                     </div>
                 }
                 <div id="component-demo" [hidden]="expanded()">
+                    @defer (when devices()) {
+                        @if (devices()) {
+                            <iex-device-preview [family]="doc.name" [rtl]="rtl()" />
+                        }
+                    }
                     <div
+                        [style.display]="devices() ? 'none' : null"
                         data-preview-viewport
                         class="component-preview-stage"
                         [class.is-compact]="compact()"

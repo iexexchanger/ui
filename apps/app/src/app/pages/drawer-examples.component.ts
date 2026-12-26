@@ -198,7 +198,7 @@ interface DeliveryTime {
                         </ui-drawer>
                     }
                 </div>
-                <label class="flex items-center gap-2 text-sm">
+                <label class="flex items-center gap-2 text-sm pointer-coarse:min-h-11">
                     <input
                         type="checkbox"
                         class="size-4 accent-primary"

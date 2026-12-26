@@ -39,6 +39,7 @@ import { CodeBlockComponent } from './code-block.component';
 import { ComponentCapabilitiesComponent } from './component-capabilities.component';
 import { FieldStatePreviewComponent } from './field-state-preview.component';
 import { FIELD_STATES, fieldExample, type FieldState } from './field-state';
+import { DevicePreviewComponent } from './device-preview.component';
 import { ComponentPreviewComponent } from './component-preview.component';
 import { DemoAssetsService } from './demo-assets.service';
 import { ExampleEditorComponent } from './example-editor.component';
@@ -102,6 +103,7 @@ function alignExampleTemplate(source: string): string {
 @Component({
     selector: 'iex-component-page',
     imports: [
+        DevicePreviewComponent,
         RouterLink,
         NgComponentOutlet,
         NgTemplateOutlet,
@@ -151,6 +153,7 @@ export class ComponentPageComponent {
         }),
     );
     /** Reset the local width and direction when the component family changes. */
+    protected readonly devices = linkedSignal({ source: this.entry, computation: () => false });
     protected readonly compact = linkedSignal({ source: this.entry, computation: () => false });
     protected readonly rtl = linkedSignal({ source: this.entry, computation: () => false });
     // The router reuses this page. The new family must see a closed source panel on its first

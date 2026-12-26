@@ -1,0 +1,130 @@
+{
+  "name": "cascade-select",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowUp",
+    "Backspace",
+    "End",
+    "Enter",
+    "Escape",
+    "Home",
+    "Space",
+    "Tab"
+  ],
+  "example": "<ui-cascade-select\n                placeholder=\"Choose payout method\"\n                [items]=\"cascadeItems\"\n                [(value)]=\"cascadeValue\"\n            />",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiCascadeSelectComponent",
+      "selector": "ui-cascade-select",
+      "members": [
+        {
+          "name": "searchSize",
+          "binding": "searchSize",
+          "kind": "input",
+          "valueType": "UiInputSize",
+          "defaultValue": "\"default\""
+        },
+        {
+          "name": "items",
+          "binding": "items",
+          "kind": "input",
+          "valueType": "readonly UiCascadeSelectItem[]",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "UiCascadeSelectValue | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "selected",
+          "binding": "selected",
+          "kind": "output",
+          "valueType": "UiCascadeSelectSelection | null",
+          "defaultValue": "—"
+        },
+        {
+          "name": "placeholder",
+          "binding": "placeholder",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Select a value"
+        },
+        {
+          "name": "title",
+          "binding": "title",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Select a section"
+        },
+        {
+          "name": "searchPlaceholder",
+          "binding": "searchPlaceholder",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Search"
+        },
+        {
+          "name": "emptyText",
+          "binding": "emptyText",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "No results found"
+        },
+        {
+          "name": "emptyChildrenText",
+          "binding": "emptyChildrenText",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "No options available"
+        },
+        {
+          "name": "backLabel",
+          "binding": "backLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Back"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "searchable",
+          "binding": "searchable",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "clearable",
+          "binding": "clearable",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "closeOnSelect",
+          "binding": "closeOnSelect",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "mobileDrawer",
+          "binding": "mobileDrawer",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "See source"
+        }
+      ]
+    }
+  ]
+}

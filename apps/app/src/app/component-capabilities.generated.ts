@@ -23,6 +23,13 @@ export const COMPONENT_CAPABILITIES: Readonly<Record<string, {
       "*"
     ]
   },
+  "app-shell": {
+    "forms": [],
+    "slots": [
+      "*",
+      "ui-mobile-header"
+    ]
+  },
   "aspect-ratio": {
     "forms": [],
     "slots": [
@@ -187,7 +194,8 @@ export const COMPONENT_CAPABILITIES: Readonly<Record<string, {
   "form": {
     "forms": [],
     "slots": [
-      "*"
+      "*",
+      "[uiFormActions]"
     ]
   },
   "horizontal-scroll": {
@@ -243,6 +251,13 @@ export const COMPONENT_CAPABILITIES: Readonly<Record<string, {
       "*"
     ]
   },
+  "master-detail": {
+    "forms": [],
+    "slots": [
+      "*",
+      "[uiMasterList]"
+    ]
+  },
   "menubar": {
     "forms": [],
     "slots": [
@@ -294,6 +309,12 @@ export const COMPONENT_CAPABILITIES: Readonly<Record<string, {
     ]
   },
   "popover": {
+    "forms": [],
+    "slots": [
+      "*"
+    ]
+  },
+  "pull-to-refresh": {
     "forms": [],
     "slots": [
       "*"
@@ -384,6 +405,12 @@ export const COMPONENT_CAPABILITIES: Readonly<Record<string, {
     "slots": [
       "*",
       "ui-stepper-indicator"
+    ]
+  },
+  "swipe-actions": {
+    "forms": [],
+    "slots": [
+      "*"
     ]
   },
   "switch": {

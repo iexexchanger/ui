@@ -110,11 +110,15 @@ Open `/overlays` in the gallery to try this example. See the [Angular source](..
                 <a
                     uiHoverCardTrigger
                     href="foundations"
-                    class="text-sm underline underline-offset-4"
+                    class="inline-flex items-center text-sm underline underline-offset-4 pointer-coarse:min-h-11"
                 >
                     Foundations
                 </a>
-                <a uiHoverCardTrigger href="forms" class="text-sm underline underline-offset-4">
+                <a
+                    uiHoverCardTrigger
+                    href="forms"
+                    class="inline-flex items-center text-sm underline underline-offset-4 pointer-coarse:min-h-11"
+                >
                     Forms
                 </a>
             </div>

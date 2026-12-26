@@ -32,6 +32,7 @@ Import from `@ui/components/select`.
 | placeholder | input | import("@angular/core").InputSignal&lt;string&gt; | Placeholder for `ui-select-value`. |
 | density | input | import("@angular/core").InputSignal&lt;UiListDensity&gt; | Controls row height, outer padding, and spacing between options. Use compact for the original density or comfortable for touch targets. |
 | multiple | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
+| staged | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Defers multiple selection until Apply. Cancel, Escape and outside dismissal discard the draft. Single selection and the default live mode keep their existing commit timing. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Disabled state supplied by the consumer. |
 | invalid | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether the current rating is invalid. |
 | required | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether a rating is required. |
@@ -98,6 +99,10 @@ Import from `@ui/components/select`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
+| presentation | input | import("@angular/core").InputSignal&lt;UiPanelPresentation \| undefined&gt; | Overrides the adaptive profile for this panel. Omit to use the nearest family policy. |
+| panelLabel | input | import("@angular/core").InputSignal&lt;string \| undefined&gt; | Accessible name for a modal presentation. Defaults to the trigger label. |
+| applyLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Text for the explicit commit action in staged multiple selection. |
+| cancelLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Text for discarding the current staged selection. |
 | side | input | import("@angular/core").InputSignal&lt;UiSelectSide&gt; | Preferred placement side. CDK chooses a fallback near the viewport edge. |
 | align | input | import("@angular/core").InputSignal&lt;UiSelectAlign&gt; |  |
 | sideOffset | input | import("@angular/core").InputSignal&lt;number&gt; |  |

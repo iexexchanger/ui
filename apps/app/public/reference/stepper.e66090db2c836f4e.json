@@ -1,0 +1,164 @@
+{
+  "name": "stepper",
+  "keys": [
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "ArrowUp",
+    "End",
+    "Enter",
+    "Home",
+    "Space"
+  ],
+  "example": "<div class=\"workspace-demo grid min-w-0 w-full gap-5 text-sm\">\n                <div class=\"flex flex-wrap items-center justify-between gap-2\">\n                    <strong class=\"text-base font-semibold tracking-tight\">New workspace</strong>\n                    @if (!finished()) {\n                        <div\n                            class=\"flex gap-0.5 rounded-lg bg-muted p-0.5\"\n                            role=\"group\"\n                            aria-label=\"Step layout\"\n                        >\n                            @for (layout of layouts; track layout.value) {\n                                <button\n                                    type=\"button\"\n                                    class=\"inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-xs\"\n                                    [attr.aria-label]=\"layout.label\"\n                                    [attr.title]=\"layout.label\"\n                                    [attr.aria-pressed]=\"orientation() === layout.value\"\n                                    (click)=\"orientation.set(layout.value)\"\n                                >\n                                    <svg\n                                        class=\"size-4\"\n                                        [class.rotate-90]=\"layout.value === 'vertical'\"\n                                        viewBox=\"0 0 20 20\"\n                                        fill=\"none\"\n                                        stroke=\"currentColor\"\n                                        stroke-width=\"1.5\"\n                                        aria-hidden=\"true\"\n                                    >\n                                        <circle cx=\"4\" cy=\"10\" r=\"2.5\" />\n                                        <path d=\"M6.5 10h7\" />\n                                        <circle cx=\"16\" cy=\"10\" r=\"2.5\" />\n                                    </svg>\n                                    <span class=\"layout-label\">{{ layout.label }}</span>\n                                </button>\n                            }\n                        </div>\n                    }\n                </div>\n\n                @if (finished()) {\n                    <p\n                        role=\"status\"\n                        class=\"flex min-h-32 flex-col items-center justify-center gap-3 text-center font-medium [overflow-wrap:anywhere]\"\n                    >\n                        <svg\n                            aria-hidden=\"true\"\n                            class=\"size-9 rounded-full bg-primary p-2 text-primary-foreground\"\n                            viewBox=\"0 0 16 16\"\n                            fill=\"none\"\n                        >\n                            <path\n                                d=\"m3 8 3.25 3.25L13 4.5\"\n                                stroke=\"currentColor\"\n                                stroke-width=\"1.8\"\n                                stroke-linecap=\"round\"\n                                stroke-linejoin=\"round\"\n                            />\n                        </svg>\n                        <span dir=\"auto\">{{ workspaceName().trim() }} is ready.</span>\n                    </p>\n                } @else {\n                    <div\n                        class=\"workspace-layout grid min-w-0 gap-5\"\n                        [class.vertical]=\"orientation() === 'vertical'\"\n                    >\n                        <ui-stepper\n                            [orientation]=\"orientation()\"\n                            [value]=\"step()\"\n                            (valueChange)=\"step.set($event ?? 1)\"\n                            aria-label=\"Workspace setup\"\n                        >\n                            @for (entry of steps; track entry.title; let index = $index) {\n                                <ui-stepper-item\n                                    [step]=\"index + 1\"\n                                    [disabled]=\"index > 0 && missingName()\"\n                                >\n                                    <label class=\"workspace-step\">\n                                        <ui-stepper-indicator aria-hidden=\"true\" />\n                                        <span class=\"step-copy\">\n                                            <ui-stepper-trigger [class]=\"'min-h-0 px-0'\">\n                                                <ui-stepper-title>\n                                                    {{ entry.title }}\n                                                </ui-stepper-title>\n                                            </ui-stepper-trigger>\n                                            <ui-stepper-description>\n                                                {{ entry.description }}\n                                            </ui-stepper-description>\n                                        </span>\n                                    </label>\n                                    @if (!$last) {\n                                        <ui-stepper-separator />\n                                    }\n                                </ui-stepper-item>\n                            }\n                        </ui-stepper>\n\n                        <div\n                            class=\"workspace-fields grid min-w-0 content-center gap-2 border-t pt-5\"\n                        >\n                            @switch (step()) {\n                                @case (1) {\n                                    <label class=\"grid min-w-0 gap-2 font-medium\">\n                                        Workspace name\n                                        <input\n                                            uiInput\n                                            #name\n                                            type=\"text\"\n                                            required\n                                            maxlength=\"48\"\n                                            class=\"font-normal\"\n                                            placeholder=\"Enter a name\"\n                                            [value]=\"workspaceName()\"\n                                            (input)=\"workspaceName.set(name.value)\"\n                                        />\n                                    </label>\n                                }\n                                @case (2) {\n                                    <label uiLabel class=\"grid min-w-0 gap-2\">\n                                        Default access\n                                        <ui-select\n                                            class=\"w-full max-w-full\"\n                                            [items]=\"accessOptions\"\n                                            [value]=\"defaultAccess()\"\n                                            (valueChange)=\"chooseAccess($event)\"\n                                        >\n                                            <ui-select-trigger\n                                                size=\"default\"\n                                                aria-label=\"Default access\"\n                                            >\n                                                <ui-select-value />\n                                            </ui-select-trigger>\n                                            <ui-select-content\n                                                [alignItemWithTrigger]=\"false\"\n                                                align=\"start\"\n                                            >\n                                                @for (option of accessOptions; track option.value) {\n                                                    <ui-select-item [value]=\"option.value\">\n                                                        {{ option.label }}\n                                                    </ui-select-item>\n                                                }\n                                            </ui-select-content>\n                                        </ui-select>\n                                    </label>\n                                }\n                                @case (3) {\n                                    <dl\n                                        class=\"grid min-h-17 min-w-0 content-center gap-2 [overflow-wrap:anywhere]\"\n                                    >\n                                        <div\n                                            class=\"flex flex-wrap items-baseline justify-between gap-x-3\"\n                                        >\n                                            <dt class=\"text-muted-foreground\">Workspace</dt>\n                                            <dd dir=\"auto\" class=\"font-medium\">\n                                                {{ workspaceName().trim() }}\n                                            </dd>\n                                        </div>\n                                        <div\n                                            class=\"flex flex-wrap items-baseline justify-between gap-x-3\"\n                                        >\n                                            <dt class=\"text-muted-foreground\">Access</dt>\n                                            <dd class=\"font-medium\">{{ defaultAccess() }}</dd>\n                                        </div>\n                                    </dl>\n                                }\n                            }\n                        </div>\n                    </div>\n                }\n\n                <div class=\"flex flex-wrap items-center justify-between gap-2\">\n                    <span class=\"text-xs tabular-nums text-muted-foreground\" role=\"status\">\n                        @if (!finished()) {\n                            Step {{ step() }} of {{ steps.length }}\n                        }\n                    </span>\n                    <div class=\"flex items-center gap-2\">\n                        @if (!finished()) {\n                            <button\n                                uiButton\n                                type=\"button\"\n                                size=\"sm\"\n                                variant=\"outline\"\n                                [disabled]=\"step() === 1\"\n                                (click)=\"stepper()?.prevStep()\"\n                            >\n                                Back\n                            </button>\n                        }\n                        <button\n                            uiButton\n                            type=\"button\"\n                            size=\"sm\"\n                            class=\"min-w-18\"\n                            [disabled]=\"missingName()\"\n                            (click)=\"advance()\"\n                        >\n                            @if (finished()) {\n                                Start over\n                            } @else if (step() === steps.length) {\n                                Finish\n                            } @else {\n                                Next\n                                <svg\n                                    aria-hidden=\"true\"\n                                    class=\"size-3.5 rtl:-scale-x-100\"\n                                    viewBox=\"0 0 16 16\"\n                                    fill=\"none\"\n                                >\n                                    <path\n                                        d=\"M3 8h10M8 3l5 5-5 5\"\n                                        stroke=\"currentColor\"\n                                        stroke-width=\"1.5\"\n                                        stroke-linecap=\"round\"\n                                        stroke-linejoin=\"round\"\n                                    />\n                                </svg>\n                            }\n                        </button>\n                    </div>\n                </div>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiStepperComponent",
+      "selector": "ui-stepper",
+      "members": [
+        {
+          "name": "defaultValue",
+          "binding": "defaultValue",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "1"
+        },
+        {
+          "name": "compactBelow",
+          "binding": "compactBelow",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "92"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "number | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "orientation",
+          "binding": "orientation",
+          "kind": "input",
+          "valueType": "UiStepperOrientation",
+          "defaultValue": "\"horizontal\""
+        },
+        {
+          "name": "linear",
+          "binding": "linear",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiStepperDescriptionComponent",
+      "selector": "ui-stepper-description",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiStepperTitleComponent",
+      "selector": "ui-stepper-title",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiStepperItemComponent",
+      "selector": "ui-stepper-item",
+      "members": [
+        {
+          "name": "step",
+          "binding": "step",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "completed",
+          "binding": "completed",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiStepperTriggerComponent",
+      "selector": "ui-stepper-trigger",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiStepperIndicatorComponent",
+      "selector": "ui-stepper-indicator",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiStepperSeparatorComponent",
+      "selector": "ui-stepper-separator",
+      "members": [
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    }
+  ]
+}

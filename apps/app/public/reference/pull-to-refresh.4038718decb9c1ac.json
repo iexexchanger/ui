@@ -1,0 +1,62 @@
+{
+  "name": "pull-to-refresh",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-3\">\n                <ui-pull-to-refresh (refresh)=\"refresh()\">\n                    <div class=\"p-3\">\n                        Refresh count\n                        <output>{{ count() }}</output>\n                    </div>\n                </ui-pull-to-refresh>\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiPullToRefreshComponent",
+      "selector": "ui-pull-to-refresh",
+      "members": [
+        {
+          "name": "loading",
+          "binding": "loading",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Refresh\""
+        },
+        {
+          "name": "loadingLabel",
+          "binding": "loadingLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Refreshing…\""
+        },
+        {
+          "name": "refresh",
+          "binding": "refresh",
+          "kind": "output",
+          "valueType": "void",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiScrollToTopComponent",
+      "selector": "ui-scroll-to-top",
+      "members": [
+        {
+          "name": "target",
+          "binding": "target",
+          "kind": "input",
+          "valueType": "HTMLElement | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Back to top\""
+        }
+      ]
+    }
+  ]
+}

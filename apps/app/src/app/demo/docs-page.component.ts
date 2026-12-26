@@ -39,6 +39,10 @@ const PAGES = {
             { id: 'initialize', title: 'Initialize' },
             { id: 'add-components', title: 'Add Components' },
             { id: 'styles', title: 'Styles' },
+            { id: 'adaptive-controls', title: 'Adaptive controls' },
+            { id: 'responsive-layout', title: 'Responsive layout' },
+            { id: 'mobile-host', title: 'Embedded browsers' },
+            { id: 'devices', title: 'Test a device' },
         ],
     },
     theming: {
@@ -131,6 +135,43 @@ export class DocsPageComponent {
         'border',
     ];
     protected readonly commands = {
+        adaptiveInstall:
+            'pnpm run cli add drawer select combobox --cwd ../my-angular-app --dry-run\npnpm run cli add drawer select combobox --cwd ../my-angular-app',
+        adaptive: `import { provideUi } from '@ui/components/drawer';
+
+export const appConfig = {
+    providers: [
+        provideUi({
+            adaptive: { breakpoint: 768 },
+            layout: { mobile: 640, desktop: 1024 },
+        }),
+    ],
+};`,
+        adaptiveColumns: `import type { UiDataTableColumn } from '@ui/components/data-table';
+
+type RecordRow = { name: string; status: string; reference: string };
+
+const columns: readonly UiDataTableColumn<RecordRow>[] = [
+    { id: 'name', header: 'Name', mobileRole: 'title', priority: 1, value: row => row.name },
+    { id: 'status', header: 'Status', mobileRole: 'badge', priority: 2, value: row => row.status },
+    { id: 'ref', header: 'Reference', mobileRole: 'details', value: row => row.reference },
+];`,
+        adaptiveForm: `<form uiAdaptiveForm>
+    <ui-form-step heading="Address">
+        <label>Street <input name="street" autocomplete="street-address" required /></label>
+        <label>City <input name="city" autocomplete="address-level2" required /></label>
+    </ui-form-step>
+    <ui-form-step heading="Delivery">
+        <label>Instructions <textarea name="instructions"></textarea></label>
+    </ui-form-step>
+    <button type="submit" uiFormActions>Save address</button>
+</form>`,
+        hostInstall: 'pnpm run cli add drawer mobile-host --cwd ../my-angular-app',
+        mobileHost: `import { provideUi } from '@ui/components/drawer';
+import { webViewHost } from '@ui/integrations/mobile-host';
+
+export const providers = [provideUi({ host: () => webViewHost() })];`,
+        adaptiveViewport: '<meta name="viewport" content="width=device-width, initial-scale=1" />',
         install:
             'pnpm install --lockfile-only --ignore-scripts\npnpm install --frozen-lockfile\npnpm run cli init --cwd ../my-angular-app --dry-run\npnpm run cli init --cwd ../my-angular-app',
         add: 'pnpm run cli add button input card --cwd ../my-angular-app --dry-run\npnpm run cli add button input card --cwd ../my-angular-app',

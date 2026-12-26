@@ -50,7 +50,10 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
         Reminder
         <input uiTimeInput type="time" name="reminder" step="1" value="09:29:30" />
     </label>
-    <button type="reset" class="justify-self-start text-primary underline underline-offset-4">
+    <button
+        type="reset"
+        class="justify-self-start text-primary underline underline-offset-4 pointer-coarse:min-h-11"
+    >
         Reset times
     </button>
 </form>

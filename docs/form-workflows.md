@@ -2,6 +2,30 @@
 
 Use the standalone components from the installed `@ui/components/decimal-field`, `@ui/components/form`, `@ui/components/input` and `@ui/components/date-picker` families. Each can be installed separately. The Decimal Field, Form and Date Picker pages in the showcase include interactive examples.
 
+## Lay out a form and review steps
+
+Install `form` and import `UiAdaptiveFormComponent` and `UiFormStepComponent` from `@ui/components/form`. Keep one native form. Each label and input can share a single grid cell. With no steps, fields simply reflow. Set `--ui-field-width` on the form to change the preferred minimum column width from 16rem.
+
+```html
+<form uiAdaptiveForm method="post" action="/addresses">
+    <ui-form-step heading="Address">
+        <label>Street <input name="street" autocomplete="street-address" required /></label>
+        <label>City <input name="city" autocomplete="address-level2" required /></label>
+    </ui-form-step>
+    <ui-form-step heading="Delivery">
+        <label>Postal code <input name="postal" autocomplete="postal-code" /></label>
+        <label>Instructions <textarea name="instructions"></textarea></label>
+    </ui-form-step>
+    <button type="submit" uiFormActions>Save address</button>
+</form>
+```
+
+Replace the example endpoint with the application's submission handler. Continue checks native validity before changing groups. The sticky footer provides field navigation, a count of invalid required fields and a slot for the final submit action. The browser includes enabled named fields from earlier groups in `FormData`. Disabled controls stay out of the submission. Keep shared actions outside the steps. Localize `previousFieldLabel`, `nextFieldLabel`, `remainingLabel`, `backLabel` and `nextLabel` on the form.
+
+Press Enter in a plain single-line text field on an intermediate step to continue. The form checks the current fields and keeps the draft out of submit handlers. A native `requestSubmit()` still runs browser validation first. Reserve the submit action for the last step. Use a button with `type="button"` for other actions. Editors with their own suggestion list or IME composition keep their keyboard behavior.
+
+The form keeps field nodes mounted while the user moves between steps. Navigation away from the page can destroy the form. Choose the fields eligible for [draft recovery](#recover-approved-fields) explicitly. Check the footer with the keyboard open and a [host viewport](mobile-host.md) if the form runs inside an app.
+
 ## Preserve an exact amount
 
 Decimal Field edits a string of ASCII digits with an optional minus sign and decimal point. Use Number Field for applications that already exchange JavaScript numbers. Keep the original string throughout the request and storage layers when precision matters.

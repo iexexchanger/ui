@@ -30,6 +30,8 @@ import { ExamplesNavComponent } from '../demo/examples-nav.component';
                 <iex-example-slot name="sheet" />
                 <iex-example-slot name="sonner" />
                 <iex-example-slot name="context-menu" />
+                <iex-example-slot name="swipe-actions" wide />
+                <iex-example-slot name="media-gallery" wide />
             </div>
         </section>
     `,

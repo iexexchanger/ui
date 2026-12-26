@@ -1,0 +1,63 @@
+{
+  "name": "media-gallery",
+  "keys": [],
+  "example": "<div class=\"grid w-full min-w-0 grid-cols-1 gap-3\">\n                <ui-media-gallery label=\"View logo variants\" [images]=\"images\" />\n            </div>",
+  "preview": null,
+  "parts": [
+    {
+      "name": "UiMediaGalleryComponent",
+      "selector": "ui-media-gallery,ui-image-viewer",
+      "members": [
+        {
+          "name": "images",
+          "binding": "images",
+          "kind": "input",
+          "valueType": "readonly UiGalleryImage[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "index",
+          "binding": "index",
+          "kind": "model",
+          "valueType": "number",
+          "defaultValue": "0"
+        },
+        {
+          "name": "label",
+          "binding": "label",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Image gallery\""
+        },
+        {
+          "name": "previousLabel",
+          "binding": "previousLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Previous\""
+        },
+        {
+          "name": "nextLabel",
+          "binding": "nextLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Next\""
+        },
+        {
+          "name": "zoomInLabel",
+          "binding": "zoomInLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Zoom in\""
+        },
+        {
+          "name": "zoomOutLabel",
+          "binding": "zoomOutLabel",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"Zoom out\""
+        }
+      ]
+    }
+  ]
+}
