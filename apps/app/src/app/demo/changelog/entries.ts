@@ -18,9 +18,27 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'server-rendered-documentation',
+        date: '2026-12-12',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Read component guides before JavaScript loads',
+        description:
+            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
+        details: [
+            'Each component page has its own title, description and permanent link.',
+            'Component pages use permanent links under /components/. Missing pages return a 404.',
+        ],
+        components: ['button'],
+        links: [
+            { title: 'Button API', path: '/components/button#api-reference' },
+            { title: 'Installation', path: '/docs/installation' },
+        ],
+    },
+    {
         id: 'protect-record-and-account-changes',
         date: '2026-12-26',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Keep drafts, files and searches with the right record',
         description:
@@ -40,7 +58,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'editing-data-and-preferences',
         date: '2026-12-26',
-        status: 'unreleased',
+        status: 'published',
         category: 'feature',
         title: 'Keep edits and loaded rows through retries',
         description:
@@ -61,7 +79,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'scoped-editing-and-inspection',
         date: '2026-12-26',
-        status: 'unreleased',
+        status: 'published',
         category: 'feature',
         title: 'Configure language, commands and protected forms together',
         description:
@@ -88,24 +106,6 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         links: [
             { title: 'Invitation editor', path: '/components/dynamic-form#examples' },
             { title: 'Provider reference', path: '/docs/providers#reference' },
-        ],
-    },
-    {
-        id: 'server-rendered-documentation',
-        date: '2026-12-12',
-        status: 'unreleased',
-        category: 'improvement',
-        title: 'Read component guides before JavaScript loads',
-        description:
-            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
-        details: [
-            'Each component page has its own title, description and permanent link.',
-            'Component pages use permanent links under /components/. Missing pages return a 404.',
-        ],
-        components: ['button'],
-        links: [
-            { title: 'Button API', path: '/components/button#api-reference' },
-            { title: 'Installation', path: '/docs/installation' },
         ],
     },
     {
