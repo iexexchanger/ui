@@ -30,6 +30,9 @@ pnpm run api:check
         exit 1
     fi
     mkdir -p lists/partial archives/partial
+    # The image's global apt hooks try to clean a root-owned package cache.
+    echo 'Dir::Etc::Parts "-";' > apt.conf
+    export APT_CONFIG="$tools/apt.conf"
     for suite in jammy jammy-updates jammy-security; do
         echo "deb https://archive.ubuntu.com/ubuntu $suite main universe"
     done > ubuntu.list
@@ -48,12 +51,26 @@ pnpm run api:check
 )
 (
     libraries="$tools/root/usr/lib/x86_64-linux-gnu"
+    export PLAYWRIGHT_BROWSERS_PATH="$tools/browsers"
     export LD_LIBRARY_PATH="$libraries:$tools/root/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     # Playwright checks the host ldconfig cache for dynamically loaded codecs. It cannot
     # see these private libraries. Resolve the codec here and exercise all three browsers.
     test -r "$libraries/libx264.so.163"
     pnpm exec playwright install chromium firefox
     PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 pnpm exec playwright install webkit
+
+    # WebKit's headless launcher replaces LD_LIBRARY_PATH with its own two directories.
+    # Add only missing libraries to this build's disposable browser installation.
+    webkit=$(dirname "$(node -p "require('@playwright/test').webkit.executablePath()")")/minibrowser-wpe
+    for library in "$libraries"/*.so.* "$tools"/root/lib/x86_64-linux-gnu/*.so.*; do
+        if [[ -f $library && ! -e "$webkit/sys/lib/${library##*/}" ]]; then
+            ln -s "$library" "$webkit/sys/lib/"
+        fi
+    done
+    LD_LIBRARY_PATH="$webkit/lib:$webkit/sys/lib" ldd "$webkit/bin/MiniBrowser" > "$tools/webkit-deps"
+    if grep 'not found' "$tools/webkit-deps"; then
+        exit 1
+    fi
     PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 pnpm run docs:verify
 )
 pnpm run docs:cloudflare
