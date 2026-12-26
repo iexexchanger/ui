@@ -24,14 +24,27 @@ The export also writes the sitemap, robots.txt, component catalog, Markdown, llm
 
 The Worker `iex-ui-docs` serves [ui.iexexchanger.com](https://ui.iexexchanger.com/) as a custom domain. Static Assets serves the generated pages, scripts, media and styles. Requests without a matching file go to Angular, including unknown routes that return HTTP 404.
 
-With the Cloudflare CLI authenticated in the account that owns the domain, run `pnpm run docs:deploy` to verify, bundle and publish the site. To inspect the upload without publishing, run the following after `pnpm run docs:verify`.
+### Automatic publication
+
+A push to `1.x` starts [Publish UI documentation](../../.github/workflows/docs.yml). Use the [workflow runs](https://github.com/iexexchanger/ui/actions/workflows/docs.yml) to inspect a release or run the workflow manually on the current tip of `1.x`.
+
+1. A clean runner installs the workspace with the pnpm version in `package.json`. It creates a temporary lockfile for the run, then uses a frozen install.
+2. The job checks the generated documentation, registry, changelog and public API. It builds the production site, runs the Chromium, Firefox and WebKit tests, and packages the verified output.
+3. A separate job downloads that artifact without checking out source code. It uploads a Worker version tagged with the GitHub run ID and attempt. Production deployments run one at a time. The job checks the branch tip again before routing traffic to the version.
+4. The final check compares the public provider guide and the JavaScript entry point on the home page and provider page with the artifact. If this check fails, inspect the active version before retrying. The traffic switch has already happened.
+
+The GitHub environment `docs-production` allows only the `1.x` branch. It holds the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets. To rotate the token, grant **Individual Workers Editor** for `iex-ui-docs` only, update the environment secret, confirm a successful deployment and revoke the previous token. The workflow preserves the existing custom domain and DNS settings.
+
+### Manual publication
+
+For a manual release, use a clean checkout of the current branch tip and check that no automated deployment is in progress. With the Cloudflare CLI authenticated in the account that owns the domain, run `pnpm run docs:deploy` to verify, bundle and publish the site. This command also applies the domain configuration. To inspect the upload without publishing, run the following after `pnpm run docs:verify`.
 
 ```sh
 pnpm run docs:cloudflare
 (cd dist/apps/docs && pnpm dlx cf@1.1.0 deploy --prebuilt --dry-run)
 ```
 
-Only the Worker bundle and client assets from `dist/apps/docs/.cloudflare/output/v1` are deployed. Keep Cloudflare credentials outside the repository. Publishing the website and pushing source changes to Git are separate operations.
+Only the Worker bundle and client assets from `dist/apps/docs/.cloudflare/output/v1` are deployed. Keep Cloudflare credentials outside the repository.
 
 Check the public site after a release.
 
