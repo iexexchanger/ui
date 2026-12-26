@@ -44,7 +44,8 @@ pnpm run api:check
     "${apt[@]}" --download-only --no-install-recommends -y install \
         libx11-xcb1 libgtk-4-1 libxslt1.1 libevent-2.1-7 libopus0 libgstreamer-plugins-base1.0-0 \
         libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 libflite1 libavif13 libmanette-0.2-0 \
-        libenchant-2-2 libsecret-1-0 libhyphen0 libgles2 libx264-163
+        libenchant-2-2 libsecret-1-0 libhyphen0 libgles2 libx264-163 \
+        libgl1-mesa-dri libegl-mesa0 libegl1
     for package in archives/*.deb; do
         dpkg-deb -x "$package" root
     done
@@ -71,6 +72,11 @@ pnpm run api:check
     if grep 'not found' "$tools/webkit-deps"; then
         exit 1
     fi
+    # WebKit creates an EGL display on the first page even in headless mode. Point
+    # the loader at Mesa's vendor manifest and CPU renderer in the unpacked image.
+    export LIBGL_DRIVERS_PATH="$libraries/dri"
+    export __EGL_VENDOR_LIBRARY_DIRS="$tools/root/usr/share/glvnd/egl_vendor.d"
+    export LIBGL_ALWAYS_SOFTWARE=1 EGL_PLATFORM=surfaceless
     PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 pnpm run docs:verify
 )
 pnpm run docs:cloudflare
