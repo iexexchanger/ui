@@ -18,18 +18,18 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
-        id: 'device-preview-pointer-release',
+        id: 'documentation-permalink-reload',
         date: '2026-12-26',
         status: 'unreleased',
         category: 'fix',
-        title: 'Keep the device preview still while pressing a control',
+        title: 'Return to the linked section after reloading a guide',
         description:
-            'The fitted preview waits for you to release the pointer before scrolling a focused field into view. A press on Select now opens its drawer even when part of the phone is below the fold.',
+            'If a browser opens a saved link at the top of the page, the documentation restores the requested section once the layout settles.',
         details: [
-            'Open Devices on the Select page. Press and hold the field, then release it without moving the pointer. The drawer opens and its close button stays within reach.',
+            'Open the provider reference on a phone and reload it. The reference stays in view. If you already focused a field or scrolled elsewhere, the page respects that choice.',
         ],
         components: ['select', 'drawer'],
-        links: [{ title: 'Select preview', path: '/components/select#preview' }],
+        links: [{ title: 'Provider reference', path: '/docs/providers#reference' }],
     },
     {
         id: 'server-rendered-documentation',
@@ -48,6 +48,20 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             { title: 'Button API', path: '/components/button#api-reference' },
             { title: 'Installation', path: '/docs/installation' },
         ],
+    },
+    {
+        id: 'device-preview-pointer-release',
+        date: '2026-12-26',
+        status: 'published',
+        category: 'fix',
+        title: 'Keep the device preview still while pressing a control',
+        description:
+            'The fitted preview waits for you to release the pointer before scrolling a focused field into view. A press on Select now opens its drawer even when part of the phone is below the fold.',
+        details: [
+            'Open Devices on the Select page. Press and hold the field, then release it without moving the pointer. The drawer opens and its close button stays within reach.',
+        ],
+        components: ['select', 'drawer'],
+        links: [{ title: 'Select preview', path: '/components/select#preview' }],
     },
     {
         id: 'providers-and-configuration',

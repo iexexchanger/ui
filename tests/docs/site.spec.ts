@@ -265,3 +265,18 @@ test('applies a provider profile chosen before hydration to the next Select', as
     await expect(trigger).toContainText('London');
     await expect(trigger).toBeFocused();
 });
+
+/**
+ * A browser with manual history restoration may start at the top on reload. The incoming
+ * fragment still identifies the requested entry after Angular attaches to the server HTML.
+ */
+test('restores a changelog permalink on reload at phone width', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 690 });
+    await page.goto('/docs/changelog?from=docs');
+    const note = page.locator('#carousel-layout');
+    await note.getByRole('link', { name: /^Link to / }).press('Enter');
+    await expect(note).toBeFocused();
+    await page.reload();
+    await expect(page).toHaveURL(/from=docs#carousel-layout$/);
+    await expect(note.getByRole('heading', { level: 2 })).toBeInViewport();
+});
