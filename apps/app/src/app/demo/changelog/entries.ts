@@ -18,20 +18,6 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
-        id: 'documentation-permalink-reload',
-        date: '2026-12-26',
-        status: 'unreleased',
-        category: 'fix',
-        title: 'Return to the linked section after reloading a guide',
-        description:
-            'If a browser opens a saved link at the top of the page, the documentation restores the requested section once the layout settles.',
-        details: [
-            'Open the provider reference on a phone and reload it. The reference stays in view. If you already focused a field or scrolled elsewhere, the page respects that choice.',
-        ],
-        components: ['select', 'drawer'],
-        links: [{ title: 'Provider reference', path: '/docs/providers#reference' }],
-    },
-    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',
@@ -48,6 +34,20 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             { title: 'Button API', path: '/components/button#api-reference' },
             { title: 'Installation', path: '/docs/installation' },
         ],
+    },
+    {
+        id: 'documentation-permalink-reload',
+        date: '2026-12-26',
+        status: 'published',
+        category: 'fix',
+        title: 'Return to the linked section after reloading a guide',
+        description:
+            'If a browser opens a saved link at the top of the page, the documentation restores the requested section once the layout settles.',
+        details: [
+            'Open the provider reference on a phone and reload it. The reference stays in view. If you already focused a field or scrolled elsewhere, the page respects that choice.',
+        ],
+        components: ['select', 'drawer'],
+        links: [{ title: 'Provider reference', path: '/docs/providers#reference' }],
     },
     {
         id: 'device-preview-pointer-release',
