@@ -86,6 +86,26 @@
           "defaultValue": "—"
         }
       ]
+    },
+    {
+      "name": "UiResourceViewComponent",
+      "selector": "ui-resource-view",
+      "members": [
+        {
+          "name": "resource",
+          "binding": "resource",
+          "kind": "input",
+          "valueType": "UiResource<unknown>",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "emptyText",
+          "binding": "emptyText",
+          "kind": "input",
+          "valueType": "string | undefined",
+          "defaultValue": "undefined"
+        }
+      ]
     }
   ]
 }

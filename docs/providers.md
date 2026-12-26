@@ -47,6 +47,29 @@ export const providers = [
 ];
 ```
 
+### Editor
+
+```ts
+import { provideUi } from '@ui/components/drawer';
+
+export const providers = [
+    provideUi({
+        locale: {
+            locale: 'ru-RU',
+            fallback: 'en',
+            timezone: 'Europe/Moscow',
+            currency: 'RUB',
+            firstDayOfWeek: 1,
+        },
+        adaptive: { widthSource: 'container', breakpoint: 768 },
+        layout: { navigation: 'auto', table: 'auto', touchTargets: 'auto' },
+        shortcuts: { enabled: true, bindings: { 'mod+s': 'save', 'mod+k': 'search' } },
+        forms: { protectUnsavedChanges: true, focusFirstError: true },
+        persistence: { storage: 'session', version: 1 },
+    }),
+];
+```
+
 ### WebView
 
 ```ts
@@ -112,6 +135,14 @@ export const providers = [
 ];
 ```
 
+- `profile` (`UiProfileOptions`) — Scope personal UI preferences to an application and account. Default · `No persistent settings`
+- `resources` (`UiResourceDefaults`) — Configure idempotent reads. Sharing and caching are opt-in. Default · `Inherit read defaults`
+- `errors` (`UiErrorOptions`) — Supply trusted messages and a notification destination for failures. Default · `Localized inline errors`
+- `persistence` (`UiPersistenceOptions`) — Choose browser storage for explicitly approved draft fields. Default · `Storage disabled`
+- `devtools` (`Provider[]`) — Optional development integration from provideUiDevtools, registered at bootstrap. Default · `Disabled`
+- `shortcuts` (`UiShortcutMap | UiShortcutOptions | Signal<UiShortcutOptions>`) — Bind actions to keyboard combinations in uiShortcuts scopes. Default · `Inherit the parent keymap`
+- `forms` (`UiFormOptions`) — Choose how forms handle incomplete edits and the first invalid field. Default · `Inherited form policy`
+- `locale` (`UiLocaleOptions | Signal<UiLocaleOptions>`) — Supply regional defaults or switch languages with a signal. Default · `Inherited language and formatting`
 - `host` (`() => UiHost`) — Create a native host adapter once per injector. Keep browser access inside the factory. Default · `Inherited host, if available`
 - `adaptive` (`UiAdaptiveOptions | false`) — Pass provideUiAdaptiveControls options or use false to disable inherited picker adaptation. Default · `Enabled`
 - `layout` (`UiLayoutOptions`) — Override individual provideUiLayout settings for this scope. Default · `Inherited layout with automatic tabs at the root`
@@ -196,6 +227,73 @@ export const providers = [
 - `searchable` (`boolean`) — Show the search control for the table. Default · `true`
 - `emptyText` (`string`) — Message for an empty result. An empty string suppresses the message. Default · `No data (localized)`
 
+### provideUiDevtools
+
+`provideUiDevtools(): Provider[]`
+
+Install at application bootstrap. Alt+Shift+I opens the inspector in development.
+Optimized builds return no providers. The inspector is fetched only on first activation.
+
+```ts
+import { provideUiDevtools } from '@ui/integrations/devtools';
+
+export const providers = [
+    provideUiDevtools(),
+];
+```
+
+### provideUiErrors
+
+`provideUiErrors(options: UiErrorOptions): Provider`
+
+Scope a mapper and notification sink to an application, route or component.
+
+```ts
+import { provideUiErrors } from '@ui/core/behavior';
+
+export const providers = [
+    provideUiErrors({ notify: issue => toast.error(issue.message) }),
+];
+```
+
+- `map` (`(error: unknown, target: UiErrorTarget, path?: string) => UiIssue | null | undefined`) — Map trusted error codes to a safe message. Return null to suppress it. Default · `Localized fallback by destination`
+- `notify` (`(issue: UiIssue) => void`) — Send one message to an application notification service. If it throws, the
+same safe message remains available in the local issue signal. Default · `Inline issue`
+
+### provideUiFormEditors
+
+`provideUiFormEditors(): Provider`
+
+Install only in a form subtree that needs iEX UI pickers. Configure the presentation
+independently with provideUiAdaptiveControls. Native controls remain the default.
+
+```ts
+import { provideUiFormEditors } from '@ui/integrations/form-editors';
+
+export const providers = [
+    provideUiFormEditors(),
+];
+```
+
+### provideUiForms
+
+`provideUiForms(options: UiFormOptions): Provider`
+
+Merge confirmation and validation preferences with the parent scope.
+
+```ts
+import { provideUiForms } from '@ui/core/behavior';
+
+export const providers = [
+    provideUiForms({ protectUnsavedChanges: true, focusFirstError: true }),
+];
+```
+
+- `protectUnsavedChanges` (`boolean`) — Include dirty dynamic forms in the nearest change scope. Default · `false`
+- `focusFirstError` (`boolean`) — Focus the first invalid schema field after an unsuccessful submission. Default · `true`
+- `confirm` (`(request: UiLeaveRequest) => UiLeaveDecision | Promise<UiLeaveDecision>`) — Replace the built-in dialog. Rejecting or returning cancel keeps the editor open. Default · `Native modal with localized buttons`
+- `onError` (`(error: unknown) => void`) — Report an unsuccessful save or a failed confirmation to the owning application. Default · `Keep the editor open`
+
 ### provideUiIcons
 
 `provideUiIcons(overrides: Readonly<Record<string, UiIcon>>): Provider`
@@ -259,6 +357,45 @@ export const providers = [
 - `haptics` (`"auto" | "off"`) — Allow feedback through a connected host that supports it. Default · `auto`
 - `contrast` (`"more" | "system"`) — Request extra contrast within the preference scope. Default · `system`
 
+### provideUiLocale
+
+`provideUiLocale(options: UiLocaleOptions | Signal<UiLocaleOptions>): Provider`
+
+Merge dictionary entries individually so a route can replace one label in a language.
+No user language is stored outside the owning injector.
+
+```ts
+import { provideUiLocale } from '@ui/core/behavior';
+
+export const providers = [
+    provideUiLocale({ locale: 'ru-RU', timezone: 'Europe/Moscow', firstDayOfWeek: 1 }),
+];
+```
+
+- `locale` (`string`) — BCP 47 language tag used for labels, calendar text and numeric formatting. Default · `Component locale`
+- `fallback` (`string`) — Secondary language for untranslated labels. Default · `en`
+- `timezone` (`string`) — IANA time zone used when a calendar or date picker does not specify one. Default · `Component time zone`
+- `currency` (`string`) — Default ISO code for currency formatting. Plain numbers remain plain. Default · `No default currency`
+- `firstDayOfWeek` (`0 | 1 | 2 | 3 | 4 | 5 | 6`) — First weekday, from Sunday (0) through Saturday (6). Default · `Calendar default`
+- `messages` (`Readonly<Record<string, Readonly<Record<string, string>>>>`) — Plain text dictionaries by language tag. Parameters use named braces such as {count}. Default · `English and Russian library labels`
+
+### provideUiPersistence
+
+`provideUiPersistence(options: UiPersistenceOptions): Provider`
+
+Set storage defaults without persisting any data automatically.
+
+```ts
+import { provideUiPersistence } from '@ui/core/behavior';
+
+export const providers = [
+    provideUiPersistence({ storage: 'session', version: 1 }),
+];
+```
+
+- `storage` (`'local' | 'session' | false`) — Storage for approved drafts. Use false to disable an inherited setting. Default · `false`
+- `version` (`number`) — Integer schema version used to discard incompatible drafts. Default · `1`
+
 ### provideUiPreferences
 
 `provideUiPreferences(preferences: UiPreferences | Signal<UiPreferences>): Provider`
@@ -275,10 +412,52 @@ export const providers = [
 ```
 
 - `density` (`"default" | "compact" | "comfortable"`) — Set spacing for controls that follow the local density. Default · `Inherited`
-- `language` (`string`) — Set the lang attribute. The application supplies translations and formatting. Default · `Inherited`
+- `language` (`string`) — Set the lang attribute independently of regional formatting. Default · `Inherited`
 - `direction` (`"ltr" | "rtl"`) — Set the reading direction for descendants and their panels. Default · `Inherited`
 - `motion` (`"system" | "reduced"`) — Reduce motion locally or follow the system preference. Default · `Inherited`
 - `task` (`"operator" | "account" | "touch"`) — Select a task context for the subtree, including its active overlays. Default · `Inherited`
+
+### provideUiProfile
+
+`provideUiProfile(options: UiProfileOptions): Provider`
+
+Enable personal settings for one application or tenant. No form values are captured.
+
+```ts
+import { provideUiProfile } from '@ui/core/behavior';
+
+export const providers = [
+    provideUiProfile({application:'console',account:userId,storage:'session'}),
+];
+```
+
+- `application` (`string`) — Namespace shared by one application. Default · `Required`
+- `account` (`Signal<string | null>`) — Stable tenant and account key. Supply null on logout. Default · `Required`
+- `storage` (`'local' | 'session' | 'memory' | UiPreferenceStorage`) — Browser store or application-owned adapter. Default · `Required`
+- `version` (`number`) — Positive integer used by migrations. Default · `1`
+- `lifetimeMs` (`number`) — Expire preferences after the specified duration in milliseconds. Default · `No expiry`
+- `clearOnLogout` (`boolean`) — Remove active saved settings when the account becomes null. Default · `true`
+
+### provideUiResources
+
+`provideUiResources(settings: UiResourceDefaults): Provider`
+
+Configure optional caching, request sharing and recovery within an injector.
+
+```ts
+import { provideUiResources } from '@ui/core/behavior';
+
+export const providers = [
+    provideUiResources({ deduplicate: true, cacheTime: 15000 }),
+];
+```
+
+- `cacheTime` (`number`) — Reuse a completed page for this many milliseconds. Default · `0`
+- `deduplicate` (`boolean`) — Share matching in-flight reads for the same loader. Default · `false`
+- `retry` (`number`) — Additional attempts after a failed read, capped at three. Default · `0`
+- `debounce` (`number`) — Wait for typing to pause before searching, in milliseconds. Default · `0`
+- `reconnect` (`boolean`) — Retry the last failed read when the browser comes online. Default · `false`
+- `scope` (`Signal<string>`) — Stable tenant and account key. Update on login and logout. Default · `Current injector and language`
 
 ### provideUiSdk
 
@@ -309,6 +488,24 @@ export const providers = [
     provideUiSdkTypeahead(),
 ];
 ```
+
+### provideUiShortcuts
+
+`provideUiShortcuts(options: UiShortcutMap | UiShortcutOptions | Signal<UiShortcutOptions>): Provider`
+
+Register a map directly or supply reactive options for a user-editable keymap.
+
+```ts
+import { provideUiShortcuts } from '@ui/core/behavior';
+
+export const providers = [
+    provideUiShortcuts({ 'mod+s': 'save', 'mod+k': 'search' }),
+];
+```
+
+- `enabled` (`boolean`) — Enable keyboard dispatch in this scope. Default · `true`
+- `bindings` (`UiShortcutMap`) — Map combinations such as mod+shift+f to stable IDs. Default · `Action definitions`
+- `allowInEditable` (`boolean`) — Permit modified shortcuts inside editable controls. Bare keys remain reserved for typing. Default · `false`
 
 ### provideUiTableDefaults
 

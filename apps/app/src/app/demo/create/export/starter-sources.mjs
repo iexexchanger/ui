@@ -2,6 +2,7 @@
 // which updates alongside the registry component.
 import button from '@ui/components/button/button.component.ts' with { loader: 'text' };
 import defaults from '@ui/components/button/button.defaults.ts' with { loader: 'text' };
+import inspection from '@ui/utils/inspection.ts' with { loader: 'text' };
 import familyDefaults from '@ui/utils/family-defaults.ts' with { loader: 'text' };
 import types from '@ui/components/button/button.types.ts' with { loader: 'text' };
 import variants from '@ui/components/button/button.variants.ts' with { loader: 'text' };
@@ -24,6 +25,7 @@ export const sources = {
         'components/button/button.component.ts': button,
         'components/button/button.defaults.ts': defaults,
         'utils/family-defaults.ts': familyDefaults,
+        'utils/inspection.ts': inspection,
         'components/button/button.types.ts': types,
         'components/button/button.variants.ts': variants,
         'components/button/public-api.ts': api,

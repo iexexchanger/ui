@@ -30,6 +30,9 @@ Import from `@ui/components/drawer`.
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Common base for content, title, and description IDs. Defaults to an ID from the current Angular application. |
 | defaultOpen | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | open | model | import("@angular/core").ModelSignal&lt;boolean \| null&gt; |  |
+| unsavedChanges | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Request confirmation before dismissing a dirty editor. Defaults to false. Direct writes to the controlled open binding remain authoritative. |
+| saveChanges | input | import("@angular/core").InputSignal&lt;UiSaveChanges \| undefined&gt; | Optional persistence callback. Return true only after the edit is safely saved. |
+| editRevision | input | import("@angular/core").InputSignal&lt;unknown&gt; | Supply an edit counter for programmatic changes during a pending save. Native input and change events inside the panel are tracked automatically. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | variant | input | import("@angular/core").InputSignal&lt;UiDrawerVariant&gt; | `inset` keeps a margin and `default` sits flush against the viewport. Gestures and the handle are configured separately. Nested drawers set their own variant explicitly. |
 | swipeDirection | input | import("@angular/core").InputSignal&lt;UiDrawerSwipeDirection&gt; | Dismissal gesture and panel edge. Defaults to a bottom drawer that swipes down. |

@@ -2,6 +2,184 @@
 
 Use the standalone components from the installed `@ui/components/decimal-field`, `@ui/components/form`, `@ui/components/input` and `@ui/components/date-picker` families. Each can be installed separately. The Decimal Field, Form and Date Picker pages in the showcase include interactive examples.
 
+## Build a form from a schema
+
+Install `dynamic-form` and import `UiDynamicFormComponent`. A field definition contains
+plain data. Use `parseUiFields(payload)` to check unknown JSON before presenting the form.
+Reject invalid payloads at the application boundary and provide a retry action.
+
+```ts
+import { signal } from '@angular/core';
+import type { UiDynamicField, UiDynamicValidator, UiDynamicValue } from '@ui/components/dynamic-form';
+
+readonly draft = signal<UiDynamicValue>({});
+readonly fields: readonly UiDynamicField[] = [
+    { type: 'text', name: 'name', label: 'Name', required: true, validator: 'available' },
+    { type: 'select', name: 'kind', label: 'Kind', options: [
+        { value: 'team', label: 'Team' },
+        { value: 'personal', label: 'Personal' },
+    ] },
+    { type: 'text', name: 'team', label: 'Team name', when: { field: 'kind', equals: 'team' } },
+    { type: 'decimal', name: 'amount', label: 'Budget', scale: 2 },
+    { type: 'group', name: 'address', label: 'Address', step: 2, fields: [
+        { type: 'text', name: 'city', label: 'City' },
+    ] },
+    { type: 'repeat', name: 'guests', label: 'Guest', step: 2, fields: [
+        { type: 'email', name: 'email', label: 'Email', required: true },
+    ] },
+];
+readonly checks: Record<string, UiDynamicValidator> = {
+    available: (value, data, signal) => this.checkAvailability(value, data, signal),
+};
+```
+
+```html
+<form novalidate>
+    <ui-dynamic-form #editor [fields]="fields" [(value)]="draft"
+        [validators]="checks" [serverErrors]="errors()" (submitted)="save($event, editor)" />
+</form>
+```
+
+The optional native wrapper enables FormData and reset. Use `novalidate` so the browser
+does not try to focus a field on a hidden step. A reactive form can use `[formControl]`
+instead of the value binding. The outer form then owns native submission. Call the editor's
+`submit()` to run schema validation and save only the `submitted` projection.
+Capture `const snapshot = editor.data()` when the submit handler starts. After persistence
+succeeds, call `editor.markSaved(snapshot)`. Only a matching draft becomes the next reset
+baseline. An edit made during the request stays dirty. The argument is the original draft
+reference, distinct from the validated payload emitted by `submitted`. Use `markSaved()`
+for an immediate acceptance. Keep pending edits in memory unless the user approves storage.
+
+Use unique names starting with a letter. A condition reads an earlier editor in its group.
+Top-level names that shadow native form methods such as “submit” or “reset” are reserved.
+Only the documented properties are accepted on conditions and choices. Schemas support
+300 field definitions, six nested levels and up to 2,000 choices per select. Each repeat
+allows at most 100 rows. An expanded draft has room for 2,000 fields and repeat rows combined
+and 20,000 choices across the form. Hidden sections reserve their space. Add becomes
+unavailable when the next row would exceed those limits. Check external drafts before use.
+Hidden drafts remain editable when the condition becomes true again. Only active fields enter
+the submitted object. Native names and server error keys use paths such as `guests.0.email`.
+Clear obsolete server errors in the owner. Validators return an error message or null and
+may return a promise. Forward the abort signal when making a request. A later edit invalidates
+the earlier result. Check authorization and submitted values again on the server.
+
+For a custom editor use `{ type: 'custom', name: 'code', label: 'Code', template: 'code' }`
+and supply `[templates]="{ code: codeEditor }"`. Templates and validator functions come
+only from trusted application code. Honor the supplied name, ID, disabled state and error ID.
+
+```html
+<ng-template #codeEditor let-value let-update="update" let-id="id" let-name="name"
+    let-disabled="disabled" let-errorId="errorId">
+    <input uiInput #field [id]="id" [name]="name" [value]="value" [disabled]="disabled"
+        [attr.aria-describedby]="errorId" [invalid]="!!errorId" (change)="update(field.value)" />
+</ng-template>
+```
+
+### Version 2 editors and dependent choices
+
+`parseUiFields` accepts a field array or `{ version: 2, fields }`. Unknown versions fail
+validation. Groups and repeats retain their structure. Each scalar in `UiDynamicValue`
+remains a string, including zero, an empty draft and an incomplete date range.
+
+| Editor | Submitted representation |
+| --- | --- |
+| `text`, `textarea`, `email`, `password`, `otp` | Text, including leading zeros in a one-time code. |
+| `number`, `decimal`, `slider` | Text. Use Decimal Field for exact amounts. The native slider covers 0 to 100. |
+| `switch`, `checkbox` | `"true"` or `"false"`. A required toggle must be checked. Native FormData omits unchecked boxes. |
+| `select`, `combobox`, `radio` | A single option ID. |
+| `multi-select` | A JSON array of unique IDs encoded as text. Read native multiple selections with `FormData.getAll`. |
+| `date`, `date-range`, `time`, `color` | `YYYY-MM-DD`, `YYYY-MM-DD/YYYY-MM-DD`, `HH:mm` or a six-digit hex color with a leading hash. |
+| `file` | Native FormData or `fileChange` only. No File or file path enters the submitted object. |
+
+Install `form-editors` and add `provideUiFormEditors()` from `@ui/integrations/form-editors`
+to a form's providers for Select, Combobox and Date Picker. Use [adaptive controls](adaptive-controls.md)
+for the default anchored and compact presentations. Without the integration the browser
+renders native controls, including a native select for combobox choices. Custom picker
+registrations use `UI_FORM_PICKERS` and `UiPickerContext` in trusted code.
+
+```ts
+readonly delivery: readonly UiDynamicField[] = [
+    { type: 'select', name: 'country', label: 'Country', options: [
+        { value: 'pt', label: 'Portugal' },
+        { value: 'fi', label: 'Finland' },
+    ] },
+    { type: 'combobox', name: 'city', label: 'City', source: 'cities',
+      dependsOn: ['country'], requiredWhen: { field: 'country', equals: 'pt' } },
+];
+readonly sources: Record<string, UiFieldSource> = {
+    cities: (inputs, signal) => this.listCities(inputs['country'], signal),
+};
+```
+
+Bind `[fields]="delivery" [sources]="sources"`. A source returns a promise of up to
+200 unique options. Validate server data in the loader and forward the abort signal.
+Changing the parent clears the dependent ID in the same repeat row. Sources and calculations
+can read declared earlier siblings. Credentials, one-time codes and files are excluded.
+Register synchronous `compute` functions in `[calculations]` to derive read-only text, email
+or number values. Keep application functions out of schema JSON.
+
+Choose a new draft storage version when changing persisted field formats. Approve only
+non-sensitive text fields. Never save the entire draft, passwords, one-time codes, file
+selections or temporary upload URLs. Clear application-held file references on reset.
+
+Pass a new `[value]` object when switching records. It becomes the reset snapshot and
+clears the previous file selection. Replacing `[fields]` also clears file inputs. Keep the
+schema stable during editing and pass the emitted object back unchanged with `[(value)]`.
+A native reset restores the saved snapshot, including unchanged controls. With Angular
+Forms, the owning control supplies the reset value. Empty or whitespace-only server errors
+leave local validation in effect.
+The [data and preference guide](angular-configuration.md#read-data-and-present-errors)
+covers field errors, stale results and independent layout storage.
+
+## Protect an editor
+
+Set `forms: { protectUnsavedChanges: true }` in `provideUi` to register dirty schema forms
+with their nearest dialog, drawer, sheet or page. An individual form can override the setting.
+For an existing Angular control or group create `readonly watch = trackUiForm(this.form)`
+from `@ui/core/behavior` in the owning component. For a nested section use
+`UiUnsavedChangesDirective` with `[uiUnsavedChanges]="watch.unsavedChanges()"`
+and the same revision binding. Use a single registration per editor.
+
+```html
+<ui-dialog [unsavedChanges]="watch.unsavedChanges()" [editRevision]="watch.editRevision()"
+    [saveChanges]="saveDraft">
+    <ui-dialog-content>
+        <ui-dialog-title>Edit profile</ui-dialog-title>
+        <!-- Place the editor here. -->
+    </ui-dialog-content>
+</ui-dialog>
+```
+
+`saveDraft` receives an AbortSignal. Return true only after the write succeeds.
+When saving several editors, a new edit during a pending write prevents subsequent writes
+and keeps the panel open. A new input cancels the pending decision and allows another
+close attempt even when an application callback has yet to settle. Forward the signal to
+your transport. The server can still commit a request it has already received.
+Without a callback the confirmation offers Discard and Continue editing. A failed save
+keeps the editor open. Supply `forms.onError` for feedback or replace the entire prompt with
+`forms.confirm` returning `'save'`, `'discard'` or `'cancel'`. The dialog service accepts
+`{ ...this.watch, saveChanges: this.saveDraft }` in its configuration. A plain
+`unsavedChanges: () => form.dirty` callback is checked on every dismissal. A boolean
+cannot distinguish two edits while the control remains dirty. Supply a monotonic
+`editRevision` for custom models and silent programmatic writes. Check the same revision
+before marking your own control pristine after an asynchronous save.
+Use the panel's close method for guarded changes. Direct external writes to `open`,
+forced disposal and teardown remain under application control. Handle discarded data in the
+owner if a model outlives its view.
+
+For route navigation, provide `UiChanges` on the page component, expose
+`readonly changes = inject(UiChanges)` and add `canDeactivate: [uiCanDeactivate]` to its
+route. Import both symbols from `@ui/core/behavior`. A dirty scope also requests the native
+browser warning on unload. Browser policy controls whether this warning appears. Applications
+inside a native shell should connect their [Back adapter](mobile-host.md).
+
+Use `injectUiDraft('profile:account-id', ['displayName'], 3600000)` from `@ui/components/form`
+to capture a store factory in an injection context. Invoke it after hydration and consent.
+It returns null when storage is disabled or unavailable. The default is disabled.
+`persistence: { storage: 'session', version: 1 }` enables the session store for explicitly
+selected fields. Choose a unique key per account, clear drafts on logout and handle quota
+errors. No provider automatically writes form contents.
+
 ## Lay out a form and review steps
 
 Install `form` and import `UiAdaptiveFormComponent` and `UiFormStepComponent` from `@ui/components/form`. Keep one native form. Each label and input can share a single grid cell. With no steps, fields simply reflow. Set `--ui-field-width` on the form to change the preferred minimum column width from 16rem.
@@ -127,6 +305,10 @@ const draft = new UiFormDraft(
 );
 const recovery = draft.recover(initialValues, currentValues);
 ```
+
+The draft factory captures field permissions when it is configured. Each approved field
+must be an own string value. Missing or nested values cause a write to fail before it can
+replace the last saved draft.
 
 Offer `recovery.values` for review before applying them. The adapter leaves values edited since the initial snapshot untouched and returns their keys in `recovery.conflicts`. Recover before scheduling the first `draft.save(currentValues)`. Call `draft.discard()` after successful submission or explicit discard. Expired, corrupt and incompatible drafts are removed. Removing a saved field from the approved list invalidates that snapshot, even when the schema version is unchanged. Handle storage access and quota errors in the application or supply an in-memory `UiDraftStore`.
 

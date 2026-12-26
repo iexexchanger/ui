@@ -81,6 +81,54 @@ export const PROVIDERS = [
         "parameters": [],
         "options": [
             {
+                "name": "profile",
+                "type": "UiProfileOptions",
+                "description": "Scope personal UI preferences to an application and account.",
+                "fallback": "No persistent settings"
+            },
+            {
+                "name": "resources",
+                "type": "UiResourceDefaults",
+                "description": "Configure idempotent reads. Sharing and caching are opt-in.",
+                "fallback": "Inherit read defaults"
+            },
+            {
+                "name": "errors",
+                "type": "UiErrorOptions",
+                "description": "Supply trusted messages and a notification destination for failures.",
+                "fallback": "Localized inline errors"
+            },
+            {
+                "name": "persistence",
+                "type": "UiPersistenceOptions",
+                "description": "Choose browser storage for explicitly approved draft fields.",
+                "fallback": "Storage disabled"
+            },
+            {
+                "name": "devtools",
+                "type": "Provider[]",
+                "description": "Optional development integration from provideUiDevtools, registered at bootstrap.",
+                "fallback": "Disabled"
+            },
+            {
+                "name": "shortcuts",
+                "type": "UiShortcutMap | UiShortcutOptions | Signal<UiShortcutOptions>",
+                "description": "Bind actions to keyboard combinations in uiShortcuts scopes.",
+                "fallback": "Inherit the parent keymap"
+            },
+            {
+                "name": "forms",
+                "type": "UiFormOptions",
+                "description": "Choose how forms handle incomplete edits and the first invalid field.",
+                "fallback": "Inherited form policy"
+            },
+            {
+                "name": "locale",
+                "type": "UiLocaleOptions | Signal<UiLocaleOptions>",
+                "description": "Supply regional defaults or switch languages with a signal.",
+                "fallback": "Inherited language and formatting"
+            },
+            {
                 "name": "host",
                 "type": "() => UiHost",
                 "description": "Create a native host adapter once per injector. Keep browser access inside the factory.",
@@ -284,6 +332,76 @@ export const PROVIDERS = [
         "code": "import { provideUiDataTableDefaults } from '@ui/components/data-table';\n\nexport const providers = [\n    provideUiDataTableDefaults({ pageSize: 25, searchable: false }),\n];"
     },
     {
+        "name": "provideUiDevtools",
+        "description": "Install at application bootstrap. Alt+Shift+I opens the inspector in development.\nOptimized builds return no providers. The inspector is fetched only on first activation.",
+        "signature": "provideUiDevtools(): Provider[]",
+        "parameters": [],
+        "options": [],
+        "code": "import { provideUiDevtools } from '@ui/integrations/devtools';\n\nexport const providers = [\n    provideUiDevtools(),\n];"
+    },
+    {
+        "name": "provideUiErrors",
+        "description": "Scope a mapper and notification sink to an application, route or component.",
+        "signature": "provideUiErrors(options: UiErrorOptions): Provider",
+        "parameters": [],
+        "options": [
+            {
+                "name": "map",
+                "type": "(error: unknown, target: UiErrorTarget, path?: string) => UiIssue | null | undefined",
+                "description": "Map trusted error codes to a safe message. Return null to suppress it.",
+                "fallback": "Localized fallback by destination"
+            },
+            {
+                "name": "notify",
+                "type": "(issue: UiIssue) => void",
+                "description": "Send one message to an application notification service. If it throws, the\nsame safe message remains available in the local issue signal.",
+                "fallback": "Inline issue"
+            }
+        ],
+        "code": "import { provideUiErrors } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiErrors({ notify: issue => toast.error(issue.message) }),\n];"
+    },
+    {
+        "name": "provideUiFormEditors",
+        "description": "Install only in a form subtree that needs iEX UI pickers. Configure the presentation\nindependently with provideUiAdaptiveControls. Native controls remain the default.",
+        "signature": "provideUiFormEditors(): Provider",
+        "parameters": [],
+        "options": [],
+        "code": "import { provideUiFormEditors } from '@ui/integrations/form-editors';\n\nexport const providers = [\n    provideUiFormEditors(),\n];"
+    },
+    {
+        "name": "provideUiForms",
+        "description": "Merge confirmation and validation preferences with the parent scope.",
+        "signature": "provideUiForms(options: UiFormOptions): Provider",
+        "parameters": [],
+        "options": [
+            {
+                "name": "protectUnsavedChanges",
+                "type": "boolean",
+                "description": "Include dirty dynamic forms in the nearest change scope.",
+                "fallback": "false"
+            },
+            {
+                "name": "focusFirstError",
+                "type": "boolean",
+                "description": "Focus the first invalid schema field after an unsuccessful submission.",
+                "fallback": "true"
+            },
+            {
+                "name": "confirm",
+                "type": "(request: UiLeaveRequest) => UiLeaveDecision | Promise<UiLeaveDecision>",
+                "description": "Replace the built-in dialog. Rejecting or returning cancel keeps the editor open.",
+                "fallback": "Native modal with localized buttons"
+            },
+            {
+                "name": "onError",
+                "type": "(error: unknown) => void",
+                "description": "Report an unsuccessful save or a failed confirmation to the owning application.",
+                "fallback": "Keep the editor open"
+            }
+        ],
+        "code": "import { provideUiForms } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiForms({ protectUnsavedChanges: true, focusFirstError: true }),\n];"
+    },
+    {
         "name": "provideUiIcons",
         "description": "Overrides named icons for an application or a component subtree. Nested providers inherit\nall mappings except the keys they replace. Direct Font Awesome inputs pass through unchanged.",
         "signature": "provideUiIcons(overrides: Readonly<Record<string, UiIcon>>): Provider",
@@ -384,6 +502,72 @@ export const PROVIDERS = [
         "code": "import { provideUiLayout } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiLayout({ table: 'table', swipeActions: false }),\n];"
     },
     {
+        "name": "provideUiLocale",
+        "description": "Merge dictionary entries individually so a route can replace one label in a language.\nNo user language is stored outside the owning injector.",
+        "signature": "provideUiLocale(options: UiLocaleOptions | Signal<UiLocaleOptions>): Provider",
+        "parameters": [],
+        "options": [
+            {
+                "name": "locale",
+                "type": "string",
+                "description": "BCP 47 language tag used for labels, calendar text and numeric formatting.",
+                "fallback": "Component locale"
+            },
+            {
+                "name": "fallback",
+                "type": "string",
+                "description": "Secondary language for untranslated labels.",
+                "fallback": "en"
+            },
+            {
+                "name": "timezone",
+                "type": "string",
+                "description": "IANA time zone used when a calendar or date picker does not specify one.",
+                "fallback": "Component time zone"
+            },
+            {
+                "name": "currency",
+                "type": "string",
+                "description": "Default ISO code for currency formatting. Plain numbers remain plain.",
+                "fallback": "No default currency"
+            },
+            {
+                "name": "firstDayOfWeek",
+                "type": "0 | 1 | 2 | 3 | 4 | 5 | 6",
+                "description": "First weekday, from Sunday (0) through Saturday (6).",
+                "fallback": "Calendar default"
+            },
+            {
+                "name": "messages",
+                "type": "Readonly<Record<string, Readonly<Record<string, string>>>>",
+                "description": "Plain text dictionaries by language tag. Parameters use named braces such as {count}.",
+                "fallback": "English and Russian library labels"
+            }
+        ],
+        "code": "import { provideUiLocale } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiLocale({ locale: 'ru-RU', timezone: 'Europe/Moscow', firstDayOfWeek: 1 }),\n];"
+    },
+    {
+        "name": "provideUiPersistence",
+        "description": "Set storage defaults without persisting any data automatically.",
+        "signature": "provideUiPersistence(options: UiPersistenceOptions): Provider",
+        "parameters": [],
+        "options": [
+            {
+                "name": "storage",
+                "type": "'local' | 'session' | false",
+                "description": "Storage for approved drafts. Use false to disable an inherited setting.",
+                "fallback": "false"
+            },
+            {
+                "name": "version",
+                "type": "number",
+                "description": "Integer schema version used to discard incompatible drafts.",
+                "fallback": "1"
+            }
+        ],
+        "code": "import { provideUiPersistence } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiPersistence({ storage: 'session', version: 1 }),\n];"
+    },
+    {
         "name": "provideUiPreferences",
         "description": "Sets preferences for an application or a route. A signal input supports switching preferences\nwithout replacing the injector. Use uiPreferences on a container to reflect the result in CSS.",
         "signature": "provideUiPreferences(preferences: UiPreferences | Signal<UiPreferences>): Provider",
@@ -398,7 +582,7 @@ export const PROVIDERS = [
             {
                 "name": "language",
                 "type": "string",
-                "description": "Set the lang attribute. The application supplies translations and formatting.",
+                "description": "Set the lang attribute independently of regional formatting.",
                 "fallback": "Inherited"
             },
             {
@@ -423,6 +607,96 @@ export const PROVIDERS = [
         "code": "import { provideUiPreferences } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiPreferences({ density: 'compact', motion: 'reduced' }),\n];"
     },
     {
+        "name": "provideUiProfile",
+        "description": "Enable personal settings for one application or tenant. No form values are captured.",
+        "signature": "provideUiProfile(options: UiProfileOptions): Provider",
+        "parameters": [],
+        "options": [
+            {
+                "name": "application",
+                "type": "string",
+                "description": "Namespace shared by one application.",
+                "fallback": "Required"
+            },
+            {
+                "name": "account",
+                "type": "Signal<string | null>",
+                "description": "Stable tenant and account key. Supply null on logout.",
+                "fallback": "Required"
+            },
+            {
+                "name": "storage",
+                "type": "'local' | 'session' | 'memory' | UiPreferenceStorage",
+                "description": "Browser store or application-owned adapter.",
+                "fallback": "Required"
+            },
+            {
+                "name": "version",
+                "type": "number",
+                "description": "Positive integer used by migrations.",
+                "fallback": "1"
+            },
+            {
+                "name": "lifetimeMs",
+                "type": "number",
+                "description": "Expire preferences after the specified duration in milliseconds.",
+                "fallback": "No expiry"
+            },
+            {
+                "name": "clearOnLogout",
+                "type": "boolean",
+                "description": "Remove active saved settings when the account becomes null.",
+                "fallback": "true"
+            }
+        ],
+        "code": "import { provideUiProfile } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiProfile({application:'console',account:userId,storage:'session'}),\n];"
+    },
+    {
+        "name": "provideUiResources",
+        "description": "Configure optional caching, request sharing and recovery within an injector.",
+        "signature": "provideUiResources(settings: UiResourceDefaults): Provider",
+        "parameters": [],
+        "options": [
+            {
+                "name": "cacheTime",
+                "type": "number",
+                "description": "Reuse a completed page for this many milliseconds.",
+                "fallback": "0"
+            },
+            {
+                "name": "deduplicate",
+                "type": "boolean",
+                "description": "Share matching in-flight reads for the same loader.",
+                "fallback": "false"
+            },
+            {
+                "name": "retry",
+                "type": "number",
+                "description": "Additional attempts after a failed read, capped at three.",
+                "fallback": "0"
+            },
+            {
+                "name": "debounce",
+                "type": "number",
+                "description": "Wait for typing to pause before searching, in milliseconds.",
+                "fallback": "0"
+            },
+            {
+                "name": "reconnect",
+                "type": "boolean",
+                "description": "Retry the last failed read when the browser comes online.",
+                "fallback": "false"
+            },
+            {
+                "name": "scope",
+                "type": "Signal<string>",
+                "description": "Stable tenant and account key. Update on login and logout.",
+                "fallback": "Current injector and language"
+            }
+        ],
+        "code": "import { provideUiResources } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiResources({ deduplicate: true, cacheTime: 15000 }),\n];"
+    },
+    {
         "name": "provideUiSdk",
         "description": "Registers keyboard typeahead through the integration entry point. Text matching and resizing\nwork without providers.",
         "signature": "provideUiSdk(): EnvironmentProviders",
@@ -437,6 +711,33 @@ export const PROVIDERS = [
         "parameters": [],
         "options": [],
         "code": "import { provideUiSdkTypeahead } from '@ui/integrations/ui-sdk';\n\nexport const providers = [\n    provideUiSdkTypeahead(),\n];"
+    },
+    {
+        "name": "provideUiShortcuts",
+        "description": "Register a map directly or supply reactive options for a user-editable keymap.",
+        "signature": "provideUiShortcuts(options: UiShortcutMap | UiShortcutOptions | Signal<UiShortcutOptions>): Provider",
+        "parameters": [],
+        "options": [
+            {
+                "name": "enabled",
+                "type": "boolean",
+                "description": "Enable keyboard dispatch in this scope.",
+                "fallback": "true"
+            },
+            {
+                "name": "bindings",
+                "type": "UiShortcutMap",
+                "description": "Map combinations such as mod+shift+f to stable IDs.",
+                "fallback": "Action definitions"
+            },
+            {
+                "name": "allowInEditable",
+                "type": "boolean",
+                "description": "Permit modified shortcuts inside editable controls. Bare keys remain reserved for typing.",
+                "fallback": "false"
+            }
+        ],
+        "code": "import { provideUiShortcuts } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiShortcuts({ 'mod+s': 'save', 'mod+k': 'search' }),\n];"
     },
     {
         "name": "provideUiTableDefaults",
@@ -482,6 +783,10 @@ export const PROFILE_EXAMPLES = [
     {
         "name": "Tablet",
         "code": "import { provideUi } from '@ui/components/drawer';\n\nexport const providers = [\n    provideUi({\n        adaptive: { widthSource: 'container', breakpoint: 480 },\n        layout: { navigation: 'rail' },\n    }),\n];"
+    },
+    {
+        "name": "Editor",
+        "code": "import { provideUi } from '@ui/components/drawer';\n\nexport const providers = [\n    provideUi({\n        locale: {\n            locale: 'ru-RU',\n            fallback: 'en',\n            timezone: 'Europe/Moscow',\n            currency: 'RUB',\n            firstDayOfWeek: 1,\n        },\n        adaptive: { widthSource: 'container', breakpoint: 768 },\n        layout: { navigation: 'auto', table: 'auto', touchTargets: 'auto' },\n        shortcuts: { enabled: true, bindings: { 'mod+s': 'save', 'mod+k': 'search' } },\n        forms: { protectUnsavedChanges: true, focusFirstError: true },\n        persistence: { storage: 'session', version: 1 },\n    }),\n];"
     },
     {
         "name": "WebView",

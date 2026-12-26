@@ -27,6 +27,9 @@ Import from `@ui/components/sheet`.
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Common base for content, title, and description IDs. Defaults to an ID from the current Angular application. |
 | defaultOpen | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | open | model | import("@angular/core").ModelSignal&lt;boolean \| null&gt; |  |
+| unsavedChanges | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Request confirmation before dismissing a dirty editor. Defaults to false. Direct writes to the controlled open binding remain authoritative. |
+| saveChanges | input | import("@angular/core").InputSignal&lt;UiSaveChanges \| undefined&gt; | Optional persistence callback. Return true only after the edit is safely saved. |
+| editRevision | input | import("@angular/core").InputSignal&lt;unknown&gt; | Supply an edit counter for programmatic changes during a pending save. Native input and change events inside the panel are tracked automatically. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | modal | input | import("@angular/core").InputSignal&lt;UiDrawerModal&gt; |  |
 | showSwipeHandle | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Shows the drag handle. Hidden by default on all sides.  Can change while the drawer is open. Hiding the handle leaves content gestures enabled. Configure `swipeToClose` on `UiDrawerContentComponent` to disable swipes or use `data-base-ui-swipe-ignore` on a specific region. |

@@ -105,6 +105,75 @@
             </p>
         </section>
 
+        <section class="docs-section" id="editing">
+            <h2>Editor settings</h2>
+            <p>
+                Choose Editor above to copy a combined configuration. Pass a signal to
+                <code>locale</code>
+                to switch language without recreating controls. Add
+                <code>uiPreferences</code>
+                to the surrounding element for language and direction. A currency default applies
+                only to currency formatting.
+            </p>
+            <p>
+                Create the command list with
+                <code>injectUiActions</code>
+                and bind
+                <code>[uiShortcuts]="actions"</code>
+                to the keyboard scope. The same list supplies menu hints and command search. Text
+                editors keep their native shortcuts unless you enable
+                <code>allowInEditable</code>
+                .
+            </p>
+            <p>
+                Try the
+                <a routerLink="/components/dynamic-form" fragment="examples">invitation editor</a>
+                . A dirty form asks before closing. For an existing dialog or drawer, bind
+                <code>[unsavedChanges]="watch.unsavedChanges()"</code>
+                and
+                <code>[editRevision]="watch.editRevision()"</code>
+                using
+                <code>watch = trackUiForm(form)</code>
+                . A save callback enables Save. Draft storage requires an explicit key and approved
+                fields.
+            </p>
+            <p>
+                Install
+                <code>form-editors</code>
+                and add
+                <code>provideUiFormEditors()</code>
+                to the editor's providers for adaptive choices and dates. The delivery example uses
+                a profile to remember density for the active account, independently of its form
+                data.
+            </p>
+            <p>
+                Configure read defaults with
+                <code>resources</code>
+                and map application failures with
+                <code>errors</code>
+                . Start a read with
+                <code>injectUiResource</code>
+                and its
+                <code>search</code>
+                method. Try the
+                <a routerLink="/components/load-more" fragment="examples">page retry example</a>
+                to see how a failed request preserves existing rows.
+            </p>
+            <p>
+                To inspect a local build, install
+                <code>devtools</code>
+                and import
+                <code>provideUiDevtools</code>
+                from
+                <code>&#64;ui/integrations/devtools</code>
+                . Set
+                <code>devtools: provideUiDevtools()</code>
+                at application startup. Press
+                <kbd>Alt+Shift+I</kbd>
+                and hover or focus a control. Press the shortcut again to close.
+            </p>
+        </section>
+
         <section class="docs-section" id="scope">
             <h2>Local overrides</h2>
             <p>

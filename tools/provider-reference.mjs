@@ -16,6 +16,8 @@ function tag(symbol, name) {
 /**
  * Keep the public alias in the signature and expose its string choices alongside the option.
  * Preserve nullable types and ignore the implicit undefined of an optional property.
+ * Print multiline callback types as one signature. A raw source slice includes indentation
+ * and a trailing comma that cannot survive an inline HTML to Markdown conversion.
  * @param {ts.TypeChecker} checker Compiler that owns the declaration.
  * @param {ts.PropertySignature} declaration Original option, including mapped Partial properties.
  * @returns {string} Type description suitable for plain text and Markdown.
@@ -32,6 +34,10 @@ function optionType(checker, declaration) {
             .filter((part) => part.isStringLiteral())
             .map((part) => checker.typeToString(part))
             .join(' | ');
+    }
+    if (ts.isFunctionTypeNode(source) && source.getText().includes('\n')) {
+        const printer = ts.createPrinter({ removeComments: true });
+        return printer.printNode(ts.EmitHint.Unspecified, source, declaration.getSourceFile());
     }
     return source.getText();
 }

@@ -7,6 +7,7 @@ Import from `@ui/components/load-more`.
 ## Anatomy
 
 - `ui-load-more` → [`UiLoadMoreComponent`](../../packages/ui/components/load-more/load-more.component.ts)
+- `ui-resource-view` → [`UiResourceViewComponent`](../../packages/ui/components/load-more/resource-view.component.ts)
 
 ## API
 
@@ -25,6 +26,13 @@ Import from `@ui/components/load-more`.
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Classes for the outer wrapper. |
 | buttonClassName | input | import("@angular/core").InputSignal&lt;string&gt; | Classes applied directly to the button. |
 | loadMore | output | import("@angular/core").OutputEmitterRef&lt;void&gt; | Requests the next page. |
+
+### UiResourceViewComponent
+
+| Binding | Kind | Type | Description |
+| --- | --- | --- | --- |
+| resource | input | import("@angular/core").InputSignal&lt;UiResource&lt;unknown&gt;&gt; | The owning view decides when to start or cancel the query. |
+| emptyText | input | import("@angular/core").InputSignal&lt;string \| undefined&gt; | Override only the empty state. Omit to follow the current language. |
 
 ## Keyboard interaction
 

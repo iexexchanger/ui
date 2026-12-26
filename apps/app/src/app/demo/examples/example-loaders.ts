@@ -114,6 +114,10 @@ export const EXAMPLE_LOADERS: ExampleLoaders = Object.freeze({
         import('./file-picker-examples.component').then(
             (module) => module.FilePickerDetailedExamplesComponent,
         ),
+    'dynamic-form': () =>
+        import('./dynamic-form-examples.component').then(
+            (module) => module.DynamicFormDetailedExamplesComponent,
+        ),
     'decimal-field': () =>
         import('./decimal-field-examples.component').then(
             (module) => module.DecimalFieldDetailedExamplesComponent,

@@ -179,6 +179,12 @@ export const COMPONENT_CAPABILITIES: Readonly<Record<string, {
       "*"
     ]
   },
+  "dynamic-form": {
+    "forms": [
+      "CVA"
+    ],
+    "slots": []
+  },
   "empty": {
     "forms": [],
     "slots": [
@@ -240,6 +246,12 @@ export const COMPONENT_CAPABILITIES: Readonly<Record<string, {
     ]
   },
   "kbd": {
+    "forms": [],
+    "slots": [
+      "*"
+    ]
+  },
+  "load-more": {
     "forms": [],
     "slots": [
       "*"

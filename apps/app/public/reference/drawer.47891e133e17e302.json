@@ -35,6 +35,27 @@
           "defaultValue": "null"
         },
         {
+          "name": "unsavedChanges",
+          "binding": "unsavedChanges",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "saveChanges",
+          "binding": "saveChanges",
+          "kind": "input",
+          "valueType": "UiSaveChanges | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "editRevision",
+          "binding": "editRevision",
+          "kind": "input",
+          "valueType": "unknown",
+          "defaultValue": "undefined"
+        },
+        {
           "name": "disabled",
           "binding": "disabled",
           "kind": "input",

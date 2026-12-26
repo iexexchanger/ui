@@ -1,0 +1,98 @@
+{
+  "name": "dynamic-form",
+  "keys": [],
+  "example": "<ui-dialog #dialog (openChange)=\"$event && draft.set(saved())\">\n                <button uiButton uiDialogTrigger variant=\"outline\">Edit invitation</button>\n                <ui-dialog-content>\n                    <ui-dialog-title>Invitation</ui-dialog-title>\n                    <ui-dialog-description>\n                        Changes stay in this example. Use the shortcut to toggle instructions.\n                    </ui-dialog-description>\n                    <div class=\"grid gap-4\" [uiShortcuts]=\"actions\">\n                        @for (action of actions.items(); track action.id) {\n                            <button\n                                type=\"button\"\n                                uiButton\n                                variant=\"ghost\"\n                                (click)=\"actions.invoke(action.id)\"\n                            >\n                                {{ action.label }}\n                                <kbd>{{ action.shortcut }}</kbd>\n                            </button>\n                        }\n                        @if (showHelp()) {\n                            <p class=\"text-sm\">\n                                Guest details are optional. Submit the last step to keep changes.\n                            </p>\n                        }\n                        @if (dialog.isOpen()) {\n                            <ui-dynamic-form\n                                #editor\n                                [fields]=\"fields\"\n                                [(value)]=\"draft\"\n                                [saveChanges]=\"save\"\n                                (submitted)=\"\n                                    saved.set($event); editor.markSaved(); dialog.closeDialog()\n                                \"\n                            />\n                        }\n                    </div>\n                </ui-dialog-content>\n            </ui-dialog>",
+  "preview": "<ui-dynamic-form\n    #editor\n    [fields]=\"fields\"\n    [(value)]=\"draft\"\n    (valueChange)=\"saved.set(false)\"\n    (submitted)=\"editor.markSaved(); saved.set(true)\"\n/>\n@if (saved()) {\n    <p class=\"mt-3 text-sm\" role=\"status\">Saved in this preview.</p>\n}",
+  "parts": [
+    {
+      "name": "UiDynamicFormComponent",
+      "selector": "ui-dynamic-form",
+      "members": [
+        {
+          "name": "fields",
+          "binding": "fields",
+          "kind": "input",
+          "valueType": "readonly UiDynamicField[]",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "sources",
+          "binding": "sources",
+          "kind": "input",
+          "valueType": "Readonly<Record<string, UiFieldSource>>",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "calculations",
+          "binding": "calculations",
+          "kind": "input",
+          "valueType": "Readonly<Record<string, UiFieldCalculation>>",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "fileChange",
+          "binding": "fileChange",
+          "kind": "output",
+          "valueType": "UiFieldFile",
+          "defaultValue": "—"
+        },
+        {
+          "name": "value",
+          "binding": "value",
+          "kind": "model",
+          "valueType": "UiDynamicValue",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "validators",
+          "binding": "validators",
+          "kind": "input",
+          "valueType": "Readonly<Record<string, UiDynamicValidator>>",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "templates",
+          "binding": "templates",
+          "kind": "input",
+          "valueType": "Readonly<Record<string, TemplateRef<UiDynamicFieldContext>>>",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "serverErrors",
+          "binding": "serverErrors",
+          "kind": "input",
+          "valueType": "Readonly<Record<string, string>>",
+          "defaultValue": "See source"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "saveChanges",
+          "binding": "saveChanges",
+          "kind": "input",
+          "valueType": "UiSaveChanges | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "protectUnsavedChanges",
+          "binding": "protectUnsavedChanges",
+          "kind": "input",
+          "valueType": "boolean | undefined",
+          "defaultValue": "undefined"
+        },
+        {
+          "name": "submitted",
+          "binding": "submitted",
+          "kind": "output",
+          "valueType": "UiDynamicValue",
+          "defaultValue": "—"
+        }
+      ]
+    }
+  ]
+}

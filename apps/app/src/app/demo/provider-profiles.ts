@@ -18,6 +18,20 @@ export const PROVIDER_PROFILES = {
         adaptive: { widthSource: 'container', breakpoint: 480 },
         layout: { navigation: 'rail' },
     },
+    Editor: {
+        locale: {
+            locale: 'ru-RU',
+            fallback: 'en',
+            timezone: 'Europe/Moscow',
+            currency: 'RUB',
+            firstDayOfWeek: 1,
+        },
+        adaptive: { widthSource: 'container', breakpoint: 768 },
+        layout: { navigation: 'auto', table: 'auto', touchTargets: 'auto' },
+        shortcuts: { enabled: true, bindings: { 'mod+s': 'save', 'mod+k': 'search' } },
+        forms: { protectUnsavedChanges: true, focusFirstError: true },
+        persistence: { storage: 'session', version: 1 },
+    },
     WebView: {
         host: () => webViewHost(),
         adaptive: { families: { select: 'fullscreen' } },

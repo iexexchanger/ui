@@ -1200,6 +1200,29 @@
       ]
     },
     {
+      "name": "dynamic-form",
+      "parts": [
+        "dynamic-form"
+      ],
+      "variables": [],
+      "contexts": [
+        "UiDynamicFieldContext",
+        "UiPickerContext"
+      ],
+      "variants": {},
+      "projection": [],
+      "models": [
+        {
+          "owner": "UiDynamicFormComponent",
+          "binding": "value",
+          "change": "valueChange",
+          "initial": "See source",
+          "type": "UiDynamicValue",
+          "behavior": "The editable model includes hidden drafts until reset. Defaults to an empty object.\nA replacement record becomes the reset baseline and clears native file selections."
+        }
+      ]
+    },
+    {
       "name": "empty",
       "parts": [
         "empty",
@@ -1559,7 +1582,8 @@
     {
       "name": "load-more",
       "parts": [
-        "load-more"
+        "load-more",
+        "resource-view"
       ],
       "variables": [],
       "contexts": [],
@@ -1583,7 +1607,9 @@
           "xs"
         ]
       },
-      "projection": [],
+      "projection": [
+        "*"
+      ],
       "models": []
     },
     {

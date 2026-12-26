@@ -34,6 +34,7 @@ const descriptions = {
     Desktop: 'Keep Select anchored to its trigger, even in a narrow column.',
     Mobile: 'Open Select in a bottom drawer and give touch controls more space.',
     Tablet: 'Use a drawer below 480 CSS pixels of container width. Wider panels still need enough vertical space.',
+    Editor: 'Use Russian library labels and adapt to the editor width. The host supplies action handlers and approves draft fields.',
     WebView:
         'Use the full screen for Select. The optional mobile host adapter can also handle native back events.',
 } satisfies Record<keyof typeof PROVIDER_PROFILES, string>;
@@ -94,6 +95,7 @@ export class ProvidersPageComponent {
     protected readonly toc = [
         { id: 'setup', title: 'Application setup' },
         { id: 'profiles', title: 'Try a profile' },
+        { id: 'editing', title: 'Editor settings' },
         { id: 'scope', title: 'Local overrides' },
         { id: 'reference', title: 'Provider reference' },
     ];

@@ -1,7 +1,7 @@
 # Angular configuration and interaction
 
 Each family imports its own providers. Add the optional `@iex-ui/behavior` registry item for
-preferences, command definitions, asynchronous options, the inspector or the unstyled listbox.
+preferences, command definitions, asynchronous options or the unstyled listbox.
 Use `@ui/core/behavior` in TypeScript. A standalone Button needs none of these features.
 See [installation and entry points](installation-and-contracts.md) and [icon providers](icons.md).
 
@@ -14,6 +14,238 @@ Use the [provider reference](providers.md#provider-reference) to find the import
 - Place `provideUi({ adaptive: false })` on a route to opt out of inherited picker adaptation. The route keeps its layout and preferences.
 - Use [family defaults](#choose-defaults-for-a-feature) to configure a group of components. For one instance, bind the input on that instance.
 - Register `provideTheme()` at application startup. Install the optional [UI SDK integration](ui-sdk.md) only when you need it. Choose one of its typeahead entry points per environment injector.
+
+## Read data and present errors
+
+Install `behavior` for the individual providers or use the matching `resources`, `errors`
+and `profile` options on `provideUi` from `@ui/components/drawer`. Construct the account
+signal per application or SSR request. Use a stable, non-secret tenant and account identifier.
+
+```ts
+import { signal } from '@angular/core';
+import { provideUi } from '@ui/components/drawer';
+
+const account = signal<string | null>(null);
+const providers = provideUi({
+    profile: { application: 'console', account, storage: 'session', version: 2 },
+    resources: { deduplicate: true, cacheTime: 15000 },
+    errors: { map: (error, target) => {
+        if (target === 'form' && error === 'duplicate-name') {
+            return { target: 'field', path: 'name', message: 'Choose a different name.' };
+        }
+        return undefined;
+    } },
+});
+```
+
+Create the resource in a component's injection context. A loader owns transport and
+response validation. Return `{ items, next }`, using null or an absent cursor at the end.
+Use a stable loader reference for equivalent reads. Do not use read retries for writes.
+
+```ts
+import { injectUiErrors, injectUiResource, injectUiWorkspace } from '@ui/core/behavior';
+
+readonly feedback = injectUiErrors();
+readonly workspace = injectUiWorkspace('venues');
+readonly venues = injectUiResource({
+    key: 'venues',
+    loader: this.directory.listVenues,
+    debounce: 150,
+    reconnect: true,
+});
+```
+
+Start with `venues.search('')` or bind search input. Call `more()` to append, `retry()` to
+repeat the failed page, `refresh()` to replace existing results after success and `cancel()`
+on close. Destruction cancels outstanding reads. Install `load-more` and import
+`UiResourceViewComponent` for the built-in progress, empty, retry and pagination controls.
+
+```html
+<ui-resource-view [resource]="venues">
+    @for (venue of venues.items(); track venue.id) {
+        <p>{{ venue.name }}</p>
+    }
+</ui-resource-view>
+```
+
+Sharing and caching are off by default. Equivalent reads include loader identity, key,
+application, account, optional `scope` signal, language, query and cursor. Set `scope` for
+other request inputs such as a tenant or permission revision. Completed pages are bounded
+to 64 per loader. One consumer can stop while another still awaits the page. Scope changes
+hide the previous result immediately. Set `reloadOnScopeChange` only for queries safe to
+repeat in the new context. Otherwise start a new search after switching accounts. Pending
+timers, retries and reconnect events cannot replay the previous query in the new scope.
+Automatic `retry` adds at most three read attempts. A shared continuation keeps the same
+cursor on retry. If a server returns no rows and a next cursor, the view still offers
+Load more. A refresh invalidates cached continuations for that query.
+
+Call `feedback.clear()` before a new submission. On failure call `feedback.report(error, 'form')`.
+Bind `[serverErrors]="feedback.fields()"` on Dynamic Form and show `feedback.issue()?.message`
+once in the form. Direct field failures can use `report(error, 'field', 'guests.0.email')`.
+Other destinations are `list`, `network`, `application` and `notification`. Connect
+`errors.notify` to the application's notification service. Return null from the mapper to
+suppress a handled failure or undefined for a localized fallback. Cancellation stays silent.
+If the notification service throws, the safe message remains available in `feedback.issue()`.
+Map only known codes to trusted messages. Keep response bodies and stack traces out of UI text.
+
+## Remember layout settings
+
+Apply `[uiPreferences]="workspace.value()"` to a container. Update with
+`workspace.set({ ...workspace.value(), density: 'compact' })` or call `workspace.reset()`.
+The workspace accepts language, direction, task, motion, theme, density, sidebar state,
+page size, tab ID, expanded IDs and panel sizes. Bind theme and locale to the application's
+theme and locale controls. Search text, filters, permissions and drafts stay outside the workspace.
+
+For Data Table use `injectUiTablePreferences('venues', () => this.columns())` from
+`@ui/components/data-table`. Bind `[columnState]="layout.value()"` and
+`(columnStateChange)="layout.set($event)"`. Pass the currently authorized definitions.
+The helper restores order, visibility, width and pinning against those definitions.
+Choose a distinct feature key for each saved view.
+
+`provideUiProfile` supports `memory`, `session`, `local` and a custom adapter with
+`read`, `write` and `remove`. The adapter may be asynchronous. Check `ready()` and
+`failed()` when displaying persistence status. Values remain usable after quota or access
+errors. Storage starts after rendering. A delayed read cannot overwrite user input.
+Use `injectUiPreference(feature, initial, decode)` for a custom setting. Validate unknown
+data in `decode(raw, version)`, migrate older versions and return undefined on rejection.
+The reader ignores future versions without deleting them. Expired entries and documents
+longer than 65,536 characters are rejected. A new write invalidates outstanding reads of
+that key in the same provider. A storage failure leaves the current value in memory.
+Use `lifetimeMs` for expiry. Setting the account to null clears mounted keys by default.
+Set `clearOnLogout: false` to retain those keys across sessions. The server must authorize
+remote reads and writes independently of the client key.
+
+## Configure a multilingual editor
+
+Install `drawer` for the combined provider. Install `devtools` separately for development inspection.
+An application using only language, shortcuts or form policies can install `behavior` and use
+the individual [providers](providers.md) instead.
+
+```ts
+import { signal } from '@angular/core';
+import { provideUi } from '@ui/components/drawer';
+import { provideUiDevtools } from '@ui/integrations/devtools';
+import type { UiLocaleOptions } from '@ui/core/behavior';
+
+export function editorSettings() {
+    const locale = signal<UiLocaleOptions>({
+        locale: 'ru-RU',
+        fallback: 'en',
+        timezone: 'Europe/Moscow',
+        currency: 'RUB',
+        firstDayOfWeek: 1,
+    });
+    const providers = provideUi({
+        locale,
+        adaptive: { breakpoint: 768, widthSource: 'container' },
+        layout: { navigation: 'auto', table: 'auto', touchTargets: 'auto' },
+        forms: { protectUnsavedChanges: true, focusFirstError: true },
+        shortcuts: {
+            enabled: true,
+            bindings: { 'mod+s': 'save', 'mod+k': 'search' },
+        },
+        persistence: { storage: 'session', version: 1 },
+        devtools: provideUiDevtools(),
+    });
+    return { locale, providers };
+}
+```
+
+Create the settings once per application or server request. Pass `settings.providers` to Angular.
+Use `settings.locale.update(current => ({ ...current, locale: 'en-GB' }))` to update mounted
+controls. Use the same initial settings on the server and client. Restore a saved language only
+after hydration. Apply `uiPreferences` to the surrounding container to reflect `lang` and `dir`.
+Authored direction and language take precedence over the locale's script and language.
+
+English and Russian library messages are included with their respective controls. For other
+languages provide a plain string dictionary under `messages`. For example,
+`{ locale: 'de-AT', messages: { de: { 'ui.pagination.label': 'Seiten' } } }` first checks
+`de-AT`, then `de`, then the fallback language. A nested dictionary overrides individual keys.
+An invalid saved language tag falls back to the configured fallback, the parent language
+or English. Invalid dictionary tags are skipped. Unsupported time zones and malformed currency
+codes leave inherited settings in effect.
+Names match the Angular translation IDs. Keep placeholders such as `{count}` and `{total}` in
+the table selection message. Without a locale the existing Angular translations remain active.
+Translate application content such as schema labels, table headers and server errors in the host.
+
+For labels resolved by `uiLabel`, a value equal to the original component label follows the
+active language. Any different value, including an empty string, stays as supplied. To keep
+the same wording across languages, set the message ID in each language's dictionary.
+Explicit calendar locale, time zone and weekday inputs take precedence even when their
+values coincide with the original defaults.
+
+Calendars and date pickers read the time zone and first weekday. Sunday is 0 and Saturday is 6.
+Date-time ranges still require a zone to disambiguate their endpoints. Number Field inherits
+the currency code only with `[formatOptions]="{ style: 'currency' }"`. Decimal Field accepts
+the regional decimal separator and keeps exact text with a dot in the application model.
+Use [schema forms and change protection](form-workflows.md#build-a-form-from-a-schema) for
+submission, saved drafts and navigation.
+
+## Share actions and keyboard shortcuts
+
+Create the action set in an injection context with `injectUiActions`. The standalone
+`createUiActions` helper also remains available outside Angular. Import `UiShortcutsDirective`
+where the keyboard scope lives. This example uses the editor keymap above.
+
+```ts
+readonly actions = injectUiActions(
+    () => [
+        { id: 'save', label: 'Save', disabled: !this.dirty() },
+        { id: 'search', label: 'Find a record' },
+    ],
+    (id) => {
+        if (id === 'save') this.save();
+        else this.openSearch();
+    },
+);
+```
+
+```html
+<section [uiShortcuts]="actions">
+    @for (action of actions.items(); track action.id) {
+        <button uiButton [disabled]="!!action.disabled" (click)="actions.invoke(action.id)">
+            {{ action.label }} <kbd>{{ action.shortcut }}</kbd>
+        </button>
+    }
+</section>
+```
+
+Use `actions.options()` for command search. Keyboard events must bubble through a scope.
+Place the directive inside portaled content if the panel owns commands. The nearest handler
+gets the first chance to dispatch. A handled action prevents the browser default. Repeat,
+IME, AltGraph and keys owned by another overlay are ignored. Text controls keep their keys
+unless `allowInEditable` enables modified shortcuts. `mod` accepts Ctrl or Meta.
+On non-Latin keyboard layouts a Ctrl or Meta chord can also use the physical Latin letter.
+An explicit local binding or a reserved key takes precedence. Plain typing, composition and
+AltGraph input never use this fallback.
+Use `provideUiShortcuts({ 'mod+s': 'save' })` for a fixed map or pass a signal of options
+to remap shortcuts. A null binding removes the inherited combination. Keep one binding
+per action and avoid overlapping `mod` and platform-specific shortcuts.
+
+## Open a panel during hydration
+
+Use Angular client hydration with event replay to accept clicks on server-rendered
+Dialog, Drawer, Sheet and Popover triggers. Keep the initial trigger and its ID stable.
+The replay handler respects disabled controls, destroyed views and canceling template
+handlers. Once hydration finishes, subsequent native clicks use the regular listener.
+Keyboard navigation in the wheel can replay without canceling a completed browser action.
+Shortcut scopes ignore commands typed before hydration because the original focus and
+selection may have changed.
+
+## Inspect a local build
+
+Register `provideUiDevtools()` once at application bootstrap, either independently or through
+the `devtools` setting above. Press Alt+Shift+I in a development build, then hover or focus a
+control. The panel shows dimensions, direction, theme, density, selected CSS variables,
+open layers and focus. Button, Input and Data Table report supported setting origins.
+Open a picker to see its placement reason, measured width and breakpoint. An explicit value
+equal to the inherited value displays the inherited origin. Accessibility hints identify
+potential missing names and broken ID references. Check semantics and keyboard behavior
+with assistive technology as well.
+
+The panel loads on demand and stays local. It does not serialize form values or send a report.
+Close it with the same shortcut or its close button. Optimized builds install no inspector
+providers. Applications omitting `devtools` can omit its registry item entirely.
 
 ## Choose defaults for a feature
 
@@ -104,8 +336,8 @@ Descendants can read `inject(UI_PREFERENCES)()`. An empty object restores inheri
 settings. The host reflects `data-ui-density`, `data-ui-task`, `data-ui-motion`, `lang`
 and `dir`. Open overlays that inherit portal context follow changes. Task values are
 `operator`, `account` and `touch`. Density accepts `compact`, `default` or `comfortable`.
-Use `system` or `reduced` for motion. The application still owns translation, number
-formatting, storage and the initial per-request server values. Where no local or inherited
+Use `system` or `reduced` for motion. Set regional defaults separately with
+`provideUiLocale`. The application supplies its content and initial per-request server values. Where no local or inherited
 setting exists, static attributes on the element remain in place. Clearing the last
 override restores the template attribute, including a native value such as `dir="auto"`.
 
@@ -282,4 +514,5 @@ readonly actions = createUiActions<'export'>(
 
 The action set checks current availability again at dispatch. It rejects unknown or
 disabled IDs, and reports duplicate IDs or blank labels when evaluating the definitions.
-Shortcuts are searchable metadata. The host owns key bindings and their lifetime.
+Shortcuts are searchable metadata until a [keyboard scope](#share-actions-and-keyboard-shortcuts)
+binds the action set. The scope owns the event listener for its lifetime.

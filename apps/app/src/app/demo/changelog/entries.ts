@@ -18,6 +18,79 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'protect-record-and-account-changes',
+        date: '2026-12-26',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Keep drafts, files and searches with the right record',
+        description:
+            'Switch accounts without replaying a pending search or writing a setting to the next profile. Reset a form without losing its saved values.',
+        details: [
+            'Switch records in Dynamic Form. The new record becomes the reset snapshot and the previous file selection clears.',
+            'Edit a field while a save is pending. Try closing again without waiting for the canceled request.',
+            'Continue through an empty page that has a next cursor. Readers sharing a request can retry the same page together.',
+        ],
+        components: ['dynamic-form', 'dialog', 'drawer', 'sheet', 'load-more', 'data-table'],
+        links: [
+            { title: 'Delivery preferences', path: '/components/dynamic-form#examples' },
+            { title: 'Resource pages', path: '/components/load-more#examples' },
+            { title: 'Provider reference', path: '/docs/providers#reference' },
+        ],
+    },
+    {
+        id: 'editing-data-and-preferences',
+        date: '2026-12-26',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Keep edits and loaded rows through retries',
+        description:
+            'Protect changes during a slow save, load dependent choices in adaptive panels and remember layout settings per account.',
+        details: [
+            'Bind the revision from trackUiForm to a dialog, drawer or sheet. Change a field during a save and check that the newer draft stays open.',
+            'Try the delivery form at phone width. Choose Portugal, retry the city lookup and select Lisbon. Reload after choosing Compact layout to restore only the layout.',
+            'Load another page in Resource pages. The first rows stay visible through an error and retry.',
+            'Restore table order, widths and pinned columns against the current column definitions. Removed columns stay unavailable.',
+        ],
+        components: ['dynamic-form', 'dialog', 'drawer', 'sheet', 'load-more', 'data-table'],
+        links: [
+            { title: 'Delivery preferences', path: '/components/dynamic-form#examples' },
+            { title: 'Resource pages', path: '/components/load-more#examples' },
+            { title: 'Provider reference', path: '/docs/providers#reference' },
+        ],
+    },
+    {
+        id: 'scoped-editing-and-inspection',
+        date: '2026-12-26',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Configure language, commands and protected forms together',
+        description:
+            'Switch UI labels at runtime, share shortcuts with menus and protect unfinished edits in dialogs, sheets and drawers.',
+        details: [
+            'Try the invitation editor. Change the event, press Escape and choose whether to keep editing, discard or save a draft.',
+            'Build a form from typed fields. Conditional sections, repeat rows and step validation share one draft.',
+            'With event replay enabled, open a dialog or drawer before hydration or press End in the wheel. Each control applies the early action once.',
+            'Open the date picker from the keyboard. Its calendar dialog keeps its accessible name when the language changes.',
+            'Try a configured Ctrl or Meta shortcut on a Cyrillic keyboard. Explicit local bindings take precedence.',
+            'Change a second editor during a pending save. The second draft stays open for review, and storage accepts only approved text fields.',
+            'Install the optional developer tools and press Alt+Shift+I in a development build to inspect layout decisions and focus.',
+        ],
+        components: [
+            'dynamic-form',
+            'wheel-picker',
+            'dialog',
+            'drawer',
+            'sheet',
+            'calendar',
+            'date-picker',
+            'pagination',
+        ],
+        links: [
+            { title: 'Invitation editor', path: '/components/dynamic-form#examples' },
+            { title: 'Provider reference', path: '/docs/providers#reference' },
+        ],
+    },
+    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',

@@ -27,6 +27,7 @@ import { ExamplesNavComponent } from '../demo/examples-nav.component';
                 <iex-example-slot name="input" wide />
                 <iex-example-slot name="number-field" wide />
                 <iex-example-slot name="decimal-field" wide />
+                <iex-example-slot name="dynamic-form" wide />
                 <iex-example-slot name="input-group" wide />
                 <iex-example-slot name="textarea" />
                 <iex-example-slot name="password-input" />

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { PROVIDERS } from '../../apps/app/src/app/provider-reference.generated';
 
 /**
  * Filtering by an option should reveal its owner without dropping the rest of the API on reset.
@@ -10,13 +11,22 @@ test('finds provider options and restores the reference on a narrow screen', asy
     await expect(main.locator('h1')).toHaveText('Providers & Configuration');
     const search = main.getByRole('searchbox', { name: 'Find a provider' });
     const entries = main.locator('section[id^="provide"] h3');
-    await expect(entries).toHaveCount(12);
+    const names = PROVIDERS.map((provider) => provider.name);
+    expect(names).toEqual(
+        expect.arrayContaining([
+            'provideUiProfile',
+            'provideUiErrors',
+            'provideUiResources',
+            'provideUiFormEditors',
+        ]),
+    );
+    await expect(entries).toHaveText(names);
     await search.fill('SEARCHthreshold');
     await expect(entries).toHaveText(['provideUiAdaptiveControls']);
     await search.fill('nonexistent-option');
     await expect(main.getByText('No matching providers.')).toBeVisible();
     await search.fill('');
-    await expect(entries).toHaveCount(12);
+    await expect(entries).toHaveText(names);
     await page.locator('html').evaluate((root) => {
         root.setAttribute('dir', 'rtl');
         root.style.fontSize = '200%';
@@ -100,4 +110,25 @@ test('opens provider deep links from the changelog and setup', async ({ page }) 
     await main.locator('#setup').getByRole('link', { name: 'provideUiAdaptiveControls()' }).click();
     await expect(main.locator('#provideUiAdaptiveControls h3')).toBeInViewport();
     await expect(search).toHaveValue('');
+});
+
+/**
+ * The copyable editor configuration and the injector driving the preview must agree.
+ */
+test('applies the combined language and container settings to a mobile picker', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto('/docs/providers#profiles');
+    const profile = page.locator('#profiles');
+    await profile.getByRole('button', { name: 'Editor', exact: true }).click();
+    await expect(profile.locator('pre:visible')).toContainText('protectUnsavedChanges');
+    await expect(profile.locator('[uiPreferences]')).toHaveAttribute('lang', 'ru-RU');
+    const trigger = profile.getByRole('combobox', { name: 'Time zone' });
+    await trigger.click();
+    const panel = page.getByRole('dialog');
+    await expect(panel).toBeVisible();
+    await panel.getByRole('button', { name: 'Закрыть', exact: true }).click();
+    await expect(panel).toHaveCount(0);
+    await expect(trigger).toBeFocused();
 });

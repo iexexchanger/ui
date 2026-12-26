@@ -9,7 +9,7 @@ Use Node.js 24 and the pnpm version in [package.json](../../package.json). Follo
 - `pnpm run examples:serve` starts the gallery on [localhost:4200](http://localhost:4200/).
 - `pnpm run docs:serve` starts Angular SSR on [localhost:4300](http://localhost:4300/).
 - `pnpm exec playwright install chromium firefox webkit` installs the browsers used for generation and testing.
-- `pnpm run docs:verify` creates a production build and runs the site tests against that build.
+- `pnpm run docs:verify` creates a production build and runs the site tests against that build. It ignores an inherited `DOCS_ORIGIN`. Use `pnpm run docs:test` for an explicit live check.
 - `pnpm run docs:start` serves the last build on [127.0.0.1:4319](http://127.0.0.1:4319/). Stop this process before running local site tests.
 
 ## Updating content

@@ -11,6 +11,9 @@ test('the menu stays below the header when scrolling to the footer', async ({ pa
     const current = sidebar.locator('[aria-current="page"]');
     await expect(current).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#api-reference')).toBeAttached();
+    // The API response can precede the lazy example. Its tables determine the final
+    // document height, so the first scroll must use the fully rendered article.
+    await expect(page.locator('#examples ui-data-table').first()).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const initial = await sidebar.boundingBox();
     const active = await current.boundingBox();

@@ -743,7 +743,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 10,
-    "referenceAsset": "reference/dialog.6d672ddecb762254.json",
+    "referenceAsset": "reference/dialog.9465da2b9ff2cab9.json",
     "sourceAsset": "examples/dialog-preview.b1c45150a3860274.txt"
   },
   {
@@ -779,7 +779,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 14,
-    "referenceAsset": "reference/drawer.1c54f50e6b944fd6.json",
+    "referenceAsset": "reference/drawer.47891e133e17e302.json",
     "sourceAsset": "examples/drawer-examples.166b5e2d6df9e809.txt"
   },
   {
@@ -816,6 +816,28 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "parts": 15,
     "referenceAsset": "reference/dropdown-menu.604833f820fff3db.json",
     "sourceAsset": "examples/dropdown-menu-examples.efbdc1157b7229e2.txt"
+  },
+  {
+    "name": "dynamic-form",
+    "title": "Dynamic Form",
+    "description": "Edit an invitation, add a guest and try closing the dialog before submitting.",
+    "selectors": [
+      "ui-dynamic-form"
+    ],
+    "aliases": [
+      "schema",
+      "form builder",
+      "conditional fields",
+      "repeatable sections"
+    ],
+    "alternatives": [
+      "form",
+      "questionnaire"
+    ],
+    "section": "forms",
+    "parts": 1,
+    "referenceAsset": "reference/dynamic-form.bb4e8f6be383f00e.json",
+    "sourceAsset": "examples/dynamic-form-preview.e0546ccb754cdf8a.txt"
   },
   {
     "name": "empty",
@@ -1150,7 +1172,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "title": "Load More",
     "description": "Click Show more to count requests. The loading button ignores extra clicks.",
     "selectors": [
-      "ui-load-more"
+      "ui-load-more",
+      "ui-resource-view"
     ],
     "aliases": [
       "загрузить ещё",
@@ -1161,9 +1184,9 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "pagination"
     ],
     "section": "data-display",
-    "parts": 1,
-    "referenceAsset": "reference/load-more.e6f8c54d241bb9bf.json",
-    "sourceAsset": "examples/load-more-examples.5b7674d3f2c28e97.txt"
+    "parts": 2,
+    "referenceAsset": "reference/load-more.0f3fe572d5087479.json",
+    "sourceAsset": "examples/load-more-examples.03d55e75b144c444.txt"
   },
   {
     "name": "marker",
@@ -1809,7 +1832,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 9,
-    "referenceAsset": "reference/sheet.bbf45a389a3ef08d.json",
+    "referenceAsset": "reference/sheet.4d03c3bc908991bf.json",
     "sourceAsset": "examples/sheet-preview.a60e7759ac35c05b.txt"
   },
   {

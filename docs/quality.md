@@ -4,6 +4,28 @@ Use the same source revision, browser binaries and operating system for each vis
 
 Run `pnpm run verify:all` for the full production suite, then `pnpm run docs:verify` for the documentation site. On a machine with enough memory, `UI_VERIFY_WORKERS=4 pnpm run verify:all` lets isolated consumer builds and functional tests of the verification app use up to four workers. Values from 1 to 4 are supported. Leave the variable unset for the usual defaults. Stages still run in order. Gallery and performance tests retain a single worker to keep other browsers from competing with timed scenarios.
 
+## Release verification
+
+Run `UI_VERIFY_WORKERS=4 pnpm run release:verify` to run the production suite and
+the adaptive report, translation inventory, icon combinations, state examples, optional SDK,
+documentation site, visual pilot and runtime budgets in order. Keep this checkout unchanged
+until the command exits. A source change or a failed stage invalidates the report in
+`dist/verification/release.json`. The report includes the commit, working tree status,
+a content digest including new source files and the local lockfile, Node version and
+screenshot mode. Each stage updates the report atomically. Check `pid`, `activeStage` and
+`stages` to distinguish the current check from those that completed. A stopped process can
+leave a `running` report after an abrupt shutdown. Only `passed` with the matching source
+digest confirms a complete run. Publishing documentation alone gives no library release verdict.
+
+`pnpm run i18n:check` rejects missing literal translation pairs, conflicting IDs and
+mismatched placeholders. `pnpm run i18n:report` writes `dist/verification/messages.json`.
+Test application-supplied dictionaries and runtime overrides in the consuming application.
+
+The visual pilot also opens Dialog, Drawer, Sheet, Select, Combobox, Date Picker and Dynamic
+Form in desktop and 320 px RTL layouts. Review the captures before accepting new baselines.
+Keep separate device notes for the tested revision, hardware, OS, browser, assistive
+technology and outcome. A successful automated run leaves these manual checks unverified.
+
 ## Adaptive layout and touch
 
 Build the verification application and the showcase before checking the production bundles. Both suites write Playwright reports. Run them sequentially and reserve the report directories for this checkout.

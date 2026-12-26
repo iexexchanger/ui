@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { UiLoadMoreComponent } from '@ui/components/load-more';
+import { ChangeDetectionStrategy, Component, signal, afterNextRender } from '@angular/core';
+import { injectUiResource, provideUiLocale } from '@ui/core/behavior';
+import { UiLoadMoreComponent, UiResourceViewComponent } from '@ui/components/load-more';
 import { ExampleCardComponent } from '../../example-card.component';
 
 /**
@@ -8,7 +9,8 @@ import { ExampleCardComponent } from '../../example-card.component';
  */
 @Component({
     selector: 'iex-load-more-detailed-examples',
-    imports: [ExampleCardComponent, UiLoadMoreComponent],
+    imports: [ExampleCardComponent, UiLoadMoreComponent, UiResourceViewComponent],
+    providers: [provideUiLocale({ locale: 'en' })],
     host: { class: 'contents' },
     template: `
         <iex-example-card
@@ -31,11 +33,44 @@ import { ExampleCardComponent } from '../../example-card.component';
                 </div>
             </div>
         </iex-example-card>
+        <iex-example-card
+            title="Recover a failed page"
+            description="The second page fails once. Retry to append results without losing the first page."
+            packageName="@ui/components/load-more"
+        >
+            <section aria-label="Resource pages" class="grid w-full max-w-sm gap-3">
+                <ui-resource-view [resource]="cities">
+                    <ul class="mb-3 divide-y">
+                        @for (city of cities.items(); track city) {
+                            <li class="py-2">{{ city }}</li>
+                        }
+                    </ul>
+                </ui-resource-view>
+            </section>
+        </iex-example-card>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LoadMoreDetailedExamplesComponent {
     protected readonly loadMoreClickCount = signal(0);
+    private failOnce = true;
+    protected readonly cities = injectUiResource<string>({
+        key: 'cities',
+        loader: async ({ cursor }) => {
+            if (cursor === null) return { items: ['Helsinki', 'Oslo'], next: 'next' };
+            if (this.failOnce) {
+                this.failOnce = false;
+                throw new Error('Simulated page failure.');
+            }
+            return { items: ['Stockholm'] };
+        },
+    });
+    /**
+     * Start the example only after hydration so the first server and client views match.
+     */
+    constructor() {
+        afterNextRender(() => void this.cities.search(''));
+    }
 
     /**
      * Increments the counter only on an accepted load event. The second control demonstrates

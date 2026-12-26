@@ -26,6 +26,9 @@ Import from `@ui/components/dialog`.
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Explicit dialog ID for stable tests or server-rendered markup. |
 | defaultOpen | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Initial visibility in uncontrolled mode. |
 | open | model | import("@angular/core").ModelSignal&lt;boolean \| null&gt; | Open state. Use `null` to defer to `defaultOpen` or bind `true` or `false` through `[(open)]` to control visibility externally. |
+| unsavedChanges | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Request confirmation before dismissing a dirty editor. Defaults to false. Direct writes to the controlled open binding remain authoritative. |
+| saveChanges | input | import("@angular/core").InputSignal&lt;UiSaveChanges \| undefined&gt; | Optional persistence callback. Return true only after the edit is safely saved. |
+| editRevision | input | import("@angular/core").InputSignal&lt;unknown&gt; | Supply an edit counter for programmatic changes during a pending save. Native input and change events inside the panel are tracked automatically. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Disables both the trigger and programmatic opening. |
 
 ### UiDialogTriggerDirective

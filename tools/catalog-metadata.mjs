@@ -298,6 +298,11 @@ const components = {
         aliases: ['навигация', 'меню сайта', 'site navigation'],
         alternatives: ['dropdown-menu', 'tabs'],
     },
+    'dynamic-form': {
+        description: 'Build a responsive form from typed fields, validate steps and protect unsaved edits.',
+        aliases: ['schema', 'form builder', 'conditional fields', 'repeatable sections'],
+        alternatives: ['form', 'questionnaire'],
+    },
     'decimal-field': {
         description: 'Edit exact decimal text, constrain precision and choose an optional unit.',
         aliases: ['exact decimal', 'amount', 'precision', 'scale'],

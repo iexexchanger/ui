@@ -1,3 +1,4 @@
+import { provideUiDevtools } from '@ui/integrations/devtools';
 import { provideUi } from '@ui/components/drawer';
 import type { ApplicationConfig } from '@angular/core';
 import { provideHttpClient } from '@angular/common/http';
@@ -15,7 +16,7 @@ import { routes } from './app.routes';
 export function showcaseConfig(pages: Routes): ApplicationConfig {
     return {
         providers: [
-            provideUi(),
+            provideUi({ devtools: provideUiDevtools() }),
             provideHttpClient(),
             provideRouter(
                 pages,
