@@ -16,7 +16,7 @@
   "dependencies": {
     "@iexexchanger/iex-ui-schema": "workspace:*",
     "postcss": "^8.5.30",
-    "semver": "^7.7.4",
+    "semver": "^7.8.6",
     "typescript": "~6.0.3"
   }
 }
