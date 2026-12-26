@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -44,11 +45,11 @@ import {cn} from '../../utils';
                         <ui-spinner
                             size="sm"
                             tone="current"
-                            [label]="loadingLabel()"
+                            [label]="localizedLoadingLabel()"
                         />
-                        <span>{{ loadingLabel() }}</span>
+                        <span>{{ localizedLoadingLabel() }}</span>
                     } @else {
-                        <span>{{ label() }}</span>
+                        <span>{{ localizedLabel() }}</span>
                     }
                 </button>
             </div>
@@ -82,11 +83,13 @@ export class UiLoadMoreComponent {
      * Button text while idle.
      */
     readonly label = input($localize`:@@ui.loadMore.label:Показать еще`);
+    protected readonly localizedLabel = uiLabel(this.label, 'ui.loadMore.label', 'Load more');
 
     /**
      * Text beside the spinner.
      */
     readonly loadingLabel = input($localize`:@@ui.loadMore.loadingLabel:Загрузка`);
+    protected readonly localizedLoadingLabel = uiLabel(this.loadingLabel, 'ui.loadMore.loadingLabel', 'Loading');
 
     /**
      * Accessible name. Defaults to `loadingLabel` or `label` for the current state.
@@ -153,7 +156,7 @@ export class UiLoadMoreComponent {
             return this.ariaLabel() ?? '';
         }
 
-        return this.loading() ? this.loadingLabel() : this.label();
+        return this.loading() ? this.localizedLoadingLabel() : this.localizedLabel();
     });
 
     protected onLoadMoreClicked(): void {

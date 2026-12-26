@@ -14,9 +14,9 @@
 @if (showText()) {
     <span [class]="textClass()">
         @if (state() === 'success') {
-            {{ copiedLabel() }}
+            {{ localizedCopiedLabel() }}
         } @else if (state() === 'error') {
-            {{ errorLabel() }}
+            {{ localizedErrorLabel() }}
         } @else {
             {{ visibleText() }}
         }

@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { UiIdGenerator } from '../../utils';
 import {
@@ -83,7 +84,7 @@ import { handleComboboxKeydown } from './combobox-keyboard';
                             uiInputGroupButton
                             size="icon"
                             type="button"
-                            aria-label="Очистить выбор" i18n-aria-label="@@ui.combobox.clear"
+                            [attr.aria-label]="uiClearText()"
                             [disabled]="combobox.isDisabled() || (combobox.isReadonly?.() ?? false)"
                             (mousedown)="$event.preventDefault()"
                             (click)="clear($event)"
@@ -95,7 +96,7 @@ import { handleComboboxKeydown } from './combobox-keyboard';
                             uiInputGroupButton
                             size="icon"
                             type="button"
-                            aria-label="Показать варианты" i18n-aria-label="@@ui.combobox.showOptions"
+                            [attr.aria-label]="uiShowOptionsText()"
                             tabindex="-1"
                             [disabled]="combobox.isDisabled() || (combobox.isReadonly?.() ?? false)"
                             [attr.aria-expanded]="combobox.isOpen()"
@@ -125,6 +126,9 @@ import { handleComboboxKeydown } from './combobox-keyboard';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiComboboxInputComponent implements AfterViewInit, OnDestroy {
+    private readonly translateUi = injectUiText();
+    protected readonly uiClearText = computed(() => this.translateUi('ui.combobox.clear', $localize`:@@ui.combobox.clear:Очистить выбор`, 'Clear selection'));
+    protected readonly uiShowOptionsText = computed(() => this.translateUi('ui.combobox.showOptions', $localize`:@@ui.combobox.showOptions:Показать варианты`, 'Show options'));
     private readonly target = inject(UiPanelTarget, { optional: true });
     protected readonly modalId = computed(() => this.insidePopup ? null : this.target?.dialogId());
     protected readonly combobox = inject(UI_COMBOBOX_CONTEXT);

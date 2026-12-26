@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -19,10 +20,10 @@ import {
     template: `
         <div role="status" [attr.data-connectivity]="online()">
             @if (online() === false) {
-                <span>{{ offlineLabel() }}</span>
-                <button type="button" (click)="retry.emit()">{{ retryLabel() }}</button>
+                <span>{{ localizedOfflineLabel() }}</span>
+                <button type="button" (click)="retry.emit()">{{ localizedRetryLabel() }}</button>
             } @else if (online() === true && (recovered() || showOnline())) {
-                <span>{{ onlineLabel() }}</span>
+                <span>{{ localizedOnlineLabel() }}</span>
             }
         </div>
     `,
@@ -48,10 +49,19 @@ export class UiConnectivityBannerComponent {
     readonly showOnline = input(false);
     /** Message when the browser reports a loss of connectivity. */
     readonly offlineLabel = input('Offline');
+    protected readonly localizedOfflineLabel = uiLabel(
+        this.offlineLabel, 'ui.connectivityBanner.offlineLabel', 'Offline', 'Нет подключения',
+    );
     /** Message after a connection event. */
     readonly onlineLabel = input('Connected');
+    protected readonly localizedOnlineLabel = uiLabel(
+        this.onlineLabel, 'ui.connectivityBanner.onlineLabel', 'Connected', 'Подключено',
+    );
     /** Label for an explicit retry. */
     readonly retryLabel = input('Try again');
+    protected readonly localizedRetryLabel = uiLabel(
+        this.retryLabel, 'ui.connectivityBanner.retryLabel', 'Try again', 'Повторить',
+    );
     /** Hosts choose which operation, if any, may be attempted again. */
     readonly retry = output<void>();
     /** Notify changes after the initial reading. */

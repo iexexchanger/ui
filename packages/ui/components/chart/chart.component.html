@@ -4,7 +4,7 @@
             [class.sr-only]="!showCaption()"
             class="flex flex-wrap justify-between gap-2 break-words"
         >
-            <span class="font-medium">{{ label() }}</span>
+            <span class="font-medium">{{ localizedLabel() }}</span>
             <span class="flex flex-wrap items-baseline gap-x-2 tabular-nums">
                 <span class="text-muted-foreground">{{ point.label }}</span>
                 <strong>{{ activeValue() }}</strong>
@@ -22,7 +22,7 @@
         >
             @if (chart === 'bar' || chart === 'line' || chart === 'area') {
                 <ui-chart-cartesian
-                    [label]="label()"
+                    [label]="localizedLabel()"
                     [variant]="chart"
                     [rows]="datasetValue.rows"
                     [series]="datasetValue.series"
@@ -32,7 +32,7 @@
                 />
             } @else {
                 <ui-chart-polar
-                    [label]="label()"
+                    [label]="localizedLabel()"
                     [variant]="chart"
                     [rows]="datasetValue.rows"
                     [series]="datasetValue.series"
@@ -104,7 +104,7 @@
                     #cursor
                     type="range"
                     class="min-w-0 accent-primary focus-visible:not-sr-only focus-visible:w-full"
-                    [attr.aria-label]="label()"
+                    [attr.aria-label]="localizedLabel()"
                     [attr.aria-describedby]="tooltipOptions() ? tooltipId : null"
                     [attr.aria-valuetext]="point.label + ' — ' + activeValue()"
                     min="0"
@@ -149,14 +149,14 @@
                 [attr.aria-expanded]="showTable()"
                 (click)="showTable.set(!showTable())"
             >
-                {{ tableLabel() }}
+                {{ localizedTableLabel() }}
             </button>
         }
         @if (showTable()) {
             @let values = tableValues();
             <div class="max-h-60 overflow-auto">
                 <table class="w-full text-start text-sm">
-                    <caption class="sr-only">{{ label() }}</caption>
+                    <caption class="sr-only">{{ localizedLabel() }}</caption>
                     @if (dataset().series.length > 1) {
                         <thead>
                             <tr>
@@ -186,5 +186,5 @@
         }
     </figure>
 } @else {
-    <p role="status" class="py-4 text-sm text-muted-foreground">{{ emptyText() }}</p>
+    <p role="status" class="py-4 text-sm text-muted-foreground">{{ localizedEmptyText() }}</p>
 }

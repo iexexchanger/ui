@@ -44,6 +44,7 @@
     "@angular/core"
   ],
   "registryDependencies": [
+    "behavior",
     "drawer",
     "utils"
   ],
@@ -70,6 +71,6 @@
       "dialog"
     ],
     "framework": "angular",
-    "contentHash": "3ea2f15ee7c48aa29310563e5c13329ecc1dde0014e95c4663eb946301f0d74e"
+    "contentHash": "d51d8b1c9536d70c21ab173855bce005487a2c0b90e8d2e9613d63d3314c2cb1"
   }
 }

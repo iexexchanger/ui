@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -51,6 +52,7 @@ function optionalOpen(value: unknown): boolean | null {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiTraceStepComponent implements OnInit {
+    private readonly translateUi = injectUiText();
     private readonly internalOpen = signal(false);
     private readonly readDetailsId = signal<(() => string) | null>(null);
     private readonly triggers = new Set<HTMLButtonElement>();
@@ -80,15 +82,15 @@ export class UiTraceStepComponent implements OnInit {
     protected readonly statusText = computed(() => {
         switch (this.status()) {
             case 'pending':
-                return $localize`:@@ui.trace.pending:Ожидает выполнения`;
+                return this.translateUi('ui.trace.pending', $localize`:@@ui.trace.pending:Ожидает выполнения`, 'Pending');
             case 'running':
-                return $localize`:@@ui.trace.running:Выполняется`;
+                return this.translateUi('ui.trace.running', $localize`:@@ui.trace.running:Выполняется`, 'Running');
             case 'success':
-                return $localize`:@@ui.trace.success:Выполнено`;
+                return this.translateUi('ui.trace.success', $localize`:@@ui.trace.success:Выполнено`, 'Completed');
             case 'error':
-                return $localize`:@@ui.trace.error:Ошибка`;
+                return this.translateUi('ui.trace.error', $localize`:@@ui.trace.error:Ошибка`, 'Error');
             case 'skipped':
-                return $localize`:@@ui.trace.skipped:Пропущено`;
+                return this.translateUi('ui.trace.skipped', $localize`:@@ui.trace.skipped:Пропущено`, 'Skipped');
         }
     });
 

@@ -1,3 +1,4 @@
+import { UiChanges } from '../../core/behavior/changes';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -22,7 +23,7 @@ import type { UiSheetSide } from './sheet.types';
     selector: 'ui-sheet',
     template: '<ng-content />',
     exportAs: 'uiSheet',
-    providers: [{ provide: UiDrawerComponent, useExisting: forwardRef(() => UiSheetComponent) }],
+    providers: [UiChanges, { provide: UiDrawerComponent, useExisting: forwardRef(() => UiSheetComponent) }],
     host: { 'data-slot': 'sheet' },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

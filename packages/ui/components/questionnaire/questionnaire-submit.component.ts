@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { UI_QUESTIONNAIRE } from './questionnaire.tokens';
 import { buttonVariants } from '../button/button.variants';
@@ -11,7 +12,7 @@ import type { UiButtonSize, UiButtonVariant } from '../button';
 @Component({
     selector: 'button[uiQuestionnaireSubmit]',
     template: `
-        <ng-content>{{ defaultLabel }}</ng-content>
+        <ng-content>{{ defaultLabel() }}</ng-content>
     `,
     host: {
         'data-slot': 'questionnaire-submit',
@@ -26,7 +27,8 @@ import type { UiButtonSize, UiButtonVariant } from '../button';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiQuestionnaireSubmitComponent {
-    protected readonly defaultLabel = $localize`:@@ui.questionnaire.submit:Отправить`;
+    private readonly translateUi = injectUiText();
+    protected readonly defaultLabel = computed(() => this.translateUi('ui.questionnaire.submit', $localize`:@@ui.questionnaire.submit:Отправить`, 'Submit'));
     protected readonly root = inject(UI_QUESTIONNAIRE);
     readonly disabled = input(false, { transform: booleanAttribute });
     readonly size = input<UiButtonSize>('default');

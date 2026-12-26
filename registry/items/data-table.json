@@ -68,6 +68,11 @@
       "path": "packages/ui/components/data-table/public-api.ts",
       "type": "registry:ui",
       "target": "components/data-table/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/data-table/table-preferences.ts",
+      "type": "registry:ui",
+      "target": "components/data-table/table-preferences.ts"
     }
   ],
   "dependencies": [
@@ -95,6 +100,6 @@
       "pagination"
     ],
     "framework": "angular",
-    "contentHash": "b7adccd82ccf9d9248d5a226f9c0397cae5d3b27bab0ee92b1abb7f89588d577"
+    "contentHash": "208fc4007dfc28e0c87f13a9d2d01ab6c83659214ca811d7f895496bf86a2d83"
   }
 }

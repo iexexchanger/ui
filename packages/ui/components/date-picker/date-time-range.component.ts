@@ -1,3 +1,5 @@
+import type { SimpleChanges } from '@angular/core';
+import { UiRegionBindings } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -85,7 +87,7 @@ function resolvedValue(endpoint: UiRangeEndpoint, choice: Choice | null): string
                 <legend class="text-sm font-medium">{{ labels()[side] }}</legend>
                 <ui-date-picker
                     [aria-label]="labels()[side] + ' ' + labels().date"
-                    [locale]="locale()"
+                    [locale]="effectiveLocale()"
                     [timeZone]="dateOnly() ? 'UTC' : timeZone()"
                     [value]="days[side]()"
                     (valueChange)="setDay(side, $event)"
@@ -147,6 +149,14 @@ function resolvedValue(endpoint: UiRangeEndpoint, choice: Choice | null): string
     `,
 })
 export class UiDateTimeRangeComponent {
+    private readonly regional = new UiRegionBindings();
+
+    /**
+     * Preserve an explicit locale, including the original default.
+     */
+    ngOnChanges(changes: SimpleChanges): void {
+        this.regional.update(changes);
+    }
     /**
      * An IANA identifier such as Europe/Berlin.
      */
@@ -159,6 +169,7 @@ export class UiDateTimeRangeComponent {
      * Calendar display locale, independent of the time zone.
      */
     readonly locale = input('en-US');
+    protected readonly effectiveLocale = this.regional.resolve('locale', this.locale, (region) => region.locale);
     /**
      * Omit all time conversion and return ISO calendar dates when enabled.
      */

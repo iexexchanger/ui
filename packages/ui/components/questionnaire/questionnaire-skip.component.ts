@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { UI_QUESTIONNAIRE } from './questionnaire.tokens';
 import { buttonVariants } from '../button/button.variants';
@@ -10,7 +11,7 @@ import type { UiButtonSize, UiButtonVariant } from '../button';
 @Component({
     selector: 'button[uiQuestionnaireSkip]',
     template: `
-        <ng-content>{{ defaultLabel }}</ng-content>
+        <ng-content>{{ defaultLabel() }}</ng-content>
     `,
     host: {
         'data-slot': 'questionnaire-skip',
@@ -26,7 +27,8 @@ import type { UiButtonSize, UiButtonVariant } from '../button';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiQuestionnaireSkipComponent {
-    protected readonly defaultLabel = $localize`:@@ui.questionnaire.skip:Пропустить`;
+    private readonly translateUi = injectUiText();
+    protected readonly defaultLabel = computed(() => this.translateUi('ui.questionnaire.skip', $localize`:@@ui.questionnaire.skip:Пропустить`, 'Skip'));
     protected readonly root = inject(UI_QUESTIONNAIRE);
     readonly disabled = input(false, { transform: booleanAttribute });
     readonly size = input<UiButtonSize>('default');

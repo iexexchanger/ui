@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -63,6 +64,7 @@ import { cn } from '../../utils';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiQuestionnaireComponent implements UiQuestionnaireContext, OnInit, OnChanges {
+    private readonly translateUi = injectUiText();
     private readonly nativeReset = new UiNativeResetScheduler();
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly injector = inject(Injector);
@@ -386,12 +388,12 @@ export class UiQuestionnaireComponent implements UiQuestionnaireContext, OnInit,
             return null;
         }
         if (item.invalid()) {
-            return $localize`:@@ui.questionnaire.invalid:Проверьте ответ на этот вопрос`;
+            return this.translateUi('ui.questionnaire.invalid', $localize`:@@ui.questionnaire.invalid:Проверьте ответ на этот вопрос`, 'Check your answer');
         }
         if (status === 'unanswered') {
             return item.isRequired()
-                ? $localize`:@@ui.questionnaire.required:Ответьте на обязательный вопрос`
-                : $localize`:@@ui.questionnaire.empty:Выберите ответ или пропустите вопрос`;
+                ? this.translateUi('ui.questionnaire.required', $localize`:@@ui.questionnaire.required:Ответьте на обязательный вопрос`, 'Answer this required question')
+                : this.translateUi('ui.questionnaire.empty', $localize`:@@ui.questionnaire.empty:Выберите ответ или пропустите вопрос`, 'Choose an answer or skip this question');
         }
         return (
             item.inputValidationMessage() ??

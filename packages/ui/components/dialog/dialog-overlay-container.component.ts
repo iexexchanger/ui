@@ -1,3 +1,5 @@
+import { UiChanges } from '../../core/behavior/changes';
+import { UiLocalizedAriaDirective } from '../../utils/localized-aria.directive';
 import { bindUiHostBack } from '../../core/overlay/adaptive';
 import {
     ChangeDetectionStrategy,
@@ -45,7 +47,7 @@ import { bindDialogViewport } from './dialog-viewport';
  */
 @Component({
     selector: 'ui-dialog-overlay-container',
-    imports: [UiLayerDirective, CdkPortalOutlet, CdkTrapFocus],
+    imports: [UiLocalizedAriaDirective, UiLayerDirective, CdkPortalOutlet, CdkTrapFocus],
     template: `
         <div [class]="overlayClass()" [attr.data-state]="animationState()" aria-hidden="true"></div>
 
@@ -66,6 +68,7 @@ import { bindDialogViewport } from './dialog-viewport';
                 <div
                     #panel
                     [uiLayer]="isOpen()"
+                    (input)="editScope?.edited()"
                     [cdkTrapFocus]="isOpen()"
                     [cdkTrapFocusAutoCapture]="false"
                     [id]="getContentId()"
@@ -93,13 +96,17 @@ import { bindDialogViewport } from './dialog-viewport';
                     "
                 >
                     <ng-template cdkPortalOutlet />
+                    @if (editScope?.issue(); as issue) {
+                        <p role="alert" class="text-sm text-destructive">{{ issue.message }}</p>
+                    }
 
                     @if (config.showCloseButton) {
                         <button
                             type="button"
                             [class]="closeButtonClass()"
-                            aria-label="Закрыть диалог"
-                            i18n-aria-label="@@ui.dialog.close"
+                            uiLocalizedAria="Закрыть диалог"
+                            i18n-uiLocalizedAria="@@ui.dialog.close"
+                            [uiAriaMessage]="['ui.dialog.close', 'Close dialog']"
                             (click)="closeDialog()"
                         >
                             <span class="ui-dialog-close-glyph" aria-hidden="true"></span>
@@ -126,6 +133,7 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
     extends UiDialogContext
     implements AfterViewInit, OnDestroy
 {
+    protected readonly editScope = inject(UiChanges, { optional: true });
     /**
      * CDK portal outlet for the caller's component or template.
      */

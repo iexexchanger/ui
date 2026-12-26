@@ -26,11 +26,32 @@ export function resolvePanelLayout(
     space: PanelSpace,
     options: UiAdaptiveOptions,
 ): Exclude<UiPanelPresentation, 'auto'> {
+    return panelDecision(space, options).mode;
+}
+
+/**
+ * Report exactly the branch used to place a panel so the developer tools never
+ * have to reverse engineer thresholds from rendered geometry.
+ */
+export function panelDecision(
+    space: PanelSpace,
+    options: UiAdaptiveOptions,
+): {
+    mode: Exclude<UiPanelPresentation, 'auto'>;
+    reason: string;
+} {
     const mode =
         space.presentation ?? options.families?.[space.task] ?? options.presentation ?? 'auto';
-    if (mode !== 'auto') return mode;
+    if (mode !== 'auto') {
+        if (space.presentation) return { mode, reason: 'explicit input' };
+        if (options.families?.[space.task]) return { mode, reason: 'family provider' };
+        return { mode, reason: 'panel provider' };
+    }
     const minimum = space.task === 'calendar' ? 348 : 3 * 48 + 16 + (space.search ? 52 : 0);
-    if (space.width >= (options.breakpoint ?? 768) && space.available >= minimum) return 'anchored';
-    if (space.height < 480 || (space.task === 'combobox' && space.search)) return 'fullscreen';
-    return 'drawer';
+    const narrow = space.width < (options.breakpoint ?? 768);
+    if (!narrow && space.available >= minimum) return { mode: 'anchored', reason: 'enough space' };
+    if (space.height < 480) return { mode: 'fullscreen', reason: 'short viewport' };
+    if (space.task === 'combobox' && space.search)
+        return { mode: 'fullscreen', reason: 'search keyboard' };
+    return { mode: 'drawer', reason: narrow ? 'below breakpoint' : 'insufficient space' };
 }

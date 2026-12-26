@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -152,6 +153,7 @@ export class UiCodeBlockComponent<TState = unknown> {
     readonly ariaLabel = input(
         $localize`:@@components.code-block.code-block.text.001:Исходный код`,
     );
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'components.code-block.code-block.text.001', 'Source code');
 
     /**
      * Application-specific label for the expand button.
@@ -159,6 +161,7 @@ export class UiCodeBlockComponent<TState = unknown> {
     readonly expandLabel = input(
         $localize`:@@components.code-block.code-block.text.002:Показать весь код`,
     );
+    protected readonly localizedExpandLabel = uiLabel(this.expandLabel, 'components.code-block.code-block.text.002', 'Show all code');
 
     /**
      * Application-specific label for the collapse button.
@@ -166,6 +169,7 @@ export class UiCodeBlockComponent<TState = unknown> {
     readonly collapseLabel = input(
         $localize`:@@components.code-block.code-block.text.003:Свернуть код`,
     );
+    protected readonly localizedCollapseLabel = uiLabel(this.collapseLabel, 'components.code-block.code-block.text.003', 'Collapse code');
 
     /**
      * Result from the built-in Clipboard component. Its value always contains the full `code`.

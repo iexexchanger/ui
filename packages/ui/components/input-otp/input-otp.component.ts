@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { UiNativeFormName } from '../../utils/native-form-name';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import {
@@ -63,7 +64,7 @@ const INPUT_OTP_VALUE_ACCESSOR = {
                 [required]="required()"
                 [attr.inputmode]="inputMode()"
                 [attr.autocomplete]="autocomplete()"
-                [attr.aria-label]="nativeAriaLabel() ?? ariaLabel()"
+                [attr.aria-label]="nativeAriaLabel() ?? localizedAriaLabel()"
                 [attr.aria-describedby]="ariaDescribedBy()"
                 [attr.aria-invalid]="isInvalid() ? 'true' : null"
                 [attr.maxlength]="nativeMaxLength()"
@@ -183,6 +184,7 @@ export class UiInputOtpComponent implements OnInit, OnChanges, ControlValueAcces
      * the standard `aria-label` input takes precedence.
      */
     readonly ariaLabel = input<string>($localize`:@@ui.inputOtp.ariaLabel:Одноразовый код`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.inputOtp.ariaLabel', 'One-time code');
 
     /**
      * Whether the control is disabled.

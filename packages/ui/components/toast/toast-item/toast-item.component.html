@@ -1,7 +1,7 @@
 <div data-ui-toast-surface
     [attr.tabindex]="overflowing() ? 0 : null"
     [attr.role]="overflowing() ? 'region' : null"
-    [attr.aria-label]="overflowing() ? fullTextLabel() : null"
+    [attr.aria-label]="overflowing() ? localizedFullTextLabel() : null"
     [attr.data-ui-toast-swipe-ignore]="overflowing() ? '' : null">
     <div #content data-ui-toast-content [class]="currentToast().classNames?.content"
         [attr.data-has-icon]="icon() !== null"
@@ -37,7 +37,7 @@
             </div>
         }
         @if (currentToast().closeButton && currentToast().dismissible !== false) {
-            <button type="button" data-ui-toast-close [class]="currentToast().classNames?.closeButton" [attr.aria-label]="closeLabel()" (click)="dismiss($event)">
+            <button type="button" data-ui-toast-close [class]="currentToast().classNames?.closeButton" [attr.aria-label]="localizedCloseLabel()" (click)="dismiss($event)">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m18 6-12 12M6 6l12 12" />

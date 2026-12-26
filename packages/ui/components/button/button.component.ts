@@ -1,3 +1,4 @@
+import { inspectSetting } from '../../utils/inspection';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -138,6 +139,8 @@ export class UiButtonComponent implements AfterViewInit {
      * function.
      */
     constructor() {
+        inspectSetting(UI_BUTTON_DEFAULTS, 'variant', 'default', this.variant);
+        inspectSetting(UI_BUTTON_DEFAULTS, 'size', 'default', this.size);
         if (this.isCustomButton && !this.element.hasAttribute('role')) {
             this.renderer.setAttribute(this.element, 'role', 'button');
         }

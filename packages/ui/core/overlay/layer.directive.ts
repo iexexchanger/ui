@@ -119,6 +119,16 @@ export function uiLayerContainsNode(panel: HTMLElement | null | undefined, node:
     return false;
 }
 
+/**
+ * Restrict shortcuts to the panel that owned the key at capture time. Closing a child
+ * during the same event must not dispatch a second action on the parent.
+ */
+export function uiShortcutOwner(event: KeyboardEvent, host: HTMLElement): boolean {
+    const stack = stacks.get(host.ownerDocument);
+    const owner = stack?.events.has(event) ? stack.events.get(event) : stack?.panels.at(-1);
+    return !owner || owner.contains(host);
+}
+
 /** Only the layer that was on top when dispatch began can dismiss itself. */
 export function uiLayerOwnsEvent(event: Event, panel: HTMLElement | null | undefined): boolean {
     if (!panel) {
@@ -147,4 +157,29 @@ export class UiLayerDirective {
             }
         });
     }
+}
+
+/**
+ * Snapshot layer relationships for the optional developer inspector. Numeric references
+ * describe the stack without exposing DOM nodes, labels, field values or user content.
+ */
+export function describeUiLayers(documentRef: Document): readonly string[] {
+    const stack = stacks.get(documentRef);
+    if (!stack) return [];
+    return stack.panels.map((panel, index) => {
+        const anchor = stack.anchors.get(panel)?.();
+        let parent = -1;
+        if (anchor) {
+            for (let i = index - 1; i >= 0; i--) {
+                if (stack.panels[i].contains(anchor)) {
+                    parent = i;
+                    break;
+                }
+            }
+        }
+        const focus = panel.contains(documentRef.activeElement) ? ' · focus' : '';
+        const type = panel.getAttribute('role') ?? panel.localName;
+        const link = parent < 0 ? '' : ' under #' + (parent + 1);
+        return '#' + (index + 1) + ' ' + type + link + focus;
+    });
 }

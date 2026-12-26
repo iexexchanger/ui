@@ -25,7 +25,8 @@
   ],
   "registryDependencies": [
     "behavior",
-    "toolbar"
+    "toolbar",
+    "utils"
   ],
   "meta": {
     "entrypoint": "@ui/components/app-shell",
@@ -47,6 +48,6 @@
       "sidebar"
     ],
     "framework": "angular",
-    "contentHash": "267656109ea199ebf3a6ad4855fa5a5b380f684a927202fb3a41d482e3dca828"
+    "contentHash": "5694f459c3025f3a279162e874ce0b4c11ba1cdcb7a86c8f72dedea839aab723"
   }
 }

@@ -18,6 +18,11 @@
       "path": "packages/ui/components/load-more/public-api.ts",
       "type": "registry:ui",
       "target": "components/load-more/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/load-more/resource-view.component.ts",
+      "type": "registry:ui",
+      "target": "components/load-more/resource-view.component.ts"
     }
   ],
   "dependencies": [
@@ -25,6 +30,7 @@
     "@angular/localize"
   ],
   "registryDependencies": [
+    "behavior",
     "button",
     "spinner",
     "utils"
@@ -32,7 +38,8 @@
   "meta": {
     "entrypoint": "@ui/components/load-more",
     "selectors": [
-      "ui-load-more"
+      "ui-load-more",
+      "ui-resource-view"
     ],
     "aliases": [
       "загрузить ещё",
@@ -43,6 +50,6 @@
       "pagination"
     ],
     "framework": "angular",
-    "contentHash": "c8f65c38bd9dfac826507324cdd35c24c047a65bc8e2276387ca3487f358e17f"
+    "contentHash": "1508fe08ec172a1ee3f1a842bf899f1f123e8337de96b6ad94d51ab82dfa35af"
   }
 }

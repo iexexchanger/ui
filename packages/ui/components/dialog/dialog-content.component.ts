@@ -1,3 +1,5 @@
+import { UiChanges } from '../../core/behavior/changes';
+import { UiLocalizedAriaDirective } from '../../utils/localized-aria.directive';
 import { UI_ADAPTIVE_CONTROLS, bindUiHostBack } from '../../core/overlay/adaptive';
 import { isPlatformBrowser } from '@angular/common';
 import {
@@ -53,7 +55,7 @@ import { bindDialogViewport } from './dialog-viewport';
  */
 @Component({
     selector: 'ui-dialog-content',
-    imports: [CdkPortal, CdkTrapFocus],
+    imports: [UiLocalizedAriaDirective, CdkPortal, CdkTrapFocus],
     template: `
         <ng-template cdkPortal>
             @if (isMounted()) {
@@ -79,6 +81,7 @@ import { bindDialogViewport } from './dialog-viewport';
                     >
                         <div
                             #panel
+                            (input)="editScope?.edited()"
                             [cdkTrapFocus]="dialog.isOpen()"
                             [cdkTrapFocusAutoCapture]="false"
                             [id]="dialog.getContentId()"
@@ -105,13 +108,17 @@ import { bindDialogViewport } from './dialog-viewport';
                             "
                         >
                             <ng-content />
+                            @if (editScope?.issue(); as issue) {
+                                <p role="alert" class="text-sm text-destructive">{{ issue.message }}</p>
+                            }
 
                             @if (showCloseButton()) {
                                 <button
                                     type="button"
                                     [class]="closeButtonClass()"
-                                    aria-label="Закрыть диалог"
-                                    i18n-aria-label="@@ui.dialog.close"
+                                    uiLocalizedAria="Закрыть диалог"
+                                    i18n-uiLocalizedAria="@@ui.dialog.close"
+                                    [uiAriaMessage]="['ui.dialog.close', 'Close dialog']"
                                     (click)="closeDialog()"
                                 >
                                     <span class="ui-dialog-close-glyph" aria-hidden="true"></span>
@@ -131,6 +138,7 @@ import { bindDialogViewport } from './dialog-viewport';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
+    protected readonly editScope = inject(UiChanges, { optional: true });
     /**
      * Shared context for this dialog.
      */

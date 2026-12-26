@@ -1,3 +1,4 @@
+import { UiChanges, type UiSaveChanges } from '../../core/behavior/changes';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -44,6 +45,7 @@ import type { UiDialogCloseOptions } from './dialog.types';
     `],
     exportAs: 'uiDialog',
     providers: [
+        UiChanges,
         {
             provide: UiDialogContext,
             useExisting: forwardRef(() => UiDialogComponent),
@@ -80,6 +82,30 @@ export class UiDialogComponent extends UiDialogContext {
      * to control visibility externally.
      */
     readonly open = model<boolean | null>(null);
+    /**
+     * Request confirmation before dismissing a dirty editor. Defaults to false.
+     * Direct writes to the controlled open binding remain authoritative.
+     */
+    readonly unsavedChanges = input(false, { transform: booleanAttribute });
+    /**
+     * Optional persistence callback. Return true only after the edit is safely saved.
+     */
+    readonly saveChanges = input<UiSaveChanges>();
+    /**
+     * Supply an edit counter for programmatic changes during a pending save.
+     * Native input and change events inside the panel are tracked automatically.
+     */
+    readonly editRevision = input<unknown>();
+    private readonly changes = inject(UiChanges);
+
+    /**
+     * Scope change tracking to this panel and release it with the root view.
+     */
+    constructor() {
+        super();
+        this.changes.bindVisibility(computed(() => this.isOpen()));
+        this.changes.register({ dirty: this.unsavedChanges, save: this.saveChanges, revision: this.editRevision }, inject(DestroyRef));
+    }
 
     /**
      * Disables both the trigger and programmatic opening.
@@ -284,6 +310,14 @@ export class UiDialogComponent extends UiDialogContext {
             return;
         }
 
+        if (this.changes.defer(() => this.finishClose(options))) return;
+        this.finishClose(options);
+    }
+
+    /**
+     * Commit only the approved close and keep the original focus restoration policy.
+     */
+    private finishClose(options: UiDialogCloseOptions): void {
         this.open.set(false);
         const revision = ++this.focusRevision;
 

@@ -73,6 +73,7 @@ export class UiDialogRef<TResult = unknown, TData = unknown> implements UiDialog
         // disposal and CDK navigation.
         private readonly releaseResources?: () => void,
         private readonly focusOwnership?: (node: Node | null) => boolean,
+        private readonly deferClose?: (close: () => void) => boolean,
     ) {
         this.documentRef = overlayRef.overlayElement.ownerDocument;
         this.previousFocus = this.documentRef.activeElement;
@@ -99,6 +100,15 @@ export class UiDialogRef<TResult = unknown, TData = unknown> implements UiDialog
             return;
         }
 
+        if (this.deferClose?.(() => this.commitClose(result))) return;
+        this.commitClose(result);
+    }
+
+    /**
+     * Ignore confirmation results after CDK disposal or another completed close.
+     */
+    private commitClose(result?: TResult): void {
+        if (this.closed || this.closing) return;
         // Preserve the first close reason even if navigation or external disposal interrupts the
         // animation. Repeated clicks cannot change the result.
         this.closing = true;

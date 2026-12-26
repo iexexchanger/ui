@@ -103,6 +103,7 @@
     "rxjs"
   ],
   "registryDependencies": [
+    "behavior",
     "utils"
   ],
   "meta": {
@@ -132,6 +133,6 @@
       "field"
     ],
     "framework": "angular",
-    "contentHash": "5521c7676312675bce58bccd5ea1c6d7fcf324598188bdd5389c5f295cffc938"
+    "contentHash": "61a752c0993914dccd39ffcd990adea66fa03dd9329abd07017615b6e35fe41e"
   }
 }

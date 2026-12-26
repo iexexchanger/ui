@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -28,7 +29,7 @@ import { buildPaginationItems, clamp, normalizePositiveInteger } from './paginat
 @Component({
     selector: 'ui-pagination',
     template: `
-        <nav [attr.aria-label]="ariaLabel()" [class]="navClass()">
+        <nav [attr.aria-label]="localizedAriaLabel()" [class]="navClass()">
             @if (append()) {
                 <button
                     #more
@@ -37,7 +38,7 @@ import { buildPaginationItems, clamp, normalizePositiveInteger } from './paginat
                     (click)="goToNext()"
                     [disabled]="busy() || !canGoNext()"
                 >
-                    {{ moreLabel() }}
+                    {{ localizedMoreLabel() }}
                 </button>
             } @else {
                 <ng-content />
@@ -63,6 +64,7 @@ export class UiPaginationComponent implements OnInit {
      * Accessible name for the pagination navigation region.
      */
     readonly ariaLabel = input<string>($localize`:@@ui.pagination.label:Постраничная навигация`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.pagination.label', 'Pagination');
 
     /**
      * Number of items per page.
@@ -116,6 +118,9 @@ export class UiPaginationComponent implements OnInit {
     readonly busy = input(false, { transform: booleanAttribute });
     /** Name of the visible fallback action, including in infinite mode. */
     readonly moreLabel = input('Show more');
+    protected readonly localizedMoreLabel = uiLabel(
+        this.moreLabel, 'ui.pagination.moreLabel', 'Show more', 'Показать ещё',
+    );
     private readonly layout = inject(UI_LAYOUT);
     private readonly width = uiContentWidth(() => this.compactMode() !== 'pages');
     private readonly more = viewChild<ElementRef<HTMLButtonElement>>('more');

@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { UiNativeFormName } from '../../utils/native-form-name';
 import {
@@ -74,6 +75,8 @@ interface PasswordRuleItem {
 export class UiPasswordInputComponent
     implements OnChanges, OnInit, ControlValueAccessor, FormValueControl<string>, UiFormControlBridge
 {
+    private readonly translateUi = injectUiText();
+    protected readonly uiTitleText = computed(() => this.translateUi('ui.password.meter.title', $localize`:@@ui.password.meter.title:Надёжность пароля`, 'Password strength'));
     private readonly nativeReset = new UiNativeResetScheduler();
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly cvaDisabled = signal(false);
@@ -323,27 +326,27 @@ export class UiPasswordInputComponent
         return [
             {
                 key: 'length',
-                label: $localize`:@@ui.password.rule.length:Минимум 8 символов`,
+                label: this.translateUi('ui.password.rule.length', $localize`:@@ui.password.rule.length:Минимум 8 символов`, 'At least 8 characters'),
                 passed: password.length >= 8,
             },
             {
                 key: 'lowercase',
-                label: $localize`:@@ui.password.rule.lowercase:Хотя бы одна строчная буква`,
+                label: this.translateUi('ui.password.rule.lowercase', $localize`:@@ui.password.rule.lowercase:Хотя бы одна строчная буква`, 'At least one lowercase letter'),
                 passed: /[a-zа-яё]/.test(password),
             },
             {
                 key: 'uppercase',
-                label: $localize`:@@ui.password.rule.uppercase:Хотя бы одна заглавная буква`,
+                label: this.translateUi('ui.password.rule.uppercase', $localize`:@@ui.password.rule.uppercase:Хотя бы одна заглавная буква`, 'At least one uppercase letter'),
                 passed: /[A-ZА-ЯЁ]/.test(password),
             },
             {
                 key: 'digit',
-                label: $localize`:@@ui.password.rule.digit:Хотя бы одна цифра`,
+                label: this.translateUi('ui.password.rule.digit', $localize`:@@ui.password.rule.digit:Хотя бы одна цифра`, 'At least one digit'),
                 passed: /\d/.test(password),
             },
             {
                 key: 'special',
-                label: $localize`:@@ui.password.rule.special:Хотя бы один спецсимвол`,
+                label: this.translateUi('ui.password.rule.special', $localize`:@@ui.password.rule.special:Хотя бы один спецсимвол`, 'At least one special character'),
                 passed: /[^A-Za-zА-Яа-яЁё0-9]/.test(password),
             },
         ];
@@ -388,15 +391,15 @@ export class UiPasswordInputComponent
     protected readonly strengthLabel = computed<string>(() => {
         switch (this.strength()) {
             case 'weak':
-                return $localize`:@@ui.password.strength.weak:Слабый`;
+                return this.translateUi('ui.password.strength.weak', $localize`:@@ui.password.strength.weak:Слабый`, 'Weak');
             case 'medium':
-                return $localize`:@@ui.password.strength.medium:Средний`;
+                return this.translateUi('ui.password.strength.medium', $localize`:@@ui.password.strength.medium:Средний`, 'Medium');
             case 'good':
-                return $localize`:@@ui.password.strength.good:Хороший`;
+                return this.translateUi('ui.password.strength.good', $localize`:@@ui.password.strength.good:Хороший`, 'Good');
             case 'strong':
-                return $localize`:@@ui.password.strength.strong:Надёжный`;
+                return this.translateUi('ui.password.strength.strong', $localize`:@@ui.password.strength.strong:Надёжный`, 'Strong');
             default:
-                return $localize`:@@ui.password.strength.prompt:Введите пароль`;
+                return this.translateUi('ui.password.strength.prompt', $localize`:@@ui.password.strength.prompt:Введите пароль`, 'Enter a password');
         }
     });
 
@@ -437,15 +440,15 @@ export class UiPasswordInputComponent
      */
     protected readonly toggleMaskLabel = computed<string>(() => {
         return this.revealPassword()
-            ? $localize`:@@ui.password.toggle.hide:Скрыть пароль`
-            : $localize`:@@ui.password.toggle.show:Показать пароль`;
+            ? this.translateUi('ui.password.toggle.hide', $localize`:@@ui.password.toggle.hide:Скрыть пароль`, 'Hide password')
+            : this.translateUi('ui.password.toggle.show', $localize`:@@ui.password.toggle.show:Показать пароль`, 'Show password');
     });
 
     /**
      * Accessible label for the clear button.
      */
     protected readonly clearLabel = computed<string>(() => {
-        return $localize`:@@ui.password.clear:Очистить пароль`;
+        return this.translateUi('ui.password.clear', $localize`:@@ui.password.clear:Очистить пароль`, 'Clear password');
     });
 
     /**

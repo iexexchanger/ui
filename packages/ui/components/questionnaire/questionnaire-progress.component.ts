@@ -1,3 +1,4 @@
+import { injectUiText, uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { UI_QUESTIONNAIRE } from './questionnaire.tokens';
 import { cn } from '../../utils';
@@ -18,14 +19,16 @@ import { cn } from '../../utils';
         'aria-valuemin': '0',
         '[attr.aria-valuenow]': 'root.current()',
         '[attr.aria-valuemax]': 'root.total()',
-        '[attr.aria-label]': 'ariaLabel()',
+        '[attr.aria-label]': 'localizedAriaLabel()',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiQuestionnaireProgressComponent {
+    private readonly translateUi = injectUiText();
     protected readonly root = inject(UI_QUESTIONNAIRE);
-    protected readonly progressLabel = computed(() => $localize`:@@ui.questionnaire.progressText:${this.root.current()} из ${this.root.total()}`);
+    protected readonly progressLabel = computed(() => this.translateUi('ui.questionnaire.progressText', $localize`:@@ui.questionnaire.progressText:${this.root.current()} из ${this.root.total()}`, '{current} of {total}', undefined, { current: this.root.current(), total: this.root.total() }));
     readonly ariaLabel = input($localize`:@@ui.questionnaire.progress:Прогресс анкеты`, { alias: 'aria-label' });
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.questionnaire.progress', 'Questionnaire progress');
     readonly className = input('', { alias: 'class' });
     protected readonly hostClass = computed(() =>
         cn(

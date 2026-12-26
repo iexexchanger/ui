@@ -1,0 +1,131 @@
+@let editor = picker();
+@let field = editor.field;
+@if (custom(); as component) {
+    <ng-container [ngComponentOutlet]="component" [ngComponentOutletInputs]="bindings()" />
+} @else {
+    @switch (field.type) {
+        @case ('radio') {
+            <div
+                role="radiogroup"
+                [attr.aria-label]="field.label"
+                [attr.aria-describedby]="editor.errorId"
+                class="flex flex-wrap gap-3"
+            >
+                @for (option of options(); track option.value) {
+                    <label class="inline-flex items-center gap-2">
+                        <input
+                            type="radio"
+                            [name]="editor.name"
+                            [id]="$first ? editor.id : editor.id + ':' + $index"
+                            [value]="option.value"
+                            [checked]="row().value === option.value"
+                            [disabled]="editor.disabled"
+                            [required]="editor.required"
+                            [attr.aria-invalid]="!!editor.errorId"
+                            (change)="editor.update(option.value)"
+                        />
+                        {{ option.label }}
+                    </label>
+                }
+            </div>
+        }
+        @case ('date') {
+            <input
+                uiInput
+                type="date"
+                #day
+                [id]="editor.id"
+                [name]="editor.name"
+                [value]="row().value"
+                [disabled]="editor.disabled"
+                [required]="editor.required"
+                [invalid]="!!editor.errorId"
+                [attr.aria-describedby]="editor.errorId"
+                (input)="editor.update(day.value)"
+            />
+        }
+        @case ('date-range') {
+            <div class="grid gap-2">
+                <input
+                    uiInput
+                    type="date"
+                    #start
+                    [id]="editor.id"
+                    [value]="dates()[0] || ''"
+                    [disabled]="editor.disabled"
+                    [required]="editor.required"
+                    [invalid]="!!editor.errorId"
+                    [attr.aria-label]="
+                        field.label + ' ' + text('ui.dynamic.from', 'From', 'From', 'С')
+                    "
+                    [attr.aria-describedby]="editor.errorId"
+                    (input)="range(start.value, end.value)"
+                />
+                <input
+                    uiInput
+                    type="date"
+                    #end
+                    [value]="dates()[1] || ''"
+                    [disabled]="editor.disabled"
+                    [required]="editor.required"
+                    [invalid]="!!editor.errorId"
+                    [attr.aria-label]="field.label + ' ' + text('ui.dynamic.to', 'To', 'To', 'По')"
+                    [attr.aria-describedby]="editor.errorId"
+                    (input)="range(start.value, end.value)"
+                />
+                <input
+                    type="hidden"
+                    [name]="editor.name"
+                    [value]="row().value"
+                    [disabled]="editor.disabled"
+                />
+            </div>
+        }
+        @default {
+            <select
+                uiNativeSelect
+                #list
+                [id]="editor.id"
+                [name]="editor.name"
+                [multiple]="field.type === 'multi-select'"
+                [disabled]="editor.disabled"
+                [required]="editor.required"
+                [invalid]="!!editor.errorId"
+                [attr.aria-describedby]="editor.errorId"
+                (change)="select(list)"
+            >
+                @if (field.type !== 'multi-select') {
+                    <option value="" [selected]="!row().value">
+                        {{ text('uiSelect.placeholder', 'Select', 'Select', 'Выберите') }}
+                    </option>
+                }
+                @for (option of options(); track option.value) {
+                    <option
+                        [value]="option.value"
+                        [selected]="
+                            field.type === 'multi-select'
+                                ? chosen().has(option.value)
+                                : row().value === option.value
+                        "
+                    >
+                        {{ option.label }}
+                    </option>
+                }
+            </select>
+        }
+    }
+}
+@if (remote.loading()) {
+    <span role="status">{{ text('ui.dynamic.loading', 'Loading…', 'Loading…', 'Загрузка…') }}</span>
+} @else if (remote.issue(); as issue) {
+    <div role="alert">
+        {{ issue.message }}
+        <button uiButton type="button" [disabled]="context().disabled" (click)="remote.retry()">
+            {{ text('ui.dynamic.retry', 'Retry', 'Retry', 'Повторить') }}
+        </button>
+    </div>
+} @else if (remote.status() === 'empty') {
+    <span role="status">
+        {{ text('ui.dynamic.empty', 'No choices', 'No choices', 'Нет вариантов') }}
+    </span>
+}

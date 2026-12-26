@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { UI_ADAPTIVE_CONTROLS, UiPanelTarget } from '../../core/overlay/adaptive';
 import type { UiListDensity } from '../../utils/list-density';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
@@ -221,6 +222,7 @@ export class UiSelectComponent
      * Placeholder for `ui-select-value`.
      */
     readonly placeholder = input<string>($localize`:@@uiSelect.placeholder:Выберите`);
+    protected readonly localizedPlaceholder = uiLabel(this.placeholder, 'uiSelect.placeholder', 'Select');
 
     /**
      * Enables multiple selection.
@@ -277,6 +279,7 @@ export class UiSelectComponent
      * Search field placeholder.
      */
     readonly searchPlaceholder = input<string>($localize`:@@uiSelect.searchPlaceholder:Поиск`);
+    protected readonly localizedSearchPlaceholder = uiLabel(this.searchPlaceholder, 'uiSelect.searchPlaceholder', 'Search');
 
     /**
      * Message shown when no options match the search.
@@ -284,6 +287,7 @@ export class UiSelectComponent
     readonly emptySearchText = input<string>(
         $localize`:@@uiSelect.emptySearchText:Ничего не найдено`,
     );
+    protected readonly localizedEmptySearchText = uiLabel(this.emptySearchText, 'uiSelect.emptySearchText', 'No results');
 
     /**
      * Current select value.
@@ -721,21 +725,21 @@ export class UiSelectComponent
      * Returns the placeholder for the selected value.
      */
     public getPlaceholder(): string {
-        return this.placeholder();
+        return this.localizedPlaceholder();
     }
 
     /**
      * Returns the search field placeholder.
      */
     public getSearchPlaceholder(): string {
-        return this.searchPlaceholder();
+        return this.localizedSearchPlaceholder();
     }
 
     /**
      * Returns the message shown when no options match.
      */
     public getEmptySearchText(): string {
-        return this.emptySearchText();
+        return this.localizedEmptySearchText();
     }
 
     /**

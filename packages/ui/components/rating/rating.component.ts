@@ -1,3 +1,4 @@
+import { injectUiText, uiLabel } from '../../utils/locale';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { UiIdGenerator } from '../../utils';
 import {NgTemplateOutlet} from '@angular/common';
@@ -66,7 +67,7 @@ import type {
         <div
             [class]="hostClass()"
             role="radiogroup"
-            [attr.aria-label]="ariaLabel()"
+            [attr.aria-label]="localizedAriaLabel()"
             [attr.aria-describedby]="formControlState()?.describedBy ?? null"
             [attr.aria-disabled]="isDisabled() ? 'true' : null"
             [attr.aria-required]="isRequired() ? 'true' : null"
@@ -258,6 +259,7 @@ import type {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiRatingComponent implements OnInit, ControlValueAccessor, UiFormControlBridge {
+    private readonly translateUi = injectUiText();
     private readonly nativeReset = new UiNativeResetScheduler();
     private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly formField = inject(UiFormFieldComponent, {optional: true});
@@ -336,6 +338,7 @@ export class UiRatingComponent implements OnInit, ControlValueAccessor, UiFormCo
      * Accessible name for the group.
      */
     readonly ariaLabel = input<string>($localize`:@@ui.rating.ariaLabel:Оценка`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.rating.ariaLabel', 'Rating');
 
     /**
      * Template for active icons.
@@ -571,7 +574,7 @@ export class UiRatingComponent implements OnInit, ControlValueAccessor, UiFormCo
      * @returns Accessible label for the radio option.
      */
     protected starAriaLabel(star: number): string {
-        return $localize`:@@ui.rating.starAriaLabel:Оценка ${star} из ${this.normalizedStars()}`;
+        return this.translateUi('ui.rating.starAriaLabel', $localize`:@@ui.rating.starAriaLabel:Оценка ${star} из ${this.normalizedStars()}`, 'Rating {star} of {total}', undefined, { star, total: this.normalizedStars() });
     }
 
     /**

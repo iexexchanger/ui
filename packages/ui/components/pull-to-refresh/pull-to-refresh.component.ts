@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -24,10 +25,10 @@ import {
     },
     template: `
         <button type="button" [disabled]="loading()" (click)="request()">
-            {{ loading() ? loadingLabel() : label() }}
+            {{ loading() ? localizedLoadingLabel() : localizedLabel() }}
         </button>
         @if (distance()) {
-            <progress [attr.aria-label]="label()" max="72" [value]="distance()"></progress>
+            <progress [attr.aria-label]="localizedLabel()" max="72" [value]="distance()"></progress>
         }
         <ng-content />
     `,
@@ -57,8 +58,14 @@ export class UiPullToRefreshComponent {
     readonly loading = input(false);
     /** Label of the non-gesture alternative. */
     readonly label = input('Refresh');
+    protected readonly localizedLabel = uiLabel(
+        this.label, 'ui.pullToRefresh.label', 'Refresh', 'Обновить',
+    );
     /** Status displayed until the host completes the request. */
     readonly loadingLabel = input('Refreshing…');
+    protected readonly localizedLoadingLabel = uiLabel(
+        this.loadingLabel, 'ui.pullToRefresh.loadingLabel', 'Refreshing…', 'Обновление…',
+    );
     /** One request per completed pull or button activation. */
     readonly refresh = output<void>();
     protected readonly distance = signal(0);
@@ -127,7 +134,7 @@ export class UiPullToRefreshComponent {
     selector: 'ui-scroll-to-top',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <button type="button" (click)="top()">{{ label() }}</button>
+        <button type="button" (click)="top()">{{ localizedLabel() }}</button>
     `,
     styles: 'button{min-block-size:44px;padding:.5rem;color:var(--primary)}',
 })
@@ -136,6 +143,9 @@ export class UiScrollToTopComponent {
     readonly target = input<HTMLElement>();
     /** Visible and accessible command. */
     readonly label = input('Back to top');
+    protected readonly localizedLabel = uiLabel(
+        this.label, 'ui.scrollToTop.label', 'Back to top', 'Наверх',
+    );
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     /**
      * An immediate scroll also suits users who prefer reduced motion.

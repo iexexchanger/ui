@@ -23,7 +23,9 @@
   "dependencies": [
     "@angular/core"
   ],
-  "registryDependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
   "meta": {
     "entrypoint": "@ui/components/connectivity",
     "selectors": [
@@ -38,6 +40,6 @@
       "alert"
     ],
     "framework": "angular",
-    "contentHash": "75d452b1d3b3acf0bc89336aa1e18421529cc511e058ef1e5d79f79e8bcc18e0"
+    "contentHash": "18b47e574ab7d1218515242cfbc68340c936fe5eb3b3e35abb43d5c727a497a5"
   }
 }

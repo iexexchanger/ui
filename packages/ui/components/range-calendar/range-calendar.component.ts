@@ -1,3 +1,4 @@
+import { uiLabel, UiRegionBindings } from '../../utils/locale';
 import { UiNativeFormName } from '../../utils/native-form-name';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import {
@@ -70,9 +71,9 @@ const weekDays: readonly UiCalendarFirstDayOfWeek[] = [
             [invalid]="invalid()"
             [required]="required()"
             [isDateUnavailable]="isDateUnavailable()"
-            [timeZone]="timeZone()"
-            [locale]="locale()"
-            [aria-label]="ariaLabel()"
+            [timeZone]="effectiveTimeZone()"
+            [locale]="effectiveLocale()"
+            [aria-label]="localizedAriaLabel()"
             [id]="id()"
             [name]="nativeName()"
             [dir]="direction()"
@@ -124,6 +125,7 @@ export class UiRangeCalendarComponent
         FormValueControl<UiRangeCalendarRange | null>,
         UiFormControlBridge
 {
+    private readonly regional = new UiRegionBindings();
     private readonly nativeReset = new UiNativeResetScheduler();
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly calendarComponent = viewChild(UiCalendarComponent);
@@ -145,6 +147,7 @@ export class UiRangeCalendarComponent
     readonly ariaDescribedBy = input<string | null>(null, { alias: 'aria-describedby' });
     readonly numberOfMonths = input(2);
     readonly firstDayOfWeek = input(1);
+    protected readonly effectiveFirstDayOfWeek = this.regional.resolve('firstDayOfWeek', this.firstDayOfWeek, (region) => region.firstDayOfWeek);
     readonly disableDaysOutsideCurrentView = input(false, { transform: booleanAttribute });
     readonly fixedWeeks = input(false, { transform: booleanAttribute });
     readonly minValue = input<CalendarDate | null>(null);
@@ -155,12 +158,15 @@ export class UiRangeCalendarComponent
     readonly invalid = input(false, { transform: booleanAttribute });
     readonly isDateUnavailable = input<((date: CalendarDate) => boolean) | null>(null);
     readonly timeZone = input<string | null>(null);
+    protected readonly effectiveTimeZone = this.regional.resolve('timeZone', this.timeZone, (region) => region.timezone);
     readonly locale = input(inject(LOCALE_ID));
+    protected readonly effectiveLocale = this.regional.resolve('locale', this.locale, (region) => region.locale);
     /**
      * Passes the localized range name to the nested Calendar's accessible group. Override it to
      * identify the dates' purpose in the form.
      */
     readonly ariaLabel = input($localize`:@@ui.rangeCalendar.ariaLabel:Диапазон дат`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.rangeCalendar.ariaLabel', 'Date range');
     readonly calendar = input<CalendarIdentifier>('gregory');
     readonly captionLayout = input<UiCalendarCaptionLayout>('label');
     readonly size = input<UiCalendarSize>('default');
@@ -177,7 +183,7 @@ export class UiRangeCalendarComponent
     readonly labels = input<Partial<UiCalendarLabels>>({});
     readonly className = input('', { alias: 'class' });
     protected readonly cvaDisabled = signal(false);
-    protected readonly weekStart = computed(() => weekDays[this.firstDayOfWeek()] ?? 'mon');
+    protected readonly weekStart = computed(() => weekDays[this.effectiveFirstDayOfWeek()] ?? 'mon');
     private onChange: ((value: UiRangeCalendarRange | null) => void) | null = null;
     private onTouched: (() => void) | null = null;
 
@@ -214,6 +220,7 @@ export class UiRangeCalendarComponent
      * @param changes Public inputs changed on this control.
      */
     ngOnChanges(changes: SimpleChanges): void {
+        this.regional.update(changes);
         this.nativeFormName.onChanges(changes);
     }
 
@@ -225,7 +232,7 @@ export class UiRangeCalendarComponent
         const normalized = normalizeCalendarSelection(
             this.value(),
             'range',
-            this.timeZone() ?? 'UTC',
+            this.effectiveTimeZone() ?? 'UTC',
         );
         this.initialValue = isCalendarRange(normalized) ? normalized : null;
     }
@@ -235,7 +242,7 @@ export class UiRangeCalendarComponent
      */
     writeValue(value: unknown): void {
         this.hasWrittenValue = true;
-        const normalized = normalizeCalendarSelection(value, 'range', this.timeZone() ?? 'UTC');
+        const normalized = normalizeCalendarSelection(value, 'range', this.effectiveTimeZone() ?? 'UTC');
         this.value.set(isCalendarRange(normalized) ? normalized : null);
     }
 

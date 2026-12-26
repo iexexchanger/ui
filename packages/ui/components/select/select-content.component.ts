@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { createUiPanel } from '../../core/overlay/create-panel';
 import type { UiPanelPresentation } from '../../core/overlay/adaptive';
@@ -163,9 +164,9 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
                     <div class="flex shrink-0 flex-wrap items-center gap-2 border-t p-2" data-slot="select-actions">
                         <output class="me-auto">{{ draft.length }}</output>
                         <button type="button" data-ui-hit-area
-                            (click)="select.closeMenu({ focusTrigger: true })">{{ cancelLabel() }}</button>
+                            (click)="select.closeMenu({ focusTrigger: true })">{{ localizedCancelLabel() }}</button>
                         <button type="button" data-ui-hit-area
-                            (click)="select.applySelection($event)">{{ applyLabel() }}</button>
+                            (click)="select.applySelection($event)">{{ localizedApplyLabel() }}</button>
                     </div>
                 }
             </div>
@@ -279,10 +280,16 @@ export class UiSelectContentComponent implements UiSelectScrollController {
      * Text for the explicit commit action in staged multiple selection.
      */
     readonly applyLabel = input('Apply');
+    protected readonly localizedApplyLabel = uiLabel(
+        this.applyLabel, 'ui.selectContent.applyLabel', 'Apply', 'Применить',
+    );
     /**
      * Text for discarding the current staged selection.
      */
     readonly cancelLabel = input('Cancel');
+    protected readonly localizedCancelLabel = uiLabel(
+        this.cancelLabel, 'ui.selectContent.cancelLabel', 'Cancel', 'Отмена',
+    );
     private readonly destroyRef = inject(DestroyRef);
     private readonly template = viewChild.required<TemplateRef<unknown>>('contentTemplate');
     private readonly ready = signal(false);

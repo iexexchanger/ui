@@ -36,8 +36,7 @@
             <button
                 type="button"
                 class="absolute end-[calc(var(--ui-input-padding-x,0.75rem)+var(--ui-input-icon-size,0.75rem)+0.5rem+1px)] top-1/2 inline-flex size-6 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                aria-label="Очистить"
-                i18n-aria-label="@@uiCascadeSelect.clearAria"
+                [attr.aria-label]="uiClearAriaText()"
                 (click)="clearSelection($event)"
             >
                 <ui-icon [icon]="closeIcon" class="ui-cascade-icon text-xs" />
@@ -97,7 +96,7 @@
                         <button
                             type="button"
                             class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            [attr.aria-label]="backLabel()"
+                            [attr.aria-label]="localizedBackLabel()"
                             (click)="backToParents($event)"
                         >
                             <ui-icon
@@ -119,8 +118,7 @@
                     <button
                         type="button"
                         class="inline-flex size-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        aria-label="Закрыть"
-                        i18n-aria-label="@@uiCascadeSelect.closeAria"
+                        [attr.aria-label]="uiCloseAriaText()"
                         (click)="close($event)"
                     >
                         <ui-icon [icon]="closeIcon" class="ui-cascade-icon text-sm" />
@@ -146,16 +144,15 @@
                             class="ps-[calc(var(--ui-input-padding-x)+var(--ui-input-icon-size)+0.5rem)] pe-[calc(var(--ui-input-action-size)+2*var(--ui-input-action-gap))]"
                             [value]="search()"
                             (input)="updateSearch($event)"
-                            [attr.placeholder]="searchPlaceholder()"
-                            [attr.aria-label]="searchPlaceholder()"
+                            [attr.placeholder]="localizedSearchPlaceholder()"
+                            [attr.aria-label]="localizedSearchPlaceholder()"
                         />
 
                         @if (search()) {
                             <button
                                 type="button"
                                 class="absolute inset-y-0 end-[var(--ui-input-action-gap)] my-auto inline-flex size-[var(--ui-input-action-size)] [&_svg]:size-[var(--ui-input-icon-size)]! items-center justify-center rounded-lg text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                aria-label="Очистить поиск"
-                                i18n-aria-label="@@uiCascadeSelect.clearSearchAria"
+                                [attr.aria-label]="uiClearSearchAriaText()"
                                 (click)="clearSearch($event)"
                             >
                                 <ui-icon
@@ -177,15 +174,14 @@
                     >
                         @if (visibleParents().length === 0) {
                             <div class="p-5 text-center text-sm text-muted-foreground">
-                                {{ emptyText() }}
+                                {{ localizedEmptyText() }}
                             </div>
                         } @else {
                             <div
                                 #parentList
                                 class="space-y-1"
                                 role="listbox"
-                                aria-label="Первый уровень"
-                                i18n-aria-label="@@uiCascadeSelect.parentLevelAria"
+                                [attr.aria-label]="uiParentLevelAriaText()"
                             >
                                 @for (item of visibleParents(); track item.value) {
                                     <button
@@ -223,11 +219,7 @@
 
                                         @if (isSelectedParent(item)) {
                                             <span
-                                                class="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary"
-                                                i18n="@@uiCascadeSelect.selectedParentBadge"
-                                            >
-                                                выбрано
-                                            </span>
+                                                class="shrink-0 rounded-md bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary">{{ uiSelectedParentBadgeText() }}</span>
                                         } @else {
                                             <span
                                                 class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-[11px] text-muted-foreground group-hover:bg-background/70"
@@ -254,15 +246,14 @@
                         >
                             @if (visibleChildren().length === 0) {
                                 <div class="p-5 text-center text-sm text-muted-foreground">
-                                    {{ emptyChildrenText() }}
+                                    {{ localizedEmptyChildrenText() }}
                                 </div>
                             } @else {
                                 <div
                                     #childList
                                     class="space-y-1"
                                     role="listbox"
-                                    aria-label="Второй уровень"
-                                    i18n-aria-label="@@uiCascadeSelect.childLevelAria"
+                                    [attr.aria-label]="uiChildLevelAriaText()"
                                 >
                                     @for (child of visibleChildren(); track child.value) {
                                         <button

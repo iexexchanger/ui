@@ -23,7 +23,9 @@
   "dependencies": [
     "@angular/core"
   ],
-  "registryDependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
   "meta": {
     "entrypoint": "@ui/components/pull-to-refresh",
     "selectors": [
@@ -38,6 +40,6 @@
       "load-more"
     ],
     "framework": "angular",
-    "contentHash": "c0d76590c1bbc1047af0868bf2991b29c5c4de4708dc27005341d51c915f9bee"
+    "contentHash": "398979929184412e03478ae1189fe69cae378e262d784a287526fbe09d477d43"
   }
 }

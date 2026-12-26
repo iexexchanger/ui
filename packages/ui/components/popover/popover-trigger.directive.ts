@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
@@ -27,6 +28,7 @@ import { UiPopoverComponent } from './popover.component';
     selector: '[uiPopoverTrigger]',
     host: {
         'data-slot': 'popover-trigger',
+        '(click)': 'replayClick?.($event)',
         '[attr.id]': 'resolvedId()',
         '[attr.aria-expanded]': 'isExpanded() ? "true" : "false"',
         '[attr.aria-controls]': 'popover.isOpen() ? target.dialogId() ?? popover.getContentId() : null',
@@ -45,6 +47,7 @@ export class UiPopoverTriggerDirective implements OnInit, OnDestroy {
     private readonly element = this.elementRef.nativeElement;
     private readonly renderer = inject(Renderer2);
     private readonly destroyRef = inject(DestroyRef);
+    protected replayClick?: (event: MouseEvent) => void;
     private readonly button = inject(UiButtonComponent, { self: true, optional: true });
     private readonly initialId = this.element.getAttribute('id');
     private readonly fallbackId = inject(UiIdGenerator).getId('ui-popover-trigger-');
@@ -88,7 +91,7 @@ export class UiPopoverTriggerDirective implements OnInit, OnDestroy {
             this.renderer.setAttribute(this.element, 'type', 'button');
         }
         this.popover.registerTrigger(this.elementRef);
-        bindPopoverAction(
+        this.replayClick = bindPopoverAction(
             this.element,
             this.renderer,
             this.destroyRef,
@@ -115,14 +118,14 @@ export class UiPopoverTriggerDirective implements OnInit, OnDestroy {
             return;
         }
         if (event.key === 'ArrowDown') {
-            event.preventDefault();
+            preventUiDefault(event);
             this.popover.openPopover(this.elementRef);
         } else if (
             event.key === 'Escape' &&
             this.popover.isOpen() &&
             this.popover.closeOnEscape()
         ) {
-            event.preventDefault();
+            preventUiDefault(event);
             this.popover.closePopover({ restoreFocus: this.popover.restoreFocusOnClose() });
         }
     }

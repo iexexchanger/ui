@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     ChangeDetectionStrategy,
@@ -85,7 +86,7 @@ export type UiNavigationMenuFocusDirection = 'next' | 'prev' | 'first' | 'last';
         'data-slot': 'navigation-menu',
         role: 'navigation',
         '[attr.id]': 'id()',
-        '[attr.aria-label]': 'ariaLabel()',
+        '[attr.aria-label]': 'localizedAriaLabel()',
         '[attr.data-orientation]': 'orientation()',
         '[class]': 'hostClass()',
         '(pointerenter)': 'cancelClose()',
@@ -119,6 +120,7 @@ export class UiNavigationMenuComponent implements OnInit {
     readonly ariaLabel = input($localize`:@@ui.navigationMenu.label:Основная навигация`, {
         alias: 'aria-label',
     });
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.navigationMenu.label', 'Main navigation');
     /** Item to open initially. Applied once after input initialization. */
     readonly defaultValue = input<string | null>(null);
     /** Controlled value of the open item. `null` closes all panels. */

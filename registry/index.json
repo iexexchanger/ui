@@ -106,6 +106,11 @@
         "target": "utils/index.ts"
       },
       {
+        "path": "packages/ui/utils/inspection.ts",
+        "type": "registry:lib",
+        "target": "utils/inspection.ts"
+      },
+      {
         "path": "packages/ui/utils/item-registry.ts",
         "type": "registry:lib",
         "target": "utils/item-registry.ts"
@@ -119,6 +124,16 @@
         "path": "packages/ui/utils/list-density.ts",
         "type": "registry:lib",
         "target": "utils/list-density.ts"
+      },
+      {
+        "path": "packages/ui/utils/locale.ts",
+        "type": "registry:lib",
+        "target": "utils/locale.ts"
+      },
+      {
+        "path": "packages/ui/utils/localized-aria.directive.ts",
+        "type": "registry:lib",
+        "target": "utils/localized-aria.directive.ts"
       },
       {
         "path": "packages/ui/utils/number.ts",
@@ -146,7 +161,7 @@
     "meta": {
       "rootAlias": "@ui/utils",
       "layer": "utils",
-      "contentHash": "01e774047959612f5937d0c756f6894ab6ea4dfbd207c150275b713751b41cf0"
+      "contentHash": "367d371a6928ddc7961fd9ed0a88ca56fb1a6e88790dd2082afe7e311241f15a"
     }
   },
   {
@@ -216,7 +231,7 @@
     "meta": {
       "rootAlias": "@ui/core/overlay",
       "layer": "core",
-      "contentHash": "5a046bdb986c2ea5e5b34b4f06bdd139d021409811d7c32e9e59f14dfcd6684a"
+      "contentHash": "f38c8db03874f807007c1ec4b14b87c868dcfacd762449cbe2c4e7815d52ffaa"
     }
   },
   {
@@ -236,6 +251,16 @@
         "target": "core/behavior/async-options.ts"
       },
       {
+        "path": "packages/ui/core/behavior/changes.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/changes.ts"
+      },
+      {
+        "path": "packages/ui/core/behavior/errors.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/errors.ts"
+      },
+      {
         "path": "packages/ui/core/behavior/host.ts",
         "type": "registry:lib",
         "target": "core/behavior/host.ts"
@@ -251,27 +276,65 @@
         "target": "core/behavior/layout.ts"
       },
       {
+        "path": "packages/ui/core/behavior/leave-prompt.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/leave-prompt.ts"
+      },
+      {
         "path": "packages/ui/core/behavior/listbox.ts",
         "type": "registry:lib",
         "target": "core/behavior/listbox.ts"
       },
       {
+        "path": "packages/ui/core/behavior/persistence.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/persistence.ts"
+      },
+      {
         "path": "packages/ui/core/behavior/preferences.ts",
         "type": "registry:lib",
         "target": "core/behavior/preferences.ts"
+      },
+      {
+        "path": "packages/ui/core/behavior/profile.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/profile.ts"
+      },
+      {
+        "path": "packages/ui/core/behavior/read-pool.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/read-pool.ts"
+      },
+      {
+        "path": "packages/ui/core/behavior/resource.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/resource.ts"
+      },
+      {
+        "path": "packages/ui/core/behavior/shortcuts.directive.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/shortcuts.directive.ts"
+      },
+      {
+        "path": "packages/ui/core/behavior/shortcuts.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/shortcuts.ts"
       }
     ],
     "dependencies": [
-      "@angular/core"
+      "@angular/common",
+      "@angular/core",
+      "@angular/forms"
     ],
     "registryDependencies": [
+      "overlay",
       "utils",
       "utils-virtual-list"
     ],
     "meta": {
       "rootAlias": "@ui/core/behavior",
       "layer": "core",
-      "contentHash": "7fa7780404e15aba9f4b0d25fb95b1cb6100f9f7d1676aa822a82ec9346003f5"
+      "contentHash": "b11bdf5321779707dfd9ad074b6b321232818e0422124ca9cb7a1674a68285f8"
     }
   },
   {
@@ -491,6 +554,68 @@
     }
   },
   {
+    "name": "devtools",
+    "type": "registry:lib",
+    "title": "Devtools",
+    "description": "Optional devtools integration for iEX UI.",
+    "files": [
+      {
+        "path": "packages/ui/integrations/devtools/devtools.component.ts",
+        "type": "registry:file",
+        "target": "integrations/devtools/devtools.component.ts"
+      },
+      {
+        "path": "packages/ui/integrations/devtools/index.ts",
+        "type": "registry:file",
+        "target": "integrations/devtools/index.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/common",
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "overlay",
+      "utils"
+    ],
+    "meta": {
+      "rootAlias": "@ui/integrations/devtools",
+      "layer": "integration",
+      "framework": "angular",
+      "contentHash": "6728f1798c2946892c2893c7370177e48594ab7765508540bf3b9c3caf80cc2c"
+    }
+  },
+  {
+    "name": "form-editors",
+    "type": "registry:lib",
+    "title": "Form Editors",
+    "description": "Optional form-editors integration for iEX UI.",
+    "files": [
+      {
+        "path": "packages/ui/integrations/form-editors/index.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/index.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core",
+      "@internationalized/date"
+    ],
+    "registryDependencies": [
+      "calendar",
+      "combobox",
+      "date-picker",
+      "dynamic-form",
+      "select"
+    ],
+    "meta": {
+      "rootAlias": "@ui/integrations/form-editors",
+      "layer": "integration",
+      "framework": "angular",
+      "contentHash": "a64ad642fb9835c289aa08cbed7ede1c6b3c393d4c268126bc0e29945fa081b8"
+    }
+  },
+  {
     "name": "mobile-host",
     "type": "registry:lib",
     "title": "Mobile Host",
@@ -617,7 +742,7 @@
       ],
       "framework": "angular",
       "layer": "primitive",
-      "contentHash": "45f10f773c5fe124b432d0cb6f161c223fa61731afc73eb59109a8158ce6bdac"
+      "contentHash": "fbee81af5bc705ded6a9ab8a60666596f03adc73a31f4aa1809445e7e0481709"
     }
   },
   {
@@ -918,7 +1043,7 @@
         "alert"
       ],
       "framework": "angular",
-      "contentHash": "9306bc9ba7830de6a59c87a09e360d0319dbb1abacb0c5097053e52271751b4d"
+      "contentHash": "c1a9e92e9f81ffd212b84307acd4ba29b071bc18564cf0c80a1980dd3f94954c"
     }
   },
   {
@@ -948,7 +1073,8 @@
     ],
     "registryDependencies": [
       "behavior",
-      "toolbar"
+      "toolbar",
+      "utils"
     ],
     "meta": {
       "entrypoint": "@ui/components/app-shell",
@@ -970,7 +1096,7 @@
         "sidebar"
       ],
       "framework": "angular",
-      "contentHash": "267656109ea199ebf3a6ad4855fa5a5b380f684a927202fb3a41d482e3dca828"
+      "contentHash": "5694f459c3025f3a279162e874ce0b4c11ba1cdcb7a86c8f72dedea839aab723"
     }
   },
   {
@@ -1112,7 +1238,7 @@
         "file-picker"
       ],
       "framework": "angular",
-      "contentHash": "9ad1ef2f7598c4dac2cfe2aa87cb5edf92d2aa01d0ff89252e9cbcb79b35366f"
+      "contentHash": "95fe0106ab06e069c3e0d4ad382192cccddb6e895b7288050c81c43fcadbd6da"
     }
   },
   {
@@ -1331,7 +1457,7 @@
         "navigation-menu"
       ],
       "framework": "angular",
-      "contentHash": "6c82f886b6394d100f738f94fd1449bce2af0122b0597b5dfd0a61a40b907b97"
+      "contentHash": "28a1782fdd4da78253537f989c28c7574e6fd37b90c614f788ad9e0aff3e2cc4"
     }
   },
   {
@@ -1492,7 +1618,7 @@
         "toggle"
       ],
       "framework": "angular",
-      "contentHash": "c620b89416584715671873b08ab896d2246fc8bb2ae2f8dc28976243bec90bd2"
+      "contentHash": "b94547d5d834c21fcd1899c16f2e1b7665d9972972f877ca5756f0b4451d73fa"
     }
   },
   {
@@ -1667,7 +1793,7 @@
         "date-picker"
       ],
       "framework": "angular",
-      "contentHash": "10617b6698cde2b8538c3e2dd8165d231996f87c1e804860e25997948329a566"
+      "contentHash": "f07094e651345ed2b993de2fcfd8d3fe120c9f12ea39e0c1ace4085a7f4cb653"
     }
   },
   {
@@ -1857,7 +1983,7 @@
         "horizontal-scroll"
       ],
       "framework": "angular",
-      "contentHash": "9d9dba80faffa02981a3ab039f8e7ca6c7a78e8be843b6a97233da5cf9d926af"
+      "contentHash": "1841884f1576a243881e255c60c028994ed9f3425f71212e71e3d99b3a87bb91"
     }
   },
   {
@@ -1931,7 +2057,7 @@
         "combobox"
       ],
       "framework": "angular",
-      "contentHash": "1c36201a06f81db29d10bd2d9f9994667d107c6bb36bff159588d6a483f60a87"
+      "contentHash": "97254659be50d9f3312c2f79535d5bb56c2010916c0c978353a99f6de9ba47c7"
     }
   },
   {
@@ -2068,7 +2194,7 @@
         "data-table"
       ],
       "framework": "angular",
-      "contentHash": "3453bcfc228dccd3e6802278dfdee8efd3a81c5074d72aaf35a9ec038ead54ff"
+      "contentHash": "4ce27ce189bf45de84acbe317bd1eb8960eb2ae892f07062ce1b24c9ca692b1d"
     }
   },
   {
@@ -2206,7 +2332,7 @@
         "code-block"
       ],
       "framework": "angular",
-      "contentHash": "f8c3307cf8f2b1f7434a92be0a1320a63fa6d28f11e69236a0c01cf8ed30888d"
+      "contentHash": "46e3542520a5907a9bf54e82300639abf962e430cc65b6374c14f6ff654c8392"
     }
   },
   {
@@ -2302,7 +2428,7 @@
         "typography"
       ],
       "framework": "angular",
-      "contentHash": "00bd223f9c0892969443071a405baabe0ec7ce6f8969e4cdf90c89feb269603f"
+      "contentHash": "619d04a9adc9e2a0fd7f83fe902347630d4aafa852cdea648d1d6aa46bcb939e"
     }
   },
   {
@@ -2489,7 +2615,7 @@
         "input"
       ],
       "framework": "angular",
-      "contentHash": "fbdf8e54afde8adb2f5c1280533c06b8595c3130b5a8b10241c5591f9adb08ed"
+      "contentHash": "8ec9313238a8629588a838b909d3679e69317bdd27a3ec927f529bb0455be156"
     }
   },
   {
@@ -2667,7 +2793,7 @@
         "command"
       ],
       "framework": "angular",
-      "contentHash": "a01d1eca10cb5001c790375c632c4130fecede46befab96abdc586587db11b55"
+      "contentHash": "5af1019aaf23cd278eb32a4e54793876b30dd8f314bacb7302e5f80326f31b76"
     }
   },
   {
@@ -2775,7 +2901,7 @@
         "dropdown-menu"
       ],
       "framework": "angular",
-      "contentHash": "5b2767d96610a97955e421965a09beb84ebd5e839288d0307fc41c6c48724fa6"
+      "contentHash": "41c10c0a284e03f075ac0b1e262e71561cf9d0bb10003e3e1e823e8c8125222d"
     }
   },
   {
@@ -2803,7 +2929,9 @@
     "dependencies": [
       "@angular/core"
     ],
-    "registryDependencies": [],
+    "registryDependencies": [
+      "utils"
+    ],
     "meta": {
       "entrypoint": "@ui/components/connectivity",
       "selectors": [
@@ -2818,7 +2946,7 @@
         "alert"
       ],
       "framework": "angular",
-      "contentHash": "75d452b1d3b3acf0bc89336aa1e18421529cc511e058ef1e5d79f79e8bcc18e0"
+      "contentHash": "18b47e574ab7d1218515242cfbc68340c936fe5eb3b3e35abb43d5c727a497a5"
     }
   },
   {
@@ -2944,6 +3072,11 @@
         "path": "packages/ui/components/data-table/public-api.ts",
         "type": "registry:ui",
         "target": "components/data-table/public-api.ts"
+      },
+      {
+        "path": "packages/ui/components/data-table/table-preferences.ts",
+        "type": "registry:ui",
+        "target": "components/data-table/table-preferences.ts"
       }
     ],
     "dependencies": [
@@ -2971,7 +3104,7 @@
         "pagination"
       ],
       "framework": "angular",
-      "contentHash": "b7adccd82ccf9d9248d5a226f9c0397cae5d3b27bab0ee92b1abb7f89588d577"
+      "contentHash": "208fc4007dfc28e0c87f13a9d2d01ab6c83659214ca811d7f895496bf86a2d83"
     }
   },
   {
@@ -3079,7 +3212,7 @@
         "range-calendar"
       ],
       "framework": "angular",
-      "contentHash": "38adeab9df3b76cee97fbc8099f169aa89a1e3a7114bc896b4ecb9084b1ce8b8"
+      "contentHash": "d5e0327a76954490137be4ad7793fa7e4ef12ffd1c41c2cdc6426a0c39fbc709"
     }
   },
   {
@@ -3148,7 +3281,7 @@
         "input"
       ],
       "framework": "angular",
-      "contentHash": "dfe1099c441a1dd908c977cee114f5a759af10faa9c5ca403b1035c3e34daab7"
+      "contentHash": "54d5a29c07214bf150d3ed656cc9bdf5f6d5f03c95cd4ab5fb659bce815bc026"
     }
   },
   {
@@ -3280,6 +3413,7 @@
       "rxjs"
     ],
     "registryDependencies": [
+      "behavior",
       "button",
       "overlay",
       "utils",
@@ -3310,7 +3444,7 @@
         "sheet"
       ],
       "framework": "angular",
-      "contentHash": "8191dfa4dfa3f49fb1d6a54018f78c45ad318f5363e161d3452f3afe1a620a94"
+      "contentHash": "df21dc8b1fa764cd67051463af17d282ee48dff543f4e85c92a71c77591f0c17"
     }
   },
   {
@@ -3527,7 +3661,7 @@
         "responsive-overlay"
       ],
       "framework": "angular",
-      "contentHash": "22daf6c50d2f6ff2b2e73e0fab19cebea6254c8bf18ee08f096330f22de0845e"
+      "contentHash": "b95743e822535588d42f5b91108b184962196a4c666da93d8fb5bc51b10df925"
     }
   },
   {
@@ -3708,6 +3842,100 @@
       ],
       "framework": "angular",
       "contentHash": "0a0838b1b371f9d5dc99627ed4d34b39a3567d5b76dafabd42afc2ef4aeda1cc"
+    }
+  },
+  {
+    "name": "dynamic-form",
+    "type": "registry:ui",
+    "title": "Dynamic Form",
+    "description": "Build a responsive form from typed fields, validate steps and protect unsaved edits.",
+    "files": [
+      {
+        "path": "packages/ui/components/dynamic-form/choice.component.html",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/choice.component.html"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/choice.component.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/choice.component.ts"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/dynamic-form.component.html",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/dynamic-form.component.html"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/dynamic-form.component.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/dynamic-form.component.ts"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/dynamic-form.types.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/dynamic-form.types.ts"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/field-guards.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/field-guards.ts"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/form-state.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/form-state.ts"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/index.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/index.ts"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/picker.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/picker.ts"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/public-api.ts"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/schema.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/schema.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/common",
+      "@angular/core",
+      "@angular/forms"
+    ],
+    "registryDependencies": [
+      "behavior",
+      "button",
+      "decimal-field",
+      "input-primitive",
+      "native-select",
+      "utils"
+    ],
+    "meta": {
+      "entrypoint": "@ui/components/dynamic-form",
+      "selectors": [
+        "ui-dynamic-form"
+      ],
+      "aliases": [
+        "schema",
+        "form builder",
+        "conditional fields",
+        "repeatable sections"
+      ],
+      "alternatives": [
+        "form",
+        "questionnaire"
+      ],
+      "framework": "angular",
+      "contentHash": "2bb872d6d2c1a2860a646364e9d34ce06c47ab86dda2f7d01285cee81245d761"
     }
   },
   {
@@ -4073,6 +4301,7 @@
       "rxjs"
     ],
     "registryDependencies": [
+      "behavior",
       "utils"
     ],
     "meta": {
@@ -4102,7 +4331,7 @@
         "field"
       ],
       "framework": "angular",
-      "contentHash": "5521c7676312675bce58bccd5ea1c6d7fcf324598188bdd5389c5f295cffc938"
+      "contentHash": "61a752c0993914dccd39ffcd990adea66fa03dd9329abd07017615b6e35fe41e"
     }
   },
   {
@@ -4162,7 +4391,7 @@
         "carousel"
       ],
       "framework": "angular",
-      "contentHash": "f163e7dfc377f98a16a9ca9884634d9567a24fd727de25df0be8f64167d7e2df"
+      "contentHash": "0dc2b977ad64d1fc1535953dfdb9807367af1e78381a623a18ffe4c8838ca6b9"
     }
   },
   {
@@ -4299,7 +4528,7 @@
         "aspect-ratio"
       ],
       "framework": "angular",
-      "contentHash": "2ba6eda649492583651b07e71ceefb212daeeb667b747527e3d3dfd33f9f5f3e"
+      "contentHash": "20c46a4a432070652c3d71860894274ff29f30d423e02ef2c5ca4daa08dccbb9"
     }
   },
   {
@@ -4387,7 +4616,7 @@
         "textarea"
       ],
       "framework": "angular",
-      "contentHash": "7e4ce7129fb645449b43dd61a975afb11352c003718d4c95d83ab5f91649c81e"
+      "contentHash": "1f4b265cacbff154bb3014c8a3deb28301030b3d705d39aeb4a347f247059378"
     }
   },
   {
@@ -4570,7 +4799,7 @@
         "password-input"
       ],
       "framework": "angular",
-      "contentHash": "1447a7c6c1535ababebe0553f8f5129ff525545b380032489ba5e97e30dd1503"
+      "contentHash": "aa9bd6766958a617ea8046c8cdfb26fb3ee3993f5cb9590643509c7a9e2045ec"
     }
   },
   {
@@ -4807,6 +5036,11 @@
         "path": "packages/ui/components/load-more/public-api.ts",
         "type": "registry:ui",
         "target": "components/load-more/public-api.ts"
+      },
+      {
+        "path": "packages/ui/components/load-more/resource-view.component.ts",
+        "type": "registry:ui",
+        "target": "components/load-more/resource-view.component.ts"
       }
     ],
     "dependencies": [
@@ -4814,6 +5048,7 @@
       "@angular/localize"
     ],
     "registryDependencies": [
+      "behavior",
       "button",
       "spinner",
       "utils"
@@ -4821,7 +5056,8 @@
     "meta": {
       "entrypoint": "@ui/components/load-more",
       "selectors": [
-        "ui-load-more"
+        "ui-load-more",
+        "ui-resource-view"
       ],
       "aliases": [
         "загрузить ещё",
@@ -4832,7 +5068,7 @@
         "pagination"
       ],
       "framework": "angular",
-      "contentHash": "c8f65c38bd9dfac826507324cdd35c24c047a65bc8e2276387ca3487f358e17f"
+      "contentHash": "1508fe08ec172a1ee3f1a842bf899f1f123e8337de96b6ad94d51ab82dfa35af"
     }
   },
   {
@@ -4947,7 +5183,8 @@
     ],
     "registryDependencies": [
       "behavior",
-      "overlay"
+      "overlay",
+      "utils"
     ],
     "meta": {
       "entrypoint": "@ui/components/master-detail",
@@ -4962,7 +5199,7 @@
         "resizable"
       ],
       "framework": "angular",
-      "contentHash": "b4b17078104bed290617f3e6164afe08d0130d2dea0fc4e152cd8a12e4fb08cc"
+      "contentHash": "cdf4f4a215df515b99348532872d13d75a22f868de775de095d2aaf5e77ed3cd"
     }
   },
   {
@@ -4991,7 +5228,8 @@
       "@angular/core"
     ],
     "registryDependencies": [
-      "dialog"
+      "dialog",
+      "utils"
     ],
     "meta": {
       "entrypoint": "@ui/components/media-gallery",
@@ -5007,7 +5245,7 @@
         "carousel"
       ],
       "framework": "angular",
-      "contentHash": "3fe9aff50d3e2fdff18e82c9b865e0587cd2090c1c668f2ab3b810deda019b56"
+      "contentHash": "6abcbf5039fc28c88225aa930636a5f966d8963501f49b7eabb84a1da823b0b5"
     }
   },
   {
@@ -5273,7 +5511,7 @@
         "message"
       ],
       "framework": "angular",
-      "contentHash": "08ce1208c8a1bd4e5904012e92af5317b035331a4660cef875f075dbc1899104"
+      "contentHash": "571da19f1ef9f55936d86b5b6a56a42d814daab3e14c6e3f9a138a5b923d70c5"
     }
   },
   {
@@ -5427,7 +5665,7 @@
         "tabs"
       ],
       "framework": "angular",
-      "contentHash": "3f8b07b3e03307318a190b2086896273e3e7992392349a7c7b7ea08a6ffe0d6b"
+      "contentHash": "75a99f43cb07aecfd4a38e1b5524f535c2151fbcc9374d067f820dc0ac7cd76a"
     }
   },
   {
@@ -5519,7 +5757,7 @@
         "input"
       ],
       "framework": "angular",
-      "contentHash": "342fdbca2958ac390dbc4975d122dec6f3e2137649fdbc307679111250cd0ac0"
+      "contentHash": "aee28dcfc2374c8555e7dcad2f453eaf0aa0d35db418feed63039a5c1b6cb8c7"
     }
   },
   {
@@ -5547,7 +5785,9 @@
     "dependencies": [
       "@angular/core"
     ],
-    "registryDependencies": [],
+    "registryDependencies": [
+      "utils"
+    ],
     "meta": {
       "entrypoint": "@ui/components/onboarding",
       "selectors": [
@@ -5561,7 +5801,7 @@
         "stepper"
       ],
       "framework": "angular",
-      "contentHash": "a5c56cfb054a1f87253caeca576a4bc3ea9f044f15724acb27bc2a2e2246f2bf"
+      "contentHash": "4c78d655813fb25314790da565223e07d697e47f884a16e43c18c234d26a7ff1"
     }
   },
   {
@@ -5679,7 +5919,7 @@
         "load-more"
       ],
       "framework": "angular",
-      "contentHash": "236096e1602ef2124424de29a159159cae07a8532a6382ee14d2569d3b10c096"
+      "contentHash": "b58410b0129318f8f693702541969332561da9ba44cd8fcf7aa947d09de2f84a"
     }
   },
   {
@@ -5736,7 +5976,7 @@
         "input"
       ],
       "framework": "angular",
-      "contentHash": "347133e0af8e028639024b9c6c2f692e01d6bf0fb2f81235f1f8be268ed073a0"
+      "contentHash": "c092d94e36612d10ec44ac69f5c5c10649f655e2ded85ab850fdf636f2b22fe0"
     }
   },
   {
@@ -5852,7 +6092,7 @@
         "dialog"
       ],
       "framework": "angular",
-      "contentHash": "d4af482e6af863caaf4b5a0c0384e74357040c91338bddafe886dad392f39296"
+      "contentHash": "a54735f6ecbf2a275487fe99e74136026d2da113b768c22ede5bf321a2050a2c"
     }
   },
   {
@@ -5915,7 +6155,7 @@
         "skeleton"
       ],
       "framework": "angular",
-      "contentHash": "04b4567e879f02876d28c2515490aa5ce88c36bc556639e0eeebb477046437b3"
+      "contentHash": "b665274fbdc56462f34a86bbccd2f6a230393c72020ca606db14c7935c39f196"
     }
   },
   {
@@ -5943,7 +6183,9 @@
     "dependencies": [
       "@angular/core"
     ],
-    "registryDependencies": [],
+    "registryDependencies": [
+      "utils"
+    ],
     "meta": {
       "entrypoint": "@ui/components/pull-to-refresh",
       "selectors": [
@@ -5958,7 +6200,7 @@
         "load-more"
       ],
       "framework": "angular",
-      "contentHash": "c0d76590c1bbc1047af0868bf2991b29c5c4de4708dc27005341d51c915f9bee"
+      "contentHash": "398979929184412e03478ae1189fe69cae378e262d784a287526fbe09d477d43"
     }
   },
   {
@@ -6116,7 +6358,7 @@
         "stepper"
       ],
       "framework": "angular",
-      "contentHash": "75099158d462e340d362adaf9156c12364d08457fd382eaeede2c4edb6ea00a6"
+      "contentHash": "17c8ff87efd1af4af8748257caf4d173449d436035c80683df651b64c91072d0"
     }
   },
   {
@@ -6258,7 +6500,7 @@
         "date-picker"
       ],
       "framework": "angular",
-      "contentHash": "18b4337fbd5dd9db127ce2148c5e02231dda19faedb029080c0b2ce0518a53dc"
+      "contentHash": "588dce367dd66b8a242a54cfd9d9a029221ede3be792cf86b1d092f7a38ee7f3"
     }
   },
   {
@@ -6325,7 +6567,7 @@
         "radio-group"
       ],
       "framework": "angular",
-      "contentHash": "900c6d0a9e9f6923eabfa57d38bbb051ef034287a667f43f250c24d4911fec11"
+      "contentHash": "5e9e0a814f92e013d3e697692546f49f0ddf33cb556dd691dd945d3f4039690a"
     }
   },
   {
@@ -6377,7 +6619,7 @@
         "sidebar"
       ],
       "framework": "angular",
-      "contentHash": "435a7fcf8c30903beb3052fd399b86301eebd6a56ef8ff919fadf811bfd27c03"
+      "contentHash": "49078da90fd9a8947255902c7d33c8996695d7043511416bbeb30f48bfbbbf47"
     }
   },
   {
@@ -6434,7 +6676,7 @@
         "popover"
       ],
       "framework": "angular",
-      "contentHash": "37e0c774f82b5d0741d75c48fb8b14afc6fcc3f8e568e5c6d71abe9b7a1a006e"
+      "contentHash": "8a1c20263548a62307ffb7c9bac726db9a139c652241f40d71260235b32b3fbd"
     }
   },
   {
@@ -6574,7 +6816,7 @@
         "input"
       ],
       "framework": "angular",
-      "contentHash": "b341c98665779c785545131a73ef0ed3d933bce36d15d92daafe5e1286394702"
+      "contentHash": "5b1abdfdb4e0d04f8f3e8d35364e3ae58da1c88aca7313e8e6069fc898473684"
     }
   },
   {
@@ -6628,7 +6870,7 @@
         "toggle-group"
       ],
       "framework": "angular",
-      "contentHash": "cc1ea42a358e262109caf8cf4661e99f7eebca1fca84aa74e03a3f4a57a8e5f1"
+      "contentHash": "947db4a30a3145c92af7425bcb632931ff1f01e865073081baa108a14deae79d"
     }
   },
   {
@@ -6783,7 +7025,7 @@
         "radio-group"
       ],
       "framework": "angular",
-      "contentHash": "936e5d9d328bb8acc3bb2f44a1d5a36d36e7a6ed9a42872e742f914e4fcf6ce7"
+      "contentHash": "50a24a79ba6aa9e8dde75c480113643080e306f11b4b8f7cb5714c2f3ccf9409"
     }
   },
   {
@@ -6893,6 +7135,7 @@
       "@angular/core"
     ],
     "registryDependencies": [
+      "behavior",
       "drawer",
       "utils"
     ],
@@ -6919,7 +7162,7 @@
         "dialog"
       ],
       "framework": "angular",
-      "contentHash": "3ea2f15ee7c48aa29310563e5c13329ecc1dde0014e95c4663eb946301f0d74e"
+      "contentHash": "d51d8b1c9536d70c21ab173855bce005487a2c0b90e8d2e9613d63d3314c2cb1"
     }
   },
   {
@@ -7022,7 +7265,7 @@
         "sheet"
       ],
       "framework": "angular",
-      "contentHash": "c4b95abf2179ca75e016b076d5854ad8f9054b9106e07cdb1cff57100f846fad"
+      "contentHash": "fcb6e9168ddb630158d56e144971a162c86f7fadccd774b079b21f8370e5b36b"
     }
   },
   {
@@ -7185,7 +7428,8 @@
       "@angular/localize"
     ],
     "registryDependencies": [
-      "toast"
+      "toast",
+      "utils"
     ],
     "meta": {
       "entrypoint": "@ui/components/sonner",
@@ -7201,7 +7445,7 @@
         "alert"
       ],
       "framework": "angular",
-      "contentHash": "8ac5a3a8f9ecadd91f19fd34cd097b54a04b0a70036c3d0e02f59380eb2413d2"
+      "contentHash": "db277b3f6c00c0ed29272c879b7c3173b1ecc974f9c7ac4ef4166bbb24efee93"
     }
   },
   {
@@ -7275,7 +7519,7 @@
         "skeleton"
       ],
       "framework": "angular",
-      "contentHash": "e071eaf00b093c94982272ec382ef29866315425cb53d773a5fc03d5a4c09cf8"
+      "contentHash": "8bf5aa648c18df4efc9212ac245dd1c7f040523c9f74d71b4d0db5089cb0b739"
     }
   },
   {
@@ -7408,7 +7652,7 @@
         "dropdown-menu"
       ],
       "framework": "angular",
-      "contentHash": "834e79dafb554eda33d43f4940c81286a66666d02fe4df3f6af5467edc602c31"
+      "contentHash": "2e9540d18b6e425cce977a27a1cca211fa6722d499c5b1327dc2e8434f665ab6"
     }
   },
   {
@@ -7687,7 +7931,7 @@
         "segmented-control"
       ],
       "framework": "angular",
-      "contentHash": "125330163d1c5d636307104f21721487689fe75340c0a3861b10313b4f32a2dd"
+      "contentHash": "a9f16a3ee4903bd9a5534903d99fa10a2634a09370943e85396f5fc287076ddf"
     }
   },
   {
@@ -7907,7 +8151,7 @@
         "alert"
       ],
       "framework": "angular",
-      "contentHash": "1e9f11014297caef66c50350e9d1506bb3c0f85fae1b296f5816afd51c99e903"
+      "contentHash": "fc3870d49c40b50e5da0bd2049bb99675c7f70f999d7fd5cb6e33915a9bc2f9e"
     }
   },
   {
@@ -7974,7 +8218,7 @@
         "toggle-group"
       ],
       "framework": "angular",
-      "contentHash": "178a0d44110fdc4abd01f727d9ca351f302aac73aeb2b75e5f1046f1d1047d24"
+      "contentHash": "3cf2e79197a41e32643ac98b53fb9c4413efedf068a4969d670ef12975eefbbd"
     }
   },
   {
@@ -8108,7 +8352,7 @@
         "combobox"
       ],
       "framework": "angular",
-      "contentHash": "4568bed400405359f6f631ab94dd839302b1f35a52307f78c1f0bb8fdcd89652"
+      "contentHash": "9eca60afea25109ce7fee1d103fa8e382ab97e0180618d08ceca07126a99bec2"
     }
   },
   {
@@ -8398,7 +8642,7 @@
         "stepper"
       ],
       "framework": "angular",
-      "contentHash": "a527e4decb5902e8f7626f5e9448993ca0c6b429ae2a5c81c807643a4a7d74a9"
+      "contentHash": "e5cbd7309986e9b3e76aa0300798ffbb4c24092063acec7d25554e76c718cbe6"
     }
   },
   {
@@ -8461,7 +8705,7 @@
         "accordion"
       ],
       "framework": "angular",
-      "contentHash": "5f1e7a3df8ba0217b870d6c84fb218f33ad98abff683c1fa187a31f4305d7401"
+      "contentHash": "10847306af27ba1abea2ee640f4cb5f57308dab11df7eaebad2f6f38394d8791"
     }
   },
   {
@@ -8576,7 +8820,7 @@
         "time-input"
       ],
       "framework": "angular",
-      "contentHash": "4f17fd395952b19254df06c06f73b941e736e39c034fa846a3f1a223cc108c1d"
+      "contentHash": "2b07d25c77e5d577f519a5a16e6d73153569da9cd2fcb58602ad64a1f20261f7"
     }
   }
 ]

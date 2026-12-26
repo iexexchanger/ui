@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { Location, NgTemplateOutlet } from '@angular/common';
 import {
     ApplicationRef,
@@ -69,7 +70,7 @@ interface SidebarNavigation {
                         (focus)="rememberFocus($event)"
                         (blur)="releaseFocus($event)"
                         type="button"
-                        [attr.aria-label]="openLabel()"
+                        [attr.aria-label]="localizedOpenLabel()"
                         [class]="triggerClass"
                     >
                         <svg
@@ -224,8 +225,11 @@ export class UiSidebarComponent {
     readonly collapsed = model(false);
     readonly mobileOpen = model(false);
     readonly collapseLabel = input($localize`:@@ui.sidebar.collapse:Свернуть боковую панель`);
+    protected readonly localizedCollapseLabel = uiLabel(this.collapseLabel, 'ui.sidebar.collapse', 'Collapse sidebar');
     readonly expandLabel = input($localize`:@@ui.sidebar.expand:Развернуть боковую панель`);
+    protected readonly localizedExpandLabel = uiLabel(this.expandLabel, 'ui.sidebar.expand', 'Expand sidebar');
     readonly openLabel = input($localize`:@@ui.sidebar.open:Открыть боковую панель`);
+    protected readonly localizedOpenLabel = uiLabel(this.openLabel, 'ui.sidebar.open', 'Open sidebar');
     readonly className = input('', { alias: 'class' });
 
     readonly mobile = computed(() => {
@@ -249,8 +253,8 @@ export class UiSidebarComponent {
         this.mobile() ? (this.sheet()?.getContentId() ?? null) : this.navigationId,
     );
     readonly triggerLabel = computed(() => {
-        if (this.mobile()) return this.openLabel();
-        return this.expanded() ? this.collapseLabel() : this.expandLabel();
+        if (this.mobile()) return this.localizedOpenLabel();
+        return this.expanded() ? this.localizedCollapseLabel() : this.localizedExpandLabel();
     });
 
     private readonly rtl = computed(() =>

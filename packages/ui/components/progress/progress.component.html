@@ -1,7 +1,7 @@
 <ng-template #caption>
     <div [class]="metaClass()">
         @if (showLabel()) {
-            <span [class]="labelClass()">{{ label() }}</span>
+            <span [class]="labelClass()">{{ localizedLabel() }}</span>
         }
         @if (showValue() && isDeterminate()) {
             <span [class]="valueClass()">{{ formattedValue() }}</span>

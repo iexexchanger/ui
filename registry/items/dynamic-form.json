@@ -1,0 +1,94 @@
+{
+  "name": "dynamic-form",
+  "type": "registry:ui",
+  "title": "Dynamic Form",
+  "description": "Build a responsive form from typed fields, validate steps and protect unsaved edits.",
+  "files": [
+    {
+      "path": "packages/ui/components/dynamic-form/choice.component.html",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/choice.component.html"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/choice.component.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/choice.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/dynamic-form.component.html",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/dynamic-form.component.html"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/dynamic-form.component.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/dynamic-form.component.ts"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/dynamic-form.types.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/dynamic-form.types.ts"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/field-guards.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/field-guards.ts"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/form-state.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/form-state.ts"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/index.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/index.ts"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/picker.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/picker.ts"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/schema.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/schema.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms"
+  ],
+  "registryDependencies": [
+    "behavior",
+    "button",
+    "decimal-field",
+    "input-primitive",
+    "native-select",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/dynamic-form",
+    "selectors": [
+      "ui-dynamic-form"
+    ],
+    "aliases": [
+      "schema",
+      "form builder",
+      "conditional fields",
+      "repeatable sections"
+    ],
+    "alternatives": [
+      "form",
+      "questionnaire"
+    ],
+    "framework": "angular",
+    "contentHash": "2bb872d6d2c1a2860a646364e9d34ce06c47ab86dda2f7d01285cee81245d761"
+  }
+}

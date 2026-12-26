@@ -26,6 +26,7 @@ import { bindDrawerAction } from './drawer-activation';
     selector: '[uiDrawerTrigger]',
     host: {
         'data-slot': 'drawer-trigger',
+        '(click)': 'replayClick?.($event)',
         '[attr.id]': 'id() ?? fallbackId',
         '[attr.type]': 'isNativeButton ? (button?.type() ?? declaredType ?? "button") : null',
         '[attr.aria-haspopup]': '"dialog"',
@@ -42,6 +43,7 @@ export class UiDrawerTriggerDirective implements AfterViewInit {
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly renderer = inject(Renderer2);
     private readonly destroyRef = inject(DestroyRef);
+    protected replayClick?: (event: MouseEvent) => void;
     protected readonly isNativeButton = this.element.tagName === 'BUTTON';
     protected readonly declaredType = inject(new HostAttributeToken('type'), { optional: true });
     protected readonly fallbackId = inject(UiIdGenerator).getId('ui-drawer-trigger-');
@@ -108,7 +110,7 @@ export class UiDrawerTriggerDirective implements AfterViewInit {
     ngAfterViewInit(): void {
         this.drawer.registerTrigger(this.element);
         this.destroyRef.onDestroy(() => this.drawer.unregisterTrigger(this.element));
-        bindDrawerAction(
+        this.replayClick = bindDrawerAction(
             this.element,
             this.renderer,
             this.destroyRef,

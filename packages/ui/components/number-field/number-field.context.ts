@@ -28,6 +28,8 @@ export interface UiNumberFieldContext {
     readonly inputMode: Signal<'decimal' | 'numeric'>;
     readonly incrementLabel: Signal<string>;
     readonly decrementLabel: Signal<string>;
+    readonly localizedIncrement?: Signal<string>;
+    readonly localizedDecrement?: Signal<string>;
     readonly validationMessage: Signal<string>;
     readonly canIncrement: Signal<boolean>;
     readonly canDecrement: Signal<boolean>;

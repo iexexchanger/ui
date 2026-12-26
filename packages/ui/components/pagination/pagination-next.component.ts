@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, inject, input } from '@angular/core';
 import { UiIconComponent } from '../../utils/icon.component';
 import { ChevronRight } from '@lucide/icons';
@@ -24,7 +25,7 @@ import { buildPaginationAriaLabel } from './pagination.utils';
             [class]="className()"
             (click)="onClick($event)"
         >
-            <span class="hidden sm:block">{{ text() }}</span>
+            <span class="hidden sm:block">{{ localizedText() }}</span>
             <ui-icon [icon]="icon" aria-hidden="true" class="rtl:rotate-180" />
         </ui-pagination-link>
     `,
@@ -46,7 +47,9 @@ export class UiPaginationNextComponent {
      * Localized navigation text. Use an empty string for an icon-only control.
      */
     readonly text = input<string>($localize`:@@ui.pagination.next.label:Вперёд`);
+    protected readonly localizedText = uiLabel(this.text, 'ui.pagination.next.label', 'Next');
     readonly ariaLabel = input<string>($localize`:@@ui.pagination.next.aria:Перейти на следующую страницу`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.pagination.next.aria', 'Go to the next page');
 
     /**
      * URL for server navigation. Omit it to use the local pagination state.
@@ -61,7 +64,7 @@ export class UiPaginationNextComponent {
      * even when narrow layouts hide it.
      */
     protected readonly resolvedAriaLabel = computed<string>(() =>
-        buildPaginationAriaLabel(this.text(), this.ariaLabel()),
+        buildPaginationAriaLabel(this.localizedText(), this.localizedAriaLabel()),
     );
     protected readonly isDisabled = computed(() => {
         return (

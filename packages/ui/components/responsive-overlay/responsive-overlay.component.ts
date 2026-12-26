@@ -22,7 +22,6 @@ import {
     viewChild,
 } from '@angular/core';
 import type { OnInit } from '@angular/core';
-import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import { bindUiAction } from '../../utils/activation';
 import { isUiFocusAvailable } from '../../utils/focus';
 import { UiViewportService } from '../../core/viewport';
@@ -114,7 +113,7 @@ export class UiResponsiveOverlayContentDirective {
         'aria-haspopup': 'dialog',
         '[attr.aria-expanded]': 'root.open() && root.mode() !== null ? "true" : "false"',
         '[attr.aria-controls]': 'root.open() ? root.panelId() : null',
-        '(click)': 'onReplayClick($event)',
+        '(click)': 'replayClick?.($event)',
     },
 })
 export class UiResponsiveOverlayTriggerDirective implements OnInit {
@@ -122,6 +121,7 @@ export class UiResponsiveOverlayTriggerDirective implements OnInit {
     protected readonly root = inject(UiResponsiveOverlayComponent);
 
     private readonly renderer = inject(Renderer2);
+    protected replayClick?: (event: MouseEvent) => void;
     private readonly destroyRef = inject(DestroyRef);
 
     /**
@@ -129,7 +129,7 @@ export class UiResponsiveOverlayTriggerDirective implements OnInit {
      * leave the panel unchanged.
      */
     ngOnInit(): void {
-        bindUiAction(
+        this.replayClick = bindUiAction(
             this.element.nativeElement,
             this.renderer,
             this.destroyRef,
@@ -137,21 +137,6 @@ export class UiResponsiveOverlayTriggerDirective implements OnInit {
             () => this.isDisabled(),
             () => this.toggle(),
         );
-    }
-
-    /**
-     * Angular replays early clicks only for declarative handlers. Regular clicks use `bindUiAction`
-     * so a caller can prevent activation and a single press cannot toggle twice. During replay, the
-     * directive may run first. Wait for synchronous template handlers before changing the panel.
-     * @param event Native button click, including Enter or Space activation.
-     */
-    protected onReplayClick(event: MouseEvent): void {
-        if (event.eventPhase !== EventPhase.REPLAY || event.defaultPrevented || this.isDisabled()) return;
-        queueMicrotask(() => {
-            if (!this.destroyRef.destroyed && !event.defaultPrevented && !this.isDisabled()) {
-                this.toggle();
-            }
-        });
     }
 
     /**

@@ -1,3 +1,4 @@
+import { uiLabel } from '../../../utils/locale';
 import { DOCUMENT } from '@angular/common';
 import { CdkPortal, DomPortalOutlet } from '@angular/cdk/portal';
 import {
@@ -139,15 +140,19 @@ export class UiToasterComponent implements OnDestroy {
 
     /** Angular i18n translates system labels, which callers can override at runtime. */
     public readonly ariaLabel = input($localize`:@@components.toast.toaster.text.001:Уведомления`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'components.toast.toaster.text.001', 'Notifications');
     public readonly clearAllLabel = input(
         $localize`:@@components.toast.toaster.text.002:Очистить все`,
     );
+    protected readonly localizedClearAllLabel = uiLabel(this.clearAllLabel, 'components.toast.toaster.text.002', 'Clear all');
     public readonly closeLabel = input(
         $localize`:@@components.toast.item.text.001:Закрыть уведомление`,
     );
+    protected readonly localizedCloseLabel = uiLabel(this.closeLabel, 'components.toast.item.text.001', 'Dismiss notification');
     public readonly fullTextLabel = input(
         $localize`:@@components.toast.item.text.002:Полный текст уведомления`,
     );
+    protected readonly localizedFullTextLabel = uiLabel(this.fullTextLabel, 'components.toast.item.text.002', 'Full notification text');
 
     private readonly toastService = inject(UiToastService);
     private readonly document = inject(DOCUMENT);

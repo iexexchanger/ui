@@ -25,7 +25,8 @@ abstract class UiNumberFieldStepDirective {
      */
     readonly className = input('', { alias: 'class' });
     protected readonly label = computed(() =>
-        this.direction > 0 ? this.field.incrementLabel() : this.field.decrementLabel(),
+        this.direction > 0 ? (this.field.localizedIncrement ?? this.field.incrementLabel)()
+            : (this.field.localizedDecrement ?? this.field.decrementLabel)(),
     );
     protected readonly unavailable = computed(
         () =>

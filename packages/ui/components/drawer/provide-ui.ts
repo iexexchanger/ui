@@ -1,3 +1,14 @@
+import { provideUiProfile, type UiProfileOptions } from '../../core/behavior/profile';
+import { provideUiResources, type UiResourceDefaults } from '../../core/behavior/resource';
+import { provideUiErrors, type UiErrorOptions } from '../../core/behavior/errors';
+import {
+    provideUiShortcuts,
+    type UiShortcutMap,
+    type UiShortcutOptions,
+} from '../../core/behavior/shortcuts';
+import { provideUiPersistence, type UiPersistenceOptions } from '../../core/behavior/persistence';
+import { provideUiForms, type UiFormOptions } from '../../core/behavior/changes';
+import { provideUiLocale, type UiLocaleOptions } from '../../utils/locale';
 import { inject } from '@angular/core';
 import type { Provider, Signal } from '@angular/core';
 import { UI_HOST } from '../../core/behavior/host';
@@ -15,6 +26,46 @@ import { provideUiAdaptiveControls } from './adaptive-controls';
  * The picker breakpoint is independent from the mobile and desktop shell thresholds.
  */
 export interface UiOptions {
+    /**
+     * Scope personal UI preferences to an application and account.
+     * @defaultValue No persistent settings
+     */
+    readonly profile?: UiProfileOptions;
+    /**
+     * Configure idempotent reads. Sharing and caching are opt-in.
+     * @defaultValue Inherit read defaults
+     */
+    readonly resources?: UiResourceDefaults;
+    /**
+     * Supply trusted messages and a notification destination for failures.
+     * @defaultValue Localized inline errors
+     */
+    readonly errors?: UiErrorOptions;
+    /**
+     * Choose browser storage for explicitly approved draft fields.
+     * @defaultValue Storage disabled
+     */
+    readonly persistence?: UiPersistenceOptions;
+    /**
+     * Optional development integration from provideUiDevtools, registered at bootstrap.
+     * @defaultValue Disabled
+     */
+    readonly devtools?: Provider[];
+    /**
+     * Bind actions to keyboard combinations in uiShortcuts scopes.
+     * @defaultValue Inherit the parent keymap
+     */
+    readonly shortcuts?: UiShortcutMap | UiShortcutOptions | Signal<UiShortcutOptions>;
+    /**
+     * Choose how forms handle incomplete edits and the first invalid field.
+     * @defaultValue Inherited form policy
+     */
+    readonly forms?: UiFormOptions;
+    /**
+     * Supply regional defaults or switch languages with a signal.
+     * @defaultValue Inherited language and formatting
+     */
+    readonly locale?: UiLocaleOptions | Signal<UiLocaleOptions>;
     /**
      * Create a native host adapter once per injector. Keep browser access inside the factory.
      * @defaultValue Inherited host, if available
@@ -44,6 +95,14 @@ export interface UiOptions {
  */
 export function provideUi(options: UiOptions = {}): Provider[] {
     return [
+        ...(options.profile ? [provideUiProfile(options.profile)] : []),
+        ...(options.resources ? [provideUiResources(options.resources)] : []),
+        ...(options.errors ? [provideUiErrors(options.errors)] : []),
+        ...(options.persistence ? [provideUiPersistence(options.persistence)] : []),
+        ...(options.devtools ?? []),
+        ...(options.shortcuts ? [provideUiShortcuts(options.shortcuts)] : []),
+        ...(options.forms ? [provideUiForms(options.forms)] : []),
+        ...(options.locale ? [provideUiLocale(options.locale)] : []),
         ...(options.host ? [{ provide: UI_HOST, useFactory: options.host }] : []),
         options.adaptive === false
             ? { provide: UI_ADAPTIVE_CONTROLS, useValue: null }

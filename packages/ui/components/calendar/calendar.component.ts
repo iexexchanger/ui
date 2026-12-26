@@ -1,3 +1,4 @@
+import { injectUiText, UiRegionBindings, uiWeekday } from '../../utils/locale';
 import { UiNativeFormName } from '../../utils/native-form-name';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { NgTemplateOutlet } from '@angular/common';
@@ -131,6 +132,8 @@ export class UiCalendarComponent
         FormValueControl<UiCalendarSelection>,
         UiFormControlBridge
 {
+    private readonly regional = new UiRegionBindings();
+    private readonly translateUi = injectUiText();
     private readonly nativeReset = new UiNativeResetScheduler();
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly injector = inject(Injector);
@@ -187,7 +190,9 @@ export class UiCalendarComponent
     readonly buttonVariant = input<UiButtonVariant>('ghost');
     readonly size = input<UiCalendarSize>('default');
     readonly locale = input('en-US');
+    protected readonly effectiveLocale = this.regional.resolve('locale', this.locale, (region) => region.locale);
     readonly firstDayOfWeek = input<UiCalendarFirstDayOfWeek | undefined>(undefined);
+    protected readonly effectiveFirstDayOfWeek = this.regional.resolve('firstDayOfWeek', this.firstDayOfWeek, uiWeekday);
     readonly direction = input<'ltr' | 'rtl' | null>(null, { alias: 'dir' });
     readonly calendar = input<CalendarIdentifier>('gregory');
 
@@ -198,6 +203,7 @@ export class UiCalendarComponent
      * deterministic tests and SSR.
      */
     readonly timeZone = input<string | null>(null);
+    protected readonly effectiveTimeZone = this.regional.resolve('timeZone', this.timeZone, (region) => region.timezone);
     readonly todayValue = input<UiCalendarExternalDate>(null);
     readonly disabled = input(false, { transform: booleanAttribute });
     readonly readonly = input(false, { transform: booleanAttribute });
@@ -249,7 +255,7 @@ export class UiCalendarComponent
     private initialValue: UiCalendarSelection = null;
     private onChange: ((value: UiCalendarSelection) => void) | null = null;
     private onTouched: (() => void) | null = null;
-    protected readonly resolvedZone = computed(() => this.timeZone() ?? this.detectedTimeZone());
+    protected readonly resolvedZone = computed(() => this.effectiveTimeZone() ?? this.detectedTimeZone());
     private readonly calendarSystem = computed(() => createCalendar(this.calendar()));
     protected readonly selection = computed(() =>
         normalizeCalendarSelection(this.value(), this.mode(), this.resolvedZone()),
@@ -307,12 +313,12 @@ export class UiCalendarComponent
         return clampMonth(startOfMonth(initial), this.navigationStart(), this.navigationEnd());
     });
     protected readonly weekdayLabels = computed(() =>
-        buildWeekdayLabels(this.locale(), this.firstDayOfWeek()),
+        buildWeekdayLabels(this.effectiveLocale(), this.effectiveFirstDayOfWeek()),
     );
     protected readonly monthOptions = computed(() =>
         buildMonthOptions(
             this.displayMonth(),
-            this.locale(),
+            this.effectiveLocale(),
             this.navigationStart(),
             this.navigationEnd(),
         ),
@@ -322,17 +328,17 @@ export class UiCalendarComponent
             this.displayMonth(),
             this.navigationStart(),
             this.navigationEnd(),
-            this.locale(),
+            this.effectiveLocale(),
         );
         return this.reverseYears() ? years.reverse() : years;
     });
     protected readonly selectedYearKey = computed(() => getCalendarYearKey(this.displayMonth()));
     protected readonly resolvedLabels = computed<UiCalendarLabels>(() => ({
-        previousMonth: $localize`:@@ui.calendar.previousMonth:Предыдущий месяц`,
-        nextMonth: $localize`:@@ui.calendar.nextMonth:Следующий месяц`,
-        chooseMonth: $localize`:@@ui.calendar.chooseMonth:Выберите месяц`,
-        chooseYear: $localize`:@@ui.calendar.chooseYear:Выберите год`,
-        weekNumber: $localize`:@@ui.calendar.weekNumber:Номер недели`,
+        previousMonth: this.translateUi('ui.calendar.previousMonth', $localize`:@@ui.calendar.previousMonth:Предыдущий месяц`, 'Previous month'),
+        nextMonth: this.translateUi('ui.calendar.nextMonth', $localize`:@@ui.calendar.nextMonth:Следующий месяц`, 'Next month'),
+        chooseMonth: this.translateUi('ui.calendar.chooseMonth', $localize`:@@ui.calendar.chooseMonth:Выберите месяц`, 'Choose a month'),
+        chooseYear: this.translateUi('ui.calendar.chooseYear', $localize`:@@ui.calendar.chooseYear:Выберите год`, 'Choose a year'),
+        weekNumber: this.translateUi('ui.calendar.weekNumber', $localize`:@@ui.calendar.weekNumber:Номер недели`, 'Week number'),
         ...this.labels(),
     }));
     protected readonly hostClass = computed(() =>
@@ -357,11 +363,11 @@ export class UiCalendarComponent
             return {
                 key: date.toString(),
                 date,
-                label: formatCalendarDate(date, this.locale(), { month: 'long', year: 'numeric' }),
+                label: formatCalendarDate(date, this.effectiveLocale(), { month: 'long', year: 'numeric' }),
                 weeks: buildCalendarWeeks({
                     viewMonth: date,
-                    locale: this.locale(),
-                    firstDayOfWeek: this.firstDayOfWeek(),
+                    locale: this.effectiveLocale(),
+                    firstDayOfWeek: this.effectiveFirstDayOfWeek(),
                     selected: null,
                     minValue: this.minimumDate(),
                     maxValue: this.maximumDate(),
@@ -534,6 +540,7 @@ export class UiCalendarComponent
      * An explicit `value`, including `null`, overrides `defaultValue`.
      */
     ngOnChanges(changes: SimpleChanges): void {
+        this.regional.update(changes);
         this.nativeFormName.onChanges(changes);
         if ('value' in changes) {
             this.hasValueBinding = true;
@@ -558,7 +565,7 @@ export class UiCalendarComponent
             const containsInstant =
                 defaultValue instanceof Date ||
                 (Array.isArray(defaultValue) && defaultValue.some((date) => date instanceof Date));
-            if (this.timeZone() === null && containsInstant) {
+            if (this.effectiveTimeZone() === null && containsInstant) {
                 afterNextRender(
                     () => {
                         if (this.resolvedZone() === initialZone) {
@@ -824,10 +831,10 @@ export class UiCalendarComponent
                 target = date.add({ days: 7 });
                 break;
             case 'Home':
-                target = startOfWeek(date, this.locale(), this.firstDayOfWeek());
+                target = startOfWeek(date, this.effectiveLocale(), this.effectiveFirstDayOfWeek());
                 break;
             case 'End':
-                target = endOfWeek(date, this.locale(), this.firstDayOfWeek());
+                target = endOfWeek(date, this.effectiveLocale(), this.effectiveFirstDayOfWeek());
                 break;
             case 'PageUp':
                 target = date.subtract(event.shiftKey ? { years: 1 } : { months: 1 });

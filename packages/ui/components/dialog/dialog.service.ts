@@ -1,3 +1,4 @@
+import { UiChanges, type UiSaveChanges } from '../../core/behavior/changes';
 import { UI_ADAPTIVE_CONTROLS } from '../../core/overlay/adaptive';
 import { DOCUMENT } from '@angular/common';
 import {
@@ -61,6 +62,18 @@ export interface UiDialogTemplateContext<TResult = unknown, TData = unknown> {
  * `TResult`, belongs to `UiDialogRef`.
  */
 export interface UiDialogServiceConfig<TData = unknown> {
+    /**
+     * Read a live dirty signal when the service receives a close request.
+     */
+    readonly unsavedChanges?: () => boolean;
+    /**
+     * Read the current edit counter to reject stale approvals after a model change.
+     */
+    readonly editRevision?: () => unknown;
+    /**
+     * Optional persistence callback offered alongside discard and cancel.
+     */
+    readonly saveChanges?: UiSaveChanges;
     /**
      * Stable dialog ID.
      */
@@ -307,6 +320,7 @@ export class UiDialogService {
                 injector?.destroy();
             },
             (node) => ownsDialogFocus?.(node) ?? overlayRef.overlayElement?.contains(node) ?? false,
+            (close) => containerInjector?.get(UiChanges).defer(close) ?? false,
         );
         dialogRef.closeRequested$.pipe(take(1)).subscribe(() => portalContext.disconnect());
         // Register before creating content. Its constructor can close the dialog immediately, and a
@@ -319,6 +333,12 @@ export class UiDialogService {
         try {
             const resolvedConfig = this.resolveConfig(id, dialogRef, config);
             containerInjector = this.createContainerInjector(resolvedConfig, config);
+            if (config.unsavedChanges) {
+                containerInjector.get(UiChanges).register({
+                    dirty: config.unsavedChanges, save: () => config.saveChanges,
+                    revision: () => config.editRevision?.(), checkOnUnload: true,
+                }, containerInjector.get(DestroyRef));
+            }
             const containerPortal = new ComponentPortal(
                 UiDialogOverlayContainerComponent<TResult, TData>,
                 portalViewContainerRef,
@@ -494,6 +514,7 @@ export class UiDialogService {
         return Injector.create({
             parent: config.injector ?? config.viewContainerRef?.injector ?? this.injector,
             providers: [
+                UiChanges,
                 {
                     provide: UI_DIALOG_CONFIG,
                     useValue: resolvedConfig,

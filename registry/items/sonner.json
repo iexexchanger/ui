@@ -45,7 +45,8 @@
     "@angular/localize"
   ],
   "registryDependencies": [
-    "toast"
+    "toast",
+    "utils"
   ],
   "meta": {
     "entrypoint": "@ui/components/sonner",
@@ -61,6 +62,6 @@
       "alert"
     ],
     "framework": "angular",
-    "contentHash": "8ac5a3a8f9ecadd91f19fd34cd097b54a04b0a70036c3d0e02f59380eb2413d2"
+    "contentHash": "db277b3f6c00c0ed29272c879b7c3173b1ecc974f9c7ac4ef4166bbb24efee93"
   }
 }

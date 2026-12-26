@@ -1,0 +1,32 @@
+{
+  "name": "devtools",
+  "type": "registry:lib",
+  "title": "Devtools",
+  "description": "Optional devtools integration for iEX UI.",
+  "files": [
+    {
+      "path": "packages/ui/integrations/devtools/devtools.component.ts",
+      "type": "registry:file",
+      "target": "integrations/devtools/devtools.component.ts"
+    },
+    {
+      "path": "packages/ui/integrations/devtools/index.ts",
+      "type": "registry:file",
+      "target": "integrations/devtools/index.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "overlay",
+    "utils"
+  ],
+  "meta": {
+    "rootAlias": "@ui/integrations/devtools",
+    "layer": "integration",
+    "framework": "angular",
+    "contentHash": "6728f1798c2946892c2893c7370177e48594ab7765508540bf3b9c3caf80cc2c"
+  }
+}

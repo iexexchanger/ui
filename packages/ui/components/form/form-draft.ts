@@ -1,3 +1,7 @@
+import { DOCUMENT } from '@angular/common';
+import { inject } from '@angular/core';
+import { UI_PERSISTENCE } from '../../core/behavior/persistence';
+
 /**
  * Browser storage and application-owned memory stores can both back the same draft. Callers
  * decide when to access storage and how to handle denied access, quota errors and consent.
@@ -48,10 +52,16 @@ export class UiFormDraft<Key extends string> {
     }
 
     /**
-     * Copies an explicit allowlist rather than serializing the full application model.
+     * Copy approved own text fields before serializing. Check their runtime type so a
+     * nested API response cannot leak into storage through a field declared as text.
+     * @throws If an approved value is missing or is not a string. The last draft is retained.
      */
     save(values: Readonly<Record<Key, string>>, now = Date.now()): void {
-        const entries = this.fields.map((field) => [field, values[field]]);
+        const entries = this.fields.map((field) => {
+            const value: unknown = Object.hasOwn(values, field) ? values[field] : undefined;
+            if (typeof value !== 'string') throw new TypeError('Draft fields must contain text.');
+            return [field, value];
+        });
         this.store.setItem(
             this.key,
             JSON.stringify({
@@ -129,4 +139,32 @@ export class UiFormDraft<Key extends string> {
     discard(): void {
         this.store.removeItem(this.key);
     }
+}
+
+/**
+ * Capture a draft factory in an injection context. Call it after hydration and consent.
+ * A denied browser store or a server render returns null. The host still handles quotas
+ * and removes the draft after a successful save or explicit discard.
+ */
+export function injectUiDraft<Key extends string>(
+    key: string,
+    fields: readonly Key[],
+    lifetimeMs: number,
+): () => UiFormDraft<Key> | null {
+    const approved = [...fields];
+    const options = inject(UI_PERSISTENCE);
+    const documentRef = inject(DOCUMENT);
+    return () => {
+        if (!options.storage) return null;
+        let storage: Storage | undefined;
+        try {
+            const view = documentRef.defaultView;
+            storage = options.storage === 'local' ? view?.localStorage : view?.sessionStorage;
+        } catch {
+            return null;
+        }
+        return storage
+            ? new UiFormDraft(storage, key, approved, options.version ?? 1, lifetimeMs)
+            : null;
+    };
 }

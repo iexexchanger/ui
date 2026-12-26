@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     ChangeDetectionStrategy,
@@ -44,7 +45,7 @@ import { snapshotItemsInDomOrder } from '../../utils/snapshot-items-in-dom-order
     template: `
         <ng-content />
         @if (isRequired()) {
-            <span [id]="requiredDescriptionId" hidden i18n="@@ui.questionnaire.requiredDescription">Обязательный вопрос</span>
+            <span [id]="requiredDescriptionId" hidden>{{ uiRequiredDescriptionText() }}</span>
         }
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +64,8 @@ import { snapshotItemsInDomOrder } from '../../utils/snapshot-items-in-dom-order
     },
 })
 export class UiQuestionnaireItemDirective implements UiQuestionnaireItemContext {
+    private readonly translateUi = injectUiText();
+    protected readonly uiRequiredDescriptionText = computed(() => this.translateUi('ui.questionnaire.requiredDescription', $localize`:@@ui.questionnaire.requiredDescription:Обязательный вопрос`, 'Required question'));
     protected readonly root = inject(UI_QUESTIONNAIRE);
     readonly element = inject<ElementRef<HTMLFieldSetElement>>(ElementRef).nativeElement;
     readonly titleId = inject(UiIdGenerator).getId('ui-questionnaire-title-');

@@ -1,3 +1,4 @@
+import { injectUiText, uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -34,7 +35,7 @@ const SIZE_CLASSES: Readonly<Record<UiAttachmentSize, string>> = {
                 data-slot="attachment-progress"
                 role="progressbar"
                 class="h-1 w-full overflow-hidden rounded-full bg-muted"
-                [attr.aria-label]="progressLabel()"
+                [attr.aria-label]="localizedProgressLabel()"
                 aria-valuemin="0"
                 aria-valuemax="100"
                 [attr.aria-valuenow]="normalizedProgress()"
@@ -58,6 +59,7 @@ const SIZE_CLASSES: Readonly<Record<UiAttachmentSize, string>> = {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiAttachmentComponent {
+    private readonly translateUi = injectUiText();
     /** Reflects only the file state accepted by the application. */
     readonly state = input<UiAttachmentState>('done');
     /** Progress from 0 to 100 percent. Null and nonnumeric values indicate indeterminate progress. */
@@ -72,6 +74,7 @@ export class UiAttachmentComponent {
     readonly className = input('', { alias: 'class' });
     /** Accessible name for the progress indicator. The caller can include the file name. */
     readonly progressLabel = input($localize`:@@ui.attachment.progress:Прогресс файла`);
+    protected readonly localizedProgressLabel = uiLabel(this.progressLabel, 'ui.attachment.progress', 'File progress');
     /** Requests removal and leaves DOM updates to the application. */
     readonly removeRequested = output<MouseEvent>();
     /** Requests a retry without starting a network operation. */
@@ -79,15 +82,15 @@ export class UiAttachmentComponent {
     protected readonly stateLabel = computed(() => {
         switch (this.state()) {
             case 'idle':
-                return $localize`:@@ui.attachment.idle:Файл ожидает загрузки`;
+                return this.translateUi('ui.attachment.idle', $localize`:@@ui.attachment.idle:Файл ожидает загрузки`, 'Waiting for upload');
             case 'uploading':
-                return $localize`:@@ui.attachment.uploading:Файл загружается`;
+                return this.translateUi('ui.attachment.uploading', $localize`:@@ui.attachment.uploading:Файл загружается`, 'Uploading file');
             case 'processing':
-                return $localize`:@@ui.attachment.processing:Файл обрабатывается`;
+                return this.translateUi('ui.attachment.processing', $localize`:@@ui.attachment.processing:Файл обрабатывается`, 'Processing file');
             case 'error':
-                return $localize`:@@ui.attachment.error:Ошибка файла`;
+                return this.translateUi('ui.attachment.error', $localize`:@@ui.attachment.error:Ошибка файла`, 'File error');
             case 'done':
-                return $localize`:@@ui.attachment.done:Файл готов`;
+                return this.translateUi('ui.attachment.done', $localize`:@@ui.attachment.done:Файл готов`, 'File ready');
         }
     });
     readonly busy = computed(() => this.state() === 'uploading' || this.state() === 'processing');

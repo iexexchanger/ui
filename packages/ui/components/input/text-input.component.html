@@ -34,8 +34,9 @@
             [class]="clearButtonClass()"
             [disabled]="effectiveDisabled() || readonly()"
             (click)="clearValue($event)"
-            aria-label="Очистить"
-            i18n-aria-label="@@components.input.text-input.aria-label.001"
+            uiLocalizedAria="Очистить"
+            i18n-uiLocalizedAria="@@components.input.text-input.aria-label.001"
+            [uiAriaMessage]="['components.input.text-input.aria-label.001', 'Clear']"
         >
             <svg [uiControlGlyph]="closeIcon" />
         </button>

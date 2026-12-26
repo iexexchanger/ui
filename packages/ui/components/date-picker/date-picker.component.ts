@@ -1,3 +1,4 @@
+import { injectUiText, uiLabel, UiRegionBindings, uiWeekday } from '../../utils/locale';
 import type { UiPanelPresentation } from '../../core/overlay/adaptive';
 import { UiNativeFormName } from '../../utils/native-form-name';
 import { UiNativeDisabledState } from '../../utils/native-disabled';
@@ -133,6 +134,16 @@ export class UiDatePickerComponent
         FormValueControl<UiCalendarSelection>,
         UiFormControlBridge
 {
+    private readonly regional = new UiRegionBindings();
+    private readonly translateUi = injectUiText();
+    protected readonly uiClearText = computed(() => this.translateUi('ui.datePicker.clear', $localize`:@@ui.datePicker.clear:Очистить дату`, 'Clear date'));
+    protected readonly uiOpenCalendarText = computed(() => this.translateUi('ui.datePicker.openCalendar', $localize`:@@ui.datePicker.openCalendar:Открыть календарь`, 'Open calendar'));
+    protected readonly uiSelectionText = computed(() => this.translateUi('ui.datePicker.selection', $localize`:@@ui.datePicker.selection:Выбор даты`, 'Choose date'));
+    protected readonly uiRequiredText = computed(() => this.translateUi('ui.datePicker.required', $localize`:@@ui.datePicker.required:Обязательное поле`, 'Required field'));
+    protected readonly uiTimeText = computed(() => this.translateUi('ui.datePicker.time', $localize`:@@ui.datePicker.time:Время`, 'Time'));
+    protected readonly uiDoneText = computed(() => this.translateUi('ui.datePicker.done', $localize`:@@ui.datePicker.done:Готово`, 'Done'));
+    protected readonly uiLoadingText = computed(() => this.translateUi('ui.datePicker.loading', $localize`:@@ui.datePicker.loading:Загрузка календаря`, 'Loading calendar'));
+    protected readonly uiLoadErrorText = computed(() => this.translateUi('ui.datePicker.loadError', $localize`:@@ui.datePicker.loadError:Не удалось загрузить календарь. Обновите страницу и попробуйте ещё раз.`, 'Unable to load the calendar. Refresh the page and try again.'));
     private readonly nativeReset = new UiNativeResetScheduler();
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly fallbackId = inject(UiIdGenerator).getId('ui-date-picker-');
@@ -203,14 +214,15 @@ export class UiDatePickerComponent
     readonly closeOnSelect = input<boolean | null>(null);
     readonly parser = input<UiDateParser>(parseDatePickerInput);
     readonly placeholder = input($localize`:@@ui.datePicker.placeholder:Выберите дату`);
+    protected readonly localizedPlaceholder = uiLabel(this.placeholder, 'ui.datePicker.placeholder', 'Choose a date');
     readonly invalidText = input(
         $localize`:@@ui.datePicker.invalidText:Введите корректную доступную дату`,
     );
+    protected readonly localizedInvalidText = uiLabel(this.invalidText, 'ui.datePicker.invalidText', 'Enter an available date');
     /**
      * Explains an invalid time in the field's shared error area.
      */
-    protected readonly invalidTimeText =
-        $localize`:@@ui.datePicker.invalidTime:Выберите время с допустимым шагом`;
+    protected readonly invalidTimeText = computed(() => this.translateUi('ui.datePicker.invalidTime', $localize`:@@ui.datePicker.invalidTime:Выберите время с допустимым шагом`, 'Choose a valid time interval'));
     readonly size = input<UiInputSize>('default');
     /**
      * Sets the calendar grid size. Without an explicit binding the modal layout uses
@@ -234,9 +246,12 @@ export class UiDatePickerComponent
     readonly showWeekNumbers = input(false, { transform: booleanAttribute });
     readonly showOutsideDays = input(true, { transform: booleanAttribute });
     readonly locale = input('ru-RU');
+    protected readonly effectiveLocale = this.regional.resolve('locale', this.locale, (region) => region.locale);
     readonly timeZone = input('UTC');
+    protected readonly effectiveTimeZone = this.regional.resolve('timeZone', this.timeZone, (region) => region.timezone);
     readonly calendar = input<CalendarIdentifier>('gregory');
     readonly firstDayOfWeek = input<UiCalendarFirstDayOfWeek | undefined>(undefined);
+    protected readonly effectiveFirstDayOfWeek = this.regional.resolve('firstDayOfWeek', this.firstDayOfWeek, uiWeekday);
     readonly direction = input<'ltr' | 'rtl' | null>(null, { alias: 'dir' });
     readonly labels = input<Partial<UiCalendarLabels>>({});
     readonly presets = input<readonly UiCalendarPreset[] | null>(null);
@@ -293,7 +308,7 @@ export class UiDatePickerComponent
         ),
     );
     protected readonly selection = computed(() =>
-        normalizeCalendarSelection(this.value(), this.mode(), this.timeZone()),
+        normalizeCalendarSelection(this.value(), this.mode(), this.effectiveTimeZone()),
     );
     protected readonly dates = computed(() => {
         const value = this.selection();
@@ -318,7 +333,7 @@ export class UiDatePickerComponent
             .map((date) =>
                 formatCalendarDate(
                     date,
-                    this.locale(),
+                    this.effectiveLocale(),
                     this.editable()
                         ? { year: 'numeric', month: '2-digit', day: '2-digit', calendar: 'gregory' }
                         : { year: 'numeric', month: 'short', day: 'numeric' },
@@ -332,7 +347,7 @@ export class UiDatePickerComponent
      */
     protected readonly triggerLabel = computed(() => {
         const fieldLabel = this.ariaLabel();
-        return fieldLabel ? `${fieldLabel} ${this.formattedValue() || this.placeholder()}` : null;
+        return fieldLabel ? `${fieldLabel} ${this.formattedValue() || this.localizedPlaceholder()}` : null;
     });
     /**
      * Combines the registered form label with the current date when the field has no explicit
@@ -368,7 +383,7 @@ export class UiDatePickerComponent
         const errors: ValidationErrors = {};
         if (this.parsingInvalid()) {
             errors['dateParse'] = {
-                message: this.invalidText(),
+                message: this.localizedInvalidText(),
                 pending: this.request() !== undefined,
             };
         } else if (this.isRequired() && !this.hasCompleteSelection()) {
@@ -376,7 +391,7 @@ export class UiDatePickerComponent
         }
         if (this.hasInvalidTime()) {
             errors['timeStep'] = {
-                message: this.invalidTimeText,
+                message: this.invalidTimeText(),
                 step: this.timeStep(),
                 actualValue: this.time(),
             };
@@ -410,8 +425,8 @@ export class UiDatePickerComponent
                 ? {
                       ...request,
                       parser: this.parser(),
-                      locale: this.locale(),
-                      timeZone: this.timeZone(),
+                      locale: this.effectiveLocale(),
+                      timeZone: this.effectiveTimeZone(),
                   }
                 : undefined;
         },
@@ -474,7 +489,7 @@ export class UiDatePickerComponent
         });
         afterRenderEffect(() => {
             const invalid = this.parsingInvalid();
-            const message = this.invalidText();
+            const message = this.localizedInvalidText();
             this.editableInput()?.nativeElement.setCustomValidity(invalid ? message : '');
         });
         effect(() => {
@@ -541,6 +556,7 @@ export class UiDatePickerComponent
      * Records explicit model and name bindings before applying form defaults.
      */
     ngOnChanges(changes: SimpleChanges): void {
+        this.regional.update(changes);
         if (changes['calendarSize']) this.explicitCalendarSize.set(true);
         this.nativeFormName.onChanges(changes);
         this.valueProvided ||= !!changes['value'];
@@ -568,7 +584,7 @@ export class UiDatePickerComponent
         this.valueProvided = true;
         this.hasWrittenValue = true;
         this.cancelParsing();
-        this.value.set(normalizeCalendarSelection(value, this.mode(), this.timeZone()));
+        this.value.set(normalizeCalendarSelection(value, this.mode(), this.effectiveTimeZone()));
         this.draft.set(this.formattedValue());
     }
 
@@ -666,7 +682,7 @@ export class UiDatePickerComponent
             this.draft.set(event.target.value);
             // Validate synchronously between input and the next render so a submit button cannot
             // send the previous date.
-            event.target.setCustomValidity(this.parsingInvalid() ? this.invalidText() : '');
+            event.target.setCustomValidity(this.parsingInvalid() ? this.localizedInvalidText() : '');
             this.onValidatorChange();
         }
     }
@@ -742,14 +758,14 @@ export class UiDatePickerComponent
      * Applies the same date constraints to typed input and calendar selections.
      */
     private dateAllowed(date: CalendarDate): boolean {
-        const minimum = toCalendarDate(this.minValue(), this.timeZone());
-        const maximum = toCalendarDate(this.maxValue(), this.timeZone());
+        const minimum = toCalendarDate(this.minValue(), this.effectiveTimeZone());
+        const maximum = toCalendarDate(this.maxValue(), this.effectiveTimeZone());
         return (
             (!minimum || date.compare(minimum) >= 0) &&
             (!maximum || date.compare(maximum) <= 0) &&
             !this.isDateUnavailable()?.(date) &&
             !this.bookedDates()?.some(
-                (booked) => toCalendarDate(booked, this.timeZone())?.compare(date) === 0,
+                (booked) => toCalendarDate(booked, this.effectiveTimeZone())?.compare(date) === 0,
             )
         );
     }

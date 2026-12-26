@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -26,9 +27,12 @@ import { UiDialogCloseDirective } from './dialog-close.directive';
                 uiDialogClose
                 type="button"
                 variant="outline"
-                i18n="@@ui.dialog.footerClose"
             >
-                Закрыть
+                @if (uiFooterCloseText(); as label) {
+                    {{ label }}
+                } @else {
+                    <ng-container i18n="@@ui.dialog.footerClose">Закрыть</ng-container>
+                }
             </button>
         }
     `,
@@ -41,6 +45,8 @@ import { UiDialogCloseDirective } from './dialog-close.directive';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiDialogFooterComponent {
+    private readonly translateUi = injectUiText();
+    protected readonly uiFooterCloseText = computed(() => this.translateUi('ui.dialog.footerClose', '', 'Close', 'Закрыть'));
     /**
      * Appends an outline Close button after projected actions. Defaults to false and works
      * independently of the corner button on `ui-dialog-content`. It never submits a form.

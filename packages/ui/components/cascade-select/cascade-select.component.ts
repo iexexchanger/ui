@@ -1,3 +1,4 @@
+import { injectUiText, uiLabel } from '../../utils/locale';
 import { UI_ADAPTIVE_CONTROLS, bindUiHostBack } from '../../core/overlay/adaptive';
 import {
     ChangeDetectionStrategy,
@@ -66,6 +67,13 @@ import { CascadeSelectSearch, findSelection } from './cascade-select-search';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiCascadeSelectComponent {
+    private readonly translateUi = injectUiText();
+    protected readonly uiClearAriaText = computed(() => this.translateUi('uiCascadeSelect.clearAria', $localize`:@@uiCascadeSelect.clearAria:Очистить`, 'Clear'));
+    protected readonly uiCloseAriaText = computed(() => this.translateUi('uiCascadeSelect.closeAria', $localize`:@@uiCascadeSelect.closeAria:Закрыть`, 'Close'));
+    protected readonly uiClearSearchAriaText = computed(() => this.translateUi('uiCascadeSelect.clearSearchAria', $localize`:@@uiCascadeSelect.clearSearchAria:Очистить поиск`, 'Clear search'));
+    protected readonly uiParentLevelAriaText = computed(() => this.translateUi('uiCascadeSelect.parentLevelAria', $localize`:@@uiCascadeSelect.parentLevelAria:Первый уровень`, 'First level'));
+    protected readonly uiChildLevelAriaText = computed(() => this.translateUi('uiCascadeSelect.childLevelAria', $localize`:@@uiCascadeSelect.childLevelAria:Второй уровень`, 'Second level'));
+    protected readonly uiSelectedParentBadgeText = computed(() => this.translateUi('uiCascadeSelect.selectedParentBadge', $localize`:@@uiCascadeSelect.selectedParentBadge:выбрано`, 'selected'));
     /**
      * Search field density shared with Input and Input Group. Defaults to 40 px and scales the
      * icon and clear button together.
@@ -98,31 +106,37 @@ export class UiCascadeSelectComponent {
      * Placeholder for the trigger button.
      */
     readonly placeholder = input($localize`:@@uiCascadeSelect.placeholder:Выберите значение`);
+    protected readonly localizedPlaceholder = uiLabel(this.placeholder, 'uiCascadeSelect.placeholder', 'Choose a value');
 
     /**
      * Heading for the first level.
      */
     readonly title = input($localize`:@@uiCascadeSelect.title:Выберите раздел`);
+    protected readonly localizedTitle = uiLabel(this.title, 'uiCascadeSelect.title', 'Choose a section');
 
     /**
      * Placeholder for the search field.
      */
     readonly searchPlaceholder = input($localize`:@@uiCascadeSelect.searchPlaceholder:Поиск`);
+    protected readonly localizedSearchPlaceholder = uiLabel(this.searchPlaceholder, 'uiCascadeSelect.searchPlaceholder', 'Search');
 
     /**
      * Empty-state text for the first level.
      */
     readonly emptyText = input($localize`:@@uiCascadeSelect.empty:Ничего не найдено`);
+    protected readonly localizedEmptyText = uiLabel(this.emptyText, 'uiCascadeSelect.empty', 'No results');
 
     /**
      * Empty-state text for the second level.
      */
     readonly emptyChildrenText = input($localize`:@@uiCascadeSelect.emptyChildren:Нет вариантов`);
+    protected readonly localizedEmptyChildrenText = uiLabel(this.emptyChildrenText, 'uiCascadeSelect.emptyChildren', 'No options');
 
     /**
      * Back button label.
      */
     readonly backLabel = input($localize`:@@uiCascadeSelect.back:Назад`);
+    protected readonly localizedBackLabel = uiLabel(this.backLabel, 'uiCascadeSelect.back', 'Back');
 
     /**
      * Disables the selector.
@@ -293,7 +307,7 @@ export class UiCascadeSelectComponent {
         const selected = this.selectedOption();
 
         if (!selected) {
-            return this.placeholder();
+            return this.localizedPlaceholder();
         }
 
         return `${selected.parent.label} — ${selected.child.label}`;
@@ -303,14 +317,14 @@ export class UiCascadeSelectComponent {
      * Heading for the current level.
      */
     protected readonly currentTitle = computed(() => {
-        return this.activeParent()?.label ?? this.title();
+        return this.activeParent()?.label ?? this.localizedTitle();
     });
 
     /**
      * Accessible name of the trigger button.
      */
     protected readonly triggerAriaLabel = computed(() => {
-        return $localize`:@@uiCascadeSelect.triggerAria:Открыть выбор. Сейчас: ${this.selectedLabel()}`;
+        return this.translateUi('uiCascadeSelect.triggerAria', $localize`:@@uiCascadeSelect.triggerAria:Открыть выбор. Сейчас: ${this.selectedLabel()}`, 'Open selection. Current: {label}', undefined, { label: this.selectedLabel() });
     });
 
     protected readonly checkIcon = Check;

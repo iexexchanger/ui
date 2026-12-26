@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 import { UiToasterComponent } from '../toast';
 import type { UiToastOffset, UiToastPosition } from '../toast';
@@ -27,10 +28,10 @@ import { UI_SONNER_DEFAULTS } from './sonner.defaults';
             [collapsedOffset]="collapsedOffset()"
             [zIndex]="zIndex()"
             [showClearAllButton]="showClearAllButton()"
-            [ariaLabel]="ariaLabel()"
-            [closeLabel]="closeLabel()"
-            [clearAllLabel]="clearAllLabel()"
-            [fullTextLabel]="fullTextLabel()"
+            [ariaLabel]="localizedAriaLabel()"
+            [closeLabel]="localizedCloseLabel()"
+            [clearAllLabel]="localizedClearAllLabel()"
+            [fullTextLabel]="localizedFullTextLabel()"
             [class.dark]="theme() === 'dark'"
             [class.light]="theme() === 'light'"
             [attr.dir]="dir() === 'auto' ? null : dir()"
@@ -76,12 +77,16 @@ export class UiSonnerComponent {
     readonly dir = input<'auto' | 'ltr' | 'rtl'>('auto');
     /** Localizable accessible name for the notification region. */
     readonly ariaLabel = input($localize`:@@components.sonner.label:Уведомления`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'components.sonner.label', 'Notifications');
     /** Accessible name for a card's close button. */
     readonly closeLabel = input($localize`:@@components.sonner.close:Закрыть уведомление`);
+    protected readonly localizedCloseLabel = uiLabel(this.closeLabel, 'components.sonner.close', 'Dismiss notification');
     /** Label for the button that dismisses the expanded stack. */
     readonly clearAllLabel = input($localize`:@@components.sonner.clear:Очистить уведомления`);
+    protected readonly localizedClearAllLabel = uiLabel(this.clearAllLabel, 'components.sonner.clear', 'Clear notifications');
     /** Name of the scrollable region in a notification that exceeds the available height. */
     readonly fullTextLabel = input(
         $localize`:@@components.sonner.fullText:Полный текст уведомления`,
     );
+    protected readonly localizedFullTextLabel = uiLabel(this.fullTextLabel, 'components.sonner.fullText', 'Full notification text');
 }

@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -25,7 +26,7 @@ import type { UiBreadcrumbItem, UiBreadcrumbSelection } from './breadcrumb.types
     selector: 'ui-breadcrumb',
     template: `
         @if (items().length) {
-            <nav [attr.aria-label]="ariaLabel()" [class]="navClass()">
+            <nav [attr.aria-label]="localizedAriaLabel()" [class]="navClass()">
                 <ol class="flex min-w-0 flex-wrap items-center gap-1.5" data-slot="breadcrumb-list">
                     @for (entry of visiblePath(); track entry.index; let first = $first, last = $last) {
                         <li class="flex min-w-0 max-w-full items-center gap-1.5" data-slot="breadcrumb-item">
@@ -42,7 +43,7 @@ import type { UiBreadcrumbItem, UiBreadcrumbSelection } from './breadcrumb.types
                                     #ellipsis
                                     data-slot="breadcrumb-ellipsis"
                                     class="inline-flex size-7 items-center justify-center rounded-md hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
-                                    [attr.aria-label]="expandLabel()"
+                                    [attr.aria-label]="localizedExpandLabel()"
                                     (click)="expand()"
                                 >…</button>
                             } @else if (last) {
@@ -116,7 +117,9 @@ export class UiBreadcrumbComponent {
      */
     readonly items = input.required<readonly UiBreadcrumbItem[]>();
     readonly ariaLabel = input($localize`:@@ui.breadcrumb.label:Путь к странице`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.breadcrumb.label', 'Breadcrumb');
     readonly expandLabel = input($localize`:@@ui.breadcrumb.expand:Показать скрытые уровни`);
+    protected readonly localizedExpandLabel = uiLabel(this.expandLabel, 'ui.breadcrumb.expand', 'Show hidden levels');
 
     /**
      * Limits the trail to at least three slots, including the root, expand button, and current

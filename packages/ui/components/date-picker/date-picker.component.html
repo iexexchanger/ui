@@ -28,7 +28,7 @@
                 [disabled]="isDisabled()"
                 [readOnly]="readonly()"
                 [required]="isRequired()"
-                [placeholder]="placeholder()"
+                [placeholder]="localizedPlaceholder()"
                 [value]="draft()"
                 (input)="onInput($event)"
                 (blur)="parseDraft()"
@@ -42,8 +42,7 @@
                         type="button"
                         size="icon"
                         [disabled]="isDisabled() || readonly()"
-                        aria-label="Очистить дату"
-                        i18n-aria-label="@@ui.datePicker.clear"
+                        [attr.aria-label]="uiClearText()"
                         (click)="clear()"
                     >
                         <ng-container [ngTemplateOutlet]="clearGlyph" />
@@ -55,8 +54,7 @@
                     type="button"
                     size="icon"
                     [disabled]="isDisabled() || readonly()"
-                    aria-label="Открыть календарь"
-                    i18n-aria-label="@@ui.datePicker.openCalendar"
+                    [attr.aria-label]="uiOpenCalendarText()"
                 >
                     <svg [uiControlGlyph]="calendarIcon" />
                 </button>
@@ -80,7 +78,7 @@
             >
                 <svg [uiControlGlyph]="calendarIcon" class="size-[var(--ui-input-icon-size,0.75rem)] shrink-0 opacity-70" />
                 <span [id]="controlId() + '-value'" class="min-w-0 flex-1 truncate text-start">
-                    {{ formattedValue() || placeholder() }}
+                    {{ formattedValue() || localizedPlaceholder() }}
                 </span>
             </button>
             @if (clearable() && dates().length) {
@@ -90,8 +88,7 @@
                     variant="ghost"
                     size="icon-sm"
                     [disabled]="isDisabled() || readonly()"
-                    aria-label="Очистить дату"
-                    i18n-aria-label="@@ui.datePicker.clear"
+                    [attr.aria-label]="uiClearText()"
                     (click)="clear()"
                 >
                     <ng-container [ngTemplateOutlet]="clearGlyph" />
@@ -100,9 +97,7 @@
         </div>
     }
     @if (isRequired() && !(editable() && mode() === 'single')) {
-        <span [id]="controlId() + '-required'" class="sr-only" i18n="@@ui.datePicker.required">
-            Обязательное поле
-        </span>
+        <span [id]="controlId() + '-required'" class="sr-only">{{ uiRequiredText() }}</span>
     }
     @defer (when open()) {
         <ui-popover-content
@@ -112,8 +107,7 @@
             align="start"
             [sideOffset]="6"
             [class]="popupClass()"
-            aria-label="Выбор даты"
-            i18n-aria-label="@@ui.datePicker.selection"
+            [aria-label]="uiSelectionText()"
         >
             <ui-calendar
                 [resetOnFormReset]="false"
@@ -138,10 +132,10 @@
                 [fixedWeeks]="fixedWeeks()"
                 [showWeekNumbers]="showWeekNumbers()"
                 [showOutsideDays]="showOutsideDays()"
-                [locale]="locale()"
-                [timeZone]="timeZone()"
+                [locale]="effectiveLocale()"
+                [timeZone]="effectiveTimeZone()"
                 [calendar]="calendar()"
-                [firstDayOfWeek]="firstDayOfWeek()"
+                [firstDayOfWeek]="effectiveFirstDayOfWeek()"
                 [dir]="direction()"
                 [labels]="labels()"
                 [required]="isRequired()"
@@ -163,11 +157,7 @@
                 <div class="grid gap-2 border-t p-3">
                     <label
                         [for]="controlId() + '-time'"
-                        class="text-sm font-medium"
-                        i18n="@@ui.datePicker.time"
-                    >
-                        Время
-                    </label>
+                        class="text-sm font-medium">{{ uiTimeText() }}</label>
                     <input
                         uiInput
                         type="time"
@@ -184,11 +174,7 @@
                         uiButton
                         type="button"
                         variant="outline"
-                        (click)="open.set(false)"
-                        i18n="@@ui.datePicker.done"
-                    >
-                        Готово
-                    </button>
+                        (click)="open.set(false)">{{ uiDoneText() }}</button>
                 </div>
             }
             <ng-content select="[uiDatePickerFooter]" />
@@ -199,11 +185,7 @@
                 #calendarFallback
                 role="status"
                 class="sr-only"
-                [id]="datePopover.getContentId()"
-                i18n="@@ui.datePicker.loading"
-            >
-                Загрузка календаря
-            </span>
+                [id]="datePopover.getContentId()">{{ uiLoadingText() }}</span>
         }
     } @error {
         @if (open()) {
@@ -211,17 +193,13 @@
                 #calendarFallback
                 role="alert"
                 class="mt-1.5 text-sm text-destructive"
-                [id]="datePopover.getContentId()"
-                i18n="@@ui.datePicker.loadError"
-            >
-                Не удалось загрузить календарь. Обновите страницу и попробуйте ещё раз.
-            </div>
+                [id]="datePopover.getContentId()">{{ uiLoadErrorText() }}</div>
         }
     }
 </ui-popover>
 @if (parseFailed() || hasInvalidTime()) {
     <p [id]="controlId() + '-error'" role="alert" class="mt-1.5 text-sm text-destructive">
-        {{ parseFailed() ? invalidText() : invalidTimeText }}
+        {{ parseFailed() ? localizedInvalidText() : invalidTimeText() }}
     </p>
 }
 @if (nativeName()) {

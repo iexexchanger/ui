@@ -1,3 +1,5 @@
+import { UiChanges } from '../../core/behavior/changes';
+import { UiLocalizedAriaDirective } from '../../utils/localized-aria.directive';
 import type { TemplateRef } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import {
@@ -45,6 +47,7 @@ import type { UiDrawerFocusTarget } from './drawer.types';
 @Component({
     selector: 'ui-drawer-content',
     imports: [
+        UiLocalizedAriaDirective,
         NgTemplateOutlet,
         CdkPortal,
         UiButtonComponent,
@@ -61,6 +64,7 @@ import type { UiDrawerFocusTarget } from './drawer.types';
                 <div
                     [id]="drawer.getContentId()"
                     [class]="panelClass()"
+                    (input)="editScope?.edited()"
                     data-slot="drawer-popup"
                     [attr.data-variant]="drawer.variant()"
                     [attr.data-state]="drawer.isOpen() ? 'open' : 'closed'"
@@ -87,6 +91,9 @@ import type { UiDrawerFocusTarget } from './drawer.types';
                         [attr.data-scrollable]="scrollable() ? '' : null"
                     >
                         <ng-content />
+                        @if (editScope?.issue(); as issue) {
+                            <p role="alert" class="text-sm text-destructive">{{ issue.message }}</p>
+                        }
                         @if (bodyTemplate(); as body) {
                             <ng-container
                                 [ngTemplateOutlet]="body"
@@ -101,8 +108,9 @@ import type { UiDrawerFocusTarget } from './drawer.types';
                             variant="ghost"
                             size="icon-sm"
                             class="absolute end-2 top-2"
-                            aria-label="Закрыть панель"
-                            i18n-aria-label="@@ui.drawer.close"
+                            uiLocalizedAria="Закрыть панель"
+                            i18n-uiLocalizedAria="@@ui.drawer.close"
+                            [uiAriaMessage]="['ui.drawer.close', 'Close panel']"
                             (click)="closeFromButton($event)"
                         >
                             <ui-icon [icon]="closeIcon" aria-hidden="true" />
@@ -118,6 +126,7 @@ import type { UiDrawerFocusTarget } from './drawer.types';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiDrawerContentComponent {
+    protected readonly editScope = inject(UiChanges, { optional: true });
     protected readonly drawer = inject(UiDrawerComponent);
     private readonly overlay = inject(Overlay);
     private readonly portalSettings = inject(UiDrawerPortalComponent, { optional: true });

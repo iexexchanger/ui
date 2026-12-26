@@ -23,7 +23,9 @@
   "dependencies": [
     "@angular/core"
   ],
-  "registryDependencies": [],
+  "registryDependencies": [
+    "utils"
+  ],
   "meta": {
     "entrypoint": "@ui/components/onboarding",
     "selectors": [
@@ -37,6 +39,6 @@
       "stepper"
     ],
     "framework": "angular",
-    "contentHash": "a5c56cfb054a1f87253caeca576a4bc3ea9f044f15724acb27bc2a2e2246f2bf"
+    "contentHash": "4c78d655813fb25314790da565223e07d697e47f884a16e43c18c234d26a7ff1"
   }
 }

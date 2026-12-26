@@ -15,6 +15,16 @@
       "target": "core/behavior/async-options.ts"
     },
     {
+      "path": "packages/ui/core/behavior/changes.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/changes.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/errors.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/errors.ts"
+    },
+    {
       "path": "packages/ui/core/behavior/host.ts",
       "type": "registry:lib",
       "target": "core/behavior/host.ts"
@@ -30,26 +40,64 @@
       "target": "core/behavior/layout.ts"
     },
     {
+      "path": "packages/ui/core/behavior/leave-prompt.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/leave-prompt.ts"
+    },
+    {
       "path": "packages/ui/core/behavior/listbox.ts",
       "type": "registry:lib",
       "target": "core/behavior/listbox.ts"
     },
     {
+      "path": "packages/ui/core/behavior/persistence.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/persistence.ts"
+    },
+    {
       "path": "packages/ui/core/behavior/preferences.ts",
       "type": "registry:lib",
       "target": "core/behavior/preferences.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/profile.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/profile.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/read-pool.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/read-pool.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/resource.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/resource.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/shortcuts.directive.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/shortcuts.directive.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/shortcuts.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/shortcuts.ts"
     }
   ],
   "dependencies": [
-    "@angular/core"
+    "@angular/common",
+    "@angular/core",
+    "@angular/forms"
   ],
   "registryDependencies": [
+    "overlay",
     "utils",
     "utils-virtual-list"
   ],
   "meta": {
     "rootAlias": "@ui/core/behavior",
     "layer": "core",
-    "contentHash": "7fa7780404e15aba9f4b0d25fb95b1cb6100f9f7d1676aa822a82ec9346003f5"
+    "contentHash": "b11bdf5321779707dfd9ad074b6b321232818e0422124ca9cb7a1674a68285f8"
   }
 }

@@ -11,7 +11,7 @@ import {
 import type { OnDestroy, OnInit } from '@angular/core';
 
 import { UiIdGenerator } from '../../utils/id-generator';
-import { bindUiAction } from '../../utils/activation';
+import { bindUiAction, preventUiDefault } from '../../utils/activation';
 import { UiButtonComponent } from '../button/button.component';
 import { UiDialogComponent } from './dialog.component';
 
@@ -22,6 +22,7 @@ import { UiDialogComponent } from './dialog.component';
     selector: '[uiDialogTrigger]',
     host: {
         'data-slot': 'dialog-trigger',
+        '(click)': 'replayClick?.($event)',
         '[attr.id]': 'resolvedId()',
         '[attr.aria-expanded]': 'dialog.isOpen() ? "true" : "false"',
         '[attr.aria-controls]': 'dialog.getContentId()',
@@ -45,6 +46,7 @@ export class UiDialogTriggerDirective implements OnInit, OnDestroy {
     private readonly hostElement = inject(ElementRef<HTMLElement>).nativeElement;
     private readonly renderer = inject(Renderer2);
     private readonly destroyRef = inject(DestroyRef);
+    protected replayClick?: (event: MouseEvent) => void;
     private readonly button = inject(UiButtonComponent, { self: true, optional: true });
     private readonly initialId = this.hostElement.getAttribute('id');
     private readonly fallbackId = inject(UiIdGenerator).getId('ui-dialog-trigger-');
@@ -74,6 +76,10 @@ export class UiDialogTriggerDirective implements OnInit, OnDestroy {
         return this.id() ?? this.initialId ?? this.fallbackId;
     });
 
+    /**
+     * Connect native activation after application handlers. Register the replay callback
+     * before hydration delivers a click on the server-rendered trigger.
+     */
     public ngOnInit(): void {
         if (this.nativeTagName === 'button' && !this.hostElement.hasAttribute('type')) {
             this.renderer.setAttribute(this.hostElement, 'type', 'button');
@@ -81,7 +87,7 @@ export class UiDialogTriggerDirective implements OnInit, OnDestroy {
         this.dialog.registerTrigger(this.hostElement);
         // Native buttons and `UiButton` already generate keyboard clicks. Run the shared adapter
         // after template handlers so they can cancel activation.
-        bindUiAction(
+        this.replayClick = bindUiAction(
             this.hostElement,
             this.renderer,
             this.destroyRef,
@@ -115,7 +121,7 @@ export class UiDialogTriggerDirective implements OnInit, OnDestroy {
         }
 
         if (event.key === 'ArrowDown') {
-            event.preventDefault();
+            preventUiDefault(event);
             this.dialog.registerTrigger(this.hostElement);
             this.dialog.openDialog();
         }

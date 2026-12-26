@@ -1,3 +1,4 @@
+import { sourceText, type UiText } from '../../utils/locale';
 import type {ValidationErrors} from '@angular/forms';
 
 /**
@@ -53,41 +54,41 @@ export function mergeIds(...values: Array<string | null | undefined>): string | 
  * @param errors Angular Forms validation errors.
  * @returns Error text or null.
  */
-export function getFirstValidationErrorMessage(errors: ValidationErrors | null | undefined): string | null {
+export function getFirstValidationErrorMessage(errors: ValidationErrors | null | undefined, text: UiText = sourceText): string | null {
     if (!errors) {
         return null;
     }
 
     if (errors['required'] || errors['requiredTrue']) {
-        return $localize`:@@form.validation.required:Поле обязательно для заполнения.`;
+        return text('form.validation.required', $localize`:@@form.validation.required:Поле обязательно для заполнения.`, 'This field is required.');
     }
 
     if (errors['email']) {
-        return $localize`:@@form.validation.email:Введите корректный email-адрес.`;
+        return text('form.validation.email', $localize`:@@form.validation.email:Введите корректный email-адрес.`, 'Enter a valid email address.');
     }
 
-    const minLengthMessage = getLengthValidationMessage(errors['minlength'], 'min');
+    const minLengthMessage = getLengthValidationMessage(text, errors['minlength'], 'min');
     if (minLengthMessage) {
         return minLengthMessage;
     }
 
-    const maxLengthMessage = getLengthValidationMessage(errors['maxlength'], 'max');
+    const maxLengthMessage = getLengthValidationMessage(text, errors['maxlength'], 'max');
     if (maxLengthMessage) {
         return maxLengthMessage;
     }
 
-    const minValueMessage = getValueValidationMessage(errors['min'], 'min');
+    const minValueMessage = getValueValidationMessage(text, errors['min'], 'min');
     if (minValueMessage) {
         return minValueMessage;
     }
 
-    const maxValueMessage = getValueValidationMessage(errors['max'], 'max');
+    const maxValueMessage = getValueValidationMessage(text, errors['max'], 'max');
     if (maxValueMessage) {
         return maxValueMessage;
     }
 
     if (errors['pattern']) {
-        return $localize`:@@form.validation.pattern:Неверный формат значения.`;
+        return text('form.validation.pattern', $localize`:@@form.validation.pattern:Неверный формат значения.`, 'Invalid format.');
     }
 
     for (const value of Object.values(errors)) {
@@ -114,7 +115,7 @@ export function getFirstValidationErrorMessage(errors: ValidationErrors | null |
         }
     }
 
-    return $localize`:@@form.validation.invalid:Значение заполнено некорректно.`;
+    return text('form.validation.invalid', $localize`:@@form.validation.invalid:Значение заполнено некорректно.`, 'Enter a valid value.');
 }
 
 /**
@@ -125,6 +126,7 @@ export function getFirstValidationErrorMessage(errors: ValidationErrors | null |
  * @returns Localized message or null.
  */
 function getLengthValidationMessage(
+    text: UiText,
     errorValue: unknown,
     mode: 'min' | 'max',
 ): string | null {
@@ -140,8 +142,8 @@ function getLengthValidationMessage(
     }
 
     return mode === 'min'
-        ? $localize`:@@form.validation.minlength:Минимальная длина: ${requiredLength}:requiredLength:.`
-        : $localize`:@@form.validation.maxlength:Максимальная длина: ${requiredLength}:requiredLength:.`;
+        ? text('form.validation.minlength', $localize`:@@form.validation.minlength:Минимальная длина: ${requiredLength}:requiredLength:.`, 'Minimum length: {requiredLength}.', undefined, { requiredLength })
+        : text('form.validation.maxlength', $localize`:@@form.validation.maxlength:Максимальная длина: ${requiredLength}:requiredLength:.`, 'Maximum length: {requiredLength}.', undefined, { requiredLength });
 }
 
 /**
@@ -152,6 +154,7 @@ function getLengthValidationMessage(
  * @returns Localized message or null.
  */
 function getValueValidationMessage(
+    text: UiText,
     errorValue: unknown,
     mode: 'min' | 'max',
 ): string | null {
@@ -167,8 +170,8 @@ function getValueValidationMessage(
     }
 
     return mode === 'min'
-        ? $localize`:@@form.validation.min:Минимальное значение: ${numericValue}:minValue:.`
-        : $localize`:@@form.validation.max:Максимальное значение: ${numericValue}:maxValue:.`;
+        ? text('form.validation.min', $localize`:@@form.validation.min:Минимальное значение: ${numericValue}:minValue:.`, 'Minimum value: {minValue}.', undefined, { minValue: numericValue })
+        : text('form.validation.max', $localize`:@@form.validation.max:Максимальное значение: ${numericValue}:maxValue:.`, 'Maximum value: {maxValue}.', undefined, { maxValue: numericValue });
 }
 
 /**

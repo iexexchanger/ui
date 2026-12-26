@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -81,7 +82,7 @@ function slidesPerViewAttribute(value: unknown): number | undefined {
     host: {
         'data-slot': 'carousel',
         role: 'region',
-        '[attr.aria-roledescription]': 'ariaRoleDescription()',
+        '[attr.aria-roledescription]': 'localizedAriaRoleDescription()',
         tabindex: '0',
         '[attr.data-orientation]': 'orientation()',
         '[class]': 'hostClass()',
@@ -130,6 +131,7 @@ export class UiCarouselComponent implements OnDestroy {
     readonly ariaRoleDescription = input(
         $localize`:@@components.carousel.carousel.text.001:Карусель`,
     );
+    protected readonly localizedAriaRoleDescription = uiLabel(this.ariaRoleDescription, 'components.carousel.carousel.text.001', 'Carousel');
 
     /**
      * Embla configuration options.

@@ -25,7 +25,8 @@
   ],
   "registryDependencies": [
     "behavior",
-    "overlay"
+    "overlay",
+    "utils"
   ],
   "meta": {
     "entrypoint": "@ui/components/master-detail",
@@ -40,6 +41,6 @@
       "resizable"
     ],
     "framework": "angular",
-    "contentHash": "b4b17078104bed290617f3e6164afe08d0130d2dea0fc4e152cd8a12e4fb08cc"
+    "contentHash": "cdf4f4a215df515b99348532872d13d75a22f868de775de095d2aaf5e77ed3cd"
   }
 }

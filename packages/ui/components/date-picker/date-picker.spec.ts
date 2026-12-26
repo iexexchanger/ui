@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
+import { provideUiLocale } from '@ui/core/behavior';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FormField, form } from '@angular/forms/signals';
 import { CalendarDate, HebrewCalendar, toCalendar } from '@internationalized/date';
@@ -216,6 +217,21 @@ describe('Date Picker text parsing', () => {
 });
 
 describe('Date Picker input, calendar, and request cancellation', () => {
+    it('names the portaled calendar and updates its accessible name while open', async () => {
+        const locale = signal({ locale: 'ru-RU' });
+        TestBed.configureTestingModule({ providers: [provideUiLocale(locale)] });
+        const fixture = TestBed.createComponent(DatePickerHost);
+        await fixture.whenStable();
+        element<HTMLButtonElement>('button[uiPopoverTrigger]').click();
+        await fixture.whenStable();
+        const panel = element('[role="dialog"]');
+        expect(panel.getAttribute('aria-label')).toBe('Выбор даты');
+        locale.set({ locale: 'en-US' });
+        await fixture.whenStable();
+        expect(panel.getAttribute('aria-label')).toBe('Choose date');
+        expect(element('[role="dialog"]')).toBe(panel);
+    });
+
     it('appends the selected date to the name supplied by the forms adapter', async () => {
         const fixture = TestBed.createComponent(DatePickerHost);
         fixture.componentInstance.ariaLabel.set(null);

@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -32,7 +33,7 @@ export interface UiDestination {
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: { '[attr.data-position]': 'position()' },
     template: `
-        <nav [attr.aria-label]="label()">
+        <nav [attr.aria-label]="localizedLabel()">
             @for (item of items(); track item.id) {
                 @if (item.href; as href) {
                     <a
@@ -111,6 +112,9 @@ export class UiShellNavigationComponent {
     readonly active = model<string | null>(null);
     /** Accessible landmark name. */
     readonly label = input('Navigation');
+    protected readonly localizedLabel = uiLabel(
+        this.label, 'ui.shellNavigation.label', 'Navigation', 'Навигация',
+    );
     /** Use a horizontal row, a compact rail or full labels. */
     readonly position = input<'bottom' | 'rail' | 'side'>(
         inject<ElementRef<HTMLElement>>(ElementRef).nativeElement.localName === 'ui-navigation-rail'
@@ -142,7 +146,7 @@ export class UiShellNavigationComponent {
         <ui-shell-navigation
             [items]="items()"
             [position]="mode()"
-            [label]="navigationLabel()"
+            [label]="localizedNavigationLabel()"
             [(active)]="active"
         />
     `,
@@ -193,6 +197,9 @@ export class UiAppShellComponent {
     readonly active = model<string | null>(null);
     /** Name of the primary navigation landmark. */
     readonly navigationLabel = input('Navigation');
+    protected readonly localizedNavigationLabel = uiLabel(
+        this.navigationLabel, 'ui.appShell.navigationLabel', 'Navigation', 'Навигация',
+    );
     /** Override adaptive placement for this shell. */
     readonly navigation = input(this.layout.navigation ?? 'auto');
     protected readonly mode = computed(() => {
@@ -242,7 +249,7 @@ export class UiMobileHeaderComponent {}
     template: `
         <ui-toolbar-overflow
             [actions]="actions()"
-            [moreLabel]="moreLabel()"
+            [moreLabel]="localizedMoreLabel()"
             (invoked)="invoked.emit($event)"
         />
         <ng-content />
@@ -267,6 +274,9 @@ export class UiActionBarComponent {
     readonly actions = input<readonly UiToolbarAction[]>([]);
     /** Accessible overflow trigger label. */
     readonly moreLabel = input('More actions');
+    protected readonly localizedMoreLabel = uiLabel(
+        this.moreLabel, 'ui.actionBar.moreLabel', 'More actions', 'Ещё действия',
+    );
     /** The selected action id, emitted at most once per activation. */
     readonly invoked = output<string>();
 }

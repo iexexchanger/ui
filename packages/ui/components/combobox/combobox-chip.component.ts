@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, ElementRef, booleanAttribute, computed, inject, input } from '@angular/core';
 import { UiControlGlyphComponent } from '../../utils/control-glyph.component';
 import { X } from '@lucide/icons';
@@ -24,8 +25,7 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
                     type="button"
                     [class]="removeButtonClass()"
                     [disabled]="combobox.isDisabled() || (combobox.isReadonly?.() ?? false)"
-                    aria-label="Удалить выбранный элемент"
-                    i18n-aria-label="@@ui.combobox.removeSelectedItem"
+                    [attr.aria-label]="uiRemoveSelectedItemText()"
                     (click)="onRemoveClick($event)"
                 >
                     <svg [uiControlGlyph]="closeIcon" class="size-3!" />
@@ -47,6 +47,8 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiComboboxChipComponent {
+    private readonly translateUi = injectUiText();
+    protected readonly uiRemoveSelectedItemText = computed(() => this.translateUi('ui.combobox.removeSelectedItem', $localize`:@@ui.combobox.removeSelectedItem:Удалить выбранный элемент`, 'Remove selected item'));
     /**
      * Shared combobox context.
      */

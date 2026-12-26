@@ -1,3 +1,4 @@
+import { UI_LOCALE, uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -108,6 +109,12 @@ export class UiDecimalFieldComponent
         Validator,
         UiFormControlBridge
 {
+    private readonly region = inject(UI_LOCALE);
+    private readonly separator = computed(() => {
+        const locale = this.region().locale;
+        if (!locale) return '.';
+        return new Intl.NumberFormat(locale).formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.';
+    });
     private readonly injector = inject(Injector);
     private control: NgControl | null = null;
     private compositionSource: string | undefined;
@@ -201,6 +208,7 @@ export class UiDecimalFieldComponent
     readonly invalidText = input(
         $localize`:@@ui.decimal.invalid:Enter a decimal within the allowed range.`,
     );
+    protected readonly localizedInvalidText = uiLabel(this.invalidText, 'ui.decimal.invalid', 'Enter a decimal within the allowed range.', 'Введите десятичное число в допустимом диапазоне.');
     /**
      * Interaction state shared with Signal Forms.
      */
@@ -266,7 +274,7 @@ export class UiDecimalFieldComponent
         afterRenderEffect(() => {
             const field = this.editor().nativeElement;
             const error = this.error();
-            field.setCustomValidity(error && error !== 'required' ? this.invalidText() : '');
+            field.setCustomValidity(error && error !== 'required' ? this.localizedInvalidText() : '');
         });
         afterRenderEffect((cleanup) => {
             this.formId();
@@ -293,7 +301,7 @@ export class UiDecimalFieldComponent
             this.rules();
             this.isRequired();
             this.disabled();
-            this.invalidText();
+            this.localizedInvalidText();
             if (initialized) untracked(() => this.revalidate?.());
             initialized = true;
         });
@@ -348,7 +356,8 @@ export class UiDecimalFieldComponent
     protected edit(editor: HTMLInputElement, event?: Event): void {
         if (this.composing() || (event && 'isComposing' in event && event.isComposing)) return;
         if (this.readonly() || this.isDisabled() || editor.matches(':disabled')) return;
-        this.update(editor.value);
+        const separator = this.separator();
+        this.update(separator === '.' ? editor.value : editor.value.replace(separator, '.'));
     }
 
     /**
@@ -441,7 +450,7 @@ export class UiDecimalFieldComponent
                 : 'invalid';
         if (kind === 'valid') return null;
         if (kind === 'empty') return this.isRequired() ? { required: true } : null;
-        return { decimal: this.invalidText(), decimalReason: kind };
+        return { decimal: this.localizedInvalidText(), decimalReason: kind };
     }
 
     /**

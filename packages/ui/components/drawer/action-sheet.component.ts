@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import type { UiAction } from '../../utils/action';
 import { UiDrawerComponent } from './drawer.component';
@@ -20,9 +21,9 @@ import { UiDrawerTitleComponent } from './drawer-title.component';
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ui-drawer [open]="open()" (openChange)="open.set(!!$event)" showSwipeHandle>
-            <button type="button" uiDrawerTrigger>{{ label() }}</button>
+            <button type="button" uiDrawerTrigger>{{ localizedLabel() }}</button>
             <ui-drawer-content scrollable>
-                <ui-drawer-title>{{ label() }}</ui-drawer-title>
+                <ui-drawer-title>{{ localizedLabel() }}</ui-drawer-title>
                 @for (action of actions(); track action.id) {
                     <button
                         type="button"
@@ -32,7 +33,7 @@ import { UiDrawerTitleComponent } from './drawer-title.component';
                         {{ action.label }}
                     </button>
                 }
-                <button type="button" (click)="open.set(false)">{{ cancelLabel() }}</button>
+                <button type="button" (click)="open.set(false)">{{ localizedCancelLabel() }}</button>
             </ui-drawer-content>
         </ui-drawer>
     `,
@@ -43,8 +44,14 @@ export class UiActionSheetComponent {
     readonly actions = input.required<readonly UiAction[]>();
     /** Localized heading shared with the trigger. */
     readonly label = input('Actions');
+    protected readonly localizedLabel = uiLabel(
+        this.label, 'ui.actionSheet.label', 'Actions', 'Действия',
+    );
     /** Dismiss the sheet without a selection. */
     readonly cancelLabel = input('Cancel');
+    protected readonly localizedCancelLabel = uiLabel(
+        this.cancelLabel, 'ui.actionSheet.cancelLabel', 'Cancel', 'Отмена',
+    );
     /** Request an open or closed state. */
     readonly open = model(false);
     /** Enabled action key, after closing the panel. */
@@ -75,13 +82,13 @@ export class UiActionSheetComponent {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ui-drawer [open]="open()" (openChange)="change(!!$event)">
-            <button type="button" uiDrawerTrigger>{{ label() }}</button>
+            <button type="button" uiDrawerTrigger>{{ localizedLabel() }}</button>
             <ng-template #editor>
                 <div class="fields"><ng-content /></div>
                 <footer>
-                    <button type="button" (click)="change(false)">{{ cancelLabel() }}</button>
+                    <button type="button" (click)="change(false)">{{ localizedCancelLabel() }}</button>
                     <button type="button" [disabled]="disabled()" (click)="commit()">
-                        {{ applyLabel() }}
+                        {{ localizedApplyLabel() }}
                     </button>
                 </footer>
             </ng-template>
@@ -90,7 +97,7 @@ export class UiActionSheetComponent {
                 panelMaxHeight="100dvh"
                 [bodyTemplate]="editor"
             >
-                <ui-drawer-title>{{ label() }}</ui-drawer-title>
+                <ui-drawer-title>{{ localizedLabel() }}</ui-drawer-title>
             </ui-drawer-content>
         </ui-drawer>
     `,
@@ -124,10 +131,19 @@ export class UiActionSheetComponent {
 export class UiFilterSheetComponent {
     /** Localized heading and trigger name. */
     readonly label = input('Filters');
+    protected readonly localizedLabel = uiLabel(
+        this.label, 'ui.filterSheet.label', 'Filters', 'Фильтры',
+    );
     /** Label for committing the current draft. */
     readonly applyLabel = input('Apply');
+    protected readonly localizedApplyLabel = uiLabel(
+        this.applyLabel, 'ui.filterSheet.applyLabel', 'Apply', 'Применить',
+    );
     /** Dismiss the editor and request draft restoration. */
     readonly cancelLabel = input('Cancel');
+    protected readonly localizedCancelLabel = uiLabel(
+        this.cancelLabel, 'ui.filterSheet.cancelLabel', 'Cancel', 'Отмена',
+    );
     /** Disable confirmation while a filter is invalid or pending. */
     readonly disabled = input(false);
     /** Allows the parent to open the sheet. Programmatic closes remain silent. */

@@ -14,7 +14,6 @@ import {
     signal,
 } from '@angular/core';
 import type { AfterViewInit, OnChanges, OnInit, SimpleChanges } from '@angular/core';
-import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import { bindUiAction } from '../../utils/activation';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor } from '@angular/forms';
@@ -59,7 +58,7 @@ import type { UiToggleAriaInvalid, UiToggleSize, UiToggleVariant } from './toggl
         '[attr.data-disabled]': 'isDisabled() ? "" : null',
         '[attr.data-size]': 'size()',
         '[attr.data-variant]': 'variant()',
-        '(click)': 'onReplayClick($event)',
+        '(click)': 'replayClick?.($event)',
         '(blur)': 'markTouched()',
     },
     exportAs: 'uiToggle',
@@ -70,6 +69,7 @@ export class UiToggleComponent
 {
     private readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
     private readonly renderer = inject(Renderer2);
+    protected replayClick?: (event: MouseEvent) => void;
     private readonly destroyRef = inject(DestroyRef);
     // Scope the counter to the application so a new SSR request starts with the same Toggle
     // IDs.
@@ -218,7 +218,7 @@ export class UiToggleComponent
      * cancel a click before it changes the form value.
      */
     ngAfterViewInit(): void {
-        bindUiAction(
+        this.replayClick = bindUiAction(
             this.element,
             this.renderer,
             this.destroyRef,
@@ -226,21 +226,6 @@ export class UiToggleComponent
             () => this.activationBlocked(),
             (event: MouseEvent) => this.onToggle(event),
         );
-    }
-
-    /**
-     * Angular only replays declarative events. Allow template listeners to cancel the
-     * replay before applying it, and leave ordinary clicks to the native listener.
-     */
-    protected onReplayClick(event: MouseEvent): void {
-        if (event.eventPhase !== EventPhase.REPLAY || this.activationBlocked()) {
-            return;
-        }
-        queueMicrotask(() => {
-            if (!this.destroyRef.destroyed && !event.defaultPrevented && !this.activationBlocked()) {
-                this.onToggle(event);
-            }
-        });
     }
 
     /**

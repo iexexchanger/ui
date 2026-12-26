@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -32,7 +33,7 @@ import { UI_ADAPTIVE_CONTROLS } from '../../core/overlay/adaptive';
         </div>
         <div #detail class="detail" [hidden]="compact() && !detailOpen()" tabindex="-1">
             @if (compact() && detailOpen()) {
-                <button type="button" (click)="detailOpen.set(false)">{{ backLabel() }}</button>
+                <button type="button" (click)="detailOpen.set(false)">{{ localizedBackLabel() }}</button>
             }
             <ng-content />
         </div>
@@ -74,6 +75,9 @@ export class UiMasterDetailComponent {
     readonly detailOpen = model(false);
     /** Localized label for returning to the list. */
     readonly backLabel = input('Back');
+    protected readonly localizedBackLabel = uiLabel(
+        this.backLabel, 'ui.masterDetail.backLabel', 'Back', 'Назад',
+    );
     protected readonly compact = computed(() => (this.width() ?? 0) < this.breakpoint());
     private origin: HTMLElement | null = null;
 

@@ -1,3 +1,5 @@
+import { inspectSetting } from '../../utils/inspection';
+import { UI_LOCALE, injectUiText, uiLabel } from '../../utils/locale';
 import { UI_LAYOUT } from '../../core/behavior/layout';
 import type { TemplateRef } from '@angular/core';
 import type { UiDataTableSummaryContext } from './data-table.types';
@@ -119,7 +121,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
         @if (summaryAvailable()) {
             <button type="button" data-ui-hit-area class="justify-self-start rounded-md border px-3"
                 [attr.aria-pressed]="showSummary()" (click)="showSummary.set(!showSummary())">
-                {{ summaryLabel() }}
+                {{ localizedSummaryLabel() }}
             </button>
         }
         <ui-table-container
@@ -128,12 +130,12 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
             [style.max-height.px]="height()"
             [style.scroll-padding-inline-start.px]="scrollPadding().start"
             [style.scroll-padding-inline-end.px]="scrollPadding().end"
-            [aria-label]="ariaLabel()"
+            [aria-label]="localizedAriaLabel()"
         >
             @if (summaryAvailable() && showSummary()) {
                 @if (!summary()) {
                     <details class="p-2">
-                        <summary class="cursor-pointer py-2">{{ controlsLabel() }}</summary>
+                        <summary class="cursor-pointer py-2">{{ localizedControlsLabel() }}</summary>
                         @for(column of visibleColumns();track column.id) {
                             @if(column.definition.sortable !== false) {
                                 <button type="button" data-ui-hit-area class="block min-h-11"
@@ -153,7 +155,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                         }
                     </details>
                 }
-                <ul data-slot="data-table-summary" class="min-w-0 divide-y" [attr.aria-label]="ariaLabel()"
+                <ul data-slot="data-table-summary" class="min-w-0 divide-y" [attr.aria-label]="localizedAriaLabel()"
                     [attr.aria-busy]="loading() ? 'true' : null">
                     @for (row of visible().rows; track row.key) {
                         @let marked = selected().has(row.key);
@@ -190,7 +192,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                                     }
                                     @if (cardFields().details.length) {
                                         <details>
-                                            <summary class="cursor-pointer py-3">{{detailsLabel()}}</summary>
+                                            <summary class="cursor-pointer py-3">{{localizedDetailsLabel()}}</summary>
                                             @for (column of cardFields().details; track column.id) {
                                                 <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: column }" />
                                             }
@@ -200,7 +202,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                             </div>
                         </li>
                     } @empty {
-                        <li class="p-3">{{ loading() ? text().loading : emptyText() }}</li>
+                        <li class="p-3">{{ loading() ? text().loading : localizedEmptyText() }}</li>
                     }
                 </ul>
             } @else {
@@ -208,7 +210,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                 uiTable
                 class="table-fixed border-separate border-spacing-0"
                 [density]="density()"
-                [attr.aria-label]="ariaLabel()"
+                [attr.aria-label]="localizedAriaLabel()"
                 [attr.aria-busy]="loading() ? 'true' : null"
                 [attr.aria-rowcount]="totalRows() + 1"
                 [style.width.px]="tableWidth()"
@@ -412,7 +414,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                                 class="py-8 text-muted-foreground"
                                 [attr.colspan]="span()"
                             >
-                                {{ loading() ? text().loading : emptyText() }}
+                                {{ loading() ? text().loading : localizedEmptyText() }}
                             </td>
                         </tr>
                     }
@@ -426,7 +428,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
             }
         </ui-table-container>
         @if (pageSize()) {
-            <nav data-slot="data-table-pagination" [attr.aria-label]="ariaLabel()">
+            <nav data-slot="data-table-pagination" [attr.aria-label]="localizedAriaLabel()">
                 @if (selectionMode() === 'multiple') {
                     <span
                         class="me-auto text-muted-foreground"
@@ -567,6 +569,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiDataTableComponent<T> {
+    private readonly translateUi = injectUiText();
     private readonly settingsDefaults = inject(UI_DATA_TABLE_DEFAULTS, { optional: true });
 
     /**
@@ -601,14 +604,23 @@ export class UiDataTableComponent<T> {
      * Names the disclosure for lower-priority fields.
      */
     readonly detailsLabel = input('Details');
+    protected readonly localizedDetailsLabel = uiLabel(
+        this.detailsLabel, 'ui.dataTable.detailsLabel', 'Details', 'Подробности',
+    );
     /**
      * Labels the compact sorting and filter controls.
      */
     readonly controlsLabel = input('Sort and filter');
+    protected readonly localizedControlsLabel = uiLabel(
+        this.controlsLabel, 'ui.dataTable.controlsLabel', 'Sort and filter', 'Сортировка и фильтры',
+    );
     /**
      * Accessible and visible name for the pressed summary toggle.
      */
     readonly summaryLabel = input('Summary');
+    protected readonly localizedSummaryLabel = uiLabel(
+        this.summaryLabel, 'ui.dataTable.summaryLabel', 'Summary', 'Сводка',
+    );
 
     /**
      * Accessible name for the native table and its scrolling region.
@@ -616,6 +628,7 @@ export class UiDataTableComponent<T> {
     readonly ariaLabel = input<string>($localize`:@@ui.dataTable.label:Таблица данных`, {
         alias: 'aria-label',
     });
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.dataTable.label', 'Data table');
 
     /**
      * Message shown when the page is empty and no load is pending. A scoped empty string is valid.
@@ -623,6 +636,7 @@ export class UiDataTableComponent<T> {
     readonly emptyText = input<string>(
         this.settingsDefaults?.emptyText ?? $localize`:@@ui.dataTable.empty:Нет данных`,
     );
+    protected readonly localizedEmptyText = this.settingsDefaults?.emptyText !== undefined ? this.emptyText : uiLabel(this.emptyText, 'ui.dataTable.empty', 'No data');
 
     /**
      * Overrides individual localized labels.
@@ -719,15 +733,16 @@ export class UiDataTableComponent<T> {
      */
     readonly className = input<string>('', { alias: 'class' });
 
-    private readonly defaults = tableLabels();
+    private readonly defaults = computed(() => tableLabels(this.translateUi));
     private readonly locale = inject(LOCALE_ID);
-    private readonly collator = computed(() => new Intl.Collator(this.locale, { numeric: true }));
+    private readonly region = inject(UI_LOCALE);
+    private readonly collator = computed(() => new Intl.Collator(this.region().locale ?? this.locale, { numeric: true }));
     private readonly viewport = viewChild.required<
         UiTableContainerComponent,
         ElementRef<HTMLElement>
     >('viewport', { read: ElementRef });
     protected readonly text = computed<Required<UiDataTableLabels>>(() => ({
-        ...this.defaults,
+        ...this.defaults(),
         ...this.labels(),
     }));
     protected readonly hostClasses = computed(() => dataTableClasses(this.className()));
@@ -987,6 +1002,8 @@ export class UiDataTableComponent<T> {
      * listeners run only in the browser.
      */
     constructor() {
+        inspectSetting(UI_TABLE_DEFAULTS, 'density', 'default', this.density);
+        inspectSetting(UI_DATA_TABLE_DEFAULTS, 'searchable', true, this.searchable);
         // Measures the table viewport itself, including inside narrow dialogs. The subscription is
         // independent of row count and ends when pinning is disabled.
         afterRenderEffect((onCleanup) => {

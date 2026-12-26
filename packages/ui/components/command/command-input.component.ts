@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -40,9 +41,9 @@ import { UiCommandComponent } from './command.component';
 
         <input
             #searchInput
-            [attr.aria-label]="ariaLabel() ?? placeholder()"
+            [attr.aria-label]="ariaLabel() ?? localizedPlaceholder()"
             [value]="command.getSearchValue()"
-            [attr.placeholder]="placeholder()"
+            [attr.placeholder]="localizedPlaceholder()"
             [disabled]="disabled()"
             [class]="inputClass()"
             autocomplete="off"
@@ -84,6 +85,7 @@ export class UiCommandInputComponent {
      * Placeholder shown when the input is empty.
      */
     readonly placeholder = input<string>($localize`:@@uiCommand.searchPlaceholder:Введите команду или поисковый запрос`);
+    protected readonly localizedPlaceholder = uiLabel(this.placeholder, 'uiCommand.searchPlaceholder', 'Type a command or search');
 
     /**
      * Whether the input is disabled.

@@ -1,0 +1,30 @@
+{
+  "name": "form-editors",
+  "type": "registry:lib",
+  "title": "Form Editors",
+  "description": "Optional form-editors integration for iEX UI.",
+  "files": [
+    {
+      "path": "packages/ui/integrations/form-editors/index.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/index.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@internationalized/date"
+  ],
+  "registryDependencies": [
+    "calendar",
+    "combobox",
+    "date-picker",
+    "dynamic-form",
+    "select"
+  ],
+  "meta": {
+    "rootAlias": "@ui/integrations/form-editors",
+    "layer": "integration",
+    "framework": "angular",
+    "contentHash": "a64ad642fb9835c289aa08cbed7ede1c6b3c393d4c268126bc0e29945fa081b8"
+  }
+}

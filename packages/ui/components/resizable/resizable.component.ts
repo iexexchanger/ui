@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -58,7 +59,7 @@ interface ResizeGesture {
                 hover:text-foreground"
             [attr.tabindex]="disabled() ? -1 : 0"
             [attr.aria-disabled]="disabled() ? 'true' : null"
-            [attr.aria-label]="label()"
+            [attr.aria-label]="localizedLabel()"
             [attr.aria-controls]="panelId"
             [attr.aria-orientation]="vertical() ? 'horizontal' : 'vertical'"
             [attr.aria-valuenow]="percentage()"
@@ -131,6 +132,7 @@ export class UiResizableComponent {
      * Accessible name of the first panel for the resize control.
      */
     readonly label = input($localize`:@@uiResizable.label:Размер первой панели`);
+    protected readonly localizedLabel = uiLabel(this.label, 'uiResizable.label', 'First panel size');
 
     /**
      * First panel's percentage of available space, excluding the separator. Clamps out-of-range

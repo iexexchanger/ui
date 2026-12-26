@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -23,7 +24,8 @@ import { UiAdaptiveContentComponent } from './adaptive-content.component';
 import type { DrawerSession } from './adaptive-content.component';
 import { UI_HOST } from '../../core/behavior/host';
 import { UI_LAYOUT } from '../../core/behavior/layout';
-import { resolvePanelLayout } from './adaptive-layout';
+import { uiInspection } from '../../utils/inspection';
+import { panelDecision } from './adaptive-layout';
 
 export type {
     UiAdaptiveOptions,
@@ -142,6 +144,9 @@ function contentWidth(element: HTMLElement, view: Window): number {
  * Visual viewport updates within a modal are handled by the Drawer controller itself.
  */
 class AdaptivePanel implements UiPanelRenderer {
+    private readonly inspection = uiInspection();
+    private report: (() => readonly string[]) | undefined;
+    private readonly text = injectUiText();
     private readonly container = inject(ViewContainerRef);
     private readonly touchTargets = inject(UI_LAYOUT).touchTargets;
     private readonly id = inject(UiIdGenerator).getId('ui-adaptive-');
@@ -236,10 +241,27 @@ class AdaptivePanel implements UiPanelRenderer {
             options.sideOffset -
             options.collisionPadding;
         if (this.composing) return;
-        const mode = resolvePanelLayout(
+        const { mode, reason } = panelDecision(
             { ...options, width, available, height: viewport.height, search: !!options.search },
             this.policy,
         );
+        if (this.inspection) {
+            const source = this.policy.widthSource ?? 'viewport';
+            const task = options.task;
+            const breakpoint = this.policy.breakpoint ?? 768;
+            this.report = () => [
+                task + ' · ' + mode + ' · ' + reason,
+                source + ' ' + Math.round(width) + 'px · breakpoint ' + breakpoint + 'px',
+                'viewport ' +
+                    viewport.layoutWidth +
+                    'px · available ' +
+                    Math.round(available) +
+                    'px',
+            ];
+            this.inspection.set(anchor, this.report);
+            this.inspection.set(this.target.element, this.report);
+            if (this.panel) this.inspection.set(this.panel, this.report);
+        }
         if (mode === 'anchored' && (changed || !this.host)) {
             if (this.host) this.rememberCaret(anchor);
             this.detach();
@@ -250,6 +272,7 @@ class AdaptivePanel implements UiPanelRenderer {
             this.anchored.synchronize({
                 ...options,
                 onOpen: (panel) => {
+                    if (this.report) this.inspection?.set(panel, this.report);
                     options.onOpen?.(panel);
                     this.restoreCaret(panel, anchor);
                 },
@@ -269,8 +292,14 @@ class AdaptivePanel implements UiPanelRenderer {
         }
         this.host.instance.session.set({
             id: this.id,
-            title: options.label ?? panelTitle(anchor, this.policy.panelLabel ?? 'Options'),
-            action: this.actionLabel(options),
+            title:
+                options.label ??
+                panelTitle(
+                    anchor,
+                    this.policy.panelLabel ??
+                        this.text('ui.panel.title', 'Options', 'Options', 'Варианты'),
+                ),
+            action: () => this.actionLabel(options),
             policy: this.policy,
             panel: options,
             fullscreen: this.fullscreen,
@@ -285,9 +314,11 @@ class AdaptivePanel implements UiPanelRenderer {
      * Names the dismissal action according to whether a parent level or live selection exists.
      */
     private actionLabel(options: UiPanelOptions): string {
-        if (options.nested) return this.policy.backLabel ?? 'Back';
-        if (options.selectedCount !== undefined) return this.policy.doneLabel ?? 'Done';
-        return this.policy.closeLabel ?? 'Close';
+        if (options.nested)
+            return this.policy.backLabel ?? this.text('ui.panel.back', 'Back', 'Back', 'Назад');
+        if (options.selectedCount !== undefined)
+            return this.policy.doneLabel ?? this.text('ui.panel.done', 'Done', 'Done', 'Готово');
+        return this.policy.closeLabel ?? this.text('ui.panel.close', 'Close', 'Close', 'Закрыть');
     }
 
     /**
@@ -299,6 +330,7 @@ class AdaptivePanel implements UiPanelRenderer {
         if (!panel || !this.host || this.panel === panel) return;
         this.dialog = body.closest('[role="dialog"]');
         this.panel = panel;
+        if (this.report) this.inspection?.set(panel, this.report);
         this.options?.onPanelChange?.(panel);
         this.options?.onOpen?.(panel);
         if (this.options?.anchor) this.restoreCaret(panel, this.options.anchor);

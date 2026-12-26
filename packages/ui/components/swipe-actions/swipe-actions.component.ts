@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -35,7 +36,7 @@ import { UiIdGenerator } from '../../utils/id-generator';
                 [attr.aria-controls]="id"
                 (click)="open.set(!open())"
             >
-                {{ label() }}
+                {{ localizedLabel() }}
             </button>
         </div>
         <div [id]="id" class="commands" [hidden]="!open()">
@@ -85,6 +86,9 @@ export class UiSwipeActionsComponent {
     readonly actions = input.required<readonly UiAction[]>();
     /** Accessible fallback for keyboard and switch input. */
     readonly label = input('Actions');
+    protected readonly localizedLabel = uiLabel(
+        this.label, 'ui.swipeActions.label', 'Actions', 'Действия',
+    );
     /** Reflects the visibility of this row's actions. */
     readonly open = model(false);
     /** A deliberate button activation, never a swipe. */

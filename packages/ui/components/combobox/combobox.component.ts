@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
     createVirtualEntries,
@@ -186,7 +187,9 @@ export class UiComboboxComponent
     private readonly nativeFormName = new UiNativeFormName(this.name);
     protected readonly nativeName = this.nativeFormName.value;
     readonly placeholder = input($localize`:@@uiCombobox.placeholder:Выберите`);
+    protected readonly localizedPlaceholder = uiLabel(this.placeholder, 'uiCombobox.placeholder', 'Select');
     readonly searchPlaceholder = input($localize`:@@uiCombobox.searchPlaceholder:Поиск`);
+    protected readonly localizedSearchPlaceholder = uiLabel(this.searchPlaceholder, 'uiCombobox.searchPlaceholder', 'Search');
     readonly disabled = input(false, { transform: booleanAttribute });
     readonly readonly = input(false, { transform: booleanAttribute });
     readonly required = input(false, { transform: booleanAttribute });
@@ -656,14 +659,14 @@ export class UiComboboxComponent
      * Supplies the selection placeholder to child inputs and triggers.
      */
     getPlaceholder(): string {
-        return this.placeholder();
+        return this.localizedPlaceholder();
     }
 
     /**
      * Returns the separate placeholder for in-panel search.
      */
     getSearchPlaceholder(): string {
-        return this.searchPlaceholder();
+        return this.localizedSearchPlaceholder();
     }
 
     /**

@@ -65,6 +65,11 @@
       "target": "utils/index.ts"
     },
     {
+      "path": "packages/ui/utils/inspection.ts",
+      "type": "registry:lib",
+      "target": "utils/inspection.ts"
+    },
+    {
       "path": "packages/ui/utils/item-registry.ts",
       "type": "registry:lib",
       "target": "utils/item-registry.ts"
@@ -78,6 +83,16 @@
       "path": "packages/ui/utils/list-density.ts",
       "type": "registry:lib",
       "target": "utils/list-density.ts"
+    },
+    {
+      "path": "packages/ui/utils/locale.ts",
+      "type": "registry:lib",
+      "target": "utils/locale.ts"
+    },
+    {
+      "path": "packages/ui/utils/localized-aria.directive.ts",
+      "type": "registry:lib",
+      "target": "utils/localized-aria.directive.ts"
     },
     {
       "path": "packages/ui/utils/number.ts",
@@ -105,6 +120,6 @@
   "meta": {
     "rootAlias": "@ui/utils",
     "layer": "utils",
-    "contentHash": "01e774047959612f5937d0c756f6894ab6ea4dfbd207c150275b713751b41cf0"
+    "contentHash": "367d371a6928ddc7961fd9ed0a88ca56fb1a6e88790dd2082afe7e311241f15a"
   }
 }

@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     ChangeDetectionStrategy,
@@ -17,7 +18,7 @@ import { cn } from '../../utils';
 @Component({
     selector: 'ui-questionnaire-error',
     template: `
-        <ng-content>{{ root.error(item.name()) ?? defaultError }}</ng-content>
+        <ng-content>{{ root.error(item.name()) ?? defaultError() }}</ng-content>
     `,
     host: {
         'data-slot': 'questionnaire-error',
@@ -29,7 +30,8 @@ import { cn } from '../../utils';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiQuestionnaireErrorComponent {
-    protected readonly defaultError = $localize`:@@ui.questionnaire.invalid:Проверьте ответ на этот вопрос`;
+    private readonly translateUi = injectUiText();
+    protected readonly defaultError = computed(() => this.translateUi('ui.questionnaire.invalid', $localize`:@@ui.questionnaire.invalid:Проверьте ответ на этот вопрос`, 'Check your answer'));
     protected readonly item = inject(UI_QUESTIONNAIRE_ITEM);
     protected readonly root = inject(UI_QUESTIONNAIRE);
     protected readonly id = inject(UiIdGenerator).getId('ui-questionnaire-error-');

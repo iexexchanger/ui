@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -188,7 +189,7 @@ export class UiWheelPickerComponent {
      * Leave unhandled shortcuts and Tab to the browser.
      */
     protected key(event: KeyboardEvent): void {
-        if (this.disabled() || event.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+        if (event.defaultPrevented || this.disabled() || event.isComposing || event.altKey || event.ctrlKey || event.metaKey)
             return;
         const last = this.items().length - 1;
         const indices = new Map([
@@ -201,7 +202,7 @@ export class UiWheelPickerComponent {
         ]);
         const index = indices.get(event.key);
         if (index === undefined || last < 0) return;
-        event.preventDefault();
+        preventUiDefault(event);
         this.choose(Math.min(last, Math.max(0, index)));
     }
 }

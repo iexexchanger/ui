@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, booleanAttribute, computed, input } from '@angular/core';
 import type { UiIcon } from '../../utils/icon';
 import { LoaderCircle } from '@lucide/icons';
@@ -159,6 +160,7 @@ export class UiSpinnerComponent {
      * for this instance without changing the visible text.
      */
     readonly label = input($localize`:@@components.spinner.spinner.text.001:Загрузка`);
+    protected readonly localizedLabel = uiLabel(this.label, 'components.spinner.spinner.text.001', 'Loading');
 
     /**
      * Overrides the accessible name without changing the visible label. Decorative indicators omit
@@ -211,7 +213,7 @@ export class UiSpinnerComponent {
     protected readonly circumference = CIRCLE_CIRCUMFERENCE.toFixed(3);
     protected readonly indicatorLength = computed(() => SIZES[this.size()].length);
     protected readonly hiddenFromAccessibility = computed(() => this.decorative() || this.ariaHidden());
-    protected readonly accessibleLabel = computed(() => this.ariaLabel() ?? this.label());
+    protected readonly accessibleLabel = computed(() => this.ariaLabel() ?? this.localizedLabel());
     protected readonly isDeterminate = computed(() => this.percent() !== null || this.value() !== null);
     protected readonly resolvedPercent = computed(() => {
         const percent = this.percent() ?? ((this.value() ?? 0) / this.max()) * 100;

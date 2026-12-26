@@ -1,3 +1,4 @@
+import { inspectSetting } from '../../utils/inspection';
 import {
     Directive,
     ElementRef,
@@ -105,6 +106,7 @@ export class UiInputDirective {
      * runs during SSR.
      */
     constructor() {
+        inspectSetting(UI_INPUT_DEFAULTS, 'uiSize', 'default', this.uiSize);
         effect(() => {
             const invalid = this.invalid();
             const ariaInvalid = this.ariaInvalid();

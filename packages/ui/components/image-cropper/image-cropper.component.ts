@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -75,7 +76,7 @@ interface CropGesture {
             [class.cursor-grab]="interactive()"
             [style.aspect-ratio]="proportion()"
             [attr.tabindex]="interactive() ? 0 : -1"
-            [attr.aria-label]="label()"
+            [attr.aria-label]="localizedLabel()"
             [attr.aria-disabled]="disabled() ? 'true' : null"
             [attr.aria-describedby]="hintId"
             (keydown)="onKeydown($event)"
@@ -107,11 +108,11 @@ interface CropGesture {
                     role="status"
                     class="absolute inset-0 grid place-items-center p-3 text-center text-sm"
                 >
-                    {{ errorText() }}
+                    {{ localizedErrorText() }}
                 </p>
             }
         </div>
-        <p [id]="hintId" class="text-xs text-muted-foreground">{{ hint() }}</p>
+        <p [id]="hintId" class="text-xs text-muted-foreground">{{ localizedHint() }}</p>
         @if (positionLabels(); as labels) {
             <div class="flex flex-wrap gap-2 text-sm">
                 @for (axis of axes; track axis) {
@@ -134,7 +135,7 @@ interface CropGesture {
         }
         <div class="flex flex-wrap items-center gap-2 text-sm">
             <label class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                {{ zoomLabel() }}
+                {{ localizedZoomLabel() }}
                 <input
                     #slider
                     type="range"
@@ -155,7 +156,7 @@ interface CropGesture {
                 [disabled]="!interactive()"
                 (click)="reset()"
             >
-                {{ resetLabel() }}
+                {{ localizedResetLabel() }}
             </button>
         </div>
     `,
@@ -219,22 +220,27 @@ export class UiImageCropperComponent {
 
     /** Accessible name for the drag area. */
     readonly label = input($localize`:@@uiImageCropper.label:Кадрирование изображения`);
+    protected readonly localizedLabel = uiLabel(this.label, 'uiImageCropper.label', 'Crop image');
 
     /** Label for the native slider. */
     readonly zoomLabel = input($localize`:@@uiImageCropper.zoom:Масштаб`);
+    protected readonly localizedZoomLabel = uiLabel(this.zoomLabel, 'uiImageCropper.zoom', 'Zoom');
 
     /** Label for the button that resets the zoom. */
     readonly resetLabel = input($localize`:@@uiImageCropper.reset:Сбросить`);
+    protected readonly localizedResetLabel = uiLabel(this.resetLabel, 'uiImageCropper.reset', 'Reset');
 
     /** Fallback text when the image is unavailable. */
     readonly errorText = input(
         $localize`:@@uiImageCropper.error:Не удалось загрузить изображение.`,
     );
+    protected readonly localizedErrorText = uiLabel(this.errorText, 'uiImageCropper.error', 'Unable to load the image.');
 
     /** Visible instructions associated with the frame through `aria-describedby`. */
     readonly hint = input(
         $localize`:@@uiImageCropper.hint:Перемещайте кадр стрелками, меняйте масштаб клавишами + и −.`,
     );
+    protected readonly localizedHint = uiLabel(this.hint, 'uiImageCropper.hint', 'Use the arrow keys to move and + or − to zoom.');
 
     protected readonly axes = ['x', 'y'] as const;
     private undo: { readonly previous: UiImageCrop; readonly applied: UiImageCrop } | null = null;

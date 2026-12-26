@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import { NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
@@ -22,7 +23,7 @@ import { UiDrawerContentComponent } from './drawer-content.component';
 export interface DrawerSession {
     readonly id: string;
     readonly title: string;
-    readonly action: string;
+    readonly action: () => string;
     readonly policy: UiAdaptiveOptions;
     readonly fullscreen: boolean;
     readonly touch: boolean;
@@ -87,13 +88,13 @@ export interface DrawerSession {
                             }
                             <button
                                 type="button"
-                                [attr.aria-label]="model.action"
+                                [attr.aria-label]="model.action()"
                                 (click)="model.panel.dismiss()"
                             >
                                 @if (
                                     model.panel.nested || model.panel.selectedCount !== undefined
                                 ) {
-                                    {{ model.action }}
+                                    {{ model.action() }}
                                 } @else {
                                     <svg [uiControlGlyph]="closeIcon" width="18" height="18"></svg>
                                 }
@@ -193,11 +194,12 @@ export class UiAdaptiveContentComponent {
         if (this.session()?.fullscreen) return '100dvh';
         return this.adjustable() ? '95dvh' : '88dvh';
     });
+    private readonly text = injectUiText();
     protected readonly resizeLabel = computed(() => {
         const labels = this.session()?.policy;
         return this.choice() < 0.95
-            ? (labels?.expandLabel ?? 'Expand')
-            : (labels?.collapseLabel ?? 'Collapse');
+            ? (labels?.expandLabel ?? this.text('ui.panel.expand', 'Expand', 'Expand', 'Развернуть'))
+            : (labels?.collapseLabel ?? this.text('ui.panel.collapse', 'Collapse', 'Collapse', 'Свернуть'));
     });
 
     /**

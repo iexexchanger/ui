@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -55,6 +56,7 @@ export class UiChartComponent<T extends UiChartMultiDatum = UiChartMultiDatum> {
      * Shared accessible name for the figure, slider, and table.
      */
     readonly label = input($localize`:@@uiChart.label:График`);
+    protected readonly localizedLabel = uiLabel(this.label, 'uiChart.label', 'Chart');
 
     /**
      * Changing the chart type preserves the selected observation.
@@ -129,11 +131,13 @@ export class UiChartComponent<T extends UiChartMultiDatum = UiChartMultiDatum> {
      * Text to display when the chart has no finite values.
      */
     readonly emptyText = input($localize`:@@uiChart.empty:Нет данных`);
+    protected readonly localizedEmptyText = uiLabel(this.emptyText, 'uiChart.empty', 'No data');
 
     /**
      * Label for the table toggle button.
      */
     readonly tableLabel = input($localize`:@@uiChart.table:Таблица значений`);
+    protected readonly localizedTableLabel = uiLabel(this.tableLabel, 'uiChart.table', 'Data table');
 
     /**
      * Original observation selected with the slider.
@@ -157,7 +161,7 @@ export class UiChartComponent<T extends UiChartMultiDatum = UiChartMultiDatum> {
     });
 
     protected readonly dataset = computed(() =>
-        chartDataset(this.data(), this.label(), this.formatter(), this.config()),
+        chartDataset(this.data(), this.localizedLabel(), this.formatter(), this.config()),
     );
     protected readonly legendOptions = computed(() => {
         const legend = this.legend();

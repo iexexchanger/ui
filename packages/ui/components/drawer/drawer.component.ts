@@ -1,7 +1,9 @@
+import { UiChanges, type UiSaveChanges } from '../../core/behavior/changes';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     ChangeDetectionStrategy,
     Component,
+    DestroyRef,
     ElementRef,
     booleanAttribute,
     computed,
@@ -29,6 +31,7 @@ import type {
  */
 @Component({
     selector: 'ui-drawer',
+    providers: [UiChanges],
     template: '<ng-content />',
     exportAs: 'uiDrawer',
     host: {
@@ -58,6 +61,29 @@ export class UiDrawerComponent {
     readonly id = input<string | null>(null);
     readonly defaultOpen = input(false, { transform: booleanAttribute });
     readonly open = model<boolean | null>(null);
+    /**
+     * Request confirmation before dismissing a dirty editor. Defaults to false.
+     * Direct writes to the controlled open binding remain authoritative.
+     */
+    readonly unsavedChanges = input(false, { transform: booleanAttribute });
+    /**
+     * Optional persistence callback. Return true only after the edit is safely saved.
+     */
+    readonly saveChanges = input<UiSaveChanges>();
+    /**
+     * Supply an edit counter for programmatic changes during a pending save.
+     * Native input and change events inside the panel are tracked automatically.
+     */
+    readonly editRevision = input<unknown>();
+    private readonly changes = inject(UiChanges);
+
+    /**
+     * Scope change tracking to this panel and release it with the root view.
+     */
+    constructor() {
+        this.changes.bindVisibility(computed(() => this.isOpen()));
+        this.changes.register({ dirty: this.unsavedChanges, save: this.saveChanges, revision: this.editRevision }, inject(DestroyRef));
+    }
     readonly disabled = input(false, { transform: booleanAttribute });
 
     /**
@@ -292,6 +318,25 @@ export class UiDrawerComponent {
         if (value === this.isOpen() || (value && this.disabled())) {
             return false;
         }
+        const restore = this.restoreFocus();
+        if (!value && this.changes.defer(() => {
+            const previous = this.restoreFocus();
+            this.restoreFocus.set(restore);
+            if (!this.commitOpenChange(value, reason, event, trigger)) {
+                this.restoreFocus.set(previous);
+            } else if (reason === 'swipe' && this.snapPoints().length > 0) {
+                this.snapPoint.set(null);
+            }
+        })) return false;
+        return this.commitOpenChange(value, reason, event, trigger);
+    }
+
+    /**
+     * Preserve the original swipe or button reason and run the cancelable event exactly once.
+     */
+    private commitOpenChange(
+        value: boolean, reason: UiDrawerChangeReason, event: Event | null, trigger: HTMLElement | null,
+    ): boolean {
         const details = new UiDrawerChangeEvent(
             value,
             reason,

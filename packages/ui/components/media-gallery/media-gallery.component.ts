@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -36,9 +37,9 @@ export interface UiGalleryImage {
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <ui-dialog (openChange)="zoom.set(1)">
-            <button type="button" uiDialogTrigger [disabled]="!image()">{{ label() }}</button>
+            <button type="button" uiDialogTrigger [disabled]="!image()">{{ localizedLabel() }}</button>
             <ui-dialog-content presentation="fullscreen">
-                <ui-dialog-title>{{ label() }}</ui-dialog-title>
+                <ui-dialog-title>{{ localizedLabel() }}</ui-dialog-title>
                 @if (image(); as item) {
                     <div
                         class="window"
@@ -59,7 +60,7 @@ export interface UiGalleryImage {
                             [disabled]="position() <= 0"
                             (click)="index.set(position() - 1)"
                         >
-                            {{ previousLabel() }}
+                            {{ localizedPreviousLabel() }}
                         </button>
                         <output>{{ position() + 1 }} / {{ images().length }}</output>
                         <button
@@ -67,12 +68,12 @@ export interface UiGalleryImage {
                             [disabled]="position() + 1 >= images().length"
                             (click)="index.set(position() + 1)"
                         >
-                            {{ nextLabel() }}
+                            {{ localizedNextLabel() }}
                         </button>
                         <button
                             type="button"
                             [disabled]="zoom() === 1"
-                            [attr.aria-label]="zoomOutLabel()"
+                            [attr.aria-label]="localizedZoomOutLabel()"
                             (click)="zoom.set(zoom() - 1)"
                         >
                             −
@@ -80,7 +81,7 @@ export interface UiGalleryImage {
                         <button
                             type="button"
                             [disabled]="zoom() === 4"
-                            [attr.aria-label]="zoomInLabel()"
+                            [attr.aria-label]="localizedZoomInLabel()"
                             (click)="zoom.set(zoom() + 1)"
                         >
                             +
@@ -128,14 +129,29 @@ export class UiMediaGalleryComponent {
     readonly index = model(0);
     /** Name of both the trigger and the dialog. */
     readonly label = input('Image gallery');
+    protected readonly localizedLabel = uiLabel(
+        this.label, 'ui.mediaGallery.label', 'Image gallery', 'Галерея изображений',
+    );
     /** Localized controls for non-gesture navigation. */
     readonly previousLabel = input('Previous');
+    protected readonly localizedPreviousLabel = uiLabel(
+        this.previousLabel, 'ui.mediaGallery.previousLabel', 'Previous', 'Назад',
+    );
     /** Label for advancing one slide. */
     readonly nextLabel = input('Next');
+    protected readonly localizedNextLabel = uiLabel(
+        this.nextLabel, 'ui.mediaGallery.nextLabel', 'Next', 'Далее',
+    );
     /** Accessible name for magnification. */
     readonly zoomInLabel = input('Zoom in');
+    protected readonly localizedZoomInLabel = uiLabel(
+        this.zoomInLabel, 'ui.mediaGallery.zoomInLabel', 'Zoom in', 'Увеличить',
+    );
     /** Accessible name for reducing magnification. */
     readonly zoomOutLabel = input('Zoom out');
+    protected readonly localizedZoomOutLabel = uiLabel(
+        this.zoomOutLabel, 'ui.mediaGallery.zoomOutLabel', 'Zoom out', 'Уменьшить',
+    );
     protected readonly position = computed(() =>
         Math.max(0, Math.min(this.images().length - 1, Math.floor(this.index()))),
     );

@@ -24,7 +24,8 @@
     "@angular/core"
   ],
   "registryDependencies": [
-    "dialog"
+    "dialog",
+    "utils"
   ],
   "meta": {
     "entrypoint": "@ui/components/media-gallery",
@@ -40,6 +41,6 @@
       "carousel"
     ],
     "framework": "angular",
-    "contentHash": "3fe9aff50d3e2fdff18e82c9b865e0587cd2090c1c668f2ab3b810deda019b56"
+    "contentHash": "6abcbf5039fc28c88225aa930636a5f966d8963501f49b7eabb84a1da823b0b5"
   }
 }

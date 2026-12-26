@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { NgTemplateOutlet } from '@angular/common';
 import { clampNumber } from '../../utils/number';
 import { cn } from '../../utils/cn';
@@ -144,7 +145,7 @@ function coercePositiveNumber(value: unknown): number {
         '[attr.data-buffer-percent]': 'dataBufferPercent()',
 
         role: 'progressbar',
-        '[attr.aria-label]': 'label()',
+        '[attr.aria-label]': 'localizedLabel()',
         'aria-valuemin': '0',
         'aria-valuemax': '100',
         '[attr.aria-valuenow]': 'ariaValueNow()',
@@ -227,6 +228,7 @@ export class UiProgressComponent {
      * Text used for both `aria-label` and the visible label.
      */
     readonly label = input($localize`:@@components.progress.progress.text.001:Прогресс`);
+    protected readonly localizedLabel = uiLabel(this.label, 'components.progress.progress.text.001', 'Progress');
 
     /**
      * Placement of the label and value.

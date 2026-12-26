@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
 import { UiButtonComponent } from '../button';
@@ -18,7 +19,7 @@ import { UiCarouselComponent } from './carousel.component';
             size="icon"
             [class]="buttonClass()"
             [disabled]="!carousel.canScrollPrev()"
-            [attr.aria-label]="ariaLabel()"
+            [attr.aria-label]="localizedAriaLabel()"
             (click)="carousel.scrollPrev()"
         >
             <svg
@@ -55,6 +56,7 @@ export class UiCarouselPreviousComponent {
     readonly ariaLabel = input(
         $localize`:@@components.carousel.previous.text.001:Предыдущий слайд`,
     );
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'components.carousel.previous.text.001', 'Previous slide');
     readonly className = input<string>('', { alias: 'class' });
 
     protected readonly buttonClass = computed(() =>

@@ -1,3 +1,4 @@
+import { uiLabel, UI_LOCALE, injectUiText, UiRegionBindings } from '../../utils/locale';
 import { LOCALE_ID } from '@angular/core';
 import {
     ChangeDetectionStrategy,
@@ -195,6 +196,14 @@ export class UiNumberFieldComponent
         OnInit,
         OnChanges
 {
+    private readonly regional = new UiRegionBindings();
+    private readonly region = inject(UI_LOCALE);
+    private readonly regionalFormat = computed(() => {
+        const options = this.formatOptions();
+        const currency = this.region().currency;
+        return options.style === 'currency' && !options.currency && currency ? { ...options, currency } : options;
+    });
+    private readonly translateUi = injectUiText();
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly destroyRef = inject(DestroyRef);
     private readonly pendingTasks = inject(PendingTasks);
@@ -246,6 +255,7 @@ export class UiNumberFieldComponent
      * Locale shared by SSR and hydration, independent of `navigator`.
      */
     readonly locale = input(inject(LOCALE_ID));
+    protected readonly effectiveLocale = this.regional.resolve('locale', this.locale, (region) => region.locale);
     /**
      * Standard decimal, currency, percent, and unit options. Display rounding leaves the model
      * unchanged.
@@ -324,6 +334,8 @@ export class UiNumberFieldComponent
      * Localized decrement label independent of the decorative minus icon.
      */
     readonly decrementLabel = input($localize`:@@ui.numberField.decrement:Уменьшить значение`);
+    readonly localizedIncrement = uiLabel(this.incrementLabel, 'ui.numberField.increment', 'Increase value');
+    readonly localizedDecrement = uiLabel(this.decrementLabel, 'ui.numberField.decrement', 'Decrease value');
     /**
      * Root classes leave the layout and semantics of child elements intact.
      */
@@ -369,7 +381,7 @@ export class UiNumberFieldComponent
     private readonly formatState = computed(() => {
         try {
             return {
-                formatter: new UiNumberFieldNumberFormat(this.locale(), this.formatOptions()),
+                formatter: new UiNumberFieldNumberFormat(this.effectiveLocale(), this.regionalFormat()),
                 invalid: false,
             };
         } catch {
@@ -451,16 +463,16 @@ export class UiNumberFieldComponent
     readonly validationMessage = computed(() => {
         const errors = this.validationErrors();
         if (!errors) return '';
-        if (errors['required']) return $localize`:@@ui.numberField.required:Заполните это поле.`;
+        if (errors['required']) return this.translateUi('ui.numberField.required', $localize`:@@ui.numberField.required:Заполните это поле.`, 'Enter a value.');
         if (errors['min'])
-            return $localize`:@@ui.numberField.min:Значение меньше допустимого минимума.`;
+            return this.translateUi('ui.numberField.min', $localize`:@@ui.numberField.min:Значение меньше допустимого минимума.`, 'Value is below the minimum.');
         if (errors['max'])
-            return $localize`:@@ui.numberField.max:Значение больше допустимого максимума.`;
+            return this.translateUi('ui.numberField.max', $localize`:@@ui.numberField.max:Значение больше допустимого максимума.`, 'Value exceeds the maximum.');
         if (errors['step'])
-            return $localize`:@@ui.numberField.step:Значение не соответствует допустимому шагу.`;
+            return this.translateUi('ui.numberField.step', $localize`:@@ui.numberField.step:Значение не соответствует допустимому шагу.`, 'Value does not match the step.');
         if (errors['numberConfiguration'])
-            return $localize`:@@ui.numberField.configuration:Проверьте настройки числового поля.`;
-        return $localize`:@@ui.numberField.invalid:Введите число в указанном формате.`;
+            return this.translateUi('ui.numberField.configuration', $localize`:@@ui.numberField.configuration:Проверьте настройки числового поля.`, 'Check the number field settings.');
+        return this.translateUi('ui.numberField.invalid', $localize`:@@ui.numberField.invalid:Введите число в указанном формате.`, 'Enter a number in the specified format.');
     });
     readonly isInvalid = computed(
         () =>
@@ -523,6 +535,7 @@ export class UiNumberFieldComponent
      * Records explicit `name` and `value` bindings before applying model defaults.
      */
     ngOnChanges(changes: SimpleChanges): void {
+        this.regional.update(changes);
         this.nativeFormName.onChanges(changes);
         if ('value' in changes) this.hasValueBinding = true;
     }

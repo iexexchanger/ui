@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -87,7 +88,7 @@ import { treeClasses } from './tree.variants';
                 <span class="min-w-0 break-words">{{ row.node.label }}</span>
             </div>
         } @empty {
-            <span class="block p-2 text-muted-foreground">{{ emptyText() }}</span>
+            <span class="block p-2 text-muted-foreground">{{ localizedEmptyText() }}</span>
         }
     `,
     host: {
@@ -95,7 +96,7 @@ import { treeClasses } from './tree.variants';
         tabindex: '0',
         'data-slot': 'tree',
         '[class]': 'hostClass()',
-        '[attr.aria-label]': 'ariaLabel()',
+        '[attr.aria-label]': 'localizedAriaLabel()',
         '[attr.aria-multiselectable]': 'selectionMode() === "multiple" ? "true" : null',
         '[attr.aria-activedescendant]': 'active()?.domId ?? null',
         '(keydown)': 'onKeydown($event)',
@@ -114,11 +115,13 @@ export class UiTreeComponent {
      * Accessible name describing the tree's contents.
      */
     readonly ariaLabel = input<string>($localize`:@@ui.tree.label:Дерево`, { alias: 'aria-label' });
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.tree.label', 'Tree');
 
     /**
      * Message shown when the root has no nodes.
      */
     readonly emptyText = input<string>($localize`:@@ui.tree.empty:Нет элементов`);
+    protected readonly localizedEmptyText = uiLabel(this.emptyText, 'ui.tree.empty', 'No items');
 
     /**
      * Disables selection or allows one or multiple selected nodes.

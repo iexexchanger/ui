@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, computed, input, model, output } from '@angular/core';
 
 /**
@@ -16,14 +17,14 @@ import { ChangeDetectionStrategy, Component, computed, input, model, output } fr
                     <p>{{ item.description }}</p>
                 </div>
                 <footer>
-                    <button type="button" (click)="finish('skipped')">{{ skipLabel() }}</button>
+                    <button type="button" (click)="finish('skipped')">{{ localizedSkipLabel() }}</button>
                     @if (position() > 0) {
                         <button type="button" (click)="index.set(position() - 1)">
-                            {{ backLabel() }}
+                            {{ localizedBackLabel() }}
                         </button>
                     }
                     <button type="button" (click)="advance()">
-                        {{ last() ? doneLabel() : nextLabel() }}
+                        {{ last() ? localizedDoneLabel() : localizedNextLabel() }}
                     </button>
                 </footer>
             </section>
@@ -75,12 +76,24 @@ export class UiOnboardingComponent {
     readonly open = model(true);
     /** Exit without recording completion. */
     readonly skipLabel = input('Skip');
+    protected readonly localizedSkipLabel = uiLabel(
+        this.skipLabel, 'ui.onboarding.skipLabel', 'Skip', 'Пропустить',
+    );
     /** Return to the previous page. */
     readonly backLabel = input('Back');
+    protected readonly localizedBackLabel = uiLabel(
+        this.backLabel, 'ui.onboarding.backLabel', 'Back', 'Назад',
+    );
     /** Advance one page. */
     readonly nextLabel = input('Next');
+    protected readonly localizedNextLabel = uiLabel(
+        this.nextLabel, 'ui.onboarding.nextLabel', 'Next', 'Далее',
+    );
     /** Confirm the last page. */
     readonly doneLabel = input('Done');
+    protected readonly localizedDoneLabel = uiLabel(
+        this.doneLabel, 'ui.onboarding.doneLabel', 'Done', 'Готово',
+    );
     /** Fires once on explicit completion or dismissal. */
     readonly finished = output<'skipped' | 'completed'>();
     protected readonly position = computed(() =>

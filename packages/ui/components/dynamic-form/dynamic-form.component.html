@@ -1,0 +1,182 @@
+@if (steps().length > 1) {
+    <p class="mb-3 text-sm text-muted-foreground" aria-live="polite">
+        {{ text('ui.dynamic.step', 'Step', 'Step', 'Шаг') }} {{ index() + 1 }} /
+        {{ steps().length }}
+    </p>
+}
+<div class="fields">
+    @for (row of state().rows; track row.kind + row.key) {
+        @let id = prefix + row.path;
+        @let error = errors()[row.path];
+        @let errorId = error ? id + ':error' : null;
+        @let hidden = row.step !== step();
+        @switch (row.kind) {
+            @case ('group') {
+                <h3 class="wide text-sm font-semibold" [hidden]="hidden">{{ row.label }}</h3>
+            }
+            @case ('add') {
+                <div class="wide" [hidden]="hidden">
+                    <button
+                        type="button"
+                        uiButton
+                        variant="outline"
+                        [disabled]="unavailable() || !row.canAdd"
+                        (click)="repeat(row)"
+                    >
+                        {{ text('ui.dynamic.add', 'Add', 'Add', 'Добавить') }} {{ row.label }}
+                    </button>
+                </div>
+            }
+            @case ('remove') {
+                <div class="wide" [hidden]="hidden">
+                    <button
+                        type="button"
+                        uiButton
+                        variant="ghost"
+                        [disabled]="unavailable()"
+                        (click)="repeat(row)"
+                    >
+                        {{ text('ui.dynamic.remove', 'Remove', 'Remove', 'Удалить') }}
+                        {{ row.label }} {{ row.index + 1 }}
+                    </button>
+                </div>
+            }
+            @case ('editor') {
+                <div class="editor text-sm" [hidden]="hidden">
+                    <label [attr.for]="id">
+                        {{ row.label }}
+                        @if (row.required) {
+                            <span aria-hidden="true">*</span>
+                        }
+                    </label>
+                    @switch (row.field.type) {
+                        @case ('custom') {
+                            <ng-container
+                                [ngTemplateOutlet]="templates()[row.field.template] ?? null"
+                                [ngTemplateOutletContext]="context(row)"
+                            />
+                        }
+                        @case ('select')
+                        @case ('multi-select')
+                        @case ('radio')
+                        @case ('combobox')
+                        @case ('date')
+                        @case ('date-range') {
+                            <ui-dynamic-choice
+                                [row]="row"
+                                [context]="context(row)"
+                                [sources]="sources()"
+                            />
+                        }
+                        @case ('textarea') {
+                            <textarea
+                                #area
+                                [id]="id"
+                                [name]="row.path"
+                                [value]="row.value"
+                                [required]="row.required"
+                                [disabled]="unavailable()"
+                                [attr.aria-invalid]="!!error"
+                                [attr.aria-describedby]="errorId"
+                                class="min-h-20 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2"
+                                (input)="edit(row, area, $event)"
+                                (compositionend)="update(row, area.value)"
+                            ></textarea>
+                        }
+                        @case ('checkbox')
+                        @case ('switch') {
+                            <input
+                                #box
+                                type="checkbox"
+                                [attr.role]="row.field.type === 'switch' ? 'switch' : null"
+                                [id]="id"
+                                [name]="row.path"
+                                [disabled]="unavailable()"
+                                [checked]="row.value === 'true'"
+                                [required]="row.required"
+                                value="true"
+                                [attr.aria-invalid]="!!error"
+                                [attr.aria-describedby]="errorId"
+                                (change)="update(row, box.checked ? 'true' : 'false')"
+                            />
+                        }
+                        @case ('file') {
+                            <input
+                                #upload
+                                type="file"
+                                [id]="id"
+                                [name]="row.path"
+                                [required]="row.required"
+                                [disabled]="unavailable()"
+                                [attr.aria-invalid]="!!error"
+                                [attr.aria-describedby]="errorId"
+                                class="w-full min-w-0"
+                                (change)="selectFile(row, upload)"
+                            />
+                        }
+                        @case ('decimal') {
+                            <ui-decimal-field
+                                [id]="id"
+                                [name]="row.path"
+                                [scale]="row.field.scale ?? 2"
+                                [disabled]="unavailable()"
+                                [required]="row.required"
+                                [invalid]="!!error"
+                                [aria-describedby]="errorId"
+                                [value]="row.value"
+                                (valueChange)="update(row, $event)"
+                            />
+                        }
+                        @default {
+                            <input
+                                uiInput
+                                #editor
+                                [id]="id"
+                                [type]="inputType(row.field.type)"
+                                [readOnly]="!!row.field.compute"
+                                [attr.inputmode]="row.field.type === 'otp' ? 'numeric' : null"
+                                [attr.autocomplete]="
+                                    row.field.type === 'otp' ? 'one-time-code' : null
+                                "
+                                [attr.step]="row.field.type === 'number' ? 'any' : null"
+                                [name]="row.path"
+                                [value]="row.value"
+                                [disabled]="unavailable()"
+                                [required]="row.required"
+                                [invalid]="!!error"
+                                [attr.aria-describedby]="errorId"
+                                (input)="edit(row, editor, $event)"
+                                (compositionend)="update(row, editor.value)"
+                            />
+                        }
+                    }
+                    @if (error) {
+                        <p class="text-destructive" role="alert" [id]="errorId">
+                            {{ error }}
+                        </p>
+                    }
+                </div>
+            }
+        }
+    }
+</div>
+<div class="mt-4 flex flex-wrap gap-2">
+    @if (index() > 0) {
+        <button
+            uiButton
+            type="button"
+            variant="outline"
+            [disabled]="unavailable()"
+            (click)="back()"
+        >
+            {{ text('ui.dynamic.back', 'Back', 'Back', 'Назад') }}
+        </button>
+    }
+    <button uiButton type="button" [disabled]="unavailable() || pending()" (click)="submit()">
+        @if (index() + 1 < steps().length) {
+            {{ text('ui.dynamic.next', 'Next', 'Next', 'Далее') }}
+        } @else {
+            {{ text('ui.dynamic.submit', 'Submit', 'Submit', 'Отправить') }}
+        }
+    </button>
+</div>

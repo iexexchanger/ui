@@ -8,7 +8,7 @@
         <div data-ui-toaster-bounds>
             @for (stack of stacks(); track stack.position) {
                 <!-- Keep the container mounted so the last card can finish its exit animation. -->
-                <section data-ui-toaster-viewport role="region" [attr.aria-label]="ariaLabel()" tabindex="-1"
+                <section data-ui-toaster-viewport role="region" [attr.aria-label]="localizedAriaLabel()" tabindex="-1"
                     [attr.data-position]="stack.position"
                     [attr.data-x]="stack.x"
                     [attr.data-y]="stack.y"
@@ -33,13 +33,13 @@
                             [limited]="item.limited"
                             [progressBar]="progressBar()"
                             [liveClock]="true"
-                            [closeLabel]="closeLabel()"
-                            [fullTextLabel]="fullTextLabel()"
+                            [closeLabel]="localizedCloseLabel()"
+                            [fullTextLabel]="localizedFullTextLabel()"
                             (interactionChange)="onInteractionChange(stack.position, item.toast.id, $event)"
                             (heightChange)="onHeightChange($event)" />
                     }
                     @if (stack.clearable) {
-                        <button type="button" data-ui-toast-clear (click)="clearAll(stack.position)">{{ clearAllLabel() }}</button>
+                        <button type="button" data-ui-toast-clear (click)="clearAll(stack.position)">{{ localizedClearAllLabel() }}</button>
                     }
                 </section>
             }

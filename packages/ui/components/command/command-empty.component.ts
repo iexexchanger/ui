@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     type AfterViewInit,
     ChangeDetectionStrategy,
@@ -25,7 +26,7 @@ import { UiCommandComponent } from './command.component';
             <ng-content />
         } @else {
             <span data-ui-command-empty-fallback>
-                {{ text() }}
+                {{ localizedText() }}
             </span>
         }
     `,
@@ -57,6 +58,7 @@ export class UiCommandEmptyComponent implements AfterViewInit, OnDestroy {
      * Default empty message.
      */
     readonly text = input<string>($localize`:@@uiCommand.empty:Ничего не найдено`);
+    protected readonly localizedText = uiLabel(this.text, 'uiCommand.empty', 'No results');
 
     /**
      * Whether the caller supplied projected content.

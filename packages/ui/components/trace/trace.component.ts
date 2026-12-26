@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { cn } from '../../utils';
 import type { UiTraceOrientation } from './trace.types';
@@ -14,7 +15,7 @@ import type { UiTraceOrientation } from './trace.types';
         'data-slot': 'trace',
         role: 'list',
         '[attr.data-orientation]': 'orientation()',
-        '[attr.aria-label]': 'ariaLabel()',
+        '[attr.aria-label]': 'localizedAriaLabel()',
         '[attr.aria-live]': 'ariaLive()',
         '[class]': 'hostClass()',
     },
@@ -27,6 +28,7 @@ export class UiTraceComponent {
     readonly ariaLabel = input($localize`:@@ui.trace.label:Ход выполнения`, {
         alias: 'aria-label',
     });
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.trace.label', 'Execution progress');
     /**
      * Controls announcements for the entire list. Use `off` to avoid repeated readings of
      * streaming updates.

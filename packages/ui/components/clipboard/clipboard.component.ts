@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { cn } from '../../utils/cn';
 import {
     ChangeDetectionStrategy,
@@ -116,11 +117,13 @@ export class UiClipboardComponent {
      * Accessible label while idle.
      */
     readonly ariaLabel = input($localize`:@@components.clipboard.clipboard.text.001:Скопировать`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'components.clipboard.clipboard.text.001', 'Copy');
 
     /**
      * Message shown after a successful copy.
      */
     readonly copiedLabel = input($localize`:@@components.clipboard.clipboard.text.002:Скопировано`);
+    protected readonly localizedCopiedLabel = uiLabel(this.copiedLabel, 'components.clipboard.clipboard.text.002', 'Copied');
 
     /**
      * Message shown when copying fails.
@@ -128,6 +131,7 @@ export class UiClipboardComponent {
     readonly errorLabel = input(
         $localize`:@@components.clipboard.clipboard.text.003:Не удалось скопировать`,
     );
+    protected readonly localizedErrorLabel = uiLabel(this.errorLabel, 'components.clipboard.clipboard.text.003', 'Copy failed');
 
     /**
      * Button title.
@@ -183,14 +187,14 @@ export class UiClipboardComponent {
     protected readonly resolvedAriaLabel = computed<string>(() => {
         switch (this.state()) {
             case 'success':
-                return this.copiedLabel();
+                return this.localizedCopiedLabel();
 
             case 'error':
-                return this.errorLabel();
+                return this.localizedErrorLabel();
 
             case 'idle':
             default:
-                return this.ariaLabel();
+                return this.localizedAriaLabel();
         }
     });
 

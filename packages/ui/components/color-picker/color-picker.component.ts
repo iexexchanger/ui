@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -96,6 +97,7 @@ interface Draft {
 export class UiColorPickerComponent
     implements FormValueControl<string>, OnInit, OnChanges, DoCheck, OnDestroy
 {
+    private readonly translateUi = injectUiText();
     /**
      * Value for two-way binding and standard Angular Forms adapters. External writes never echo as
      * user selections.
@@ -150,8 +152,8 @@ export class UiColorPickerComponent
     protected readonly isDisabled = computed(() => this.disabled() || this.fieldset.isDisabled());
     protected readonly blocked = computed(() => this.readonly() || this.isDisabled());
     private initialValue = '';
-    private readonly defaults = colorPickerLabels();
-    protected readonly text = computed(() => ({ ...this.defaults, ...this.labels() }));
+    private readonly defaults = computed(() => colorPickerLabels(this.translateUi));
+    protected readonly text = computed(() => ({ ...this.defaults(), ...this.labels() }));
 
     // Grayscale hex values lose hue. Keep the previous angle and exact
     // cursor position until the next external write.

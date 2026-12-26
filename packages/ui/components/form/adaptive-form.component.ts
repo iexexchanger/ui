@@ -1,3 +1,5 @@
+import { preventUiDefault } from '../../utils/activation';
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -86,27 +88,27 @@ function isEditor(node: Element): node is Editor {
         </div>
         <footer>
             @if (requiredCount()) {
-                <output>{{ remainingLabel() }} {{ remaining() }} / {{ requiredCount() }}</output>
+                <output>{{ localizedRemainingLabel() }} {{ remaining() }} / {{ requiredCount() }}</output>
             }
             @if (cursor() >= 0) {
                 <button type="button" [disabled]="cursor() === 0" (click)="move(-1)">
-                    {{ previousFieldLabel() }}
+                    {{ localizedPreviousFieldLabel() }}
                 </button>
                 <button
                     type="button"
                     [disabled]="cursor() === editors().length - 1"
                     (click)="move(1)"
                 >
-                    {{ nextFieldLabel() }}
+                    {{ localizedNextFieldLabel() }}
                 </button>
             }
             @if (steps().length > 1) {
                 <span>{{ current() + 1 }} / {{ steps().length }}</span>
                 <button type="button" [disabled]="!current()" (click)="go(current() - 1)">
-                    {{ backLabel() }}
+                    {{ localizedBackLabel() }}
                 </button>
                 @if (!last()) {
-                    <button type="button" (click)="advance()">{{ nextLabel() }}</button>
+                    <button type="button" (click)="advance()">{{ localizedNextLabel() }}</button>
                 }
             }
             <div [hidden]="!last()"><ng-content select="[uiFormActions]" /></div>
@@ -158,14 +160,29 @@ function isEditor(node: Element): node is Editor {
 export class UiAdaptiveFormComponent {
     /** Localized labels for the action row. */
     readonly previousFieldLabel = input('Previous field');
+    protected readonly localizedPreviousFieldLabel = uiLabel(
+        this.previousFieldLabel, 'ui.adaptiveForm.previousFieldLabel', 'Previous field', 'Предыдущее поле',
+    );
     /** Name for moving focus to the next visible field. */
     readonly nextFieldLabel = input('Next field');
+    protected readonly localizedNextFieldLabel = uiLabel(
+        this.nextFieldLabel, 'ui.adaptiveForm.nextFieldLabel', 'Next field', 'Следующее поле',
+    );
     /** Returns to the preceding group without clearing its draft. */
     readonly backLabel = input('Back');
+    protected readonly localizedBackLabel = uiLabel(
+        this.backLabel, 'ui.adaptiveForm.backLabel', 'Back', 'Назад',
+    );
     /** Advances to the next group after native validation succeeds. */
     readonly nextLabel = input('Continue');
+    protected readonly localizedNextLabel = uiLabel(
+        this.nextLabel, 'ui.adaptiveForm.nextLabel', 'Continue', 'Продолжить',
+    );
     /** Identifies the count of invalid required controls. */
     readonly remainingLabel = input('Required fields left');
+    protected readonly localizedRemainingLabel = uiLabel(
+        this.remainingLabel, 'ui.adaptiveForm.remainingLabel', 'Required fields left', 'Осталось обязательных полей',
+    );
     private readonly form = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
 
     protected readonly steps = contentChildren(UiFormStepComponent);
@@ -297,7 +314,7 @@ export class UiAdaptiveFormComponent {
             !['text', 'email', 'url', 'tel', 'password', 'number'].includes(field.type)
         )
             return;
-        event.preventDefault();
+        preventUiDefault(event);
         this.advance();
     }
 

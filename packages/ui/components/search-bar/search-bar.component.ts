@@ -1,3 +1,5 @@
+import { preventUiDefault } from '../../utils/activation';
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -18,23 +20,23 @@ import { UiIdGenerator } from '../../utils/id-generator';
     selector: 'ui-search-bar',
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-        <div role="search" [attr.aria-label]="label()">
+        <div role="search" [attr.aria-label]="localizedLabel()">
             <input
                 #editor
                 type="search"
                 [attr.list]="choices().length ? id : null"
-                [attr.aria-label]="label()"
-                [placeholder]="label()"
+                [attr.aria-label]="localizedLabel()"
+                [placeholder]="localizedLabel()"
                 [value]="query()"
                 (input)="query.set(editor.value)"
                 (keydown.enter)="enter($event)"
                 autocomplete="off"
             />
             <button type="button" (click)="submit()" [disabled]="!query().trim()">
-                {{ label() }}
+                {{ localizedLabel() }}
             </button>
             @if (history().length) {
-                <button type="button" (click)="history.set([])">{{ clearLabel() }}</button>
+                <button type="button" (click)="history.set([])">{{ localizedClearLabel() }}</button>
             }
             <datalist [id]="id">
                 @for (choice of choices(); track choice) {
@@ -73,6 +75,9 @@ export class UiSearchBarComponent {
     readonly query = model('');
     /** Accessible name for the field, region and submission action. */
     readonly label = input('Search');
+    protected readonly localizedLabel = uiLabel(
+        this.label, 'ui.searchBar.label', 'Search', 'Поиск',
+    );
     /** Additional suggestions supplied by the application. */
     readonly suggestions = input<readonly string[]>([]);
     /**
@@ -82,6 +87,9 @@ export class UiSearchBarComponent {
     readonly historyLimit = input(0);
     /** Removes only this instance's local entries. */
     readonly clearLabel = input('Clear history');
+    protected readonly localizedClearLabel = uiLabel(
+        this.clearLabel, 'ui.searchBar.clearLabel', 'Clear history', 'Очистить историю',
+    );
     /** A trimmed non-empty query, submitted once by Enter or a click. */
     readonly submitted = output<string>();
     protected readonly id = inject(UiIdGenerator).getId('ui-search-');
@@ -102,7 +110,7 @@ export class UiSearchBarComponent {
     protected enter(event: Event): void {
         if (!(event instanceof KeyboardEvent) || event.isComposing || event.defaultPrevented)
             return;
-        event.preventDefault();
+        preventUiDefault(event);
         this.submit();
     }
     /**

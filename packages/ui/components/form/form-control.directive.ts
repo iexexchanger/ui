@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import {
     Directive,
     afterNextRender,
@@ -76,6 +77,7 @@ function normalizeBooleanOverride(value: unknown): boolean | null {
     exportAs: 'uiFormControl',
 })
 export class UiFormControlDirective implements OnInit, DoCheck, OnDestroy {
+    private readonly translateUi = injectUiText();
     /**
      * AbstractControl updates plain properties that computed signals and effects cannot track. A
      * revision counter connects control events to reactive UI metadata without mirroring the value,
@@ -489,6 +491,6 @@ export class UiFormControlDirective implements OnInit, DoCheck, OnDestroy {
             return explicitMessage;
         }
 
-        return getFirstValidationErrorMessage(this.ngControl?.errors);
+        return getFirstValidationErrorMessage(this.ngControl?.errors, this.translateUi);
     }
 }

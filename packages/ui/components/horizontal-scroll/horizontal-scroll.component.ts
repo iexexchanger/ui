@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -168,6 +169,7 @@ export class UiHorizontalScrollComponent {
     readonly ariaLabel = input<string>(
         $localize`:@@components.horizontal-scroll.horizontal-scroll.text.001:Горизонтальный список`,
     );
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'components.horizontal-scroll.horizontal-scroll.text.001', 'Horizontal list');
 
     /**
      * Accessible label for the left arrow.
@@ -175,6 +177,7 @@ export class UiHorizontalScrollComponent {
     readonly scrollLeftLabel = input<string>(
         $localize`:@@components.horizontal-scroll.horizontal-scroll.text.002:Показать предыдущие элементы`,
     );
+    protected readonly localizedScrollLeftLabel = uiLabel(this.scrollLeftLabel, 'components.horizontal-scroll.horizontal-scroll.text.002', 'Show previous items');
 
     /**
      * Accessible label for the right arrow.
@@ -182,6 +185,7 @@ export class UiHorizontalScrollComponent {
     readonly scrollRightLabel = input<string>(
         $localize`:@@components.horizontal-scroll.horizontal-scroll.text.003:Показать следующие элементы`,
     );
+    protected readonly localizedScrollRightLabel = uiLabel(this.scrollRightLabel, 'components.horizontal-scroll.horizontal-scroll.text.003', 'Show next items');
 
     /**
      * Current offset, scroll limit, and text direction.
@@ -194,10 +198,10 @@ export class UiHorizontalScrollComponent {
 
     /** Previous and next labels follow reading order. Arrows remain attached to physical edges. */
     protected readonly resolvedScrollLeftLabel = computed(() =>
-        this.scrollState().rtl ? this.scrollRightLabel() : this.scrollLeftLabel(),
+        this.scrollState().rtl ? this.localizedScrollRightLabel() : this.localizedScrollLeftLabel(),
     );
     protected readonly resolvedScrollRightLabel = computed(() =>
-        this.scrollState().rtl ? this.scrollLeftLabel() : this.scrollRightLabel(),
+        this.scrollState().rtl ? this.localizedScrollLeftLabel() : this.localizedScrollRightLabel(),
     );
 
     /**

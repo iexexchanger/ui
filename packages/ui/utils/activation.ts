@@ -1,4 +1,13 @@
 import type { DestroyRef, Renderer2 } from '@angular/core';
+import { EventPhase } from '@angular/core/primitives/event-dispatch';
+
+/**
+ * Cancel a live browser action after a control accepts its key or click. Angular
+ * replays queued events after dispatch and throws if a listener tries to cancel one.
+ */
+export function preventUiDefault(event: Event): void {
+    if (event.eventPhase !== EventPhase.REPLAY) event.preventDefault();
+}
 
 /**
  * Handles activation for elements that open or close a panel. Native buttons and UiButton already
@@ -12,6 +21,8 @@ import type { DestroyRef, Renderer2 } from '@angular/core';
  * @param disabled Reads the current disabled state.
  * @param activate Action to run on an accepted press.
  * @param linkSpace Let Space activate a disclosure link while the browser handles Enter.
+ * @returns Bind this callback declaratively to click on triggers rendered before hydration.
+ * Angular replays only declaratively registered events. Native clicks still use the late listener.
  */
 export function bindUiAction(
     element: HTMLElement,
@@ -21,7 +32,7 @@ export function bindUiAction(
     disabled: () => boolean,
     activate: (event: MouseEvent) => void,
     linkSpace: 'native' | 'activate' = 'native',
-): void {
+): (event: MouseEvent) => void {
     const nativeLink = element.tagName === 'A' && element.hasAttribute('href');
     /*
      * Intercept disabled links before user handlers, including middle clicks that could follow
@@ -43,18 +54,26 @@ export function bindUiAction(
             ),
         );
     }
-    destroyRef.onDestroy(
-        renderer.listen(element, 'click', (event: MouseEvent): void => {
-            if (!event.defaultPrevented && !disabled()) {
-                if (element.tagName === 'A') {
-                    event.preventDefault();
-                }
-                activate(event);
-            }
-        }),
-    );
+    /**
+     * Let the owner's template cancel both the native press and its replay. Activation
+     * can outlive a queued click when navigation tears down the trigger during hydration.
+     */
+    function handleClick(event: MouseEvent): void {
+        if (destroyRef.destroyed || event.defaultPrevented || disabled()) return;
+        if (element.tagName === 'A') preventUiDefault(event);
+        activate(event);
+    }
+    /**
+     * Wait for all synchronous application listeners before accepting a queued click.
+     * Re-check availability inside the microtask in case a handler disabled the trigger.
+     */
+    function replay(event: MouseEvent): void {
+        if (event.eventPhase !== EventPhase.REPLAY || event.defaultPrevented || disabled()) return;
+        queueMicrotask(() => handleClick(event));
+    }
+    destroyRef.onDestroy(renderer.listen(element, 'click', handleClick));
     if (element.tagName === 'BUTTON' || hasButton || (nativeLink && linkSpace === 'native')) {
-        return;
+        return replay;
     }
     if (!element.hasAttribute('role')) {
         renderer.setAttribute(element, 'role', 'button');
@@ -65,8 +84,15 @@ export function bindUiAction(
     let spacePressed = false;
     destroyRef.onDestroy(
         renderer.listen(element, 'keydown', (event: KeyboardEvent): void => {
-            if (event.target !== element || event.defaultPrevented || event.isComposing
-                || event.altKey || event.ctrlKey || event.metaKey || disabled()) {
+            if (
+                event.target !== element ||
+                event.defaultPrevented ||
+                event.isComposing ||
+                event.altKey ||
+                event.ctrlKey ||
+                event.metaKey ||
+                disabled()
+            ) {
                 spacePressed = false;
                 return;
             }
@@ -87,8 +113,14 @@ export function bindUiAction(
                 return;
             }
             const activateOnRelease =
-                spacePressed && event.target === element && !event.defaultPrevented && !event.isComposing
-                && !event.altKey && !event.ctrlKey && !event.metaKey && !disabled();
+                spacePressed &&
+                event.target === element &&
+                !event.defaultPrevented &&
+                !event.isComposing &&
+                !event.altKey &&
+                !event.ctrlKey &&
+                !event.metaKey &&
+                !disabled();
             spacePressed = false;
             if (activateOnRelease) {
                 event.preventDefault();
@@ -101,4 +133,5 @@ export function bindUiAction(
             spacePressed = false;
         }),
     );
+    return replay;
 }

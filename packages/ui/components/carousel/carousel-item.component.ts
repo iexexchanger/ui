@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { cn } from '../../utils';
@@ -22,13 +23,14 @@ import { cn } from '../../utils';
         'data-slot': 'carousel-item',
         '[class]': 'hostClass()',
         role: 'group',
-        '[attr.aria-roledescription]': 'ariaRoleDescription()',
+        '[attr.aria-roledescription]': 'localizedAriaRoleDescription()',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiCarouselItemComponent {
     /** Localized slide role description in the application's current locale. */
     readonly ariaRoleDescription = input($localize`:@@components.carousel.item.text.001:Слайд`);
+    protected readonly localizedAriaRoleDescription = uiLabel(this.ariaRoleDescription, 'components.carousel.item.text.001', 'Slide');
 
     /**
      * Custom classes.

@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { cn } from '../../utils';
 import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
@@ -9,7 +10,7 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
 @Component({
     selector: 'ui-combobox-empty',
     template: `
-        <ng-content>{{ text() }}</ng-content>
+        <ng-content>{{ localizedText() }}</ng-content>
     `,
     host: {
         'data-slot': 'combobox-empty',
@@ -25,6 +26,7 @@ export class UiComboboxEmptyComponent {
         this.combobox.hasVisibleItems?.() ?? this.combobox.getVisibleItems().length > 0,
     );
     readonly text = input($localize`:@@uiCombobox.empty:Ничего не найдено`);
+    protected readonly localizedText = uiLabel(this.text, 'uiCombobox.empty', 'No results');
     readonly className = input('', { alias: 'class' });
     protected readonly hostClass = computed(() =>
         cn('block px-4 py-6 text-center text-sm text-muted-foreground', this.className()),

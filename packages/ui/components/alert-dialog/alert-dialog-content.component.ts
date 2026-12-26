@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import { DOCUMENT } from '@angular/common';
 import {
     createBodyScrollLockStrategy,
@@ -99,7 +100,7 @@ const UI_ALERT_DIALOG_BLOCKED_ANIMATION_DURATION_MS = 640;
                                 <button
                                     type="button"
                                     class="ui-alert-dialog-close [&_svg]:size-3!"
-                                    [attr.aria-label]="closeButtonLabel()"
+                                    [attr.aria-label]="localizedCloseButtonLabel()"
                                     (click)="closeFromCloseButton()"
                                 >
                                     <ui-icon [icon]="closeIcon" aria-hidden="true" />
@@ -417,6 +418,7 @@ export class UiAlertDialogContentComponent {
     readonly closeButtonLabel = input(
         $localize`:@@components.alert-dialog.alert-dialog-content.text.001:Закрыть`,
     );
+    protected readonly localizedCloseButtonLabel = uiLabel(this.closeButtonLabel, 'components.alert-dialog.alert-dialog-content.text.001', 'Close');
 
     /**
      * Emits when the user interacts outside the dialog.

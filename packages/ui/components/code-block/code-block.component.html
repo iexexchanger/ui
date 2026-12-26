@@ -31,7 +31,7 @@
     [id]="codeId"
     role="region"
     tabindex="0"
-    [attr.aria-label]="ariaLabel()"
+    [attr.aria-label]="localizedAriaLabel()"
     [style.max-height]="maxHeight()"
 >@if (plainTextMode()) {<code>{{ code() }}</code>} @else {<code>@for (line of visibleLines(); track line.number) {<span uiCodeBlockLineView [line]="line"></span>}</code>}</pre>
 @if (canCollapse()) {
@@ -43,7 +43,7 @@
         [attr.aria-expanded]="expanded()"
         (click)="toggleExpanded()"
     >
-        {{ expanded() ? collapseLabel() : expandLabel() }}
+        {{ expanded() ? localizedCollapseLabel() : localizedExpandLabel() }}
     </button>
 }
 <ng-content select="[uiCodeBlockFooter]" />

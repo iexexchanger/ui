@@ -1,3 +1,4 @@
+import { injectUiText } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -10,7 +11,6 @@ import {
     input,
 } from '@angular/core';
 import type { AfterViewInit } from '@angular/core';
-import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import { bindUiAction } from '../../utils/activation';
 import { UiIconComponent } from '../../utils/icon.component';
 import { ArrowDown } from '@lucide/icons';
@@ -44,14 +44,16 @@ import type { UiMessageScrollerDirection } from './message-scroller.types';
         '[attr.tabindex]': 'active() ? 0 : -1',
         '[attr.aria-label]': 'label()',
         '[class]': 'hostClasses()',
-        '(click)': 'onReplayClick($event)',
+        '(click)': 'replayClick?.($event)',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiMessageScrollerButtonComponent implements AfterViewInit {
+    private readonly translateUi = injectUiText();
     private readonly controller = inject(UiMessageScrollerController);
     private readonly element = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
     private readonly renderer = inject(Renderer2);
+    protected replayClick?: (event: MouseEvent) => void;
     private readonly destroyRef = inject(DestroyRef);
     protected readonly arrowIcon = ArrowDown;
 
@@ -88,7 +90,7 @@ export class UiMessageScrollerButtonComponent implements AfterViewInit {
     protected readonly active = computed(() => this.controller.scrollable()[this.direction()]);
     protected readonly label = computed(
         () =>
-            this.ariaLabel() ?? (this.direction() === 'end' ? $localize`:@@ui.messageScroller.end:К последнему сообщению` : $localize`:@@ui.messageScroller.start:К началу истории`),
+            this.ariaLabel() ?? (this.direction() === 'end' ? this.translateUi('ui.messageScroller.end', $localize`:@@ui.messageScroller.end:К последнему сообщению`, 'Latest message') : this.translateUi('ui.messageScroller.start', $localize`:@@ui.messageScroller.start:К началу истории`, 'Start of history')),
     );
     protected readonly buttonClasses = computed(() => {
         return cn(
@@ -114,7 +116,7 @@ export class UiMessageScrollerButtonComponent implements AfterViewInit {
      * cancel a click before it changes the reading position.
      */
     ngAfterViewInit(): void {
-        bindUiAction(
+        this.replayClick = bindUiAction(
             this.element,
             this.renderer,
             this.destroyRef,
@@ -122,21 +124,6 @@ export class UiMessageScrollerButtonComponent implements AfterViewInit {
             () => this.activationBlocked(),
             () => this.activate(),
         );
-    }
-
-    /**
-     * Angular only replays declarative events. Allow template listeners to cancel the
-     * replay before applying it, and leave ordinary clicks to the native listener.
-     */
-    protected onReplayClick(event: MouseEvent): void {
-        if (event.eventPhase !== EventPhase.REPLAY || this.activationBlocked()) {
-            return;
-        }
-        queueMicrotask(() => {
-            if (!this.destroyRef.destroyed && !event.defaultPrevented && !this.activationBlocked()) {
-                this.activate();
-            }
-        });
     }
 
     /**

@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -45,7 +46,7 @@ import type {
             <select
                 #compactPicker
                 (focus)="rememberPicker(compactPicker)"
-                [attr.aria-label]="compactLabel()"
+                [attr.aria-label]="localizedCompactLabel()"
                 [disabled]="isDisabled()"
                 (change)="pick($event)"
                 class="min-h-11 w-full min-w-0 max-w-full rounded-md border bg-background px-2"
@@ -83,6 +84,9 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
     readonly compactMode = input(this.layout.tabs ?? 'scroll');
     /** Accessible name of the compact picker. */
     readonly compactLabel = input('Sections');
+    protected readonly localizedCompactLabel = uiLabel(
+        this.compactLabel, 'ui.tabs.compactLabel', 'Sections', 'Разделы',
+    );
     private readonly width = uiContentWidth(() => this.compactMode() !== 'scroll');
     protected readonly labels = signal<readonly string[]>([]);
     private readonly picker = viewChild<ElementRef<HTMLSelectElement>>('compactPicker');

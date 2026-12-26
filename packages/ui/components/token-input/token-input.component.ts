@@ -1,3 +1,4 @@
+import { injectUiText, uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -60,7 +61,7 @@ import { tokenInputVariants } from './token-input.variants';
                 <button
                     type="button"
                     class="inline-flex size-[max(1.5rem,var(--ui-input-action-size))] shrink-0 items-center justify-center rounded-md hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
-                    [attr.aria-label]="removeLabel() + ' ' + token"
+                    [attr.aria-label]="localizedRemoveLabel() + ' ' + token"
                     [disabled]="isDisabled() || readonly()"
                     (click)="remove($index)"
                 >
@@ -122,6 +123,7 @@ export class UiTokenInputComponent
         FormValueControl<string[]>,
         UiFormControlBridge
 {
+    private readonly translateUi = injectUiText();
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly formState = signal<UiFormControlState | null>(null);
     private readonly cvaDisabled = signal(false);
@@ -160,6 +162,7 @@ export class UiTokenInputComponent
     readonly placeholder = input('');
     /** Text preceding the token value in the remove button's accessible name. */
     readonly removeLabel = input($localize`:@@uiTokenInput.remove:Удалить`);
+    protected readonly localizedRemoveLabel = uiLabel(this.removeLabel, 'uiTokenInput.remove', 'Remove');
     /** Requires at least one confirmed value. */
     readonly required = input(false, { transform: booleanAttribute });
     /** Excludes all associated tokens from native submission. */
@@ -231,7 +234,7 @@ export class UiTokenInputComponent
         if (incomplete === this.hasDraftError) return;
         this.hasDraftError = incomplete;
         const message = incomplete
-            ? $localize`:@@uiTokenInput.confirm:Подтвердите значение клавишей Enter.`
+            ? this.translateUi('uiTokenInput.confirm', $localize`:@@uiTokenInput.confirm:Подтвердите значение клавишей Enter.`, 'Press Enter to confirm.')
             : '';
         this.editor().nativeElement.setCustomValidity(message);
     }
@@ -451,10 +454,10 @@ export class UiTokenInputComponent
         if (accepted.length) this.commit([...this.value(), ...accepted]);
         if (overflow.length) {
             this.feedback.set(
-                $localize`:@@uiTokenInput.limit:Достигнуто максимальное число значений.`,
+                this.translateUi('uiTokenInput.limit', $localize`:@@uiTokenInput.limit:Достигнуто максимальное число значений.`, 'Maximum number of values reached.'),
             );
         } else if (duplicates.length) {
-            this.feedback.set($localize`:@@uiTokenInput.duplicate:Это значение уже добавлено.`);
+            this.feedback.set(this.translateUi('uiTokenInput.duplicate', $localize`:@@uiTokenInput.duplicate:Это значение уже добавлено.`, 'Value already added.'));
         }
         if (duplicates.length || overflow.length) {
             this.rejected.emit({ duplicates, overflow });

@@ -1,3 +1,4 @@
+import { UI_LOCALE } from '../../utils/locale';
 import { UI_LAYOUT } from './layout';
 import {
     Directive,
@@ -13,7 +14,7 @@ import {
 
 /**
  * Live preferences for one application or subtree. Omitted attributes inherit the DOM context.
- * Language changes affect DOM semantics only. The application owns translations and formatting.
+ * The language preference affects DOM semantics. Use provideUiLocale to switch library messages.
  */
 export interface UiPreferences {
     /**
@@ -22,7 +23,7 @@ export interface UiPreferences {
      */
     readonly density?: 'default' | 'compact' | 'comfortable';
     /**
-     * Set the lang attribute. The application supplies translations and formatting.
+     * Set the lang attribute independently of regional formatting.
      * @defaultValue Inherited
      */
     readonly language?: string;
@@ -93,11 +94,19 @@ export function provideUiPreferences(preferences: UiPreferences | Signal<UiPrefe
         '[attr.data-ui-density]': 'preferences().density ?? authored.density',
         '[attr.data-ui-task]': 'preferences().task ?? authored.task ?? touchTask',
         '[attr.data-ui-motion]': 'preferences().motion ?? authored.motion',
-        '[attr.dir]': 'preferences().direction ?? authored.direction',
-        '[attr.lang]': 'preferences().language ?? authored.language',
+        '[attr.dir]': 'preferences().direction ?? authored.direction ?? direction()',
+        '[attr.lang]': 'preferences().language ?? authored.language ?? language()',
     },
 })
 export class UiPreferencesDirective {
+    private readonly region = inject(UI_LOCALE);
+    protected readonly language = computed(() => this.region().locale ?? null);
+    protected readonly direction = computed(() => {
+        const language = this.language();
+        if (!language) return null;
+        const script = new Intl.Locale(language).maximize().script ?? '';
+        return /^(Arab|Hebr|Thaa|Nkoo|Adlm|Syrc|Rohg)$/u.test(script) ? 'rtl' : 'ltr';
+    });
     protected readonly layout = inject(UI_LAYOUT);
     protected readonly touchTask = this.layout.touchTargets === 'comfortable' ? 'touch' : null;
     /**

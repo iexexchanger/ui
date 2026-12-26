@@ -1,3 +1,4 @@
+import { uiLabel } from '../../../utils/locale';
 import { NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
@@ -128,7 +129,9 @@ export class UiToastItemComponent implements OnDestroy {
     public readonly limited = input(false);
     /** Accessible labels are also available when using the card without `ui-toaster`. */
     public readonly closeLabel = input($localize`:@@components.toast.item.text.001:Закрыть уведомление`);
+    protected readonly localizedCloseLabel = uiLabel(this.closeLabel, 'components.toast.item.text.001', 'Dismiss notification');
     public readonly fullTextLabel = input($localize`:@@components.toast.item.text.002:Полный текст уведомления`);
+    protected readonly localizedFullTextLabel = uiLabel(this.fullTextLabel, 'components.toast.item.text.002', 'Full notification text');
     /** Natural height including the border, unaffected by scaling. */
     public readonly heightChange = output<{ readonly id: UiToastId; readonly height: number }>();
     /** Keeps the entire stack expanded until pointer capture ends or is canceled. */

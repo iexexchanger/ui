@@ -1,3 +1,4 @@
+import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -40,7 +41,7 @@ import type {
             class="relative grid gap-1 overflow-hidden rounded-2xl border border-border bg-muted/50 p-1"
             [style.grid-template-columns]="gridTemplateColumns()"
             role="radiogroup"
-            [attr.aria-label]="ariaLabel()"
+            [attr.aria-label]="localizedAriaLabel()"
         >
             @if (options().length > 0) {
                 <span
@@ -98,6 +99,7 @@ export class UiSegmentedControlComponent {
      * explains the choice.
      */
     readonly ariaLabel = input<string>($localize`:@@ui.segmentedControl.ariaLabel:Выбор варианта`);
+    protected readonly localizedAriaLabel = uiLabel(this.ariaLabel, 'ui.segmentedControl.ariaLabel', 'Choose an option');
 
     /**
      * One equal-width column per option.
