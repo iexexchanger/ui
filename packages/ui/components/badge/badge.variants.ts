@@ -23,8 +23,8 @@ export interface UiBadgeVariantsOptions {
  * animate the width or shift adjacent elements.
  */
 const BADGE_BASE_CLASS = cn(
-    'group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden',
-    'rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+    'group/badge inline-flex min-h-5 w-fit max-w-full shrink-0 items-center justify-center gap-1 overflow-hidden',
+    'rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-normal wrap-anywhere',
     'transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out motion-reduce:transition-none',
     'focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50',
     'has-data-[icon=inline-end]:pe-1.5 has-data-[icon=inline-start]:ps-1.5',

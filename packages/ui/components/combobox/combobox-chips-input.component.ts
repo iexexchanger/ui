@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -35,9 +36,10 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
             spellcheck="false"
             [disabled]="combobox.isDisabled()"
             [attr.aria-expanded]="combobox.isOpen() ? 'true' : 'false'"
-            [attr.aria-controls]="ariaControls()"
+            [attr.aria-controls]="target?.dialogId() ?? ariaControls()"
+            [attr.aria-haspopup]="target?.dialogId() ? 'dialog' : 'listbox'"
             [attr.aria-autocomplete]="'list'"
-            [attr.aria-activedescendant]="combobox.isOpen() ? activeDescendant() : null"
+            [attr.aria-activedescendant]="combobox.isOpen() && !target?.dialogId() ? activeDescendant() : null"
             [attr.placeholder]="resolvedPlaceholder()"
             [value]="combobox.getSearchValue()"
             [class]="inputClass()"
@@ -83,6 +85,7 @@ export class UiComboboxChipsInputComponent implements AfterViewInit, OnDestroy {
     /**
      * Shared combobox context.
      */
+    protected readonly target = inject(UiPanelTarget, { optional: true });
     protected readonly combobox = inject(UI_COMBOBOX_CONTEXT);
     protected readonly ariaControls = computed(() =>
         this.combobox.getAriaControls

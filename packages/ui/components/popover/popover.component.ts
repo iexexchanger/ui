@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     ChangeDetectionStrategy,
@@ -24,6 +25,7 @@ import type { OnChanges, OnInit, SimpleChanges } from '@angular/core';
  */
 @Component({
     selector: 'ui-popover',
+    providers: [UiPanelTarget],
     template: `
         <ng-content />
     `,
@@ -44,8 +46,13 @@ import type { OnChanges, OnInit, SimpleChanges } from '@angular/core';
 })
 export class UiPopoverComponent implements OnChanges, OnInit {
     /**
-     * Allows focus restoration to be canceled after the owner is destroyed.
+     * Coordinates the root and its dynamically mounted modal content.
      */
+    protected readonly panelTarget = inject(UiPanelTarget);
+    /**
+     * Identifies the surrounding dialog while this content is hosted in a modal panel.
+     */
+    readonly modalPanel = this.panelTarget.dialogId.asReadonly();
     private readonly destroyRef = inject(DestroyRef);
     private hasOpenBinding = false;
 
@@ -375,7 +382,7 @@ export class UiPopoverComponent implements OnChanges, OnInit {
         this.open.set(false);
 
         if (options.restoreFocus === true) {
-            queueMicrotask(() => {
+            this.panelTarget.restore(() => {
                 if (!this.destroyRef.destroyed && !this.isOpen()) {
                     this.getTriggerElement()?.focus({ preventScroll: true });
                 }

@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
     createVirtualEntries,
     UiListIndex,
@@ -81,6 +82,7 @@ type UiLogicalComboboxItem = UiComboboxRegisteredItem | UiVirtualListEntry;
     `,
     styles: [':host { display: block; width: 100%; min-width: 0; }'],
     providers: [
+        UiPanelTarget,
         { provide: UI_COMBOBOX_CONTEXT, useExisting: forwardRef(() => UiComboboxComponent) },
         { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => UiComboboxComponent), multi: true },
         { provide: UI_FORM_CONTROL_BRIDGE, useExisting: forwardRef(() => UiComboboxComponent) },
@@ -119,6 +121,7 @@ export class UiComboboxComponent
     private readonly triggerElement = signal<HTMLElement | null>(null);
     private inputElement: HTMLInputElement | null = null;
     private readonly nativeInputElement = signal<HTMLInputElement | null>(null);
+    private externalInput: HTMLInputElement | null = null;
     private inputInPopup = false;
     /**
      * The outer fieldset governs the original trigger or input, independently of portal search.
@@ -131,6 +134,7 @@ export class UiComboboxComponent
         },
         () => this.closeCombobox({ restoreFocus: false }),
     );
+    private readonly panelTarget = inject(UiPanelTarget);
     private readonly panel = signal<HTMLElement | null>(null);
     private readonly listElement = signal<HTMLElement | null>(null);
     private pendingFocus: UiComboboxOpenFocusMode = 'input';
@@ -147,6 +151,14 @@ export class UiComboboxComponent
      * and `comfortable` offers larger touch targets.
      */
     readonly density = input<UiListDensity>('default');
+    private readonly explicitDensity = signal(false);
+    /**
+     * Increase default touch rows and virtual pitch together. A consumer-specified density
+     * always wins, including an explicit default.
+     */
+    readonly panelDensity = computed<UiListDensity>(() =>
+        this.panelTarget.dialogId() && !this.explicitDensity() ? 'comfortable' : this.density(),
+    );
 
     /**
      * Holds a string or null in single mode and an array in multiple mode.
@@ -377,6 +389,7 @@ export class UiComboboxComponent
      * handler.
      */
     ngOnChanges(changes: SimpleChanges): void {
+        if (changes['density']) this.explicitDensity.set(true);
         this.nativeFormName.onChanges(changes);
         this.valueWasProvided ||= !!changes['value'];
         this.selectedLabels();
@@ -445,7 +458,7 @@ export class UiComboboxComponent
      * Shares the selected density with every part of the control, including the portal.
      */
     getDensity(): UiListDensity {
-        return this.density();
+        return this.panelDensity();
     }
 
     /**
@@ -507,7 +520,7 @@ export class UiComboboxComponent
         this.editing.set(false);
         this.inputValue.set('');
         if (options.restoreFocus) {
-            queueMicrotask(() => {
+            this.panelTarget.restore(() => {
                 if (!this.destroyRef.destroyed && !this.isOpen()) {
                     this.focusTrigger();
                 }
@@ -555,9 +568,10 @@ export class UiComboboxComponent
      * updates fieldset observation even without a separate trigger.
      */
     registerInput(element: HTMLInputElement | null, insidePopup = false): void {
-        this.inputElement = element;
-        this.inputInPopup = insidePopup;
-        this.nativeInputElement.set(element);
+        if (!insidePopup) this.externalInput = element;
+        this.inputElement = element ?? this.externalInput;
+        this.inputInPopup = insidePopup && element !== null;
+        this.nativeInputElement.set(this.externalInput ?? element);
     }
 
     /**
@@ -589,8 +603,8 @@ export class UiComboboxComponent
     focusTrigger(): void {
         this.restoringFocus = true;
         try {
-            const input = this.inputElement;
-            const target = input?.isConnected && !this.inputInPopup ? input : this.triggerElement();
+            const input = this.externalInput;
+            const target = input?.isConnected ? input : this.triggerElement();
             target?.focus({ preventScroll: true });
         } finally {
             this.restoringFocus = false;
@@ -1067,6 +1081,7 @@ export class UiComboboxComponent
      * keeps the interaction active.
      */
     onFocusOut(event: FocusEvent): void {
+        if (this.isOpen() && this.panelTarget.dialogId()) return;
         if (
             isDomNode(event.relatedTarget) &&
             (this.hostElement.contains(event.relatedTarget) || this.panel()?.contains(event.relatedTarget))

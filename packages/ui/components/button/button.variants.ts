@@ -23,7 +23,7 @@ export interface UiButtonVariantsOptions {
  */
 const BUTTON_BASE_CLASS = [
     'group/button inline-flex shrink-0 items-center justify-center border bg-clip-padding',
-    'font-medium whitespace-nowrap outline-none select-none',
+    'font-medium whitespace-normal wrap-anywhere max-w-full outline-none select-none',
     'transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out motion-reduce:transition-none',
     'focus-visible:ring-3',
     'disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50',
@@ -92,19 +92,20 @@ const STANDARD_SIZE = STANDARD_GEOMETRY + ' [--ui-button-fa-icon-size:0.75rem]';
  * The chevron already fills most of its SVG, so `data-icon` leaves the padding symmetric,
  * including in RTL. Square icon buttons center their content without extra padding. The default,
  * small, and large sizes read the existing `--control-height*` tokens so the editor can adjust
- * height while local classes retain precedence.
+ * minimum height. Long labels can wrap within a narrow parent without clipping a second line.
+ * Explicit utility classes still take precedence.
  */
 const SIZE_CLASSES: Readonly<Record<UiButtonSize, string>> = {
-    default: STANDARD_SIZE + ' h-[var(--control-height,2rem)] gap-2 px-3',
+    default: STANDARD_SIZE + ' min-h-[var(--control-height,2rem)] gap-2 px-3',
     xs: [
-        'h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg',
+        'min-h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg',
         '[&_svg:not([class*=size-])]:size-3! [--ui-button-fa-icon-size:0.625rem]',
     ].join(' '),
     sm: [
-        'h-[var(--control-height-sm,1.75rem)] gap-1.5 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg',
+        'min-h-[var(--control-height-sm,1.75rem)] gap-1.5 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg',
         '[&_svg:not([class*=size-])]:size-3.5! [--ui-button-fa-icon-size:0.75rem]',
     ].join(' '),
-    lg: STANDARD_GEOMETRY + ' h-[var(--control-height-lg,2.25rem)] gap-2 px-4 [--ui-button-fa-icon-size:0.875rem]',
+    lg: STANDARD_GEOMETRY + ' min-h-[var(--control-height-lg,2.25rem)] gap-2 px-4 [--ui-button-fa-icon-size:0.875rem]',
     icon: STANDARD_SIZE + ' size-[var(--control-height,2rem)]',
     'icon-xs':
         'text-sm size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*=size-])]:size-3! [--ui-button-fa-icon-size:0.625rem]',

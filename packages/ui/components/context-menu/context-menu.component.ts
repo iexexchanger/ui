@@ -1,3 +1,5 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
+import { createUiPanel } from '../../core/overlay/create-panel';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -15,7 +17,7 @@ import {
     viewChild,
     type Signal,
 } from '@angular/core';
-import { UI_ANCHORED_OVERLAY_STYLES, UiAnchoredOverlay } from '../../core/overlay/anchored-overlay';
+import { UI_ANCHORED_OVERLAY_STYLES } from '../../core/overlay/anchored-overlay';
 import { UiPortalContext } from '../../core/overlay/portal-context';
 import { cn } from '../../utils/cn';
 import { isDomNode } from '../../utils/dom';
@@ -54,6 +56,7 @@ interface ContextMenuFocus {
                 [id]="getContentId()"
                 [class]="panelClass()"
                 role="menu"
+                [attr.data-modal-panel]="panelTarget.dialogId() ? '' : null"
                 tabindex="-1"
                 data-slot="context-menu-content"
                 data-ui-dropdown-menu-overlay="true"
@@ -72,7 +75,7 @@ interface ContextMenuFocus {
         </ng-template>
     `,
     styles: [UI_ANCHORED_OVERLAY_STYLES],
-    providers: [{ provide: UI_DROPDOWN_MENU_CONTEXT, useExisting: forwardRef(() => UiContextMenuComponent) }],
+    providers: [UiPanelTarget, { provide: UI_DROPDOWN_MENU_CONTEXT, useExisting: forwardRef(() => UiContextMenuComponent) }],
     host: { 'data-slot': 'context-menu' },
     exportAs: 'uiContextMenu',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -86,7 +89,7 @@ export class UiContextMenuComponent extends UiDropdownMenuComponent {
     private readonly panelTemplate = viewChild<TemplateRef<unknown>>('panel');
     private readonly pointContext = new UiPortalContext();
     private readonly pointerOrigin = signal<{ x: number; y: number } | null>(null);
-    protected readonly floating = new UiAnchoredOverlay();
+    protected readonly floating = createUiPanel(this.panelTarget);
 
     /**
      * Offset from the invocation point and minimum viewport margin, in CSS pixels.
@@ -144,6 +147,9 @@ export class UiContextMenuComponent extends UiDropdownMenuComponent {
             const trigger = this.getTriggerElement();
             const anchor = this.pointerOrigin() && trigger ? this.point().nativeElement : trigger;
             this.floating.synchronize({
+                task: 'menu',
+                label: trigger?.getAttribute('aria-label'),
+                dismiss: () => this.closeMenu({ restoreFocus: true }),
                 open: this.isOpen(),
                 anchor,
                 template,
@@ -211,6 +217,7 @@ export class UiContextMenuComponent extends UiDropdownMenuComponent {
      * @param event Focus leaving a parent or submenu command.
      */
     protected onPanelBlur(event: FocusEvent): void {
+        if (this.panelTarget.dialogId()) return;
         const focused = this.focusedItem();
         if (!focused || !isDomNode(event.target)) return;
         if (focused.element !== event.target && !focused.submenu?.contains(event.target)) return;
@@ -293,6 +300,7 @@ export class UiContextMenuComponent extends UiDropdownMenuComponent {
      * @param event Key event from the portal or the CDK dispatcher.
      */
     protected onMenuKeydown(event: KeyboardEvent): void {
+        if (this.panelTarget.dialogId() && event.key === 'Tab') return;
         if (event.isComposing || event.keyCode === 229) return;
         const ownTarget = isDomNode(event.target) && this.floating.getPanel()?.contains(event.target);
         if (this.floating.owns(event) || (event.key !== 'Escape' && ownTarget)) {

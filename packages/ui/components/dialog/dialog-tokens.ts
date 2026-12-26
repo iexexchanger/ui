@@ -3,6 +3,7 @@ import {InjectionToken} from '@angular/core';
 import type {UiDialogRef} from './dialog-ref';
 import type {
     UiDialogPlacement,
+    UiDialogPresentation,
     UiDialogScrollMode,
     UiDialogSize,
 } from './dialog.types';
@@ -29,6 +30,10 @@ export interface UiDialogResolvedConfig<TResult = unknown, TData = unknown> {
      * Dialog placement within the viewport.
      */
     readonly placement: UiDialogPlacement;
+    /**
+     * Responsive geometry for the existing modal. Auto follows the profile breakpoint.
+     */
+    readonly presentation?: UiDialogPresentation;
 
     /**
      * Dialog scroll mode.

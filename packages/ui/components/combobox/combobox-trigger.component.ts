@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -37,9 +38,9 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
             [id]="combobox.getRootId?.() ?? ''"
             [disabled]="combobox.isDisabled()"
             [attr.aria-labelledby]="labelledBy()"
-            aria-haspopup="listbox"
+            [attr.aria-haspopup]="modalId() ? 'dialog' : 'listbox'"
             [attr.aria-expanded]="combobox.isOpen()"
-            [attr.aria-controls]="ariaControls()"
+            [attr.aria-controls]="modalId() ?? ariaControls()"
             [attr.aria-describedby]="combobox.getDescribedBy?.()"
             [attr.aria-invalid]="combobox.isInvalid?.() ? 'true' : null"
             (click)="toggle()"
@@ -64,6 +65,8 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiComboboxTriggerComponent implements AfterViewInit, OnDestroy {
+    private readonly target = inject(UiPanelTarget, { optional: true });
+    protected readonly modalId = computed(() => this.target?.dialogId());
     protected readonly combobox = inject(UI_COMBOBOX_CONTEXT);
     private readonly button = viewChild.required('button', { read: ElementRef<HTMLButtonElement> });
     protected readonly icon = ChevronDown;

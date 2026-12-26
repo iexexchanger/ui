@@ -1,3 +1,5 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
+import { createUiPanel } from '../../core/overlay/create-panel';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -10,7 +12,7 @@ import {
 } from '@angular/core';
 import type { AfterViewInit, TemplateRef } from '@angular/core';
 import { cn, isDomNode } from '../../utils';
-import { UiAnchoredOverlay, UI_ANCHORED_OVERLAY_STYLES } from '../../core/overlay/anchored-overlay';
+import { UI_ANCHORED_OVERLAY_STYLES } from '../../core/overlay/anchored-overlay';
 import { UiDropdownMenuSubComponent } from './dropdown-menu-sub.component';
 import { handleDropdownMenuKeydown } from './dropdown-menu-keyboard';
 import type { UiDropdownMenuAlign, UiDropdownMenuSide } from './dropdown-menu.types';
@@ -29,6 +31,7 @@ import type { UiDropdownMenuAlign, UiDropdownMenuSide } from './dropdown-menu.ty
                 [id]="menu.getContentId()"
                 [class]="panelClass()"
                 role="menu"
+                [attr.data-modal-panel]="target.dialogId() ? '' : null"
                 tabindex="-1"
                 data-slot="dropdown-menu-sub-content"
                 data-ui-dropdown-menu-sub-overlay="true"
@@ -50,7 +53,8 @@ import type { UiDropdownMenuAlign, UiDropdownMenuSide } from './dropdown-menu.ty
 })
 export class UiDropdownMenuSubContentComponent implements AfterViewInit {
     protected readonly menu = inject(UiDropdownMenuSubComponent);
-    protected readonly floating = new UiAnchoredOverlay();
+    protected readonly target = inject(UiPanelTarget);
+    protected readonly floating = createUiPanel(this.target);
     private readonly template = viewChild.required<TemplateRef<unknown>>('contentTemplate');
     private readonly ready = signal(false);
 
@@ -83,6 +87,9 @@ export class UiDropdownMenuSubContentComponent implements AfterViewInit {
             }
             this.menu.pendingFocus();
             this.floating.synchronize({
+                task: 'menu',
+                nested: true,
+                dismiss: () => this.menu.closeMenu({ restoreFocus: true }),
                 open: this.menu.isOpen(),
                 anchor: this.menu.getTriggerElement(),
                 template: this.template(),
@@ -120,6 +127,7 @@ export class UiDropdownMenuSubContentComponent implements AfterViewInit {
      * Routes keyboard events only to the topmost open layer in this tree.
      */
     protected onKeydown(event: KeyboardEvent): void {
+        if (this.target.dialogId() && event.key === 'Tab') return;
         const ownPanelEvent =
             isDomNode(event.target) && this.floating.getPanel()?.contains(event.target) === true;
         if (this.floating.owns(event) || (event.key !== 'Escape' && ownPanelEvent)) {

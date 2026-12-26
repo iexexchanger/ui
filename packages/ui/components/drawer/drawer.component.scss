@@ -101,6 +101,14 @@
         --drawer-inset: 0px;
         --drawer-bleed-background: var(--popover);
     }
+    /* Reserve the translated part of a snapped panel for the scrollport. */
+    .ui-drawer-popup.ui-adaptive-snaps {
+        padding-block-end: max(0px, var(--drawer-snap-point-offset));
+    }
+    .ui-drawer-popup.ui-adaptive-fullscreen {
+        border-radius: 0;
+    }
+
     .ui-drawer-popup[data-variant='default'][data-swipe-direction='down'] {
         border-bottom-width: 0;
         border-bottom-left-radius: 0;

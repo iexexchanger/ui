@@ -1,3 +1,6 @@
+import { UI_LAYOUT } from '../../core/behavior/layout';
+import type { TemplateRef } from '@angular/core';
+import type { UiDataTableSummaryContext } from './data-table.types';
 import { NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
@@ -113,6 +116,12 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                 }
             </div>
         }
+        @if (summaryAvailable()) {
+            <button type="button" data-ui-hit-area class="justify-self-start rounded-md border px-3"
+                [attr.aria-pressed]="showSummary()" (click)="showSummary.set(!showSummary())">
+                {{ summaryLabel() }}
+            </button>
+        }
         <ui-table-container
             #viewport
             class="overflow-auto rounded-lg border border-border [overflow-anchor:none]"
@@ -121,6 +130,80 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
             [style.scroll-padding-inline-end.px]="scrollPadding().end"
             [aria-label]="ariaLabel()"
         >
+            @if (summaryAvailable() && showSummary()) {
+                @if (!summary()) {
+                    <details class="p-2">
+                        <summary class="cursor-pointer py-2">{{ controlsLabel() }}</summary>
+                        @for(column of visibleColumns();track column.id) {
+                            @if(column.definition.sortable !== false) {
+                                <button type="button" data-ui-hit-area class="block min-h-11"
+                                    (click)="changeSort(column.id)">{{ column.definition.header }}
+                                    @switch(sortDirection(column.id)) {
+                                        @case('ascending'){ ↑ }
+                                        @case('descending'){ ↓ }
+                                    }
+                                </button>
+                            }
+                            @if(columnFilters() && column.definition.filterable !== false){
+                                <label class="block">{{column.definition.header}}
+                                    <input #filter type="search" class="min-h-11 w-full rounded-md border px-2"
+                                        [value]="filterValue(column.id)" (input)="changeFilter(column.id,filter.value)" />
+                                </label>
+                            }
+                        }
+                    </details>
+                }
+                <ul data-slot="data-table-summary" class="min-w-0 divide-y" [attr.aria-label]="ariaLabel()"
+                    [attr.aria-busy]="loading() ? 'true' : null">
+                    @for (row of visible().rows; track row.key) {
+                        @let marked = selected().has(row.key);
+                        <li class="flex min-w-0 items-center gap-2 p-3" [attr.data-row-key]="row.key">
+                            @if (selectionWidth()) {
+                                <label data-ui-hit-area class="inline-flex shrink-0 items-center justify-center">
+                                    <input type="checkbox" class="table-check"
+                                        [attr.aria-label]="text().selectRow + ' ' + row.key"
+                                        [checked]="marked" [disabled]="isRowDisabled(row)"
+                                        (change)="selectRow(row)" />
+                                </label>
+                            }
+                            <div class="min-w-0 flex-1 wrap-anywhere">
+                                @if(summary(); as custom) {
+                                    <ng-container [ngTemplateOutlet]="custom"
+                                        [ngTemplateOutletContext]="{ $implicit: row.row, key: row.key, selected: marked }" />
+                                } @else {
+                                    <ng-template #field let-column>
+                                        @let value = column.value(row.row);
+                                        <div class="record-field" [attr.data-role]="column.mobileRole">
+                                            <span>{{ column.header }}</span>
+                                            <bdi>
+                                                @if (column.cell; as cell) {
+                                                    <ng-container [ngTemplateOutlet]="cell"
+                                                        [ngTemplateOutletContext]="{ $implicit: row.row, value, key: row.key }" />
+                                                } @else {
+                                                    {{ column.format ? column.format(value, row.row) : value }}
+                                                }
+                                            </bdi>
+                                        </div>
+                                    </ng-template>
+                                    @for (column of cardFields().main; track column.id) {
+                                        <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: column }" />
+                                    }
+                                    @if (cardFields().details.length) {
+                                        <details>
+                                            <summary class="cursor-pointer py-3">{{detailsLabel()}}</summary>
+                                            @for (column of cardFields().details; track column.id) {
+                                                <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: column }" />
+                                            }
+                                        </details>
+                                    }
+                                }
+                            </div>
+                        </li>
+                    } @empty {
+                        <li class="p-3">{{ loading() ? text().loading : emptyText() }}</li>
+                    }
+                </ul>
+            } @else {
             <table
                 uiTable
                 class="table-fixed border-separate border-spacing-0"
@@ -153,15 +236,17 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                                 align="center"
                             >
                                 @if (selectionMode() === 'multiple') {
-                                    <input
-                                        type="checkbox"
-                                        class="table-check"
-                                        [attr.aria-label]="text().selectPage"
-                                        [checked]="selection().all"
-                                        [indeterminate]="selection().some && !selection().all"
-                                        [disabled]="!selection().available.length || loading()"
-                                        (change)="selectPage()"
-                                    />
+                                    <label class="absolute inset-0 grid place-items-center">
+                                        <input
+                                            type="checkbox"
+                                            class="table-check"
+                                            [attr.aria-label]="text().selectPage"
+                                            [checked]="selection().all"
+                                            [indeterminate]="selection().some && !selection().all"
+                                            [disabled]="!selection().available.length || loading()"
+                                            (change)="selectPage()"
+                                        />
+                                    </label>
                                 } @else {
                                     <span class="sr-only">{{ text().selectRow }}</span>
                                 }
@@ -271,14 +356,16 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                                     data-pinned="start"
                                     [style.padding-block.px]="virtual() ? 0 : null"
                                 >
-                                    <input
-                                        type="checkbox"
-                                        class="table-check"
-                                        [attr.aria-label]="text().selectRow + ' ' + row.key"
-                                        [checked]="marked"
-                                        [disabled]="isRowDisabled(row)"
-                                        (change)="selectRow(row)"
-                                    />
+                                    <label class="absolute inset-0 grid place-items-center">
+                                        <input
+                                            type="checkbox"
+                                            class="table-check"
+                                            [attr.aria-label]="text().selectRow + ' ' + row.key"
+                                            [checked]="marked"
+                                            [disabled]="isRowDisabled(row)"
+                                            (change)="selectRow(row)"
+                                        />
+                                    </label>
                                 </td>
                             }
                             @for (column of visibleColumns(); track column.id) {
@@ -336,6 +423,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                     }
                 </tbody>
             </table>
+            }
         </ui-table-container>
         @if (pageSize()) {
             <nav data-slot="data-table-pagination" [attr.aria-label]="ariaLabel()">
@@ -495,6 +583,32 @@ export class UiDataTableComponent<T> {
      * Stable, unique row key independent of array position.
      */
     readonly rowKey = input.required<(row: T) => UiDataTableKey>();
+    /**
+     * Optional compact record template. The native table remains available through the view
+     * switch. Fixed-pitch virtual lists keep their table layout at every width.
+     */
+    readonly summary = input<TemplateRef<UiDataTableSummaryContext<T>> | null>(null);
+    /**
+     * Show the summary switch below this local viewport width in CSS pixels. Zero disables it.
+     */
+    readonly summaryBreakpoint = input(inject(UI_LAYOUT).mobile ?? 640);
+    /**
+     * Keep the table, show cards or infer cards from column metadata.
+     * An explicit summary template has precedence over generated fields.
+     */
+    readonly compactView = input(inject(UI_LAYOUT).table ?? 'auto');
+    /**
+     * Names the disclosure for lower-priority fields.
+     */
+    readonly detailsLabel = input('Details');
+    /**
+     * Labels the compact sorting and filter controls.
+     */
+    readonly controlsLabel = input('Sort and filter');
+    /**
+     * Accessible and visible name for the pressed summary toggle.
+     */
+    readonly summaryLabel = input('Summary');
 
     /**
      * Accessible name for the native table and its scrolling region.
@@ -622,6 +736,24 @@ export class UiDataTableComponent<T> {
     );
     protected readonly selectionWidth = computed(() => (this.selectionMode() === 'none' ? 0 : 48));
     private readonly viewportWidth = signal<number | null>(null);
+    private readonly supportsCards = computed(() => {
+        if (this.compactView() === 'table') return false;
+        return !!this.summary() || this.compactView() === 'cards'
+            || this.columns().some(column => column.mobileRole !== undefined || column.priority !== undefined);
+    });
+    protected readonly cardFields = computed(() => {
+        const ordered = this.visibleColumns().map(item => item.definition)
+            .sort((left,right) => (left.priority ?? Infinity) - (right.priority ?? Infinity));
+        return {
+            main: ordered.filter(column => column.mobileRole !== 'details'),
+            details: ordered.filter(column => column.mobileRole === 'details'),
+        };
+    });
+    protected readonly summaryAvailable = computed(() => {
+        const width = this.viewportWidth();
+        return this.supportsCards() && !this.virtual() && width !== null && width < this.summaryBreakpoint();
+    });
+    protected readonly showSummary = signal(true);
     private readonly hasPinnedColumns = computed(() =>
         this.settings().some((column) => !column.hidden && column.pin !== null),
     );
@@ -858,7 +990,7 @@ export class UiDataTableComponent<T> {
         // Measures the table viewport itself, including inside narrow dialogs. The subscription is
         // independent of row count and ends when pinning is disabled.
         afterRenderEffect((onCleanup) => {
-            if (!this.hasPinnedColumns()) {
+            if (!this.hasPinnedColumns() && !this.supportsCards()) {
                 this.viewportWidth.set(null);
                 return;
             }

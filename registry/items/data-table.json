@@ -76,6 +76,7 @@
     "@angular/localize"
   ],
   "registryDependencies": [
+    "behavior",
     "table",
     "utils"
   ],
@@ -94,6 +95,6 @@
       "pagination"
     ],
     "framework": "angular",
-    "contentHash": "8cba66b815c05d0b804f6d2f5e1054f46905f920f72991dfefc7357b3ff751ce"
+    "contentHash": "8d12e492dd8879987a55497592fee56326f1c5aee9a89bb547b6a356132ff907"
   }
 }

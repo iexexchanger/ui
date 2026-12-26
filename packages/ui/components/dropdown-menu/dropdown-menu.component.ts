@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     ChangeDetectionStrategy,
@@ -37,6 +38,7 @@ import type { UiDropdownMenuContext, UiDropdownMenuOpenFocusMode } from './dropd
         `,
     ],
     providers: [
+        UiPanelTarget,
         {
             provide: UI_DROPDOWN_MENU_CONTEXT,
             useExisting: forwardRef(() => UiDropdownMenuComponent),
@@ -54,6 +56,7 @@ export class UiDropdownMenuComponent
     extends UiDropdownMenuController
     implements UiDropdownMenuContext, OnInit, OnDestroy
 {
+    protected readonly panelTarget = inject(UiPanelTarget);
     private readonly destroyRef = inject(DestroyRef);
     private readonly fallbackId = inject(UiIdGenerator).getId('ui-dropdown-menu-');
     private readonly initialOpen = signal(false);
@@ -189,7 +192,7 @@ export class UiDropdownMenuComponent
         this.pendingFocus.set('none');
         this.open.set(false);
         if (options.restoreFocus !== false) {
-            queueMicrotask(() => {
+            this.panelTarget.restore(() => {
                 if (
                     !this.destroyRef.destroyed &&
                     revision === this.focusRevision &&

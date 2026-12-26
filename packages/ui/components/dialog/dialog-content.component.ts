@@ -1,3 +1,4 @@
+import { UI_ADAPTIVE_CONTROLS, bindUiHostBack } from '../../core/overlay/adaptive';
 import { isPlatformBrowser } from '@angular/common';
 import {
     ChangeDetectionStrategy,
@@ -34,13 +35,14 @@ import { UiDialogComponent } from './dialog.component';
 import { UiDialogContext } from './dialog-context';
 import { focusDialogOnOpen } from './dialog-focus';
 import {
+    createDialogLayoutPolicy,
     dialogCloseButtonClass,
     dialogExitDelay,
     dialogPanelClass,
     resolveDialogLayout,
 } from './dialog-layout';
 import type { UiDialogScrollableComponent } from './dialog-scrollable.component';
-import type { UiDialogPlacement, UiDialogScrollMode, UiDialogSize } from './dialog.types';
+import type { UiDialogPresentation, UiDialogPlacement, UiDialogScrollMode, UiDialogSize } from './dialog.types';
 import { bindDialogViewport } from './dialog-viewport';
 
 /**
@@ -82,6 +84,7 @@ import { bindDialogViewport } from './dialog-viewport';
                             [id]="dialog.getContentId()"
                             [class]="panelClass()"
                             role="dialog"
+                            [attr.data-presentation]="layoutMode()"
                             aria-modal="true"
                             tabindex="-1"
                             [attr.aria-labelledby]="dialog.getRegisteredTitleId()"
@@ -205,6 +208,16 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
      * Maximum width preset. Defaults to `md` (32 rem). Use `sm` for a compact 24 rem form.
      */
     readonly size = input<UiDialogSize>('md');
+    private readonly profile = inject(UI_ADAPTIVE_CONTROLS, { optional: true });
+    private readonly resolvePresentation = createDialogLayoutPolicy();
+    /**
+     * Overrides compact layout for this dialog without recreating the form on resize.
+     * Defaults to auto with an adaptive profile and centered otherwise.
+     */
+    readonly presentation = input<UiDialogPresentation>(this.profile?.options.dialogs ?? (this.profile ? 'auto' : 'centered'));
+    protected readonly layoutMode = computed(() =>
+        this.resolvePresentation(this.presentation(), this.size(), this.placement() === 'top'),
+    );
 
     /**
      * Explicit panel width, such as `520px`, `42rem`, or `min(92vw, 680px)`.
@@ -230,7 +243,7 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
      * Constrains the overlay to the visible viewport above the keyboard and during zoom. The
      * default layout uses `100dvh`.
      */
-    readonly fitVisualViewport = input(false, { transform: booleanAttribute });
+    readonly fitVisualViewport = input(!!this.profile, { transform: booleanAttribute });
 
     /**
      * Extra top inset for `placement="top"`.
@@ -346,6 +359,14 @@ export class UiDialogContentComponent implements AfterViewInit, OnDestroy {
      * open state.
      */
     public constructor() {
+        bindUiHostBack(
+            () => this.panelRef()?.nativeElement,
+            () => {
+                if (!(this.dialog.isOpen() && this.closeOnEscape())) return false;
+                this.dialog.closeDialog();
+                return true;
+            },
+        );
         bindDialogViewport(this.viewportRef, this.fitVisualViewport);
         effect(() => {
             const open = this.dialog.isOpen();

@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     DestroyRef,
@@ -28,7 +29,7 @@ import { UiPopoverComponent } from './popover.component';
         'data-slot': 'popover-trigger',
         '[attr.id]': 'resolvedId()',
         '[attr.aria-expanded]': 'isExpanded() ? "true" : "false"',
-        '[attr.aria-controls]': 'popover.isOpen() ? popover.getContentId() : null',
+        '[attr.aria-controls]': 'popover.isOpen() ? target.dialogId() ?? popover.getContentId() : null',
         'aria-haspopup': 'dialog',
         '[attr.data-state]': 'isExpanded() ? "open" : "closed"',
         '[attr.data-disabled]': 'isDisabled() ? "true" : null',
@@ -38,6 +39,7 @@ import { UiPopoverComponent } from './popover.component';
     },
 })
 export class UiPopoverTriggerDirective implements OnInit, OnDestroy {
+    protected readonly target = inject(UiPanelTarget);
     protected readonly popover = inject(UiPopoverComponent);
     private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly element = this.elementRef.nativeElement;

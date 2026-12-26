@@ -1,3 +1,4 @@
+import { UI_ADAPTIVE_CONTROLS, bindUiHostBack } from '../../core/overlay/adaptive';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -143,11 +144,13 @@ export class UiCascadeSelectComponent {
      */
     readonly closeOnSelect = input(true);
 
+    private readonly profile = inject(UI_ADAPTIVE_CONTROLS, { optional: true });
+
     /**
-     * Uses a drawer below 1024 px. The default is an overlay. Defer the width check until after
-     * the first browser render to keep hydration consistent.
+     * Uses a drawer below 1024 px when the adaptive profile enables it. Standalone installs
+     * keep the overlay by default. An explicit binding takes priority.
      */
-    readonly mobileDrawer = input(false, { transform: booleanAttribute });
+    readonly mobileDrawer = input(this.profile?.options.cascadeDrawer ?? !!this.profile, { transform: booleanAttribute });
 
     /**
      * The application injector owns the fallback panel ID counter so separate SSR requests in the
@@ -326,6 +329,18 @@ export class UiCascadeSelectComponent {
      * exit animation. `DestroyRef` cancels pending focus requests and releases portal resources.
      */
     constructor() {
+        bindUiHostBack(
+            () => {
+                const panel = this.panel()?.nativeElement;
+                return this.useMobileDrawer() ? panel?.closest<HTMLElement>('[role="dialog"]') : panel;
+            },
+            (event) => {
+                if (!this.isOpen() || this.disabled()) return false;
+                if (this.isChildLevel()) this.backToParents(event);
+                else this.close(event);
+                return true;
+            },
+        );
         // Handlers also check `disabled` because the input changes before the effect runs.
         effect(() => {
             if (this.disabled()) {

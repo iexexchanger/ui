@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     ChangeDetectionStrategy,
@@ -31,12 +32,12 @@ import type { UiDropdownMenuItemVariant } from './dropdown-menu.types';
             #button
             type="button"
             role="menuitem"
-            aria-haspopup="menu"
+            [attr.aria-haspopup]="target.dialogId() ? 'dialog' : 'menu'"
             [id]="itemId"
             [disabled]="disabled()"
             [attr.aria-disabled]="disabled() ? 'true' : null"
             [attr.aria-expanded]="sub.isOpen() ? 'true' : 'false'"
-            [attr.aria-controls]="sub.isOpen() ? sub.getContentId() : null"
+            [attr.aria-controls]="sub.isOpen() ? target.dialogId() ?? sub.getContentId() : null"
             [attr.tabindex]="parent.isItemHighlighted(itemId) ? 0 : -1"
             [attr.data-highlighted]="parent.isItemHighlighted(itemId) ? 'true' : null"
             [attr.data-disabled]="disabled() ? '' : null"
@@ -67,6 +68,7 @@ import type { UiDropdownMenuItemVariant } from './dropdown-menu.types';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiDropdownMenuSubTriggerComponent implements AfterViewInit, OnDestroy {
+    protected readonly target = inject(UiPanelTarget);
     protected readonly sub = inject(UiDropdownMenuSubComponent);
     protected readonly parent = this.sub.getParentMenuContext();
     private readonly button = viewChild.required<ElementRef<HTMLButtonElement>>('button');

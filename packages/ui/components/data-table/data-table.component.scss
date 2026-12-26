@@ -204,3 +204,15 @@ nav button:enabled:hover {
         flex-grow: 1;
     }
 }
+
+.record-field {
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    gap:.25rem .75rem;
+    padding-block:.25rem;
+}
+.record-field > span, .record-field[data-role="subtitle"] {color:var(--muted-foreground)}
+.record-field[data-role="title"] bdi, .record-field[data-role="value"] bdi {font-weight:600;font-variant-numeric:tabular-nums}
+.record-field[data-role="badge"] bdi {border-radius:var(--radius);background:var(--muted);padding:.125rem .5rem}

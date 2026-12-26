@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     DestroyRef,
@@ -28,8 +29,8 @@ import { UiDropdownMenuComponent } from './dropdown-menu.component';
         'data-slot': 'dropdown-menu-trigger',
         '[attr.id]': 'resolvedId()',
         '[attr.aria-expanded]': 'isExpanded() ? "true" : "false"',
-        '[attr.aria-controls]': 'dropdownMenu.isOpen() ? dropdownMenu.getContentId() : null',
-        'aria-haspopup': 'menu',
+        '[attr.aria-controls]': 'dropdownMenu.isOpen() ? target.dialogId() ?? dropdownMenu.getContentId() : null',
+        '[attr.aria-haspopup]': "target.dialogId() ? 'dialog' : 'menu'",
         '[attr.data-state]': 'isExpanded() ? "open" : "closed"',
         '[attr.data-disabled]': 'isDisabled() ? "true" : null',
         '[attr.aria-disabled]': 'isDisabled() ? "true" : null',
@@ -38,6 +39,7 @@ import { UiDropdownMenuComponent } from './dropdown-menu.component';
     },
 })
 export class UiDropdownMenuTriggerDirective implements OnInit, OnDestroy {
+    protected readonly target = inject(UiPanelTarget);
     protected readonly dropdownMenu = inject(UiDropdownMenuComponent);
     private readonly elementRef = inject<ElementRef<HTMLElement>>(ElementRef);
     private readonly element = this.elementRef.nativeElement;

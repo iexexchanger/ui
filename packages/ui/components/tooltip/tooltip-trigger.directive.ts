@@ -30,7 +30,7 @@ import { UiTooltipComponent } from './tooltip.component';
         '(pointerenter)': 'onPointerEnter($event)',
         '(pointerleave)': 'onPointerLeave($event)',
         '(pointermove)': 'onPointerMove($event)',
-        '(pointerdown)': 'onPointerDown()',
+        '(pointerdown)': 'onPointerDown($event)',
         '(pointercancel)': 'onPointerCancel()',
         '(focusin)': 'onFocusIn($event)',
         '(focusout)': 'onFocusOut($event)',
@@ -44,6 +44,9 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
     private readonly generatedId = inject(UiIdGenerator).getId('ui-tooltip-trigger-');
     private readonly target = signal<HTMLElement | null>(null);
     private pointerFocus = false;
+    private touchRequest = false;
+    /** Enable tap-to-toggle for dedicated help buttons. Leave ordinary action buttons unchanged. */
+    readonly touchHelp = input(false, { transform: booleanAttribute });
 
     /**
      * Only triggers outside the root need an explicit reference to it.
@@ -150,7 +153,8 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
      * A press suppresses the next focus-triggered opening and cancels a pending tooltip. With
      * `closeOnClick=false`, an open tooltip can remain visible.
      */
-    protected onPointerDown(): void {
+    protected onPointerDown(event: PointerEvent): void {
+        this.touchRequest = event.pointerType === 'touch' && this.touchHelp() && !this.expanded();
         this.pointerFocus = true;
         this.dismissOnPress();
     }
@@ -159,6 +163,7 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
      * A cancelled gesture produces no click to release the focus guard.
      */
     protected onPointerCancel(): void {
+        this.touchRequest = false;
         this.pointerFocus = false;
     }
 
@@ -199,7 +204,14 @@ export class UiTooltipTriggerDirective implements OnInit, OnDestroy {
      */
     protected onClick(event: MouseEvent): void {
         this.pointerFocus = false;
-        if (!event.defaultPrevented) {
+        const help = this.touchRequest;
+        this.touchRequest = false;
+        if (help && !this.isDisabled() && !event.defaultPrevented) {
+            this.root()?.onTriggerFocus(this.target() ?? undefined, {
+                closeDelay: this.closeDelay(),
+            });
+            this.target()?.focus({ preventScroll: true });
+        } else if (!event.defaultPrevented) {
             this.dismissOnPress();
         }
     }

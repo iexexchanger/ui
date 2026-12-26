@@ -1,3 +1,14 @@
+figure {container-type:inline-size}
+
+@container (max-width: 360px) {
+    [data-slot='chart-legend'] {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+        gap: .5rem;
+    }
+    [data-slot='chart-legend'] li {align-items: baseline;}
+}
+
 [data-slot='chart-plot'] {
     container-type: inline-size;
 }

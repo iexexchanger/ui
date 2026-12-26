@@ -15,6 +15,26 @@
       "target": "components/drawer/README.md"
     },
     {
+      "path": "packages/ui/components/drawer/action-sheet.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/action-sheet.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/adaptive-content.component.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/adaptive-content.component.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/adaptive-controls.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/adaptive-controls.ts"
+    },
+    {
+      "path": "packages/ui/components/drawer/adaptive-layout.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/adaptive-layout.ts"
+    },
+    {
       "path": "packages/ui/components/drawer/drawer-activation.ts",
       "type": "registry:ui",
       "target": "components/drawer/drawer-activation.ts"
@@ -140,6 +160,11 @@
       "target": "components/drawer/index.ts"
     },
     {
+      "path": "packages/ui/components/drawer/provide-ui.ts",
+      "type": "registry:ui",
+      "target": "components/drawer/provide-ui.ts"
+    },
+    {
       "path": "packages/ui/components/drawer/public-api.ts",
       "type": "registry:ui",
       "target": "components/drawer/public-api.ts"
@@ -152,6 +177,7 @@
     "@lucide/icons"
   ],
   "registryDependencies": [
+    "behavior",
     "button",
     "overlay",
     "utils"
@@ -163,6 +189,7 @@
       "[uiDrawerOverlay]",
       "[uiDrawerSwipeHandle]",
       "[uiDrawerTrigger]",
+      "ui-action-sheet",
       "ui-drawer",
       "ui-drawer-content",
       "ui-drawer-description",
@@ -172,7 +199,8 @@
       "ui-drawer-portal",
       "ui-drawer-scrollable",
       "ui-drawer-swipe-handle",
-      "ui-drawer-title"
+      "ui-drawer-title",
+      "ui-filter-sheet"
     ],
     "aliases": [
       "шторка",
@@ -184,6 +212,6 @@
       "responsive-overlay"
     ],
     "framework": "angular",
-    "contentHash": "9fa2af9c7f9d23f9f43d999060b164a5e32add79e9a6d0b16ddde1b499d09d75"
+    "contentHash": "fadffc0225b80f4f51b10a1c7f5d66ab8249d1ce82afdfa1b2b7a7885588eaca"
   }
 }

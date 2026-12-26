@@ -35,7 +35,7 @@ const CONTEXT_PROPERTIES = [
 ] as const;
 
 /** Use the same subscription and inheritance list so an open portal follows every scope edit. */
-const PREFERENCE_ATTRIBUTES = ['data-ui-density', 'data-ui-motion', 'data-ui-task'] as const;
+const PREFERENCE_ATTRIBUTES = ['data-ui-contrast', 'data-ui-density', 'data-ui-motion', 'data-ui-task'] as const;
 
 /**
  * Preserves inherited styles when a portal moves under body. Watch attributes only on the source

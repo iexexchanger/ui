@@ -129,7 +129,8 @@
   "registryDependencies": [
     "button",
     "overlay",
-    "utils"
+    "utils",
+    "viewport"
   ],
   "meta": {
     "entrypoint": "@ui/components/dialog",
@@ -156,6 +157,6 @@
       "sheet"
     ],
     "framework": "angular",
-    "contentHash": "b3ef93ae1c5894bb2f9d4f9e5a8becffcd526d6638ef34b51da8d7d422456426"
+    "contentHash": "8191dfa4dfa3f49fb1d6a54018f78c45ad318f5363e161d3452f3afe1a620a94"
   }
 }

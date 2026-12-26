@@ -54,3 +54,12 @@
         transition: none;
     }
 }
+
+.ui-popover-content[data-modal-panel] {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: none;
+    align-items: center;
+    box-shadow: none;
+    border-radius: 0;
+}

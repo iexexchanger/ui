@@ -122,6 +122,14 @@ export const UI_ANCHORED_OVERLAY_STYLES = `
         --ui-popup-x: 0px;
         --ui-popup-y: 0px;
     }
+    .ui-anchored-overlay[role="menu"][data-modal-panel] {
+        --ui-menu-row-height: 2.75rem;
+        width: 100%;
+        min-width: 0;
+        border-radius: 0;
+        box-shadow: none;
+        animation: none;
+    }
     .ui-anchored-overlay[data-side="top"] { --ui-popup-y: 8px; }
     .ui-anchored-overlay[data-side="bottom"] { --ui-popup-y: -8px; }
     .ui-anchored-overlay[data-side="left"] { --ui-popup-x: 8px; }

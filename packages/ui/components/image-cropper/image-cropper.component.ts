@@ -138,7 +138,7 @@ interface CropGesture {
                 <input
                     #slider
                     type="range"
-                    class="min-w-12 flex-1 accent-primary"
+                    class="min-w-12 flex-1 accent-primary pointer-coarse:min-h-11"
                     min="1"
                     step="0.01"
                     [max]="limit()"
@@ -161,7 +161,7 @@ interface CropGesture {
     `,
     host: {
         'data-slot': 'image-cropper',
-        class: 'grid w-full min-w-0 gap-2',
+        class: 'grid w-full min-w-0 grid-cols-1 gap-2',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

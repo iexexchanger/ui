@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
     DestroyRef,
     Directive,
@@ -33,8 +34,8 @@ interface ContextMenuPress {
         'data-slot': 'context-menu-trigger',
         '[attr.id]': 'renderedId()',
         '[attr.tabindex]': 'tabIndex',
-        '[attr.aria-haspopup]': 'menu.disabled() ? null : "menu"',
-        '[attr.aria-controls]': 'expanded() ? menu.getContentId() : null',
+        '[attr.aria-haspopup]': 'menu.disabled() ? null : target.dialogId() ? "dialog" : "menu"',
+        '[attr.aria-controls]': 'expanded() ? target.dialogId() ?? menu.getContentId() : null',
         '[attr.aria-expanded]': 'menu.disabled() ? null : expanded()',
         '(pointerdown)': 'onPointerDown($event)',
         '(contextmenu)': 'onContextMenu($event)',
@@ -42,6 +43,7 @@ interface ContextMenuPress {
     },
 })
 export class UiContextMenuTriggerDirective implements OnInit {
+    protected readonly target = inject(UiPanelTarget);
     protected readonly menu = inject(UiContextMenuComponent);
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly destroyRef = inject(DestroyRef);

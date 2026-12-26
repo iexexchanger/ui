@@ -22,6 +22,8 @@ import { UiIconComponent } from '../../utils/icon.component';
 import { X } from '@lucide/icons';
 import { UiButtonComponent } from '../button';
 import { cn } from '../../utils';
+import { UI_HOST } from '../../core/behavior/host';
+import { bindUiHostBack } from '../../core/overlay/adaptive';
 import { UiPortalContext } from '../../core/overlay';
 import { UiDrawerComponent } from './drawer.component';
 import { UiDrawerController } from './drawer-controller';
@@ -86,7 +88,10 @@ import type { UiDrawerFocusTarget } from './drawer.types';
                     >
                         <ng-content />
                         @if (bodyTemplate(); as body) {
-                            <ng-container [ngTemplateOutlet]="body" ngTemplateOutletInjector="outlet" />
+                            <ng-container
+                                [ngTemplateOutlet]="body"
+                                ngTemplateOutletInjector="outlet"
+                            />
                         }
                     </div>
                     @if (showCloseButton()) {
@@ -125,6 +130,7 @@ export class UiDrawerContentComponent {
     private readonly portalContext = new UiPortalContext();
     private readonly documentBackdropContext = new UiPortalContext();
     private releaseDocumentBackdrop: (() => void) | null = null;
+    private readonly nativeHost = inject(UI_HOST, { optional: true });
     private controller: UiDrawerController | null = null;
     protected readonly closeIcon = X;
 
@@ -184,7 +190,10 @@ export class UiDrawerContentComponent {
         ),
     );
     private readonly shouldRetain = computed(
-        () => this.keepMounted() || this.portalSettings?.keepMounted() || this.drawer.retainedOnClose(),
+        () =>
+            this.keepMounted() ||
+            this.portalSettings?.keepMounted() ||
+            this.drawer.retainedOnClose(),
     );
     private readonly mounted = linkedSignal<{ open: boolean; retain: boolean }, boolean>({
         source: () => ({ open: this.drawer.isOpen(), retain: Boolean(this.shouldRetain()) }),
@@ -216,6 +225,17 @@ export class UiDrawerContentComponent {
                 }
             });
         });
+        bindUiHostBack(
+            () =>
+                this.drawer.isOpen()
+                    ? this.overlayRef?.overlayElement.querySelector<HTMLElement>('.ui-drawer-popup')
+                    : null,
+            (event) => {
+                if (!this.closeOnEscape()) return false;
+                this.drawer.requestOpenChange(false, 'escape-key', event);
+                return true;
+            },
+        );
     }
 
     /**
@@ -238,6 +258,7 @@ export class UiDrawerContentComponent {
         const threshold = this.swipeCloseThreshold();
         return {
             open: this.drawer.isOpen(),
+            hostState: this.drawer.isOpen() ? this.nativeHost?.state() : undefined,
             direction: this.drawer.resolvedSwipeDirection(),
             variant: this.drawer.variant(),
             modal: this.drawer.modal(),

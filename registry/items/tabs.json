@@ -71,6 +71,7 @@
     "@angular/forms"
   ],
   "registryDependencies": [
+    "behavior",
     "utils"
   ],
   "meta": {
@@ -95,6 +96,6 @@
       "segmented-control"
     ],
     "framework": "angular",
-    "contentHash": "5e46b19759055f3458c06ab4c6dff5ce294cbcf51417854c8dc9bf261bdcc921"
+    "contentHash": "125330163d1c5d636307104f21721487689fe75340c0a3861b10313b4f32a2dd"
   }
 }

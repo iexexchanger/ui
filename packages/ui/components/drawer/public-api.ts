@@ -11,3 +11,6 @@ export * from './drawer-description.component';
 export * from './drawer-overlay.component';
 export * from './drawer-portal.component';
 export * from './drawer-swipe-handle.component';
+export * from './adaptive-controls';
+export * from './provide-ui';
+export * from './action-sheet.component';

@@ -141,3 +141,24 @@
 .ui-dialog-close-glyph::after {
     transform: rotate(-45deg);
 }
+
+.ui-dialog-positioner:has(> [data-presentation='fullscreen']) {
+    --ui-dialog-padding: 0px;
+    padding: 0;
+}
+
+.ui-dialog-positioner > .ui-dialog-panel[data-presentation='bottom'] {
+    margin-block: auto 0;
+}
+
+.ui-dialog-positioner > .ui-dialog-panel[data-presentation='fullscreen'] {
+    width: 100%;
+    max-width: none;
+    min-height: var(--ui-dialog-visual-height, 100dvh);
+    margin-block: 0;
+    border-radius: 0;
+    padding-top: max(1rem, env(safe-area-inset-top, 0px));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+}

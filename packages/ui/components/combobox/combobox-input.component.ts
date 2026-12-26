@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { UiIdGenerator } from '../../utils';
 import {
     ChangeDetectionStrategy,
@@ -57,10 +58,10 @@ import { handleComboboxKeydown } from './combobox-keyboard';
                 [disabled]="combobox.isDisabled()"
                 [readOnly]="combobox.isReadonly?.() ?? false"
                 [attr.aria-expanded]="combobox.isOpen()"
-                [attr.aria-controls]="ariaControls()"
+                [attr.aria-controls]="modalId() ?? ariaControls()"
                 aria-autocomplete="list"
-                aria-haspopup="listbox"
-                [attr.aria-activedescendant]="combobox.isOpen() ? activeDescendant() : null"
+                [attr.aria-haspopup]="modalId() ? 'dialog' : 'listbox'"
+                [attr.aria-activedescendant]="combobox.isOpen() && !modalId() ? activeDescendant() : null"
                 [placeholder]="
                     placeholder() ??
                     (insidePopup ? combobox.getSearchPlaceholder() : combobox.getPlaceholder())
@@ -84,7 +85,7 @@ import { handleComboboxKeydown } from './combobox-keyboard';
                             type="button"
                             aria-label="Очистить выбор" i18n-aria-label="@@ui.combobox.clear"
                             [disabled]="combobox.isDisabled() || (combobox.isReadonly?.() ?? false)"
-                            (pointerdown)="$event.preventDefault()"
+                            (mousedown)="$event.preventDefault()"
                             (click)="clear($event)"
                         >
                             <svg [uiControlGlyph]="clearIcon" class="size-[var(--ui-input-icon-size,0.75rem)]" />
@@ -98,8 +99,8 @@ import { handleComboboxKeydown } from './combobox-keyboard';
                             tabindex="-1"
                             [disabled]="combobox.isDisabled() || (combobox.isReadonly?.() ?? false)"
                             [attr.aria-expanded]="combobox.isOpen()"
-                            [attr.aria-controls]="ariaControls()"
-                            (pointerdown)="$event.preventDefault()"
+                            [attr.aria-controls]="modalId() ?? ariaControls()"
+                            (mousedown)="$event.preventDefault()"
                             (click)="toggle($event)"
                         >
                             <svg
@@ -124,6 +125,8 @@ import { handleComboboxKeydown } from './combobox-keyboard';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiComboboxInputComponent implements AfterViewInit, OnDestroy {
+    private readonly target = inject(UiPanelTarget, { optional: true });
+    protected readonly modalId = computed(() => this.insidePopup ? null : this.target?.dialogId());
     protected readonly combobox = inject(UI_COMBOBOX_CONTEXT);
     protected readonly insidePopup = inject(UI_COMBOBOX_POPUP, { optional: true }) ?? false;
     private readonly groupElement = viewChild.required('group', { read: ElementRef<HTMLElement> });
@@ -199,7 +202,7 @@ export class UiComboboxInputComponent implements AfterViewInit, OnDestroy {
      * Releases references to the field and its anchor on destruction.
      */
     ngOnDestroy(): void {
-        this.combobox.registerInput?.(null);
+        this.combobox.registerInput?.(null, this.insidePopup);
         if (!this.insidePopup) {
             this.combobox.unregisterTrigger(this.groupElement().nativeElement);
         }
@@ -268,7 +271,7 @@ export class UiComboboxInputComponent implements AfterViewInit, OnDestroy {
      * where the keyboard event itself omits the composition flag.
      */
     protected onKeydown(event: KeyboardEvent): void {
-        if (!this.composing) {
+        if (!this.composing && !(event.key === 'Tab' && this.target?.dialogId())) {
             handleComboboxKeydown(event, this.combobox, true);
         }
     }
@@ -282,12 +285,16 @@ export class UiComboboxInputComponent implements AfterViewInit, OnDestroy {
     }
 
     /**
-     * Clears the selection and focuses the input without scrolling the page.
+     * Returns focus without opening a closed picker. A projected search editor remains
+     * inside its existing popup when the user clears a selection.
      */
     protected clear(event: MouseEvent): void {
         event.stopPropagation();
         this.combobox.clearSelection();
-        this.combobox.clearSearch();
-        this.inputElement().nativeElement.focus({ preventScroll: true });
+        if (this.insidePopup) {
+            this.inputElement().nativeElement.focus({ preventScroll: true });
+        } else {
+            this.combobox.focusTrigger();
+        }
     }
 }

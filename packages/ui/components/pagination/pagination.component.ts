@@ -2,6 +2,10 @@ import {
     ChangeDetectionStrategy,
     Component,
     booleanAttribute,
+    afterRenderEffect,
+    viewChild,
+    ElementRef,
+    inject,
     computed,
     linkedSignal,
     input,
@@ -10,6 +14,7 @@ import {
     type OnInit,
 } from '@angular/core';
 
+import { UI_LAYOUT, uiContentWidth } from '../../core/behavior/layout';
 import { cn } from '../../utils';
 import type { UiPaginationGeneratedItem } from './pagination.types';
 import { buildPaginationItems, clamp, normalizePositiveInteger } from './pagination.utils';
@@ -24,7 +29,19 @@ import { buildPaginationItems, clamp, normalizePositiveInteger } from './paginat
     selector: 'ui-pagination',
     template: `
         <nav [attr.aria-label]="ariaLabel()" [class]="navClass()">
-            <ng-content />
+            @if (append()) {
+                <button
+                    #more
+                    type="button"
+                    class="min-h-11 rounded-md border px-3"
+                    (click)="goToNext()"
+                    [disabled]="busy() || !canGoNext()"
+                >
+                    {{ moreLabel() }}
+                </button>
+            } @else {
+                <ng-content />
+            }
         </nav>
     `,
     styles: [
@@ -90,6 +107,47 @@ export class UiPaginationComponent implements OnInit {
     /**
      * Initial page captured after input binding.
      */
+    /**
+     * Applications that append pages can opt into a button or one intersection request
+     * per visible entry. Replacing rows remains the default for ordinary pagination.
+     */
+    readonly compactMode = input<'pages' | 'more' | 'infinite'>('pages');
+    /** Disable requests while a page is pending. */
+    readonly busy = input(false, { transform: booleanAttribute });
+    /** Name of the visible fallback action, including in infinite mode. */
+    readonly moreLabel = input('Show more');
+    private readonly layout = inject(UI_LAYOUT);
+    private readonly width = uiContentWidth(() => this.compactMode() !== 'pages');
+    private readonly more = viewChild<ElementRef<HTMLButtonElement>>('more');
+    /** Indicates that the owner should retain previous pages when handling pageChange. */
+    readonly append = computed(
+        () =>
+            this.compactMode() !== 'pages' &&
+            (this.width() ?? Infinity) < (this.layout.mobile ?? 640),
+    );
+
+    /**
+     * Request only on a new intersection. A slow request or a short list cannot cause
+     * an unbounded automatic fetch loop. The native button is always available.
+     */
+    constructor() {
+        afterRenderEffect((cleanup) => {
+            const button = this.more()?.nativeElement;
+            const Observer = button?.ownerDocument.defaultView?.IntersectionObserver;
+            if (this.compactMode() !== 'infinite' || !button || !Observer) return;
+            const observer = new Observer((entries) => {
+                if (
+                    button.isConnected &&
+                    entries.some((entry) => entry.isIntersecting) &&
+                    !this.busy() &&
+                    this.canGoNext()
+                )
+                    this.goToNext();
+            });
+            observer.observe(button);
+            cleanup(() => observer.disconnect());
+        });
+    }
     private readonly internalPage = signal(1);
 
     /**
@@ -121,10 +179,16 @@ export class UiPaginationComponent implements OnInit {
         { page: number | null; count: number; initial: number },
         number
     >({
-        source: () => ({ page: this.page(), count: this.pageCountSignal(), initial: this.internalPage() }),
+        source: () => ({
+            page: this.page(),
+            count: this.pageCountSignal(),
+            initial: this.internalPage(),
+        }),
         computation: (source, previous) => {
             const requestedPage =
-                previous && previous.source.page === source.page && previous.source.initial === source.initial
+                previous &&
+                previous.source.page === source.page &&
+                previous.source.initial === source.initial
                     ? previous.value
                     : (source.page ?? source.initial);
             return clamp(normalizePositiveInteger(requestedPage, 1), 1, source.count);

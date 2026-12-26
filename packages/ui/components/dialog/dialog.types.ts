@@ -1,4 +1,9 @@
 /**
+ * Auto keeps wide dialogs centered and adapts compact forms to the available screen.
+ */
+export type UiDialogPresentation = 'auto' | 'centered' | 'bottom' | 'fullscreen';
+
+/**
  * Panel position within the viewport. `center` centers the modal and `top` aligns it near the top
  * while preserving safe insets.
  */

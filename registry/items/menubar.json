@@ -25,6 +25,7 @@
   ],
   "registryDependencies": [
     "dropdown-menu",
+    "overlay",
     "utils"
   ],
   "meta": {
@@ -43,6 +44,6 @@
       "toolbar"
     ],
     "framework": "angular",
-    "contentHash": "e4acbc6eb0e7c9af4a7f62b4388f51539a55accc7597a89a97a0730f78606499"
+    "contentHash": "e930c89705f14f6a145096f61b901af1b5bf19164cd3b59bfc130e26dd607b1c"
   }
 }

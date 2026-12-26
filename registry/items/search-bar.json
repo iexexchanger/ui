@@ -1,0 +1,44 @@
+{
+  "name": "search-bar",
+  "type": "registry:ui",
+  "title": "Search Bar",
+  "description": "Submit a query and optionally keep recent searches in memory.",
+  "files": [
+    {
+      "path": "packages/ui/components/search-bar/index.ts",
+      "type": "registry:ui",
+      "target": "components/search-bar/index.ts"
+    },
+    {
+      "path": "packages/ui/components/search-bar/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/search-bar/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/search-bar/search-bar.component.ts",
+      "type": "registry:ui",
+      "target": "components/search-bar/search-bar.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/search-bar",
+    "selectors": [
+      "ui-search-bar"
+    ],
+    "aliases": [
+      "search history",
+      "suggestions"
+    ],
+    "alternatives": [
+      "input"
+    ],
+    "framework": "angular",
+    "contentHash": "b341c98665779c785545131a73ef0ed3d933bce36d15d92daafe5e1286394702"
+  }
+}

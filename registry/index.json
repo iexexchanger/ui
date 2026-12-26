@@ -36,7 +36,7 @@
     "meta": {
       "rootAlias": "@ui/styles",
       "layer": "styles",
-      "contentHash": "c9d34fec0e060602295ce68268556aaad6817a278387eced1fa34629456b4157"
+      "contentHash": "a52f5b1f5a5f232d0310253d1c89b4117f8574f0b75fe4c08a799b850d8bcb07"
     }
   },
   {
@@ -156,6 +156,11 @@
     "description": "Shared positioning and scroll locking for overlays.",
     "files": [
       {
+        "path": "packages/ui/core/overlay/adaptive.ts",
+        "type": "registry:lib",
+        "target": "core/overlay/adaptive.ts"
+      },
+      {
         "path": "packages/ui/core/overlay/anchored-overlay.ts",
         "type": "registry:lib",
         "target": "core/overlay/anchored-overlay.ts"
@@ -174,6 +179,11 @@
         "path": "packages/ui/core/overlay/connected-viewport.ts",
         "type": "registry:lib",
         "target": "core/overlay/connected-viewport.ts"
+      },
+      {
+        "path": "packages/ui/core/overlay/create-panel.ts",
+        "type": "registry:lib",
+        "target": "core/overlay/create-panel.ts"
       },
       {
         "path": "packages/ui/core/overlay/index.ts",
@@ -206,7 +216,7 @@
     "meta": {
       "rootAlias": "@ui/core/overlay",
       "layer": "core",
-      "contentHash": "a6ad3e39f9ce38e246bbc199bd75d4385a371f8a23710d938eb9ef6d51e038a8"
+      "contentHash": "680d6d87574ed66bca3db58f811af9a2779aaff376244546b6e887ff9e0ba3b7"
     }
   },
   {
@@ -226,9 +236,19 @@
         "target": "core/behavior/async-options.ts"
       },
       {
+        "path": "packages/ui/core/behavior/host.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/host.ts"
+      },
+      {
         "path": "packages/ui/core/behavior/index.ts",
         "type": "registry:lib",
         "target": "core/behavior/index.ts"
+      },
+      {
+        "path": "packages/ui/core/behavior/layout.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/layout.ts"
       },
       {
         "path": "packages/ui/core/behavior/listbox.ts",
@@ -251,7 +271,7 @@
     "meta": {
       "rootAlias": "@ui/core/behavior",
       "layer": "core",
-      "contentHash": "f156ed45237115f8aa965117b92e47d8d16082a31b24c759c978e77ee08afa91"
+      "contentHash": "221d76def805b652ba296a87915a94f8f43b2b3c62014c945e559dff5d93b83c"
     }
   },
   {
@@ -468,6 +488,31 @@
       "layer": "utils",
       "entrypoint": "@ui/utils/local-search",
       "contentHash": "b59fba72e146d802f867204c9696708cfe7819da9804b11d6f0cfe5dc3fdc084"
+    }
+  },
+  {
+    "name": "mobile-host",
+    "type": "registry:lib",
+    "title": "Mobile Host",
+    "description": "Optional mobile-host integration for iEX UI.",
+    "files": [
+      {
+        "path": "packages/ui/integrations/mobile-host/index.ts",
+        "type": "registry:file",
+        "target": "integrations/mobile-host/index.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "behavior"
+    ],
+    "meta": {
+      "rootAlias": "@ui/integrations/mobile-host",
+      "layer": "integration",
+      "framework": "angular",
+      "contentHash": "ffe13d3cf01a162682c2dc442d75c734818fd7d910993734b6d996d1436d90f5"
     }
   },
   {
@@ -877,6 +922,58 @@
     }
   },
   {
+    "name": "app-shell",
+    "type": "registry:ui",
+    "title": "App Shell",
+    "description": "Move one set of destinations from a bottom bar to a rail or a full sidebar.",
+    "files": [
+      {
+        "path": "packages/ui/components/app-shell/app-shell.component.ts",
+        "type": "registry:ui",
+        "target": "components/app-shell/app-shell.component.ts"
+      },
+      {
+        "path": "packages/ui/components/app-shell/index.ts",
+        "type": "registry:ui",
+        "target": "components/app-shell/index.ts"
+      },
+      {
+        "path": "packages/ui/components/app-shell/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/app-shell/public-api.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "behavior",
+      "toolbar"
+    ],
+    "meta": {
+      "entrypoint": "@ui/components/app-shell",
+      "selectors": [
+        "button[uiFloatingActionButton]",
+        "ui-action-bar",
+        "ui-app-shell",
+        "ui-bottom-navigation",
+        "ui-mobile-header",
+        "ui-navigation-rail",
+        "ui-shell-navigation",
+        "ui-sticky-actions"
+      ],
+      "aliases": [
+        "bottom bar",
+        "navigation rail"
+      ],
+      "alternatives": [
+        "sidebar"
+      ],
+      "framework": "angular",
+      "contentHash": "267656109ea199ebf3a6ad4855fa5a5b380f684a927202fb3a41d482e3dca828"
+    }
+  },
+  {
     "name": "aspect-ratio",
     "type": "registry:ui",
     "title": "Aspect Ratio",
@@ -1183,7 +1280,7 @@
         "alert"
       ],
       "framework": "angular",
-      "contentHash": "ac9edb10425519cf5d1137fdddc8bc8617e519ff58fd9d02cf320e9cba17e8c2"
+      "contentHash": "c7f9f40ae483712da793eeac8d12a1574363a293e3b8e4bcdbe401bd190e38b8"
     }
   },
   {
@@ -1234,7 +1331,7 @@
         "navigation-menu"
       ],
       "framework": "angular",
-      "contentHash": "723da26f7f71e58838d4661a732f7678a14b07e28889f6132625e5643052c53a"
+      "contentHash": "6c82f886b6394d100f738f94fd1449bce2af0122b0597b5dfd0a61a40b907b97"
     }
   },
   {
@@ -1395,7 +1492,7 @@
         "toggle"
       ],
       "framework": "angular",
-      "contentHash": "cfa26c7fc1d8d97949466a747f56e6a8208aba5d8bb7e5fb701353d535c89d4c"
+      "contentHash": "c7fba741ce834666dfaa5fe6737cacb3c67f3bb4b5ce6ecc1a8db908c54b94c6"
     }
   },
   {
@@ -1479,7 +1576,7 @@
         "toggle-group"
       ],
       "framework": "angular",
-      "contentHash": "4c6941c1279e76270da75df392f93d42f0706a34024f62c4341f747486be9892"
+      "contentHash": "cc86205c7a5ba831846c32d092bb807772f45516039580d918df0006e6391490"
     }
   },
   {
@@ -1834,7 +1931,7 @@
         "combobox"
       ],
       "framework": "angular",
-      "contentHash": "3a1fc27528210298e90345f6989beeddcae4cd75204754432c2ca2818ce7442f"
+      "contentHash": "1c36201a06f81db29d10bd2d9f9994667d107c6bb36bff159588d6a483f60a87"
     }
   },
   {
@@ -1971,7 +2068,7 @@
         "data-table"
       ],
       "framework": "angular",
-      "contentHash": "2d2365d791df4ce2c18a009931ce712163a486df349c6360211ce6fa3ba504e3"
+      "contentHash": "3453bcfc228dccd3e6802278dfdee8efd3a81c5074d72aaf35a9ec038ead54ff"
     }
   },
   {
@@ -2570,7 +2667,7 @@
         "command"
       ],
       "framework": "angular",
-      "contentHash": "825454d5e319969e5dccc6e1154e5ccfe208b96f99c573995c840e51ee4f2e71"
+      "contentHash": "a01d1eca10cb5001c790375c632c4130fecede46befab96abdc586587db11b55"
     }
   },
   {
@@ -2682,6 +2779,49 @@
     }
   },
   {
+    "name": "connectivity",
+    "type": "registry:ui",
+    "title": "Connectivity",
+    "description": "Show browser connectivity changes and offer a manual retry when offline.",
+    "files": [
+      {
+        "path": "packages/ui/components/connectivity/connectivity.component.ts",
+        "type": "registry:ui",
+        "target": "components/connectivity/connectivity.component.ts"
+      },
+      {
+        "path": "packages/ui/components/connectivity/index.ts",
+        "type": "registry:ui",
+        "target": "components/connectivity/index.ts"
+      },
+      {
+        "path": "packages/ui/components/connectivity/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/connectivity/public-api.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [],
+    "meta": {
+      "entrypoint": "@ui/components/connectivity",
+      "selectors": [
+        "ui-connectivity-banner",
+        "ui-offline-indicator"
+      ],
+      "aliases": [
+        "offline indicator",
+        "online status"
+      ],
+      "alternatives": [
+        "alert"
+      ],
+      "framework": "angular",
+      "contentHash": "75d452b1d3b3acf0bc89336aa1e18421529cc511e058ef1e5d79f79e8bcc18e0"
+    }
+  },
+  {
     "name": "context-menu",
     "type": "registry:ui",
     "title": "Context Menu",
@@ -2731,7 +2871,7 @@
         "menubar"
       ],
       "framework": "angular",
-      "contentHash": "f547f26bdc69f5337721a0158cd6c8f1ffb52bf35f4503fb1f247629b6ec30b3"
+      "contentHash": "50770a39e87057d1285c5ff4ada0355a67cce7e0f5ceba7292ad6e0bc453de70"
     }
   },
   {
@@ -2812,6 +2952,7 @@
       "@angular/localize"
     ],
     "registryDependencies": [
+      "behavior",
       "table",
       "utils"
     ],
@@ -2830,7 +2971,7 @@
         "pagination"
       ],
       "framework": "angular",
-      "contentHash": "8cba66b815c05d0b804f6d2f5e1054f46905f920f72991dfefc7357b3ff751ce"
+      "contentHash": "8d12e492dd8879987a55497592fee56326f1c5aee9a89bb547b6a356132ff907"
     }
   },
   {
@@ -2916,6 +3057,7 @@
       "input",
       "input-group",
       "input-primitive",
+      "overlay",
       "popover",
       "time-input",
       "utils",
@@ -2937,7 +3079,7 @@
         "range-calendar"
       ],
       "framework": "angular",
-      "contentHash": "77ebf3b6c1a816271e12422f3cadc1c1a08af3fb4295d74b2afff72675d2cfad"
+      "contentHash": "38adeab9df3b76cee97fbc8099f169aa89a1e3a7114bc896b4ecb9084b1ce8b8"
     }
   },
   {
@@ -3140,7 +3282,8 @@
     "registryDependencies": [
       "button",
       "overlay",
-      "utils"
+      "utils",
+      "viewport"
     ],
     "meta": {
       "entrypoint": "@ui/components/dialog",
@@ -3167,7 +3310,7 @@
         "sheet"
       ],
       "framework": "angular",
-      "contentHash": "b3ef93ae1c5894bb2f9d4f9e5a8becffcd526d6638ef34b51da8d7d422456426"
+      "contentHash": "8191dfa4dfa3f49fb1d6a54018f78c45ad318f5363e161d3452f3afe1a620a94"
     }
   },
   {
@@ -3185,6 +3328,26 @@
         "path": "packages/ui/components/drawer/README.md",
         "type": "registry:ui",
         "target": "components/drawer/README.md"
+      },
+      {
+        "path": "packages/ui/components/drawer/action-sheet.component.ts",
+        "type": "registry:ui",
+        "target": "components/drawer/action-sheet.component.ts"
+      },
+      {
+        "path": "packages/ui/components/drawer/adaptive-content.component.ts",
+        "type": "registry:ui",
+        "target": "components/drawer/adaptive-content.component.ts"
+      },
+      {
+        "path": "packages/ui/components/drawer/adaptive-controls.ts",
+        "type": "registry:ui",
+        "target": "components/drawer/adaptive-controls.ts"
+      },
+      {
+        "path": "packages/ui/components/drawer/adaptive-layout.ts",
+        "type": "registry:ui",
+        "target": "components/drawer/adaptive-layout.ts"
       },
       {
         "path": "packages/ui/components/drawer/drawer-activation.ts",
@@ -3312,6 +3475,11 @@
         "target": "components/drawer/index.ts"
       },
       {
+        "path": "packages/ui/components/drawer/provide-ui.ts",
+        "type": "registry:ui",
+        "target": "components/drawer/provide-ui.ts"
+      },
+      {
         "path": "packages/ui/components/drawer/public-api.ts",
         "type": "registry:ui",
         "target": "components/drawer/public-api.ts"
@@ -3324,6 +3492,7 @@
       "@lucide/icons"
     ],
     "registryDependencies": [
+      "behavior",
       "button",
       "overlay",
       "utils"
@@ -3335,6 +3504,7 @@
         "[uiDrawerOverlay]",
         "[uiDrawerSwipeHandle]",
         "[uiDrawerTrigger]",
+        "ui-action-sheet",
         "ui-drawer",
         "ui-drawer-content",
         "ui-drawer-description",
@@ -3344,7 +3514,8 @@
         "ui-drawer-portal",
         "ui-drawer-scrollable",
         "ui-drawer-swipe-handle",
-        "ui-drawer-title"
+        "ui-drawer-title",
+        "ui-filter-sheet"
       ],
       "aliases": [
         "шторка",
@@ -3356,7 +3527,7 @@
         "responsive-overlay"
       ],
       "framework": "angular",
-      "contentHash": "9fa2af9c7f9d23f9f43d999060b164a5e32add79e9a6d0b16ddde1b499d09d75"
+      "contentHash": "fadffc0225b80f4f51b10a1c7f5d66ab8249d1ce82afdfa1b2b7a7885588eaca"
     }
   },
   {
@@ -3536,7 +3707,7 @@
         "popover"
       ],
       "framework": "angular",
-      "contentHash": "cb4ab0ee764e4469e739944e113e0ac0a79ed4f8110b36baa797d26b13a342f5"
+      "contentHash": "0a0838b1b371f9d5dc99627ed4d34b39a3567d5b76dafabd42afc2ef4aeda1cc"
     }
   },
   {
@@ -3804,6 +3975,11 @@
     "description": "Group related fields and show validation feedback.",
     "files": [
       {
+        "path": "packages/ui/components/form/adaptive-form.component.ts",
+        "type": "registry:ui",
+        "target": "components/form/adaptive-form.component.ts"
+      },
+      {
         "path": "packages/ui/components/form/conditional-section.directive.ts",
         "type": "registry:ui",
         "target": "components/form/conditional-section.directive.ts"
@@ -3904,6 +4080,7 @@
       "selectors": [
         "[uiFormControl]",
         "fieldset[uiConditionalSection]",
+        "form[uiAdaptiveForm]",
         "label[uiFormLabel]",
         "ng-template[uiRepeatRow]",
         "ui-form",
@@ -3913,7 +4090,8 @@
         "ui-form-field",
         "ui-form-item",
         "ui-form-message",
-        "ui-form-repeat"
+        "ui-form-repeat",
+        "ui-form-step"
       ],
       "aliases": [
         "форма",
@@ -3924,7 +4102,7 @@
         "field"
       ],
       "framework": "angular",
-      "contentHash": "588e2c8d26ee1b2cd41c796723e392561b03558634e68ba25560104ba82cfb1c"
+      "contentHash": "5521c7676312675bce58bccd5ea1c6d7fcf324598188bdd5389c5f295cffc938"
     }
   },
   {
@@ -4121,7 +4299,7 @@
         "aspect-ratio"
       ],
       "framework": "angular",
-      "contentHash": "2d8e5191f7b30a83a5dccb181423851f8cf10b916170c4ce70026833342ecd50"
+      "contentHash": "2ba6eda649492583651b07e71ceefb212daeeb667b747527e3d3dfd33f9f5f3e"
     }
   },
   {
@@ -4654,7 +4832,7 @@
         "pagination"
       ],
       "framework": "angular",
-      "contentHash": "d247efd78f0c6137a96a5a765b1b92405931d9846170a80f11967665696465b3"
+      "contentHash": "c8f65c38bd9dfac826507324cdd35c24c047a65bc8e2276387ca3487f358e17f"
     }
   },
   {
@@ -4739,7 +4917,97 @@
         "badge"
       ],
       "framework": "angular",
-      "contentHash": "ed77d18d69f6e3295d9ba1d213499139a38c7aaf2959ab64f7cd5293f15ba99f"
+      "contentHash": "af9beb025b8b0218b689f659222147d12f30130b10fdb218e0cba2494091a632"
+    }
+  },
+  {
+    "name": "master-detail",
+    "type": "registry:ui",
+    "title": "Master Detail",
+    "description": "Keep the same selection and editor when a two-pane view narrows.",
+    "files": [
+      {
+        "path": "packages/ui/components/master-detail/index.ts",
+        "type": "registry:ui",
+        "target": "components/master-detail/index.ts"
+      },
+      {
+        "path": "packages/ui/components/master-detail/master-detail.component.ts",
+        "type": "registry:ui",
+        "target": "components/master-detail/master-detail.component.ts"
+      },
+      {
+        "path": "packages/ui/components/master-detail/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/master-detail/public-api.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "behavior",
+      "overlay"
+    ],
+    "meta": {
+      "entrypoint": "@ui/components/master-detail",
+      "selectors": [
+        "ui-master-detail"
+      ],
+      "aliases": [
+        "split view",
+        "two panes"
+      ],
+      "alternatives": [
+        "resizable"
+      ],
+      "framework": "angular",
+      "contentHash": "b4b17078104bed290617f3e6164afe08d0130d2dea0fc4e152cd8a12e4fb08cc"
+    }
+  },
+  {
+    "name": "media-gallery",
+    "type": "registry:ui",
+    "title": "Media Gallery",
+    "description": "Open images at full height, zoom and move between slides.",
+    "files": [
+      {
+        "path": "packages/ui/components/media-gallery/index.ts",
+        "type": "registry:ui",
+        "target": "components/media-gallery/index.ts"
+      },
+      {
+        "path": "packages/ui/components/media-gallery/media-gallery.component.ts",
+        "type": "registry:ui",
+        "target": "components/media-gallery/media-gallery.component.ts"
+      },
+      {
+        "path": "packages/ui/components/media-gallery/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/media-gallery/public-api.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "dialog"
+    ],
+    "meta": {
+      "entrypoint": "@ui/components/media-gallery",
+      "selectors": [
+        "ui-image-viewer",
+        "ui-media-gallery"
+      ],
+      "aliases": [
+        "image viewer",
+        "zoom"
+      ],
+      "alternatives": [
+        "carousel"
+      ],
+      "framework": "angular",
+      "contentHash": "3fe9aff50d3e2fdff18e82c9b865e0587cd2090c1c668f2ab3b810deda019b56"
     }
   },
   {
@@ -4769,6 +5037,7 @@
     ],
     "registryDependencies": [
       "dropdown-menu",
+      "overlay",
       "utils"
     ],
     "meta": {
@@ -4787,7 +5056,7 @@
         "toolbar"
       ],
       "framework": "angular",
-      "contentHash": "e4acbc6eb0e7c9af4a7f62b4388f51539a55accc7597a89a97a0730f78606499"
+      "contentHash": "e930c89705f14f6a145096f61b901af1b5bf19164cd3b59bfc130e26dd607b1c"
     }
   },
   {
@@ -5158,7 +5427,7 @@
         "tabs"
       ],
       "framework": "angular",
-      "contentHash": "2634355e45bd1b7cc6d63e8a94192d90a8242bc666990e851da81bde0ecc8dee"
+      "contentHash": "3f8b07b3e03307318a190b2086896273e3e7992392349a7c7b7ea08a6ffe0d6b"
     }
   },
   {
@@ -5254,6 +5523,48 @@
     }
   },
   {
+    "name": "onboarding",
+    "type": "registry:ui",
+    "title": "Onboarding",
+    "description": "Guide readers through a sequence and distinguish completion from dismissal.",
+    "files": [
+      {
+        "path": "packages/ui/components/onboarding/index.ts",
+        "type": "registry:ui",
+        "target": "components/onboarding/index.ts"
+      },
+      {
+        "path": "packages/ui/components/onboarding/onboarding.component.ts",
+        "type": "registry:ui",
+        "target": "components/onboarding/onboarding.component.ts"
+      },
+      {
+        "path": "packages/ui/components/onboarding/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/onboarding/public-api.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [],
+    "meta": {
+      "entrypoint": "@ui/components/onboarding",
+      "selectors": [
+        "ui-onboarding"
+      ],
+      "aliases": [
+        "walkthrough",
+        "introduction"
+      ],
+      "alternatives": [
+        "stepper"
+      ],
+      "framework": "angular",
+      "contentHash": "a5c56cfb054a1f87253caeca576a4bc3ea9f044f15724acb27bc2a2e2246f2bf"
+    }
+  },
+  {
     "name": "pagination",
     "type": "registry:ui",
     "title": "Pagination",
@@ -5342,6 +5653,7 @@
       "@lucide/icons"
     ],
     "registryDependencies": [
+      "behavior",
       "button",
       "utils"
     ],
@@ -5367,7 +5679,7 @@
         "load-more"
       ],
       "framework": "angular",
-      "contentHash": "237c5a91e59ab1d660ced6e2dfaf6f090038a57ffe5dce8caa31bcb593aa5021"
+      "contentHash": "236096e1602ef2124424de29a159159cae07a8532a6382ee14d2569d3b10c096"
     }
   },
   {
@@ -5540,7 +5852,7 @@
         "dialog"
       ],
       "framework": "angular",
-      "contentHash": "8b882bc4864cdfcc7645084d1c48755379403c0e93a404f96016dd2515514216"
+      "contentHash": "d4af482e6af863caaf4b5a0c0384e74357040c91338bddafe886dad392f39296"
     }
   },
   {
@@ -5604,6 +5916,49 @@
       ],
       "framework": "angular",
       "contentHash": "04b4567e879f02876d28c2515490aa5ce88c36bc556639e0eeebb477046437b3"
+    }
+  },
+  {
+    "name": "pull-to-refresh",
+    "type": "registry:ui",
+    "title": "Pull To Refresh",
+    "description": "Request a refresh at the top of a scroll region or use the refresh button.",
+    "files": [
+      {
+        "path": "packages/ui/components/pull-to-refresh/index.ts",
+        "type": "registry:ui",
+        "target": "components/pull-to-refresh/index.ts"
+      },
+      {
+        "path": "packages/ui/components/pull-to-refresh/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/pull-to-refresh/public-api.ts"
+      },
+      {
+        "path": "packages/ui/components/pull-to-refresh/pull-to-refresh.component.ts",
+        "type": "registry:ui",
+        "target": "components/pull-to-refresh/pull-to-refresh.component.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [],
+    "meta": {
+      "entrypoint": "@ui/components/pull-to-refresh",
+      "selectors": [
+        "ui-pull-to-refresh",
+        "ui-scroll-to-top"
+      ],
+      "aliases": [
+        "reload",
+        "scroll to top"
+      ],
+      "alternatives": [
+        "load-more"
+      ],
+      "framework": "angular",
+      "contentHash": "c0d76590c1bbc1047af0868bf2991b29c5c4de4708dc27005341d51c915f9bee"
     }
   },
   {
@@ -5970,7 +6325,7 @@
         "radio-group"
       ],
       "framework": "angular",
-      "contentHash": "09668eadc5b2f3572c51e5b21ef5a1503a10f73e2c5ed22da5757ed1916c41be"
+      "contentHash": "900c6d0a9e9f6923eabfa57d38bbb051ef034287a667f43f250c24d4911fec11"
     }
   },
   {
@@ -6079,7 +6434,7 @@
         "popover"
       ],
       "framework": "angular",
-      "contentHash": "499f864223ca27f42c242e35f0b7005893f3f8ea938ca74b47c2d173ca409e39"
+      "contentHash": "37e0c774f82b5d0741d75c48fb8b14afc6fcc3f8e568e5c6d71abe9b7a1a006e"
     }
   },
   {
@@ -6176,6 +6531,50 @@
       ],
       "framework": "angular",
       "contentHash": "b3ac266064f1161e00f41d2a1c754b47466617a270bbaf9895e59b5deef550a4"
+    }
+  },
+  {
+    "name": "search-bar",
+    "type": "registry:ui",
+    "title": "Search Bar",
+    "description": "Submit a query and optionally keep recent searches in memory.",
+    "files": [
+      {
+        "path": "packages/ui/components/search-bar/index.ts",
+        "type": "registry:ui",
+        "target": "components/search-bar/index.ts"
+      },
+      {
+        "path": "packages/ui/components/search-bar/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/search-bar/public-api.ts"
+      },
+      {
+        "path": "packages/ui/components/search-bar/search-bar.component.ts",
+        "type": "registry:ui",
+        "target": "components/search-bar/search-bar.component.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "meta": {
+      "entrypoint": "@ui/components/search-bar",
+      "selectors": [
+        "ui-search-bar"
+      ],
+      "aliases": [
+        "search history",
+        "suggestions"
+      ],
+      "alternatives": [
+        "input"
+      ],
+      "framework": "angular",
+      "contentHash": "b341c98665779c785545131a73ef0ed3d933bce36d15d92daafe5e1286394702"
     }
   },
   {
@@ -6384,7 +6783,7 @@
         "radio-group"
       ],
       "framework": "angular",
-      "contentHash": "7ee38e19a4c68b37c18da60c09cbd8cc4daa370eaedea3c886f5fea93750b73d"
+      "contentHash": "936e5d9d328bb8acc3bb2f44a1d5a36d36e7a6ed9a42872e742f914e4fcf6ce7"
     }
   },
   {
@@ -6679,7 +7078,7 @@
         "progress"
       ],
       "framework": "angular",
-      "contentHash": "33ee4120cdb036754e689f8435a95324e6b1a3ad4aa81e9d18ca4e7abf14f107"
+      "contentHash": "2485624496e60c025cafb0529af7cf7099be2c697538b88e83f00a32dd140d36"
     }
   },
   {
@@ -6940,6 +7339,7 @@
       "@angular/core"
     ],
     "registryDependencies": [
+      "behavior",
       "utils"
     ],
     "meta": {
@@ -6963,7 +7363,52 @@
         "questionnaire"
       ],
       "framework": "angular",
-      "contentHash": "754c902cc4d5cfc725de7a0884f0d59bd60255949c9672d24d1d9ca1b76113aa"
+      "contentHash": "ffd2f684115321949789250aea3bef2d548723d68f4a34f6bc53a22a765d36bd"
+    }
+  },
+  {
+    "name": "swipe-actions",
+    "type": "registry:ui",
+    "title": "Swipe Actions",
+    "description": "Reveal row commands with a swipe or use the visible action button.",
+    "files": [
+      {
+        "path": "packages/ui/components/swipe-actions/index.ts",
+        "type": "registry:ui",
+        "target": "components/swipe-actions/index.ts"
+      },
+      {
+        "path": "packages/ui/components/swipe-actions/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/swipe-actions/public-api.ts"
+      },
+      {
+        "path": "packages/ui/components/swipe-actions/swipe-actions.component.ts",
+        "type": "registry:ui",
+        "target": "components/swipe-actions/swipe-actions.component.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "behavior",
+      "utils"
+    ],
+    "meta": {
+      "entrypoint": "@ui/components/swipe-actions",
+      "selectors": [
+        "ui-swipe-actions"
+      ],
+      "aliases": [
+        "row commands",
+        "swipe"
+      ],
+      "alternatives": [
+        "dropdown-menu"
+      ],
+      "framework": "angular",
+      "contentHash": "834e79dafb554eda33d43f4940c81286a66666d02fe4df3f6af5467edc602c31"
     }
   },
   {
@@ -7217,6 +7662,7 @@
       "@angular/forms"
     ],
     "registryDependencies": [
+      "behavior",
       "utils"
     ],
     "meta": {
@@ -7241,7 +7687,7 @@
         "segmented-control"
       ],
       "framework": "angular",
-      "contentHash": "5e46b19759055f3458c06ab4c6dff5ce294cbcf51417854c8dc9bf261bdcc921"
+      "contentHash": "125330163d1c5d636307104f21721487689fe75340c0a3861b10313b4f32a2dd"
     }
   },
   {
@@ -7528,7 +7974,7 @@
         "toggle-group"
       ],
       "framework": "angular",
-      "contentHash": "34b9fa16c87dd1ed287c6c03321e7cc18d58c6c17de177e757b48ec1c0c06c27"
+      "contentHash": "178a0d44110fdc4abd01f727d9ca351f302aac73aeb2b75e5f1046f1d1047d24"
     }
   },
   {
@@ -7851,7 +8297,7 @@
         "popover"
       ],
       "framework": "angular",
-      "contentHash": "3e42a23df003dc1a05a0365807d162aa1db1db4d9afea2db0ec85367464ec16f"
+      "contentHash": "f832125f11bc52c77d62b357328e863ff32a2a40a9e920e2a00fccac89a3b127"
     }
   },
   {
@@ -7952,7 +8398,7 @@
         "stepper"
       ],
       "framework": "angular",
-      "contentHash": "0982f0ad7fb8cf9745626d124e06d796b17c72fc3efe4cf6ed8e67aba959d16b"
+      "contentHash": "a527e4decb5902e8f7626f5e9448993ca0c6b429ae2a5c81c807643a4a7d74a9"
     }
   },
   {
@@ -8086,6 +8532,51 @@
       ],
       "framework": "angular",
       "contentHash": "97addc8f926fcddc8e9e3ecae7fcfd92cca3d792f40b63626b2677697a02588d"
+    }
+  },
+  {
+    "name": "wheel-picker",
+    "type": "registry:ui",
+    "title": "Wheel Picker",
+    "description": "Select a value with native scrolling, a tap or arrow keys.",
+    "files": [
+      {
+        "path": "packages/ui/components/wheel-picker/index.ts",
+        "type": "registry:ui",
+        "target": "components/wheel-picker/index.ts"
+      },
+      {
+        "path": "packages/ui/components/wheel-picker/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/wheel-picker/public-api.ts"
+      },
+      {
+        "path": "packages/ui/components/wheel-picker/wheel-picker.component.ts",
+        "type": "registry:ui",
+        "target": "components/wheel-picker/wheel-picker.component.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "behavior",
+      "utils"
+    ],
+    "meta": {
+      "entrypoint": "@ui/components/wheel-picker",
+      "selectors": [
+        "ui-wheel-picker"
+      ],
+      "aliases": [
+        "scroll picker",
+        "time wheel"
+      ],
+      "alternatives": [
+        "time-input"
+      ],
+      "framework": "angular",
+      "contentHash": "4f17fd395952b19254df06c06f73b941e736e39c034fa846a3f1a223cc108c1d"
     }
   }
 ]

@@ -1,0 +1,43 @@
+{
+  "name": "connectivity",
+  "type": "registry:ui",
+  "title": "Connectivity",
+  "description": "Show browser connectivity changes and offer a manual retry when offline.",
+  "files": [
+    {
+      "path": "packages/ui/components/connectivity/connectivity.component.ts",
+      "type": "registry:ui",
+      "target": "components/connectivity/connectivity.component.ts"
+    },
+    {
+      "path": "packages/ui/components/connectivity/index.ts",
+      "type": "registry:ui",
+      "target": "components/connectivity/index.ts"
+    },
+    {
+      "path": "packages/ui/components/connectivity/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/connectivity/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "entrypoint": "@ui/components/connectivity",
+    "selectors": [
+      "ui-connectivity-banner",
+      "ui-offline-indicator"
+    ],
+    "aliases": [
+      "offline indicator",
+      "online status"
+    ],
+    "alternatives": [
+      "alert"
+    ],
+    "framework": "angular",
+    "contentHash": "75d452b1d3b3acf0bc89336aa1e18421529cc511e058ef1e5d79f79e8bcc18e0"
+  }
+}

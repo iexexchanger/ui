@@ -59,6 +59,7 @@
     "@angular/core"
   ],
   "registryDependencies": [
+    "behavior",
     "utils"
   ],
   "meta": {
@@ -82,6 +83,6 @@
       "questionnaire"
     ],
     "framework": "angular",
-    "contentHash": "754c902cc4d5cfc725de7a0884f0d59bd60255949c9672d24d1d9ca1b76113aa"
+    "contentHash": "ffd2f684115321949789250aea3bef2d548723d68f4a34f6bc53a22a765d36bd"
   }
 }

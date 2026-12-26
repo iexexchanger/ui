@@ -1,3 +1,6 @@
+import { UiAnchoredOverlay } from '../../core/overlay/anchored-overlay';
+import { UiPanelTarget, UI_ADAPTIVE_CONTROLS } from '../../core/overlay/adaptive';
+import type { UiPanelPresentation } from '../../core/overlay/adaptive';
 import { NgTemplateOutlet } from '@angular/common';
 import { registerUiLayer, uiLayerContainsNode, uiLayerOwnsEvent, UiPortalContext } from '../../core/overlay';
 import {
@@ -79,8 +82,9 @@ import type {
                 data-slot="popover-content"
                 [id]="popover.getContentId()"
                 [class]="panelClass()"
-                role="dialog"
-                aria-modal="false"
+                [attr.role]="target.dialogId() ? null : 'dialog'"
+                [attr.aria-modal]="target.dialogId() ? null : 'false'"
+                [attr.data-modal-panel]="target.dialogId() ? '' : null"
                 tabindex="-1"
                 [attr.aria-labelledby]="popover.getRegisteredTitleId()"
                 [attr.aria-describedby]="popover.getRegisteredDescriptionId()"
@@ -90,7 +94,7 @@ import type {
                 [attr.inert]="popover.isOpen() ? null : ''"
                 [attr.data-side]="placedSide()"
                 [attr.data-align]="align()"
-                [attr.dir]="direction()"
+                [attr.dir]="target.dialogId() ? null : direction()"
                 [attr.aria-label]="ariaLabel()"
                 [style.--anchor-width.px]="triggerWidth()"
                 [style.--anchor-height.px]="triggerHeight()"
@@ -129,6 +133,17 @@ export class UiPopoverContentComponent {
      * Root popover.
      */
     protected readonly popover = inject(UiPopoverComponent);
+    protected readonly target = inject(UiPanelTarget);
+    private readonly adaptive = inject(UI_ADAPTIVE_CONTROLS, { optional: true })?.create(this.target, new UiAnchoredOverlay());
+    /**
+     * Overrides the adaptive profile. Fixed presentations are useful for popovers inside a
+     * responsive overlay that already chooses its own surface.
+     */
+    readonly presentation = input<UiPanelPresentation>();
+    /**
+     * Calendars reserve space for an entire month before choosing an anchored surface.
+     */
+    readonly panelTask = input<'popover' | 'calendar'>('popover');
 
     /**
      * View container used to create the `TemplatePortal`.
@@ -352,6 +367,48 @@ export class UiPopoverContentComponent {
             this.popover.lockOutsideScroll();
             this.popover.backdrop();
             this.popover.getTriggerElement();
+            const presentation = this.presentation();
+            const task = this.panelTask();
+            const label = this.ariaLabel();
+            const outside = this.popover.closeOnInteractOutside();
+            const escape = this.popover.closeOnEscape();
+
+            if (this.adaptive) {
+                const render = afterNextRender(() => {
+                    this.adaptive?.synchronize({
+                        open: this.popover.isOpen(),
+                        anchor: this.popover.getTriggerElement(),
+                        template: this.contentTemplate(),
+                        side: this.side(),
+                        align: this.align(),
+                        alignOffset: this.alignOffset(),
+                        sideOffset: this.sideOffset(),
+                        collisionPadding: this.collisionPadding(),
+                        task, presentation, label,
+                        closeOnOutside: outside,
+                        closeOnEscape: escape,
+                        connected: (open) => {
+                            if (open) this.attachOverlay();
+                            else if (this.popover.isOpen()) this.disposeOverlay();
+                            else this.beginExit();
+                        },
+                        onPanelChange: (panel) => {
+                            const mounted = this.popover.getContentElement();
+                            if (panel) this.popover.registerContent(panel);
+                            else if (mounted) this.popover.unregisterContent(mounted);
+                        },
+                        onOpen: () => {
+                            if (this.autoFocus() && this.initialFocus()) this.focusFirstFocusableOrPanel();
+                        },
+                        dismiss: () => this.popover.closePopover({ restoreFocus: this.popover.restoreFocusOnClose() }),
+                        onDetach: () => this.popover.closePopover(),
+                        onOutside: (event) => this.closeFromOutsidePointer(event),
+                        onKeydown: (event) => this.closeFromKeyboard(event),
+                    });
+                }, { injector: this.injector });
+                onCleanup(() => render.destroy());
+                return;
+            }
 
             if (isOpen) {
                 const render = afterNextRender(() => {

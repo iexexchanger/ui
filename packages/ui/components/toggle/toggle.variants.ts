@@ -19,7 +19,7 @@ export interface UiToggleVariantsOptions {
  * fills more of the viewBox.
  */
 const TOGGLE_BASE_CLASS = cn(
-    'group/toggle inline-flex shrink-0 items-center justify-center gap-1 rounded-lg text-sm font-medium whitespace-nowrap outline-none select-none',
+    'group/toggle inline-flex shrink-0 items-center justify-center gap-1 rounded-lg text-sm font-medium whitespace-normal wrap-anywhere max-w-full min-h-min outline-none select-none',
     'transition-[color,background-color,border-color,box-shadow] duration-150 ease-in-out motion-reduce:transition-none',
     'hover:bg-muted hover:text-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
     'disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',

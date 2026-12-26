@@ -128,7 +128,7 @@ export class UiBreadcrumbComponent {
     readonly className = input('', { alias: 'class' });
 
     protected readonly actionClass =
-        'min-w-0 rounded-sm text-start wrap-anywhere hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
+        'min-w-0 rounded-sm text-start wrap-anywhere pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
     protected readonly navClass = computed(() => cn('text-sm text-muted-foreground', this.className()));
 
     /**

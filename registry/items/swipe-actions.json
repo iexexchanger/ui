@@ -1,0 +1,45 @@
+{
+  "name": "swipe-actions",
+  "type": "registry:ui",
+  "title": "Swipe Actions",
+  "description": "Reveal row commands with a swipe or use the visible action button.",
+  "files": [
+    {
+      "path": "packages/ui/components/swipe-actions/index.ts",
+      "type": "registry:ui",
+      "target": "components/swipe-actions/index.ts"
+    },
+    {
+      "path": "packages/ui/components/swipe-actions/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/swipe-actions/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/swipe-actions/swipe-actions.component.ts",
+      "type": "registry:ui",
+      "target": "components/swipe-actions/swipe-actions.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "behavior",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/swipe-actions",
+    "selectors": [
+      "ui-swipe-actions"
+    ],
+    "aliases": [
+      "row commands",
+      "swipe"
+    ],
+    "alternatives": [
+      "dropdown-menu"
+    ],
+    "framework": "angular",
+    "contentHash": "834e79dafb554eda33d43f4940c81286a66666d02fe4df3f6af5467edc602c31"
+  }
+}

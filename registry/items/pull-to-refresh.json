@@ -1,0 +1,43 @@
+{
+  "name": "pull-to-refresh",
+  "type": "registry:ui",
+  "title": "Pull To Refresh",
+  "description": "Request a refresh at the top of a scroll region or use the refresh button.",
+  "files": [
+    {
+      "path": "packages/ui/components/pull-to-refresh/index.ts",
+      "type": "registry:ui",
+      "target": "components/pull-to-refresh/index.ts"
+    },
+    {
+      "path": "packages/ui/components/pull-to-refresh/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/pull-to-refresh/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/pull-to-refresh/pull-to-refresh.component.ts",
+      "type": "registry:ui",
+      "target": "components/pull-to-refresh/pull-to-refresh.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "entrypoint": "@ui/components/pull-to-refresh",
+    "selectors": [
+      "ui-pull-to-refresh",
+      "ui-scroll-to-top"
+    ],
+    "aliases": [
+      "reload",
+      "scroll to top"
+    ],
+    "alternatives": [
+      "load-more"
+    ],
+    "framework": "angular",
+    "contentHash": "c0d76590c1bbc1047af0868bf2991b29c5c4de4708dc27005341d51c915f9bee"
+  }
+}

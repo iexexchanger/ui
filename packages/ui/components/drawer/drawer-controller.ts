@@ -1,3 +1,4 @@
+import type { UiHostState } from '../../core/behavior/host';
 import {
     acquireBodyScrollLock,
     registerUiLayer,
@@ -38,6 +39,7 @@ import type {
  * Immutable snapshot of public settings for one controller update.
  */
 export interface UiDrawerControllerOptions {
+    readonly hostState?: UiHostState | undefined;
     readonly open: boolean;
     readonly direction: UiDrawerSwipeDirection;
     readonly variant: UiDrawerVariant;
@@ -408,9 +410,14 @@ export class UiDrawerController {
         const { popup } = this.elements;
         const viewport = this.view.visualViewport;
         const layoutHeight = this.documentRef.documentElement.clientHeight || this.view.innerHeight;
-        const viewportHeight = viewport?.scale === 1 ? viewport.height : layoutHeight;
-        const keyboardInset =
-            viewport?.scale === 1 ? Math.max(0, layoutHeight - viewport.height - viewport.offsetTop) : 0;
+        const available = viewport?.scale === 1 ? viewport.height : layoutHeight;
+        const hostHeight = this.options.hostState?.height ?? Infinity;
+        const keyboard = this.options.hostState?.keyboard ?? 0;
+        const viewportHeight = Math.min(available, hostHeight > 0 ? hostHeight : Infinity);
+        const keyboardInset = Math.max(
+            viewport?.scale === 1 ? Math.max(0, layoutHeight - viewport.height - viewport.offsetTop) : 0,
+            Number.isFinite(keyboard) ? keyboard : 0,
+        );
         this.elements.viewport.style.height = `${viewportHeight}px`;
         this.elements.viewport.style.top = `${viewport?.scale === 1 ? viewport.offsetTop : 0}px`;
         popup.style.setProperty('--drawer-viewport-height', `${viewportHeight}px`);

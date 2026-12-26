@@ -23,7 +23,7 @@ interface UiDropdownMenuItemStyle {
  */
 export function dropdownMenuItemClass(options: UiDropdownMenuItemStyle): string {
     return cn(
-        'group/dropdown-menu-item relative flex w-full cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-start text-sm outline-none select-none',
+        'group/dropdown-menu-item relative flex min-h-[var(--ui-menu-row-height,0px)] w-full cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-start text-sm outline-none select-none',
         '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4!',
         '[&_ui-icon]:inline-flex [&_ui-icon]:shrink-0 [&_ui-icon]:items-center [&_ui-icon]:justify-center [&_ui-icon]:leading-none',
         '[&_ui-icon_svg[data-provider=fontawesome]:not([class*=size-])]:size-3.5!',

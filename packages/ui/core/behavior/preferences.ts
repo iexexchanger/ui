@@ -1,3 +1,4 @@
+import { UI_LAYOUT } from './layout';
 import {
     Directive,
     HostAttributeToken,
@@ -67,14 +68,17 @@ export function provideUiPreferences(preferences: UiPreferences | Signal<UiPrefe
         },
     ],
     host: {
+        '[attr.data-ui-contrast]': 'layout.contrast ?? null',
         '[attr.data-ui-density]': 'preferences().density ?? authored.density',
-        '[attr.data-ui-task]': 'preferences().task ?? authored.task',
+        '[attr.data-ui-task]': 'preferences().task ?? authored.task ?? touchTask',
         '[attr.data-ui-motion]': 'preferences().motion ?? authored.motion',
         '[attr.dir]': 'preferences().direction ?? authored.direction',
         '[attr.lang]': 'preferences().language ?? authored.language',
     },
 })
 export class UiPreferencesDirective {
+    protected readonly layout = inject(UI_LAYOUT);
+    protected readonly touchTask = this.layout.touchTargets === 'comfortable' ? 'touch' : null;
     /**
      * Read static template attributes through Angular so SSR and hydration agree. Clearing
      * the last override restores authored values such as dir="auto" or an empty lang.

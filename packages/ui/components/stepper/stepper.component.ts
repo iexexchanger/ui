@@ -12,6 +12,7 @@ import {
     type WritableSignal,
 } from '@angular/core';
 
+import { uiContentWidth } from '../../core/behavior/layout';
 import { cn } from '../../utils';
 import type { UiStepperOrientation, UiStepperState } from './stepper.types';
 
@@ -74,6 +75,7 @@ interface UiStepperRegisteredItem {
     exportAs: 'uiStepper',
     host: {
         'data-slot': 'stepper',
+        '[attr.data-compact]': 'compact() ? "" : null',
         role: 'list',
         '[attr.data-orientation]': 'orientation()',
         '[class]': 'hostClass()',
@@ -85,6 +87,20 @@ export class UiStepperComponent {
      * Initial selection.
      */
     readonly defaultValue = input(1);
+    /**
+     * Collapse inactive labels when columns are narrower than the requested CSS pixel width.
+     * Zero disables the compact layout. Step buttons and accessible names stay available.
+     */
+    readonly compactBelow = input(92);
+    private readonly width = uiContentWidth(
+        () => this.compactBelow() > 0 && this.orientation() === 'horizontal',
+    );
+    /** Controls visual labels without changing the active step or keyboard traversal. */
+    readonly compact = computed(
+        () =>
+            this.orientation() === 'horizontal' &&
+            (this.width() ?? Infinity) < this.items().length * this.compactBelow(),
+    );
 
     /**
      * Currently active step.

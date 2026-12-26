@@ -37,6 +37,16 @@ export interface UiDataTableQuery {
 }
 
 /**
+ * Content supplied by the host for a compact record. Selection still belongs to Data Table.
+ * @typeParam T Original row type.
+ */
+export interface UiDataTableSummaryContext<T> {
+    readonly $implicit: T;
+    readonly key: UiDataTableKey;
+    readonly selected: boolean;
+}
+
+/**
  * Custom cell template context. The original record is implicit. Named variables expose the value
  * and ID.
  * @typeParam T Record supplied by the application.
@@ -77,6 +87,10 @@ export interface UiDataTableColumnOption {
 export interface UiDataTableColumn<T> {
     readonly id: string;
     readonly header: string;
+    /** Lower numbers appear first in compact summaries. Equal ranks keep the visible order. */
+    readonly priority?: number;
+    /** Enable automatic summaries and identify how to present the column in a narrow view. */
+    readonly mobileRole?: 'title' | 'subtitle' | 'value' | 'badge' | 'details' | 'action';
     readonly value: (row: T) => UiDataTableValue;
     readonly format?: (value: UiDataTableValue, row: T) => string;
     readonly compare?: (left: T, right: T) => number;

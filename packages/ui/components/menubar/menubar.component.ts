@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -38,6 +39,7 @@ import {
     selector: 'ui-menubar-menu',
     imports: [UiDropdownMenuContentComponent],
     providers: [
+        UiPanelTarget,
         { provide: UI_DROPDOWN_MENU_CONTEXT, useExisting: forwardRef(() => UiMenubarMenuComponent) },
         { provide: UiDropdownMenuComponent, useExisting: forwardRef(() => UiMenubarMenuComponent) },
     ],
@@ -46,12 +48,12 @@ import {
             #trigger
             type="button"
             role="menuitem"
-            aria-haspopup="menu"
+            [attr.aria-haspopup]="panelTarget.dialogId() ? 'dialog' : 'menu'"
             data-slot="menubar-trigger"
             [id]="triggerId"
             [class]="triggerClass()"
             [disabled]="disabled()"
-            [attr.aria-controls]="isOpen() ? getContentId() : null"
+            [attr.aria-controls]="isOpen() ? panelTarget.dialogId() ?? getContentId() : null"
             [attr.aria-expanded]="isOpen()"
             [tabIndex]="bar.current() === this ? 0 : -1"
             (focus)="bar.activate(this); bar.trackFocus(this, $event)"

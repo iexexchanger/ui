@@ -14,3 +14,4 @@ export * from './form-error-summary.component';
 export * from './form-draft';
 export * from './conditional-section.directive';
 export * from './form-repeat.component';
+export * from './adaptive-form.component';

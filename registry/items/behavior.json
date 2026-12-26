@@ -15,9 +15,19 @@
       "target": "core/behavior/async-options.ts"
     },
     {
+      "path": "packages/ui/core/behavior/host.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/host.ts"
+    },
+    {
       "path": "packages/ui/core/behavior/index.ts",
       "type": "registry:lib",
       "target": "core/behavior/index.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/layout.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/layout.ts"
     },
     {
       "path": "packages/ui/core/behavior/listbox.ts",
@@ -40,6 +50,6 @@
   "meta": {
     "rootAlias": "@ui/core/behavior",
     "layer": "core",
-    "contentHash": "f156ed45237115f8aa965117b92e47d8d16082a31b24c759c978e77ee08afa91"
+    "contentHash": "221d76def805b652ba296a87915a94f8f43b2b3c62014c945e559dff5d93b83c"
   }
 }

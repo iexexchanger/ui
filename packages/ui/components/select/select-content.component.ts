@@ -1,3 +1,6 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
+import { createUiPanel } from '../../core/overlay/create-panel';
+import type { UiPanelPresentation } from '../../core/overlay/adaptive';
 import { listDensityClasses } from '../../utils/list-density';
 import {
     ChangeDetectionStrategy,
@@ -16,7 +19,6 @@ import {
 } from '@angular/core';
 import type { TemplateRef } from '@angular/core';
 import { UiControlGlyphComponent } from '../../utils/control-glyph.component';
-import { UiAnchoredOverlay } from '../../core/overlay/anchored-overlay';
 import {
     getConnectedOverlayCssZoom,
     getConnectedOverlayViewport,
@@ -66,8 +68,9 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
         <ng-template #contentTemplate>
             <div
                 [class]="panelClass()"
+                [attr.data-modal-panel]="target.dialogId() ? '' : null"
                 data-slot="select-content"
-                [attr.data-density]="select.density()"
+                [attr.data-density]="select.panelDensity()"
                 data-ui-select-overlay="true"
                 [attr.data-ui-select-scroll-controls]="scrollControlsAvailable() ? null : 'hidden'"
                 [attr.data-state]="select.isOpen() ? 'open' : 'closed'"
@@ -79,7 +82,7 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
                 tabindex="-1"
                 (keydown)="onKeydown($event)"
                 (pointermove)="select.trackPointerPosition($event)"
-                (focusout)="select.onContentFocusOut($event)"
+                (focusout)="!target.dialogId() && select.onContentFocusOut($event)"
             >
                 @if (select.isSearchable()) {
                     <div class="shrink-0 p-[var(--ui-list-padding)]">
@@ -156,11 +159,28 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
                         <ui-select-scroll-down-button />
                     }
                 </div>
+                @if (select.pendingSelection(); as draft) {
+                    <div class="flex shrink-0 flex-wrap items-center gap-2 border-t p-2" data-slot="select-actions">
+                        <output class="me-auto">{{ draft.length }}</output>
+                        <button type="button" data-ui-hit-area
+                            (click)="select.closeMenu({ focusTrigger: true })">{{ cancelLabel() }}</button>
+                        <button type="button" data-ui-hit-area
+                            (click)="select.applySelection($event)">{{ applyLabel() }}</button>
+                    </div>
+                }
             </div>
         </ng-template>
     `,
     styles: [
         `
+            .ui-anchored-overlay.ui-select-content[data-modal-panel] {
+                inline-size: 100%;
+                max-block-size: 100%;
+                min-inline-size: 0;
+                border-radius: 0;
+                box-shadow: none;
+                animation: none;
+            }
             :host {
                 display: contents;
             }
@@ -245,7 +265,24 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
 })
 export class UiSelectContentComponent implements UiSelectScrollController {
     protected readonly select = inject(UiSelectComponent);
-    protected readonly layer = new UiAnchoredOverlay();
+    protected readonly target = inject(UiPanelTarget);
+    protected readonly layer = createUiPanel(this.target);
+    /**
+     * Overrides the adaptive profile for this panel. Omit to use the nearest family policy.
+     */
+    readonly presentation = input<UiPanelPresentation>();
+    /**
+     * Accessible name for a modal presentation. Defaults to the trigger label.
+     */
+    readonly panelLabel = input<string>();
+    /**
+     * Text for the explicit commit action in staged multiple selection.
+     */
+    readonly applyLabel = input('Apply');
+    /**
+     * Text for discarding the current staged selection.
+     */
+    readonly cancelLabel = input('Cancel');
     private readonly destroyRef = inject(DestroyRef);
     private readonly template = viewChild.required<TemplateRef<unknown>>('contentTemplate');
     private readonly ready = signal(false);
@@ -296,7 +333,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
     protected readonly panelClass = computed(() =>
         cn(
             'ui-select-content ui-anchored-overlay relative isolate z-50 min-h-0 w-(--anchor-width) min-w-36 max-w-(--available-width) max-h-(--available-height) rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-none',
-            listDensityClasses(this.select.density()),
+            listDensityClasses(this.select.panelDensity()),
             this.className(),
         ),
     );
@@ -319,6 +356,14 @@ export class UiSelectContentComponent implements UiSelectScrollController {
                 !this.select.isSearchable();
             this.select.getSearchQuery();
             this.layer.synchronize({
+                task: 'select',
+                presentation: this.presentation(),
+                label: this.panelLabel(),
+                search: this.select.isSearchable(),
+                itemCount: this.select.optionCount(),
+                selectedCount: this.select.multiple() && !this.select.staged()
+                    ? this.select.getSelectedLabels().length : undefined,
+                dismiss: () => this.select.closeMenu({ focusTrigger: true }),
                 open: this.select.isOpen(),
                 anchor,
                 template: this.template(),
@@ -370,9 +415,11 @@ export class UiSelectContentComponent implements UiSelectScrollController {
      * handles internal focus transitions first. Other keys follow standard Select behavior.
      */
     protected onKeydown(event: KeyboardEvent): void {
+        if (event.target instanceof Element && event.target.closest('[data-slot="select-actions"]') && event.key !== 'Escape') return;
         if (!this.layer.owns(event) || this.moveManualSearchFocus(event)) {
             return;
         }
+        if (event.key === 'Tab' && (this.target.dialogId() || this.select.pendingSelection())) return;
         this.select.onContentKeydown(event);
     }
 
@@ -389,7 +436,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
         const panel = this.panel;
         const target = event.target;
         if (
-            this.searchAutoFocus() ||
+            (this.searchAutoFocus() && !this.target.dialogId()) ||
             !this.select.isSearchable() ||
             !this.select.isOpen() ||
             event.defaultPrevented ||
@@ -448,7 +495,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
      */
     private activatePanel(panel: HTMLElement): void {
         this.setPanel(panel);
-        if (this.select.isSearchable() && this.searchAutoFocus()) {
+        if (this.select.isSearchable() && this.searchAutoFocus() && !this.target.dialogId()) {
             panel
                 .querySelector<HTMLInputElement>('[data-ui-select-search-input]')
                 ?.focus({ preventScroll: true });
@@ -476,7 +523,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
         this.removeFocusListener = null;
         this.stopScrolling();
         this.panel = panel;
-        if (!panel) {
+        if (!panel || this.target.dialogId()) {
             return;
         }
         const listener = (event: FocusEvent): void => {

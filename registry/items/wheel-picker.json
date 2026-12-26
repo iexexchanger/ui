@@ -1,0 +1,45 @@
+{
+  "name": "wheel-picker",
+  "type": "registry:ui",
+  "title": "Wheel Picker",
+  "description": "Select a value with native scrolling, a tap or arrow keys.",
+  "files": [
+    {
+      "path": "packages/ui/components/wheel-picker/index.ts",
+      "type": "registry:ui",
+      "target": "components/wheel-picker/index.ts"
+    },
+    {
+      "path": "packages/ui/components/wheel-picker/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/wheel-picker/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/wheel-picker/wheel-picker.component.ts",
+      "type": "registry:ui",
+      "target": "components/wheel-picker/wheel-picker.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "behavior",
+    "utils"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/wheel-picker",
+    "selectors": [
+      "ui-wheel-picker"
+    ],
+    "aliases": [
+      "scroll picker",
+      "time wheel"
+    ],
+    "alternatives": [
+      "time-input"
+    ],
+    "framework": "angular",
+    "contentHash": "4f17fd395952b19254df06c06f73b941e736e39c034fa846a3f1a223cc108c1d"
+  }
+}

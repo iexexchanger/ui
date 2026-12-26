@@ -1,0 +1,45 @@
+{
+  "name": "master-detail",
+  "type": "registry:ui",
+  "title": "Master Detail",
+  "description": "Keep the same selection and editor when a two-pane view narrows.",
+  "files": [
+    {
+      "path": "packages/ui/components/master-detail/index.ts",
+      "type": "registry:ui",
+      "target": "components/master-detail/index.ts"
+    },
+    {
+      "path": "packages/ui/components/master-detail/master-detail.component.ts",
+      "type": "registry:ui",
+      "target": "components/master-detail/master-detail.component.ts"
+    },
+    {
+      "path": "packages/ui/components/master-detail/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/master-detail/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "behavior",
+    "overlay"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/master-detail",
+    "selectors": [
+      "ui-master-detail"
+    ],
+    "aliases": [
+      "split view",
+      "two panes"
+    ],
+    "alternatives": [
+      "resizable"
+    ],
+    "framework": "angular",
+    "contentHash": "b4b17078104bed290617f3e6164afe08d0130d2dea0fc4e152cd8a12e4fb08cc"
+  }
+}

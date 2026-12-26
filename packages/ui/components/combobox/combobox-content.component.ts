@@ -1,3 +1,6 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
+import { createUiPanel } from '../../core/overlay/create-panel';
+import type { UiPanelPresentation } from '../../core/overlay/adaptive';
 import { listDensityClasses } from '../../utils/list-density';
 import {
     ChangeDetectionStrategy,
@@ -5,6 +8,7 @@ import {
     DestroyRef,
     afterNextRender,
     computed,
+    contentChild,
     effect,
     inject,
     input,
@@ -12,10 +16,11 @@ import {
     viewChild,
 } from '@angular/core';
 import type { TemplateRef } from '@angular/core';
-import { UiAnchoredOverlay, UI_ANCHORED_OVERLAY_STYLES } from '../../core/overlay/anchored-overlay';
+import { UI_ANCHORED_OVERLAY_STYLES } from '../../core/overlay/anchored-overlay';
 import { cn } from '../../utils';
 import { UI_COMBOBOX_CONTEXT, UI_COMBOBOX_POPUP } from './combobox.tokens';
 import type { UiComboboxAlign, UiComboboxSide } from './combobox.types';
+import { UiComboboxInputComponent } from './combobox-input.component';
 import { handleComboboxKeydown } from './combobox-keyboard';
 
 /**
@@ -25,11 +30,13 @@ import { handleComboboxKeydown } from './combobox-keyboard';
  */
 @Component({
     selector: 'ui-combobox-content',
+    imports: [UiComboboxInputComponent],
     providers: [{ provide: UI_COMBOBOX_POPUP, useValue: true }],
     template: `
         <ng-template #contentTemplate>
             <div
                 [class]="panelClass()"
+                [attr.data-modal-panel]="target.dialogId() ? '' : null"
                 data-slot="combobox-content"
                 [attr.data-density]="combobox.getDensity?.() ?? 'default'"
                 data-ui-combobox-overlay="true"
@@ -40,6 +47,12 @@ import { handleComboboxKeydown } from './combobox-keyboard';
                 (keydown)="onKeydown($event)"
                 (focusout)="combobox.onFocusOut?.($event)"
             >
+                @if (target.dialogId() && !projectedEditor()) {
+                    <ui-combobox-input
+                        [showTrigger]="false"
+                        [aria-label]="panelLabel() ?? combobox.getSearchPlaceholder()"
+                    />
+                }
                 <ng-content />
             </div>
         </ng-template>
@@ -47,6 +60,13 @@ import { handleComboboxKeydown } from './combobox-keyboard';
     styles: [
         UI_ANCHORED_OVERLAY_STYLES,
         `
+            .ui-anchored-overlay.ui-combobox-content[data-modal-panel] {
+                inline-size: 100%;
+                min-inline-size: 0;
+                border-radius: 0;
+                box-shadow: none;
+                animation: none;
+            }
             :host {
                 display: contents;
             }
@@ -66,7 +86,17 @@ import { handleComboboxKeydown } from './combobox-keyboard';
 })
 export class UiComboboxContentComponent {
     protected readonly combobox = inject(UI_COMBOBOX_CONTEXT);
-    protected readonly layer = new UiAnchoredOverlay();
+    protected readonly target = inject(UiPanelTarget);
+    protected readonly layer = createUiPanel(this.target);
+    /**
+     * Overrides the adaptive profile for this panel. Omit to use the nearest family policy.
+     */
+    readonly presentation = input<UiPanelPresentation>();
+    /**
+     * Accessible name for a modal presentation. Defaults to the trigger label.
+     */
+    readonly panelLabel = input<string>();
+    protected readonly projectedEditor = contentChild(UiComboboxInputComponent);
     private readonly template = viewChild.required<TemplateRef<unknown>>('contentTemplate');
     private readonly destroyRef = inject(DestroyRef);
     private readonly ready = signal(false);
@@ -108,6 +138,12 @@ export class UiComboboxContentComponent {
             return;
         }
         this.layer.synchronize({
+            task: 'combobox',
+            presentation: this.presentation(),
+            label: this.panelLabel(),
+            search: true,
+            selectedCount: this.combobox.isMultiple() ? this.combobox.getSelectedValues().length : undefined,
+            dismiss: () => this.combobox.closeCombobox({ restoreFocus: true }),
             open: this.combobox.isOpen(),
             anchor: this.combobox.getTriggerElement(),
             template: this.template(),
@@ -171,7 +207,7 @@ export class UiComboboxContentComponent {
         this.removeFocusListener?.();
         this.removeFocusListener = null;
         this.combobox.registerPanel?.(panel);
-        if (!panel) {
+        if (!panel || this.target.dialogId()) {
             return;
         }
         const listener = (event: FocusEvent): void => {
@@ -192,6 +228,7 @@ export class UiComboboxContentComponent {
      * Handles keys only in the topmost overlay and skips events already handled by the input.
      */
     protected onKeydown(event: KeyboardEvent): void {
+        if (this.target.dialogId() && event.key === 'Tab') return;
         if (this.layer.owns(event)) {
             handleComboboxKeydown(event, this.combobox);
         }

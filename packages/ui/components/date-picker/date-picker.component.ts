@@ -1,3 +1,4 @@
+import type { UiPanelPresentation } from '../../core/overlay/adaptive';
 import { UiNativeFormName } from '../../utils/native-form-name';
 import { UiNativeDisabledState } from '../../utils/native-disabled';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
@@ -211,7 +212,12 @@ export class UiDatePickerComponent
     protected readonly invalidTimeText =
         $localize`:@@ui.datePicker.invalidTime:Выберите время с допустимым шагом`;
     readonly size = input<UiInputSize>('default');
+    /**
+     * Sets the calendar grid size. Without an explicit binding the modal layout uses
+     * large touch cells and the connected layout keeps the default grid.
+     */
     readonly calendarSize = input<UiCalendarSize>('default');
+    protected readonly explicitCalendarSize = signal(false);
     readonly captionLayout = input<UiCalendarCaptionLayout>('label');
     readonly numberOfMonths = input<number | null>(null);
     readonly minValue = input<UiCalendarExternalDate>(null);
@@ -299,6 +305,11 @@ export class UiDatePickerComponent
                 ? [value]
                 : [];
     });
+    /**
+     * Optional calendar presentation. Defaults to the nearest adaptive policy and keeps
+     * the native popover lifecycle when no policy is installed.
+     */
+    readonly presentation = input<UiPanelPresentation>();
     protected readonly monthCount = computed(
         () => this.numberOfMonths() ?? (this.mode() === 'range' ? 2 : 1),
     );
@@ -530,6 +541,7 @@ export class UiDatePickerComponent
      * Records explicit model and name bindings before applying form defaults.
      */
     ngOnChanges(changes: SimpleChanges): void {
+        if (changes['calendarSize']) this.explicitCalendarSize.set(true);
         this.nativeFormName.onChanges(changes);
         this.valueProvided ||= !!changes['value'];
         if (changes['value']) {
@@ -614,7 +626,8 @@ export class UiDatePickerComponent
         this.commit(value);
         const complete = this.mode() === 'single' || (isCalendarRange(value) && value.end !== null);
         if ((this.closeOnSelect() ?? !this.showTime()) && complete && this.mode() !== 'multiple') {
-            this.open.set(false);
+            if (this.popover().modalPanel()) this.popover().closePopover({ restoreFocus: true });
+            else this.open.set(false);
         }
         this.touched.set(true);
     }
@@ -755,6 +768,8 @@ export class UiDatePickerComponent
      * leaving even with the panel open, including after reset.
      */
     protected onFocusOut(event: FocusEvent): void {
+        // Applying modal isolation can blur the trigger before the calendar registers.
+        if (this.open() && this.popover().modalPanel()) return;
         if (
             isDomNode(event.relatedTarget) &&
             (this.element.contains(event.relatedTarget) ||

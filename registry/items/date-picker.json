@@ -81,6 +81,7 @@
     "input",
     "input-group",
     "input-primitive",
+    "overlay",
     "popover",
     "time-input",
     "utils",
@@ -102,6 +103,6 @@
       "range-calendar"
     ],
     "framework": "angular",
-    "contentHash": "77ebf3b6c1a816271e12422f3cadc1c1a08af3fb4295d74b2afff72675d2cfad"
+    "contentHash": "38adeab9df3b76cee97fbc8099f169aa89a1e3a7114bc896b4ecb9084b1ce8b8"
   }
 }

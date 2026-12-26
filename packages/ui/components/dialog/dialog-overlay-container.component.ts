@@ -1,3 +1,4 @@
+import { bindUiHostBack } from '../../core/overlay/adaptive';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -27,6 +28,7 @@ import { cn, isDomNode } from '../../utils';
 import { UiDialogContext } from './dialog-context';
 import { focusDialogOnOpen } from './dialog-focus';
 import {
+    createDialogLayoutPolicy,
     dialogCloseButtonClass,
     dialogExitDelay,
     dialogPanelClass,
@@ -69,6 +71,7 @@ import { bindDialogViewport } from './dialog-viewport';
                     [id]="getContentId()"
                     [class]="panelClass()"
                     role="dialog"
+                    [attr.data-presentation]="layoutMode()"
                     aria-modal="true"
                     tabindex="-1"
                     [attr.aria-label]="config.ariaLabel"
@@ -127,6 +130,10 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
      * CDK portal outlet for the caller's component or template.
      */
     private readonly portalOutlet = viewChild.required(CdkPortalOutlet);
+    private readonly resolvePresentation = createDialogLayoutPolicy();
+    protected readonly layoutMode = computed(() =>
+        this.resolvePresentation(this.config.presentation ?? 'centered', this.config.size, this.config.placement === 'top'),
+    );
 
     /**
      * Viewport used to position the dialog.
@@ -237,6 +244,14 @@ export class UiDialogOverlayContainerComponent<TResult = unknown, TData = unknow
      */
     constructor() {
         super();
+        bindUiHostBack(
+            () => this.panelRef()?.nativeElement,
+            () => {
+                if (!(this.isOpen() && this.config.closeOnEscape && !this.closing)) return false;
+                this.config.dialogRef.close();
+                return true;
+            },
+        );
         bindDialogViewport(this.viewportRef, () => this.config.fitVisualViewport);
         // Subscribe before the container's `ngAfterViewInit`. User content already exists by then
         // and may request dismissal in its constructor.

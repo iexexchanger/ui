@@ -87,6 +87,7 @@
     "@lucide/icons"
   ],
   "registryDependencies": [
+    "behavior",
     "button",
     "utils"
   ],
@@ -112,6 +113,6 @@
       "load-more"
     ],
     "framework": "angular",
-    "contentHash": "237c5a91e59ab1d660ced6e2dfaf6f090038a57ffe5dce8caa31bcb593aa5021"
+    "contentHash": "236096e1602ef2124424de29a159159cae07a8532a6382ee14d2569d3b10c096"
   }
 }

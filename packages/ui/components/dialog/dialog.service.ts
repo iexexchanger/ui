@@ -1,3 +1,4 @@
+import { UI_ADAPTIVE_CONTROLS } from '../../core/overlay/adaptive';
 import { DOCUMENT } from '@angular/common';
 import {
     Injectable,
@@ -30,6 +31,7 @@ import {
 } from './dialog-tokens';
 import type {
     UiDialogPlacement,
+    UiDialogPresentation,
     UiDialogScrollMode,
     UiDialogSize,
 } from './dialog.types';
@@ -74,6 +76,10 @@ export interface UiDialogServiceConfig<TData = unknown> {
      * Dialog placement. Defaults to `center`.
      */
     readonly placement?: UiDialogPlacement;
+    /**
+     * Responsive geometry for the existing modal. Auto follows the profile breakpoint.
+     */
+    readonly presentation?: UiDialogPresentation;
 
     /**
      * Scroll mode. Defaults to `viewport`.
@@ -440,10 +446,13 @@ export class UiDialogService {
         dialogRef: UiDialogRef<TResult, TData>,
         config: UiDialogServiceConfig<TData>,
     ): UiDialogResolvedConfig<TResult, TData> {
+        const owner = config.injector ?? config.viewContainerRef?.injector ?? this.injector;
+        const profile = owner.get(UI_ADAPTIVE_CONTROLS, null);
         return {
             id,
             data: config.data,
             placement: config.placement ?? 'center',
+            presentation: config.presentation ?? profile?.options.dialogs ?? (profile ? 'auto' : 'centered'),
             scrollMode: config.scrollMode ?? 'viewport',
             size: config.size ?? 'md',
             showCloseButton: config.showCloseButton ?? true,
@@ -457,7 +466,7 @@ export class UiDialogService {
             maxWidth: config.maxWidth ?? null,
             maxHeight: config.maxHeight ?? null,
             viewportPadding: config.viewportPadding ?? 'clamp(1rem, 3vw, 2rem)',
-            fitVisualViewport: config.fitVisualViewport ?? false,
+            fitVisualViewport: config.fitVisualViewport ?? !!profile,
             topOffset: config.topOffset ?? '0px',
             ariaLabel: config.ariaLabel ?? null,
             ariaLabelledBy: config.ariaLabelledBy ?? null,

@@ -1,0 +1,25 @@
+{
+  "name": "mobile-host",
+  "type": "registry:lib",
+  "title": "Mobile Host",
+  "description": "Optional mobile-host integration for iEX UI.",
+  "files": [
+    {
+      "path": "packages/ui/integrations/mobile-host/index.ts",
+      "type": "registry:file",
+      "target": "integrations/mobile-host/index.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "behavior"
+  ],
+  "meta": {
+    "rootAlias": "@ui/integrations/mobile-host",
+    "layer": "integration",
+    "framework": "angular",
+    "contentHash": "ffe13d3cf01a162682c2dc442d75c734818fd7d910993734b6d996d1436d90f5"
+  }
+}

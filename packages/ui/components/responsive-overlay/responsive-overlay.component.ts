@@ -205,6 +205,7 @@ export class UiResponsiveOverlayTriggerDirective implements OnInit {
                     (openChange)="updateOpen('popover', $event)"
                 >
                     <ui-popover-content
+                        presentation="anchored"
                         [class]="popoverClass()"
                         [aria-label]="panelLabel()"
                         [align]="popoverAlign()"

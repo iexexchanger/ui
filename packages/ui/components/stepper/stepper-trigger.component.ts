@@ -42,7 +42,10 @@ import { UiStepperItemComponent } from './stepper-item.component';
             (keydown)="onKeydown($event)"
         >
             <ng-content select="ui-stepper-indicator" />
-            <span class="min-w-0 self-center [overflow-wrap:anywhere] empty:hidden">
+            <span
+                [class.sr-only]="stepper.compact() && state() !== 'active' && !!item.title()"
+                class="min-w-0 self-center [overflow-wrap:anywhere] empty:hidden"
+            >
                 <ng-content />
             </span>
         </button>

@@ -58,7 +58,7 @@ export interface UiRatingIconClassOptions {
  */
 export function ratingHostClass(options: UiRatingHostClassOptions = {}): string {
     return cn(
-        'inline-flex w-fit max-w-full select-none items-center gap-1',
+        'inline-flex flex-wrap w-fit max-w-full select-none items-center gap-1',
         options.className,
     );
 }

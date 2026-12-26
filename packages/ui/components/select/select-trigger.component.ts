@@ -1,3 +1,4 @@
+import { UiPanelTarget } from '../../core/overlay/adaptive';
 import type { AfterViewInit, ElementRef as AngularElementRef, OnDestroy } from '@angular/core';
 import {
     booleanAttribute,
@@ -46,9 +47,9 @@ import { UiSelectComponent } from './select.component';
             [attr.aria-invalid]="select.isInvalid() ? 'true' : null"
             [attr.aria-required]="select.required() || select.formControlState()?.required ? 'true' : null"
             [class]="buttonClasses()"
-            [attr.aria-haspopup]="'listbox'"
+            [attr.aria-haspopup]="target.dialogId() ? 'dialog' : 'listbox'"
             [attr.aria-expanded]="select.getAriaControls() !== null"
-            [attr.aria-controls]="select.getAriaControls()"
+            [attr.aria-controls]="target.dialogId() ?? select.getAriaControls()"
             [attr.aria-disabled]="isDisabled() ? 'true' : null"
             [attr.data-state]="select.isOpen() ? 'open' : 'closed'"
             [attr.data-disabled]="isDisabled() ? 'true' : null"
@@ -85,6 +86,7 @@ export class UiSelectTriggerComponent implements AfterViewInit, OnDestroy {
     /**
      * Parent Select.
      */
+    protected readonly target = inject(UiPanelTarget);
     protected readonly select = inject(UiSelectComponent);
 
     /**

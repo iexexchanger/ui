@@ -37,7 +37,7 @@ export class UiSkeletonComponent {
      */
     protected readonly hostClasses = computed<string>(() => {
         return cn(
-            'ui-skeleton block rounded-md bg-[var(--ui-skeleton-base,var(--muted))] animate-pulse motion-reduce:animate-none',
+            'ui-skeleton block max-w-full rounded-md bg-[var(--ui-skeleton-base,var(--muted))] animate-pulse motion-reduce:animate-none',
             this.className(),
         );
     });

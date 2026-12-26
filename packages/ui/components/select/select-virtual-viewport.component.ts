@@ -176,7 +176,10 @@ export class UiSelectVirtualViewportComponent implements UiSelectVirtualControll
     protected readonly options = computed(() => this.select.getVirtualOptions());
     protected readonly rowPitch = signal(38);
     protected readonly viewportHeight = computed(
-        () => `min(20rem, ${this.options().length * this.rowPitch()}px)`,
+        () => {
+            const limit = this.select.modalList() ? '100dvh' : '20rem';
+            return `min(${limit}, ${this.options().length * this.rowPitch()}px)`;
+        },
     );
     private readonly optionIndices = computed(
         () => new Map(this.options().map((option, index): [string, number] => [option.id, index])),
@@ -225,7 +228,7 @@ export class UiSelectVirtualViewportComponent implements UiSelectVirtualControll
         });
         afterRenderEffect(() => {
             this.options();
-            this.select.density();
+            this.select.panelDensity();
             if (this.browser) untracked(() => this.measure());
         });
         afterRenderEffect(() => {
@@ -362,7 +365,7 @@ export class UiSelectVirtualViewportComponent implements UiSelectVirtualControll
         const pitch =
             Number.isFinite(measuredPitch) && measuredPitch > 0
                 ? measuredPitch
-                : FALLBACK_ROW_PITCH[this.select.density()];
+                : FALLBACK_ROW_PITCH[this.select.panelDensity()];
         if (this.rowPitch() !== pitch) this.rowPitch.set(pitch);
         const element = viewport.elementRef.nativeElement;
         const next: ViewportGeometry = {

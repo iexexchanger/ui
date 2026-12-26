@@ -111,7 +111,7 @@ export class UiLoadMoreComponent {
     /**
      * Classes applied directly to the button.
      */
-    readonly buttonClassName = input<string>('min-w-40 rounded-xl');
+    readonly buttonClassName = input<string>('min-w-[min(100%,10rem)] rounded-xl');
 
     /**
      * Requests the next page.

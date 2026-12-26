@@ -1,0 +1,45 @@
+{
+  "name": "media-gallery",
+  "type": "registry:ui",
+  "title": "Media Gallery",
+  "description": "Open images at full height, zoom and move between slides.",
+  "files": [
+    {
+      "path": "packages/ui/components/media-gallery/index.ts",
+      "type": "registry:ui",
+      "target": "components/media-gallery/index.ts"
+    },
+    {
+      "path": "packages/ui/components/media-gallery/media-gallery.component.ts",
+      "type": "registry:ui",
+      "target": "components/media-gallery/media-gallery.component.ts"
+    },
+    {
+      "path": "packages/ui/components/media-gallery/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/media-gallery/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "dialog"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/media-gallery",
+    "selectors": [
+      "ui-image-viewer",
+      "ui-media-gallery"
+    ],
+    "aliases": [
+      "image viewer",
+      "zoom"
+    ],
+    "alternatives": [
+      "carousel"
+    ],
+    "framework": "angular",
+    "contentHash": "3fe9aff50d3e2fdff18e82c9b865e0587cd2090c1c668f2ab3b810deda019b56"
+  }
+}

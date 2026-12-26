@@ -1,0 +1,52 @@
+{
+  "name": "app-shell",
+  "type": "registry:ui",
+  "title": "App Shell",
+  "description": "Move one set of destinations from a bottom bar to a rail or a full sidebar.",
+  "files": [
+    {
+      "path": "packages/ui/components/app-shell/app-shell.component.ts",
+      "type": "registry:ui",
+      "target": "components/app-shell/app-shell.component.ts"
+    },
+    {
+      "path": "packages/ui/components/app-shell/index.ts",
+      "type": "registry:ui",
+      "target": "components/app-shell/index.ts"
+    },
+    {
+      "path": "packages/ui/components/app-shell/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/app-shell/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "behavior",
+    "toolbar"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/app-shell",
+    "selectors": [
+      "button[uiFloatingActionButton]",
+      "ui-action-bar",
+      "ui-app-shell",
+      "ui-bottom-navigation",
+      "ui-mobile-header",
+      "ui-navigation-rail",
+      "ui-shell-navigation",
+      "ui-sticky-actions"
+    ],
+    "aliases": [
+      "bottom bar",
+      "navigation rail"
+    ],
+    "alternatives": [
+      "sidebar"
+    ],
+    "framework": "angular",
+    "contentHash": "267656109ea199ebf3a6ad4855fa5a5b380f684a927202fb3a41d482e3dca828"
+  }
+}

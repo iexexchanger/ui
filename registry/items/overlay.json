@@ -5,6 +5,11 @@
   "description": "Shared positioning and scroll locking for overlays.",
   "files": [
     {
+      "path": "packages/ui/core/overlay/adaptive.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/adaptive.ts"
+    },
+    {
       "path": "packages/ui/core/overlay/anchored-overlay.ts",
       "type": "registry:lib",
       "target": "core/overlay/anchored-overlay.ts"
@@ -23,6 +28,11 @@
       "path": "packages/ui/core/overlay/connected-viewport.ts",
       "type": "registry:lib",
       "target": "core/overlay/connected-viewport.ts"
+    },
+    {
+      "path": "packages/ui/core/overlay/create-panel.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/create-panel.ts"
     },
     {
       "path": "packages/ui/core/overlay/index.ts",
@@ -55,6 +65,6 @@
   "meta": {
     "rootAlias": "@ui/core/overlay",
     "layer": "core",
-    "contentHash": "a6ad3e39f9ce38e246bbc199bd75d4385a371f8a23710d938eb9ef6d51e038a8"
+    "contentHash": "680d6d87574ed66bca3db58f811af9a2779aaff376244546b6e887ff9e0ba3b7"
   }
 }

@@ -106,6 +106,8 @@
     }
     @defer (when open()) {
         <ui-popover-content
+            panelTask="calendar"
+            [presentation]="presentation()"
             initialFocus='[role="gridcell"][tabindex="0"]'
             align="start"
             [sideOffset]="6"
@@ -120,10 +122,10 @@
                 (valueChange)="select($event)"
                 (dateSelect)="onDateSelect($event)"
                 [mode]="mode()"
-                [size]="calendarSize()"
+                [size]="datePopover.modalPanel() && !explicitCalendarSize() ? 'lg' : calendarSize()"
                 [captionLayout]="captionLayout()"
                 [defaultMonth]="initialMonth()"
-                [numberOfMonths]="monthCount()"
+                [numberOfMonths]="datePopover.modalPanel() ? 1 : monthCount()"
                 [minValue]="minValue()"
                 [maxValue]="maxValue()"
                 [startMonth]="startMonth()"

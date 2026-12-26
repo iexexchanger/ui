@@ -67,7 +67,7 @@ export class UiNavigationMenuListComponent implements AfterViewInit, OnDestroy {
     protected readonly listClass = computed<string>(() => {
         return cn(
             this.root.orientation() === 'horizontal'
-                ? 'group flex min-w-0 list-none items-center justify-center gap-[var(--ui-navigation-menu-item-gap,0.125rem)]'
+                ? 'group flex flex-wrap min-w-0 list-none items-center justify-center gap-[var(--ui-navigation-menu-item-gap,0.125rem)]'
                 : 'group grid w-40 max-w-full min-w-0 grid-cols-1 list-none gap-1',
             this.className(),
         );

@@ -302,3 +302,9 @@
         fill: Canvas;
     }
 }
+
+[data-ui-contrast="more"] {
+    --border: color-mix(in srgb, var(--foreground) 65%, var(--background));
+    --muted-foreground: color-mix(in srgb, var(--foreground) 88%, var(--background));
+    --ring: var(--foreground);
+}

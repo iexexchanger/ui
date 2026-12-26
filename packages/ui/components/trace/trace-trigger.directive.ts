@@ -38,7 +38,7 @@ export class UiTraceTriggerDirective {
     protected readonly isDisabled = computed(() => this.disabled() || this.step.disabled());
     protected readonly hostClass = computed(() =>
         cn(
-            'inline-flex min-w-0 cursor-pointer items-center gap-2 rounded-sm text-start outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
+            'inline-flex min-w-0 pointer-coarse:min-h-11 cursor-pointer items-center gap-2 rounded-sm text-start outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50',
             this.className(),
         ),
     );

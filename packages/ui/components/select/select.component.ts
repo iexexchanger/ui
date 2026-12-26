@@ -1,3 +1,4 @@
+import { UI_ADAPTIVE_CONTROLS, UiPanelTarget } from '../../core/overlay/adaptive';
 import type { UiListDensity } from '../../utils/list-density';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { UiNativeDisabledState } from '../../utils/native-disabled';
@@ -121,6 +122,7 @@ function isTextInputTarget(target: EventTarget | null): boolean {
         }
     `,
     providers: [
+        UiPanelTarget,
         { provide: UI_FORM_CONTROL_BRIDGE, useExisting: forwardRef(() => UiSelectComponent) },
         {
             provide: NG_VALUE_ACCESSOR,
@@ -149,6 +151,8 @@ export class UiSelectComponent
         ControlValueAccessor,
         FormValueControl<UiSelectValue>
 {
+    protected readonly panelTarget = inject(UiPanelTarget);
+
     /**
      * The actual button reads form metadata even when the trigger is created conditionally.
      */
@@ -226,8 +230,23 @@ export class UiSelectComponent
      * density or comfortable for touch targets.
      */
     readonly density = input<UiListDensity>('default');
+    private readonly profile = inject(UI_ADAPTIVE_CONTROLS, { optional: true });
+    private readonly explicitSearch = signal(false);
+    private readonly explicitDensity = signal(false);
+    /**
+     * Increase default touch rows and virtual pitch together. A consumer-specified density
+     * always wins, including an explicit default.
+     */
+    readonly panelDensity = computed<UiListDensity>(() =>
+        this.panelTarget.dialogId() && !this.explicitDensity() ? 'comfortable' : this.density(),
+    );
 
     readonly multiple = input(false, { transform: booleanAttribute });
+    /**
+     * Defers multiple selection until Apply. Cancel, Escape and outside dismissal discard the
+     * draft. Single selection and the default live mode keep their existing commit timing.
+     */
+    readonly staged = input(false, { transform: booleanAttribute });
 
     /**
      * Disabled state supplied by the consumer.
@@ -428,8 +447,12 @@ export class UiSelectComponent
         requestVirtualNavigation: (id, focus) => this.requestVirtualNavigation(id, focus),
     });
 
+    private readonly draft = linkedSignal(() =>
+        this.multiple() && this.staged() && this.isOpen() ? this.selectedValues() : null,
+    );
+    readonly pendingSelection = this.draft.asReadonly();
     private readonly selectedValueSet = computed<ReadonlySet<string>>(
-        () => new Set(this.selectedValues()),
+        () => new Set(this.draft() ?? this.selectedValues()),
     );
 
     /**
@@ -474,6 +497,8 @@ export class UiSelectComponent
      * separately protects values supplied by the CVA.
      */
     public ngOnChanges(changes: SimpleChanges): void {
+        if (changes['searchable']) this.explicitSearch.set(true);
+        if (changes['density']) this.explicitDensity.set(true);
         this.nativeFormName.onChanges(changes);
         if ('open' in changes) {
             this.hasOpenBinding = true;
@@ -675,8 +700,22 @@ export class UiSelectComponent
      * Whether search is enabled.
      */
     public isSearchable(): boolean {
-        return this.searchable();
+        if (this.explicitSearch() || !this.profile) return this.searchable();
+        const threshold = this.profile.options.searchThreshold ?? 100;
+        return threshold > 0 && this.optionCount() >= threshold &&
+            (!!this.panelTarget.dialogId() || !!this.searchQuery());
     }
+
+    /**
+     * Counts the logical options before local filtering so search never collapses its own panel.
+     */
+    readonly optionCount = computed(() => this.virtualScroll()
+        ? this.itemLabels().length : this.itemRegistry.items().length);
+
+    /**
+     * Reads the open panel type without coupling virtual rendering to the Drawer package.
+     */
+    readonly modalList = computed(() => !!this.panelTarget.dialogId());
 
     /**
      * Returns the placeholder for the selected value.
@@ -840,7 +879,7 @@ export class UiSelectComponent
         this.highlightedItemId.set(null);
 
         if (wasOpen && options.focusTrigger) {
-            queueMicrotask(() => {
+            this.panelTarget.restore(() => {
                 try {
                     if (!this.destroyRef.destroyed && !this.isOpen()) {
                         this.focusTrigger();
@@ -898,14 +937,13 @@ export class UiSelectComponent
             return;
         }
         if (this.multiple()) {
-            const current = this.selectedValues();
+            const current = this.draft() ?? this.selectedValues();
             const exists = current.includes(value);
 
             const next = exists ? current.filter((entry) => entry !== value) : [...current, value];
 
-            if (!this.commitValue(next, event)) {
-                return;
-            }
+            if (this.draft()) this.draft.set(next);
+            else this.commitValue(next, event);
             return;
         }
 
@@ -913,6 +951,19 @@ export class UiSelectComponent
             return;
         }
         this.closeMenu({ focusTrigger: true });
+    }
+
+    /**
+     * Sends one cancelable change for an edited selection. A rejected request leaves the panel
+     * open. External writes replace the linked draft before it can be submitted.
+     */
+    public applySelection(event: Event): void {
+        const draft = this.draft();
+        if (!draft || this.isSelectDisabled() || this.readonly()) return;
+        const saved = this.selectedValues();
+        const keys = new Set(saved);
+        const unchanged = draft.length === saved.length && draft.every((item) => keys.has(item));
+        if (unchanged || this.commitValue(draft, event)) this.closeMenu({ focusTrigger: true });
     }
 
     /**

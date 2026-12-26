@@ -5,6 +5,11 @@
   "description": "Group related fields and show validation feedback.",
   "files": [
     {
+      "path": "packages/ui/components/form/adaptive-form.component.ts",
+      "type": "registry:ui",
+      "target": "components/form/adaptive-form.component.ts"
+    },
+    {
       "path": "packages/ui/components/form/conditional-section.directive.ts",
       "type": "registry:ui",
       "target": "components/form/conditional-section.directive.ts"
@@ -105,6 +110,7 @@
     "selectors": [
       "[uiFormControl]",
       "fieldset[uiConditionalSection]",
+      "form[uiAdaptiveForm]",
       "label[uiFormLabel]",
       "ng-template[uiRepeatRow]",
       "ui-form",
@@ -114,7 +120,8 @@
       "ui-form-field",
       "ui-form-item",
       "ui-form-message",
-      "ui-form-repeat"
+      "ui-form-repeat",
+      "ui-form-step"
     ],
     "aliases": [
       "форма",
@@ -125,6 +132,6 @@
       "field"
     ],
     "framework": "angular",
-    "contentHash": "588e2c8d26ee1b2cd41c796723e392561b03558634e68ba25560104ba82cfb1c"
+    "contentHash": "5521c7676312675bce58bccd5ea1c6d7fcf324598188bdd5389c5f295cffc938"
   }
 }

@@ -36,7 +36,7 @@ export function buttonGroupVariants(options: UiButtonGroupVariantsOptions = {}):
         // The field sets the row height and buttons stretch to match it.
         // The Input or Input Group size determines whether the layout is compact.
         'data-[orientation=horizontal]:has-[>input,>[data-slot=input-group],>[data-slot=select],>[data-slot=select-trigger]]:[&>[data-slot=button]]:h-auto',
-        options.orientation === 'vertical' && 'flex-col',
+        options.orientation === 'vertical' ? 'flex-col' : 'flex-wrap',
         options.className,
     );
 }

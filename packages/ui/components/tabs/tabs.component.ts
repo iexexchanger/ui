@@ -13,10 +13,12 @@ import {
     output,
     signal,
     untracked,
+    viewChild,
 } from '@angular/core';
 import type { AfterContentInit, OnInit } from '@angular/core';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 import type { ControlValueAccessor } from '@angular/forms';
+import { UI_LAYOUT, uiContentWidth } from '../../core/behavior/layout';
 import { cn } from '../../utils';
 import { UI_TABS_PANEL, UI_TABS_TRIGGER } from './tabs.tokens';
 import type { UiTabsTriggerContext } from './tabs.tokens';
@@ -38,12 +40,32 @@ import type {
  */
 @Component({
     selector: 'ui-tabs, [uiTabs]',
-    template: `<ng-content />`,
-    providers: [{
-        provide: NG_VALUE_ACCESSOR,
-        useExisting: forwardRef(() => UiTabsComponent),
-        multi: true,
-    }],
+    template: `
+        @if (compact()) {
+            <select
+                #compactPicker
+                (focus)="rememberPicker(compactPicker)"
+                [attr.aria-label]="compactLabel()"
+                [disabled]="isDisabled()"
+                (change)="pick($event)"
+                class="min-h-11 w-full min-w-0 max-w-full rounded-md border bg-background px-2"
+            >
+                @for (trigger of triggers(); track trigger; let index = $index) {
+                    <option [value]="index" [disabled]="trigger.isDisabled()">
+                        {{ labels()[index] }}
+                    </option>
+                }
+            </select>
+        }
+        <ng-content />
+    `,
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => UiTabsComponent),
+            multi: true,
+        },
+    ],
     host: {
         'data-slot': 'tabs',
         '[attr.data-orientation]': 'orientation()',
@@ -56,6 +78,54 @@ import type {
 })
 export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAccessor {
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    private readonly layout = inject(UI_LAYOUT);
+    /** Choose a native picker for constrained horizontal tabs, or preserve a scrollable list. */
+    readonly compactMode = input(this.layout.tabs ?? 'scroll');
+    /** Accessible name of the compact picker. */
+    readonly compactLabel = input('Sections');
+    private readonly width = uiContentWidth(() => this.compactMode() !== 'scroll');
+    protected readonly labels = signal<readonly string[]>([]);
+    private readonly picker = viewChild<ElementRef<HTMLSelectElement>>('compactPicker');
+    private focusedControl: HTMLElement | null = null;
+    private readonly selectedIndex = computed(() =>
+        this.triggers().findIndex((item) => item.value() === this.selectedValue()),
+    );
+    private readonly needsPicker = computed(() => {
+        const width = this.width();
+        if (this.isVertical() || !width || this.compactMode() === 'scroll') return false;
+        if (
+            this.compactMode() === 'auto' &&
+            width >= Math.min(this.layout.mobile ?? 640, this.triggers().length * 112)
+        )
+            return false;
+        // An option cannot preserve native link navigation or router bindings.
+        return (
+            this.triggers().length > 0 &&
+            this.triggers().every((trigger) => trigger.element.localName !== 'a')
+        );
+    });
+
+    /** True only after every registered button has a usable text alternative. */
+    readonly compact = computed(() => {
+        return (
+            this.needsPicker() &&
+            this.labels().length === this.triggers().length &&
+            this.labels().length > 0 &&
+            this.labels().every(Boolean)
+        );
+    });
+    /**
+     * Map a native option index back to the original typed value. Restore a controlled or
+     * canceled selection before the next frame.
+     */
+    protected pick(event: Event): void {
+        const select = event.target;
+        if (!(select instanceof HTMLSelectElement)) return;
+        const trigger = this.triggers()[select.selectedIndex];
+        if (trigger) this.select(trigger.value(), event);
+        select.selectedIndex = this.selectedIndex();
+    }
+
     private readonly allTriggers = contentChildren(UI_TABS_TRIGGER, { descendants: true });
     private readonly allPanels = contentChildren(UI_TABS_PANEL, { descendants: true });
     private readonly ready = signal(false);
@@ -85,7 +155,9 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
      * removals, and reordering in `@for`.
      */
     readonly triggers = computed(() => {
-        return this.allTriggers().filter((trigger) => trigger.tabs === this && trigger.initialized());
+        return this.allTriggers().filter(
+            (trigger) => trigger.tabs === this && trigger.initialized(),
+        );
     });
 
     /**
@@ -100,7 +172,9 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
      * Indexes only initialized panels owned by this root, including hidden hosts.
      */
     private readonly panelByValue = computed(() => {
-        const panels = this.allPanels().filter((panel) => panel.tabs === this && panel.initialized());
+        const panels = this.allPanels().filter(
+            (panel) => panel.tabs === this && panel.initialized(),
+        );
         return new Map(panels.map((panel) => [panel.value(), panel] as const));
     });
 
@@ -152,6 +226,48 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
      * reacts to membership and state without polling the DOM.
      */
     constructor() {
+        afterRenderEffect((cleanup) => {
+            if (!this.needsPicker()) {
+                this.labels.set([]);
+                return;
+            }
+            const triggers = this.triggers();
+            /**
+             * Update translated labels in place, including text-only changes without a resize.
+             */
+            const read = (): void =>
+                this.labels.set(
+                    triggers.map((item) =>
+                        (
+                            item.element.getAttribute('aria-label') ??
+                            item.element.textContent ??
+                            ''
+                        ).trim(),
+                    ),
+                );
+            read();
+            const Observer = this.element.ownerDocument.defaultView?.MutationObserver;
+            if (!Observer) return;
+            const observer = new Observer(read);
+            for (const trigger of triggers)
+                observer.observe(trigger.element, {
+                    childList: true,
+                    subtree: true,
+                    characterData: true,
+                    attributes: true,
+                    attributeFilter: ['aria-label'],
+                });
+            cleanup(() => observer.disconnect());
+        });
+        afterRenderEffect(() => {
+            const picker = this.picker()?.nativeElement;
+            if (picker) {
+                // A new native select otherwise chooses its first option even for a null value.
+                const index = this.selectedIndex();
+                if (picker.selectedIndex !== index) picker.selectedIndex = index;
+            }
+            untracked(() => this.restoreFocus(picker));
+        });
         effect(() => {
             const current = this.selectedValue();
             const panels = this.panelByValue();
@@ -162,7 +278,7 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
                     return panel.value() !== current && panel.element.contains(focused);
                 });
                 if (hidingFocusedPanel && trigger && !trigger.isDisabled()) {
-                    trigger.element.focus();
+                    (this.picker()?.nativeElement ?? trigger.element).focus();
                 }
             });
         });
@@ -255,10 +371,36 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
         if (this.isDisabled()) {
             return;
         }
-        if (value !== null && !this.enabledTriggers().some((trigger) => trigger.value() === value)) {
+        if (
+            value !== null &&
+            !this.enabledTriggers().some((trigger) => trigger.value() === value)
+        ) {
             return;
         }
         this.commitSelection(value, 'none', event);
+    }
+
+    /**
+     * Remember the active control because removing a focused select does not fire blur
+     * consistently across browsers.
+     */
+    protected rememberPicker(picker: HTMLSelectElement): void {
+        this.focusedControl = picker;
+        this.focusedTrigger.set(null);
+    }
+
+    /**
+     * Transfer focus only when the focused representation disappears. Do not reclaim
+     * focus from another field, a nested set of tabs or a newly opened overlay.
+     */
+    private restoreFocus(picker: HTMLSelectElement | undefined): void {
+        const previous = this.focusedControl;
+        if (!previous || (previous.localName === 'select') === Boolean(picker)) return;
+        const owner = this.element.ownerDocument;
+        const active = owner.activeElement;
+        this.focusedControl = null;
+        if (active && active !== previous && active !== owner.body) return;
+        (picker ?? this.tabStop()?.element)?.focus({ preventScroll: true });
     }
 
     /**
@@ -268,6 +410,7 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
         if (trigger.isDisabled()) {
             return;
         }
+        this.focusedControl = trigger.element;
         this.focusedTrigger.set(trigger);
         if (trigger.activateOnFocus()) {
             this.select(trigger.value(), event);
@@ -311,7 +454,10 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
      * works without the CDK `Dir` directive.
      */
     isRtl(): boolean {
-        return this.element.ownerDocument.defaultView?.getComputedStyle(this.element).direction === 'rtl';
+        return (
+            this.element.ownerDocument.defaultView?.getComputedStyle(this.element).direction ===
+            'rtl'
+        );
     }
 
     /**
@@ -353,6 +499,11 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
         const next = event.relatedTarget;
         const view = this.element.ownerDocument.defaultView;
         const node = view && next instanceof view.Node ? next : null;
+        if (event.target === this.focusedControl && this.focusedControl) {
+            const replacing = (this.focusedControl.localName === 'select') !== this.compact();
+            if (!node && replacing) return;
+            this.focusedControl = null;
+        }
         if (!node || !this.triggers().some((trigger) => trigger.element.contains(node))) {
             this.focusedTrigger.set(null);
         }
@@ -370,12 +521,18 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
         triggers: readonly UiTabsTriggerContext[],
         enabled: readonly UiTabsTriggerContext[],
     ): void {
-        if ((current === null && !this.autoCleared) || enabled.some((trigger) => trigger.value() === current)) {
+        if (
+            (current === null && !this.autoCleared) ||
+            enabled.some((trigger) => trigger.value() === current)
+        ) {
             return;
         }
-        const reason: UiTabsChangeReason = current === undefined || this.autoCleared
-            ? 'initial'
-            : triggers.some((trigger) => trigger.value() === current) ? 'disabled' : 'missing';
+        const reason: UiTabsChangeReason =
+            current === undefined || this.autoCleared
+                ? 'initial'
+                : triggers.some((trigger) => trigger.value() === current)
+                  ? 'disabled'
+                  : 'missing';
         this.autoCleared = enabled.length === 0;
         this.commitSelection(enabled[0]?.value() ?? null, reason, null);
     }
@@ -384,7 +541,11 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
      * Publishes change details before updating state, then reports the accepted value. External
      * `writeValue` calls and input bindings bypass this path.
      */
-    private commitSelection(value: UiTabsValue, reason: UiTabsChangeReason, event: Event | null): void {
+    private commitSelection(
+        value: UiTabsValue,
+        reason: UiTabsChangeReason,
+        event: Event | null,
+    ): void {
         if (this.selectedValue() === value) {
             return;
         }
@@ -413,18 +574,27 @@ export class UiTabsComponent implements OnInit, AfterContentInit, ControlValueAc
      * Updates direction only when the selected value actually changes. Initial selection and
      * clearing produce no spurious sideways animation.
      */
-    private updateActivationDirection(value: UiTabsValue | undefined, triggers: readonly UiTabsTriggerContext[]): void {
+    private updateActivationDirection(
+        value: UiTabsValue | undefined,
+        triggers: readonly UiTabsTriggerContext[],
+    ): void {
         if (value === this.previousValue) {
             return;
         }
-        const previousIndex = triggers.findIndex((trigger) => trigger.value() === this.previousValue);
+        const previousIndex = triggers.findIndex(
+            (trigger) => trigger.value() === this.previousValue,
+        );
         const nextIndex = triggers.findIndex((trigger) => trigger.value() === value);
         let direction: UiTabsActivationDirection = 'none';
         if (previousIndex >= 0 && nextIndex >= 0) {
             const forward = nextIndex > previousIndex;
             direction = this.isVertical()
-                ? (forward ? 'down' : 'up')
-                : (forward !== this.isRtl() ? 'right' : 'left');
+                ? forward
+                    ? 'down'
+                    : 'up'
+                : forward !== this.isRtl()
+                  ? 'right'
+                  : 'left';
         }
         this.directionState.set(direction);
         this.previousValue = value;

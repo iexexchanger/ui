@@ -1,3 +1,7 @@
+import { inject } from '@angular/core';
+import { UI_ADAPTIVE_CONTROLS } from '../../core/overlay/adaptive';
+import { UiViewportService } from '../../core/viewport';
+import type { UiDialogPresentation } from './dialog.types';
 import { cn } from '../../utils';
 import { nativeButtonClasses } from '../button/button.variants';
 import { UI_DIALOG_SIZE_MAX_WIDTH } from './dialog.types';
@@ -75,4 +79,21 @@ export function dialogCloseButtonClass(extra?: string | null): string {
         'absolute top-2 end-2 z-10',
         extra,
     );
+}
+
+/**
+ * Resolves geometry independently of portal lifetime, keeping both dialog APIs in sync.
+ * A top placement stays explicit. Large editors use the full screen on compact layouts.
+ */
+export function createDialogLayoutPolicy(): (
+    presentation: UiDialogPresentation, size: UiDialogSize, top: boolean,
+) => Exclude<UiDialogPresentation, 'auto'> {
+    const breakpoint = inject(UI_ADAPTIVE_CONTROLS, { optional: true })?.options.breakpoint ?? 768;
+    const viewport = inject(UiViewportService);
+    return (presentation, size, top) => {
+        if (presentation !== 'auto') return presentation;
+        const width = viewport.width();
+        if (top || width <= 0 || width >= breakpoint) return 'centered';
+        return size === 'sm' || size === 'md' ? 'bottom' : 'fullscreen';
+    };
 }
