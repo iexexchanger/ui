@@ -51,7 +51,9 @@ test.describe('Документация без клиентского JavaScript
             expect(html.match(/class="doc-component-part"/g)?.length, item.name).toBe(item.parts);
         }
     });
-    test('returns 404 for retired reference URLs and redirects the documentation root', async ({ request }) => {
+    test('returns 404 for retired reference URLs and redirects the documentation root', async ({
+        request,
+    }) => {
         for (const path of ['/docs/unknown', '/components/unknown', '/missing']) {
             expect((await request.get(path)).status(), path).toBe(404);
         }
@@ -236,4 +238,30 @@ test('preserves a provider search entered before hydration', async ({ page }) =>
     }
     await expect(page.locator('#reference h3')).toHaveText(['provideUiAdaptiveControls']);
     await expect(search).toHaveValue('cascadeDrawer');
+});
+
+/**
+ * The server starts on Desktop. Replay an early Mobile click and check that the replacement
+ * Select uses the displayed policy even when the viewport is wide enough for a popover.
+ */
+test('applies a provider profile chosen before hydration to the next Select', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const resume = await openBeforeHydration(page, '/docs/providers#profiles');
+    const preview = page.locator('#profiles');
+    const mobile = preview.getByRole('button', { name: 'Mobile', exact: true });
+    try {
+        await expect(mobile).toHaveAttribute('aria-pressed', 'false');
+        await mobile.click();
+    } finally {
+        resume();
+    }
+    await expect(mobile).toHaveAttribute('aria-pressed', 'true');
+    await expect(preview.locator('pre:visible')).toContainText("select: 'drawer'");
+    const trigger = preview.getByRole('combobox', { name: 'Time zone' });
+    await trigger.click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('option', { name: 'London' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(trigger).toContainText('London');
+    await expect(trigger).toBeFocused();
 });

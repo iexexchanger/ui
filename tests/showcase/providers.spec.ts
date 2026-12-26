@@ -28,6 +28,8 @@ test('finds provider options and restores the reference on a narrow screen', asy
 
 /**
  * Switching injectors must change the actual popup, release modal focus and retain the form value.
+ * Every example imports the drawer package. Wait for the selected policy before interacting
+ * with the replacement trigger, including when Angular replays the profile click after hydration.
  */
 test('runs the copied profiles on the same selection', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -35,13 +37,14 @@ test('runs the copied profiles on the same selection', async ({ page }) => {
     const preview = page.locator('#profiles');
     const trigger = preview.getByRole('combobox', { name: 'Time zone' });
     await preview.getByRole('button', { name: 'Mobile', exact: true }).click();
-    await expect(preview.locator('pre:visible')).toContainText('drawer');
+    await expect(preview.locator('pre:visible')).toContainText("select: 'drawer'");
     await trigger.click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('option', { name: 'London' }).click();
     await expect(dialog).toHaveCount(0);
     await expect(trigger).toBeFocused();
     await preview.getByRole('button', { name: 'Desktop', exact: true }).click();
+    await expect(preview.locator('pre:visible')).toContainText("select: 'anchored'");
     await expect(trigger).toContainText('London');
     await trigger.click();
     await expect(page.getByRole('listbox')).toBeVisible();

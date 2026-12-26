@@ -26,14 +26,19 @@ The Worker `iex-ui-docs` serves [ui.iexexchanger.com](https://ui.iexexchanger.co
 
 ### Automatic publication
 
-A push to `1.x` starts [Publish UI documentation](../../.github/workflows/docs.yml). Use the [workflow runs](https://github.com/iexexchanger/ui/actions/workflows/docs.yml) to inspect a release or run the workflow manually on the current tip of `1.x`.
+A push to `iexexchanger/ui` on `1.x` starts the Cloudflare Pages project `iex-ui-docs-ci`. Pages runs [the verification script](ci.sh) and [the release script](publish.mjs). The only file in its output directory is a plain 404 page. The existing Worker serves the documentation on the custom domain.
 
-1. A clean runner installs the workspace with the pnpm version in `package.json`. It creates a temporary lockfile for the run, then uses a frozen install.
-2. The job checks the generated documentation, registry, changelog and public API. It builds the production site, runs the Chromium, Firefox and WebKit tests, and packages the verified output.
-3. A separate job downloads that artifact without checking out source code. It uploads a Worker version tagged with the GitHub run ID and attempt. Production deployments run one at a time. The job checks the branch tip again before routing traffic to the version.
-4. The final check compares the public provider guide and the JavaScript entry point on the home page and provider page with the artifact. If this check fails, inspect the active version before retrying. The traffic switch has already happened.
+1. The build checks the branch and commit, creates a temporary lockfile and installs dependencies with the pinned pnpm version.
+2. It validates the generated documentation, registry, changelog and public API, then builds the site and runs the Chromium, Firefox and WebKit tests.
+3. The release script checks the remote branch tip, uploads a tagged Worker version and checks the branch again before switching traffic. A superseded build leaves its uploaded version inactive. The script preserves the existing domain and DNS settings.
+4. It compares the live provider guide and JavaScript entry points on the home and provider pages with the verified artifact. A failure at this stage occurs after the traffic switch. Check the active Worker version before retrying or rolling back.
 
-The GitHub environment `docs-production` allows only the `1.x` branch. It holds the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` secrets. To rotate the token, grant **Individual Workers Editor** for `iex-ui-docs` only, update the environment secret, confirm a successful deployment and revoke the previous token. The workflow preserves the existing custom domain and DNS settings.
+In Cloudflare, open **Workers & Pages → iex-ui-docs-ci → Deployments** to inspect the build log or retry the current commit. Use the following settings when restoring the project.
+
+- Use the repository root, build command `bash apps/docs/ci.sh` and output directory `dist/ci-status`. Enable automatic production deployments only on `1.x`. Disable preview builds and pull request comments.
+- Use build image v3 with `NODE_VERSION=24.22.3`, `PNPM_VERSION=12.21.0`, `CI=true` and `SKIP_DEPENDENCY_INSTALL=true`. Keep the package manager version aligned with [package.json](../../package.json).
+- The build unpacks missing browser libraries from signed Ubuntu repositories into a temporary directory. WebKit checks the system codec cache, which excludes temporary libraries. The script checks the local codec file and runs the full browser suite with the temporary library path. Recheck the package names and paths if the build image changes.
+- Set `CLOUDFLARE_ACCOUNT_ID` and the encrypted secret `UI_DOCS_DEPLOY_TOKEN` only in the production environment. To rotate the secret, grant an account token **Individual Workers Editor** for `iex-ui-docs` only, replace the secret, verify a successful release and revoke the previous token. Keep push access to `1.x` limited to trusted maintainers because this branch controls the release script.
 
 ### Manual publication
 
