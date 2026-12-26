@@ -108,8 +108,14 @@ for (const viewport of [
                 await page.getByRole('option', { name: 'Restricted region', exact: true }).click();
                 await expect(feedback).toHaveText('Restricted region is unavailable.');
                 await expect(model).toHaveText('Atlas | true | europe');
-                await expect(trigger).toContainText('Europe');
+                if (viewport.width < 768) {
+                    await expect(page.getByRole('dialog', { name: 'Workspace region' })).toBeVisible();
+                    await expect(trigger).toHaveCount(0);
+                }
+                await expect(panel.locator('button[role="combobox"]')).toContainText('Europe');
                 await page.keyboard.press('Escape');
+                await expect(trigger).toContainText('Europe');
+                await expect(trigger).toBeFocused();
 
                 await followDocumentationLink(page, 'Components');
                 await expect(page).toHaveURL(/\/components$/);

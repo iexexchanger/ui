@@ -10,9 +10,15 @@ import { pathToFileURL } from 'node:url';
  * with the current Node executable or a native pnpm directly. Pass arguments without a shell to
  * preserve spaces in paths.
  * @param {string} packageManagerCli Absolute path to the running package manager.
+ * @param {string} [workers] Optional concurrency for isolated builds and fixture interactions.
+ * @throws {Error} When the requested worker count exceeds the consumer runner's limits.
  * @returns {VerificationStage[]} Ordered checks for a single production build.
  */
-export function verificationStages(packageManagerCli) {
+export function verificationStages(packageManagerCli, workers) {
+    if (workers !== undefined && !/^[1-4]$/.test(workers)) {
+        throw new Error('UI_VERIFY_WORKERS must be an integer from 1 to 4.');
+    }
+    const browserArgs = workers ? ['--workers', workers] : [];
     const javascriptEntry = /\.[cm]?js$/i.test(packageManagerCli);
     /**
      * Use the same package manager executable at every stage.
@@ -27,10 +33,10 @@ export function verificationStages(packageManagerCli) {
     });
     return [
         script('verify'),
-        script('consumers:verify'),
+        script('consumers:verify', workers ? ['--concurrency', workers] : []),
         script('verification:build'),
         script('integrations:check', ['--stats', 'dist/apps/verification/browser-stats.json']),
-        script('e2e'),
+        script('e2e', browserArgs),
         {
             name: 'SSR/hydration',
             command: process.execPath,
@@ -45,6 +51,7 @@ export function verificationStages(packageManagerCli) {
         },
         script('performance:imports'),
         script('performance:showcase'),
+        // The gallery drives all chart variants in one page under a shared time budget.
         script('e2e:showcase'),
     ];
 }
@@ -127,7 +134,8 @@ async function main() {
     const packageManagerCli = process.env['npm_execpath'];
     if (!packageManagerCli)
         throw new Error('Run the full verification suite with pnpm run verify:all.');
-    await runVerificationStages(verificationStages(packageManagerCli), {
+    const stages = verificationStages(packageManagerCli, process.env['UI_VERIFY_WORKERS']);
+    await runVerificationStages(stages, {
         ...process.env,
         E2E_FIXTURE_BUILD: 'production',
         E2E_SHOWCASE_BUILD: 'production',

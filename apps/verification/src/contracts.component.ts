@@ -156,7 +156,7 @@ import {
                         </ui-select-content>
                     </ui-select>
                     <ui-combobox name="country" formControlName="country">
-                        <ui-combobox-input aria-label="Страна" />
+                        <ui-combobox-input aria-label="Страна" showClear />
                         <ui-combobox-content>
                             <ui-combobox-list>
                                 <ui-combobox-item value="ae" label="ОАЭ">ОАЭ</ui-combobox-item>

@@ -111,7 +111,10 @@ test('Color Picker applies the label color and handles Escape in stages in RTL',
     const hex = dialog.getByRole('textbox', { name: 'Hex color' });
     await hex.fill('#075985');
     await hex.press('Enter');
-    await expect(trigger).toContainText(/#075985/i);
+    await expect(dialog).toHaveAttribute('aria-modal', 'true');
+    const background = preview.locator('button[aria-label^="Change label color"]');
+    await expect(background).toContainText(/#075985/i);
+    await expect(trigger).toHaveCount(0);
     await hex.fill('#07');
     await hex.press('Escape');
     await expect(dialog).toBeVisible();
@@ -119,6 +122,7 @@ test('Color Picker applies the label color and handles Escape in stages in RTL',
     await hex.press('Escape');
     await expect(dialog).toBeHidden();
     await expect(trigger).toBeFocused();
+    await expect(trigger).toContainText(/#075985/i);
     await expect(badge).not.toHaveCSS('background-color', initialTint);
     await expect(badge.locator('span')).toHaveCSS('background-color', 'rgb(7, 89, 133)');
 });

@@ -1,5 +1,13 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { UiDataTableComponent, type UiDataTableColumn } from '@ui/components/data-table';
+import {
+    UiSelectComponent,
+    UiSelectContentComponent,
+    UiSelectItemComponent,
+    UiSelectTriggerComponent,
+    type UiSelectValue,
+} from '@ui/components/select';
 import { UiDatePickerComponent } from '@ui/components/date-picker';
 import { UiDrawerFooterComponent, UiDrawerScrollableComponent } from '@ui/components/drawer';
 import {
@@ -23,6 +31,11 @@ import {
     selector: 'iex-adaptive-controls',
     imports: [
         RouterLink,
+        UiDataTableComponent,
+        UiSelectComponent,
+        UiSelectContentComponent,
+        UiSelectItemComponent,
+        UiSelectTriggerComponent,
         UiDatePickerComponent,
         UiDrawerFooterComponent,
         UiDrawerScrollableComponent,
@@ -129,6 +142,25 @@ import {
                 </table>
                 <div class="sticky bottom-0 h-10 bg-background">المجموع</div>
             </div>
+            <section class="max-w-full" style="width: 360px">
+                <ui-select staged multiple [(value)]="categories">
+                    <ui-select-trigger aria-label="Categories">Categories</ui-select-trigger>
+                    <ui-select-content>
+                        <ui-select-item value="books">Books</ui-select-item>
+                        <ui-select-item value="music">Music</ui-select-item>
+                    </ui-select-content>
+                </ui-select>
+                <output id="category-value">{{ categories()?.length ?? 0 }}</output>
+                <ng-template #summary let-entry>Entry {{ entry }}</ng-template>
+                <ui-data-table
+                    [rows]="rows"
+                    [rowKey]="entryKey"
+                    [columns]="columns"
+                    selectionMode="multiple"
+                    [summary]="summary"
+                    [configurable]="false"
+                />
+            </section>
         </main>
     `,
     styles: `
@@ -159,6 +191,18 @@ export class AdaptiveControlsComponent {
     protected readonly invalid = signal(false);
     protected readonly query = signal('');
     protected readonly last = signal('');
+    protected readonly categories = signal<UiSelectValue>([]);
+    protected readonly columns: readonly UiDataTableColumn<number>[] = [
+        { id: 'entry', header: 'Entry', value: (value: number) => value },
+    ];
+
+    /**
+     * Uses the record value as its stable identity in both views.
+     */
+    protected entryKey(value: number): number {
+        return value;
+    }
+
     protected readonly rows = [1, 2, 3, 4, 5, 6, 7, 8];
     protected readonly actions: readonly UiToolbarAction[] = [
         { id: 'download', label: 'Download report' },

@@ -40,6 +40,32 @@ describe('Sequential child processes during full verification', () => {
         });
     });
 
+    it('bounds workers without parallelizing the gallery or performance measurements', () => {
+        const stages = verificationStages('pnpm', '4');
+        expect(stages.find((stage) => stage.name === 'consumers:verify')?.args).toEqual([
+            'run',
+            'consumers:verify',
+            '--concurrency',
+            '4',
+        ]);
+        expect(stages.find((stage) => stage.name === 'e2e')?.args).toEqual([
+            'run',
+            'e2e',
+            '--workers',
+            '4',
+        ]);
+        for (const name of ['e2e:performance', 'e2e:showcase']) {
+            expect(stages.find((stage) => stage.name === name)?.args).toEqual(['run', name]);
+        }
+        expect(verificationStages('pnpm').find((stage) => stage.name === 'e2e')?.args).toEqual([
+            'run',
+            'e2e',
+        ]);
+        for (const value of ['0', '-1', '5', '1.5', '--help']) {
+            expect(() => verificationStages('pnpm', value)).toThrow('UI_VERIFY_WORKERS');
+        }
+    });
+
     it('checks import sizes and built routes after the showcase build', () => {
         const stages = verificationStages('pnpm').map((stage) => stage.name);
         for (const budget of ['performance:imports', 'performance:showcase']) {
@@ -99,7 +125,8 @@ describe('Sequential child processes during full verification', () => {
             reservation.listen(0, '127.0.0.1');
             await once(reservation, 'listening');
             const address = reservation.address();
-            if (!address || typeof address === 'string') throw new Error('No temporary port was assigned.');
+            if (!address || typeof address === 'string')
+                throw new Error('No temporary port was assigned.');
             const port = address.port;
             await new Promise((resolve) => reservation.close(resolve));
             /** @type {import('node:child_process').ChildProcess | undefined} */

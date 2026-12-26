@@ -30,27 +30,32 @@ export default defineConfig({
         {
             name: 'chromium',
             use: { ...devices['Desktop Chrome'] },
-            testIgnore: '**/drawer-touch.spec.ts',
+            testIgnore: '**/*-touch.spec.ts',
         },
         {
             name: 'firefox',
             use: { ...devices['Desktop Firefox'], launchOptions: isolatedFirefoxLaunchOptions() },
-            testIgnore: '**/drawer-touch.spec.ts',
+            testIgnore: '**/*-touch.spec.ts',
         },
         {
             name: 'webkit',
             use: { ...devices['Desktop Safari'] },
-            testIgnore: '**/drawer-touch.spec.ts',
+            testIgnore: '**/*-touch.spec.ts',
         },
         {
             name: 'mobile-chromium',
             use: { ...devices['Pixel 7'] },
-            testMatch: '**/drawer-touch.spec.ts',
+            testMatch: '**/*-touch.spec.ts',
         },
         {
             name: 'mobile-webkit',
             use: { ...devices['iPhone 13'] },
-            testMatch: '**/drawer-touch.spec.ts',
+            testMatch: '**/*-touch.spec.ts',
+        },
+        {
+            name: 'tablet-webkit',
+            use: { ...devices['iPad (gen 7)'] },
+            testMatch: '**/controls-touch.spec.ts',
         },
     ],
     webServer: {

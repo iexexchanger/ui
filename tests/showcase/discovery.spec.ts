@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { NEW_FAMILIES } from '../../apps/app/src/app/demo/catalog';
 
 for (const [term, title] of [
     ['tree', 'Tree'],
@@ -147,15 +148,23 @@ test('the card lists installation contents and provides independent preview sett
  */
 test('new components are available from the catalog and sidebar', async ({ page }) => {
     await page.goto('/components');
+    const expected = Array.from(NEW_FAMILIES, (name) => '/components/' + name).sort();
     const links = page.locator('#new-components a');
-    await expect(links).toHaveCount(15);
     const sidebar = page.getByRole('navigation', { name: 'Documentation and components' });
-    await expect(sidebar.locator('.navigation-new')).toHaveCount(15);
-    for (const link of await links.all()) {
-        const href = await link.getAttribute('href');
-        expect(href).toMatch(/^\/components\/[a-z-]+$/);
-        await expect(sidebar.locator(`a[href="${href}"] .navigation-new`)).toHaveCount(1);
+    const marked = sidebar.locator('a:has(.navigation-new)');
+    await expect(links).toHaveCount(expected.length);
+    await expect(sidebar.locator('.navigation-new')).toHaveCount(expected.length);
+    for (const group of [links, marked]) {
+        const paths = await group.evaluateAll((items) =>
+            items.map((link) => link.getAttribute('href')).sort(),
+        );
+        for (const path of paths) expect(path).toMatch(/^\/components\/[a-z-]+$/);
+        expect(paths).toEqual(expected);
     }
+    await expect(links.filter({ hasText: 'App Shell' })).toHaveAttribute(
+        'href',
+        '/components/app-shell',
+    );
     await links.filter({ hasText: 'Data Table' }).click();
     await expect(page).toHaveURL(/\/components\/data-table$/);
 });

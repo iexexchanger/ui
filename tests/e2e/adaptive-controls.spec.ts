@@ -234,3 +234,47 @@ for (const size of [
         await expect(drawer).toHaveCount(0);
     });
 }
+
+/**
+ * Only the containing section resizes. The consumer keeps one Angular model throughout.
+ * Cancel from the host must discard uncommitted changes and release its subscription.
+ */
+test('a staged picker follows its content box and handles the host Back request once', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 880 });
+    const trigger = page.getByRole('combobox', { name: 'Categories' });
+    const column = page.locator('section').filter({ has: page.locator('#category-value') });
+    await trigger.press('Enter');
+    await expect(page.getByRole('dialog', { name: 'Categories' })).toBeVisible({ timeout: 3000 });
+    await page.getByRole('option', { name: 'Music' }).click();
+    for (const [width, modal] of [
+        [788, false],
+        [787, true],
+    ] as const) {
+        await column.evaluate((node, size) => {
+            node.style.paddingInline = '10px';
+            node.style.width = size + 'px';
+        }, width);
+        await expect(page.getByRole('dialog', { name: 'Categories' })).toHaveCount(modal ? 1 : 0);
+        await expect(page.getByRole('listbox')).toHaveCount(1);
+        await expect(page.getByRole('option', { name: 'Music' })).toHaveAttribute(
+            'aria-selected',
+            'true',
+        );
+        await expect(page.locator('#category-value')).toHaveText('0');
+    }
+    expect(
+        await page.evaluate(() =>
+            document.dispatchEvent(new Event('host-back', { cancelable: true })),
+        ),
+    ).toBe(false);
+    await expect(trigger).toBeFocused();
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(page.locator('#category-value')).toHaveText('0');
+    expect(
+        await page.evaluate(() =>
+            document.dispatchEvent(new Event('host-back', { cancelable: true })),
+        ),
+    ).toBe(true);
+});

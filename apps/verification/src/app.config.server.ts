@@ -10,6 +10,7 @@ const serverConfig: ApplicationConfig = {
     providers: [
         provideServerRendering(
             withRoutes([
+                { path: 'mobile-workspace', renderMode: RenderMode.Server },
                 { path: 'sidebar-navigation', renderMode: RenderMode.Server },
                 { path: 'sdk-forms', renderMode: RenderMode.Server },
                 { path: 'interaction-adapters', renderMode: RenderMode.Server },

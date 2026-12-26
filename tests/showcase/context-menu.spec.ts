@@ -81,7 +81,7 @@ test.describe('Mobile layout', () => {
      * original button. Exercise both phases of the native sequence in Chromium and verify the same
      * behavior in the other engines.
      */
-    test('a long press keeps the menu at the touch location until the next press', async ({
+    test('a long press opens the bottom drawer and releasing the finger keeps it open', async ({
         page,
         context,
         browserName,
@@ -128,7 +128,7 @@ test.describe('Mobile layout', () => {
                     touchPoints: [],
                 });
             } else {
-                await target.dispatchEvent('pointerup', gesture);
+                await page.locator('#preview [data-slot="context-menu-trigger"]').dispatchEvent('pointerup', gesture);
                 await page.evaluate(({ x, y }) => {
                     document.elementFromPoint(x, y)?.dispatchEvent(
                         new MouseEvent('click', {
@@ -174,10 +174,13 @@ test.describe('Mobile layout', () => {
         await align.tap();
         await expectPanelInViewport(child);
         await child.getByRole('menuitemradio', { name: 'End' }).tap();
-        await expect(trigger).toHaveCSS('text-align', 'end');
+        await expect(page.locator('#preview [data-slot="context-menu-trigger"]')).toHaveCSS('text-align', 'end');
+        await page.getByRole('button', { name: 'Back', exact: true }).tap();
+        await expect(align).toBeFocused();
         await page.touchscreen.tap(2, 2);
         await expect(page.getByRole('menu')).toHaveCount(0);
         await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await expect(trigger).toHaveCSS('text-align', 'end');
     });
 });
 

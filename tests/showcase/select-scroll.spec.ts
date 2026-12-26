@@ -21,18 +21,31 @@ test('Select leaves space on both sides of each centered scroll arrow', async ({
     for (const direction of ['down', 'up']) {
         const control = panel.locator(`[data-slot="select-scroll-${direction}-button"]`);
         await expect(control).toBeVisible();
-        const bounds = await control.boundingBox();
-        const icon = await control.locator('svg').boundingBox();
-        const popup = await panel.boundingBox();
-        if (!bounds || !icon || !popup) {
-            throw new Error('Expected a visible Select panel, scroll control and icon.');
-        }
-        const above = icon.y - bounds.y;
-        const below = bounds.y + bounds.height - icon.y - icon.height;
-        expect({ strip: bounds.height, glyph: icon.height }).toEqual({ strip: 34, glyph: 14 });
-        expect(Math.min(above, below)).toBeGreaterThanOrEqual(10);
-        expect(Math.abs(above - below)).toBeLessThan(1);
-        expect(icon.x + icon.width / 2).toBeCloseTo(popup.x + popup.width / 2, 0);
+        // During entry the panel is scaled. Read all rectangles in the same frame so
+        // the icon and its enclosing controls share one transform.
+        await expect(async (): Promise<void> => {
+            const { bounds, icon, popup } = await control.evaluate((button) => {
+                const svg = button.querySelector('svg');
+                const overlay = button.closest('[data-ui-select-overlay]');
+                if (!svg || !overlay) throw new Error('Expected a Select panel and arrow icon.');
+                /**
+                 * Keep the viewport measurements serializable across browser engines.
+                 */
+                const measure = (
+                    element: Element,
+                ): Pick<DOMRect, 'x' | 'y' | 'width' | 'height'> => {
+                    const { x, y, width, height } = element.getBoundingClientRect();
+                    return { x, y, width, height };
+                };
+                return { bounds: measure(button), icon: measure(svg), popup: measure(overlay) };
+            });
+            const above = icon.y - bounds.y;
+            const below = bounds.y + bounds.height - icon.y - icon.height;
+            expect({ strip: bounds.height, glyph: icon.height }).toEqual({ strip: 34, glyph: 14 });
+            expect(Math.min(above, below)).toBeGreaterThanOrEqual(10);
+            expect(Math.abs(above - below)).toBeLessThan(1);
+            expect(icon.x + icon.width / 2).toBeCloseTo(popup.x + popup.width / 2, 0);
+        }).toPass({ timeout: 2000 });
     }
 });
 

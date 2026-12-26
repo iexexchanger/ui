@@ -1,8 +1,42 @@
+import { webViewHost } from '@ui/integrations/mobile-host';
+import { provideUi, provideUiAdaptiveControls } from '@ui/components/drawer';
 import type { Routes } from '@angular/router';
+
+/**
+ * Acts as a minimal WebView host. Only a consumed action prevents the host's navigation.
+ * Test code dispatches a cancelable event without adding browser history entries.
+ */
+function listenBack(consume: () => boolean): () => void {
+    /**
+     * Stops after the topmost layer accepts the request.
+     */
+    const handle = (event: Event): void => {
+        if (!event.defaultPrevented && consume()) event.preventDefault();
+    };
+    document.addEventListener('host-back', handle);
+    return () => document.removeEventListener('host-back', handle);
+}
 
 export const routes: Routes = [
     {
+        path: 'mobile-workspace',
+        providers: [
+            provideUi({
+                host: () =>
+                    webViewHost({
+                        connect: (publish) => {
+                            publish({ theme: 'dark', insets: { bottom: 24 } });
+                            return () => undefined;
+                        },
+                    }),
+            }),
+        ],
+        loadComponent: () =>
+            import('./mobile-workspace.component').then((m) => m.MobileWorkspaceComponent),
+    },
+    {
         path: 'adaptive-controls',
+        providers: [provideUiAdaptiveControls({ widthSource: 'container', listenBack })],
         loadComponent: () =>
             import('./adaptive-controls.component').then((m) => m.AdaptiveControlsComponent),
     },
@@ -15,7 +49,8 @@ export const routes: Routes = [
     },
     {
         path: 'interaction-adapters',
-        loadComponent: () => import('./interaction-adapters.component').then((m) => m.InteractionAdaptersComponent),
+        loadComponent: () =>
+            import('./interaction-adapters.component').then((m) => m.InteractionAdaptersComponent),
     },
     {
         path: 'sdk-text',
@@ -74,6 +109,14 @@ export const routes: Routes = [
         path: 'virtual-lists',
         loadComponent: () =>
             import('./virtual-lists-fixture.component').then((m) => m.VirtualListsFixtureComponent),
+    },
+    {
+        path: 'adaptive-virtual',
+        providers: [provideUiAdaptiveControls()],
+        loadComponent: () =>
+            import('./select-virtual-fixture.component').then(
+                (m) => m.SelectVirtualFixtureComponent,
+            ),
     },
     {
         path: 'select-virtual',
@@ -145,6 +188,7 @@ export const routes: Routes = [
     },
     {
         path: 'contracts',
+        providers: [provideUiAdaptiveControls({ listenBack })],
         loadComponent: () => import('./contracts.component').then((m) => m.ContractsComponent),
     },
     {

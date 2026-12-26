@@ -348,7 +348,7 @@ export function createConsumerWorkspace(directory, layout, dependencies) {
     const createApp = (application) => {
         writeText(
             join(directory, application.source, 'index.html'),
-            '<!doctype html><html><head><meta charset="utf-8"><title>Isolated UI consumer</title><base href="/"></head><body><consumer-root></consumer-root></body></html>\n',
+            '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Isolated UI consumer</title><base href="/"></head><body><consumer-root></consumer-root></body></html>\n',
         );
         writeText(join(directory, application.source, 'styles.css'), 'body { margin: 0; }\n');
         writeText(join(directory, application.source, 'styles.production.css'), 'body { margin: 0; }\n');
