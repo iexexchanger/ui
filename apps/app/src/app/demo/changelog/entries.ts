@@ -18,9 +18,27 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'server-rendered-documentation',
+        date: '2026-12-12',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Read component guides before JavaScript loads',
+        description:
+            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
+        details: [
+            'Each component page has its own title, description and permanent link.',
+            'Component pages use permanent links under /components/. Missing pages return a 404.',
+        ],
+        components: ['button'],
+        links: [
+            { title: 'Button API', path: '/components/button#api-reference' },
+            { title: 'Installation', path: '/docs/installation' },
+        ],
+    },
+    {
         id: 'reduced-motion-menu-position',
         date: '2026-12-27',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Keep nested menus aligned with reduced motion',
         description:
@@ -34,7 +52,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'deferred-control-glyph-size',
         date: '2026-12-27',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Keep controls in place while icons load',
         description:
@@ -52,7 +70,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'portable-project-installation',
         date: '2026-12-27',
-        status: 'unreleased',
+        status: 'published',
         category: 'feature',
         title: 'Install a versioned catalog and keep your own changes',
         description:
@@ -72,7 +90,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'reusable-recipes-and-blocks',
         date: '2026-12-27',
-        status: 'unreleased',
+        status: 'published',
         category: 'feature',
         title: 'Reuse a Create recipe and start with a working screen',
         description:
@@ -90,7 +108,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'option-navigation-filtered-lists',
         date: '2026-12-27',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Keep keyboard navigation responsive as options change',
         description:
@@ -108,7 +126,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'cli-import-prefix',
         date: '2026-12-27',
-        status: 'unreleased',
+        status: 'published',
         category: 'feature',
         title: 'Choose a TypeScript import prefix for your application',
         description:
@@ -121,24 +139,6 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         links: [
             { title: 'Choose an import prefix', path: '/docs/installation#import-prefix' },
             { title: 'CLI and Registry', path: '/docs/cli#registry' },
-        ],
-    },
-    {
-        id: 'server-rendered-documentation',
-        date: '2026-12-12',
-        status: 'unreleased',
-        category: 'improvement',
-        title: 'Read component guides before JavaScript loads',
-        description:
-            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
-        details: [
-            'Each component page has its own title, description and permanent link.',
-            'Component pages use permanent links under /components/. Missing pages return a 404.',
-        ],
-        components: ['button'],
-        links: [
-            { title: 'Button API', path: '/components/button#api-reference' },
-            { title: 'Installation', path: '/docs/installation' },
         ],
     },
     {
