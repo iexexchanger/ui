@@ -4,6 +4,8 @@ The CLI copies Angular source files from the iEX UI registry into your project. 
 
 ## Run the CLI
 
+With a [verified package](../../docs/installation-and-contracts.md#install-from-a-team-archive), run `pnpm exec iex-ui` in the consumer instead. Inspect [release staging](../../docs/releasing.md) to build your own archive.
+
 Use Node.js 24 and pnpm 12.21.0. Run these commands from the repository root. The first command creates a local lockfile for a fresh checkout. Replace `../client-app` with your application directory.
 
 ```bash
@@ -28,7 +30,7 @@ Run each command with `pnpm run cli` from the repository root.
 
 | Command | Purpose |
 | --- | --- |
-| `info` | Summarize the registry and current project. |
+| `info` | Show the registry and import prefix. JSON includes project paths, options, installed items and their revision. |
 | `validate` | Check the registry, configuration, source files, and indexes. |
 | `list` | List all registry items. |
 | `registry list` / `registry health` | Inspect the checkout or a [named source](../../docs/registry-sources.md). |
@@ -43,12 +45,19 @@ Run each command with `pnpm run cli` from the repository root.
 | `migrate <item...>` | Start tracking an existing installation whose files match the registry. |
 | `impact <item>` / `inventory` | Explain dependencies or find potentially unused sources. |
 | `codemod <files...>` | Preview supported application import and template migrations. |
+| `codemod <files.ts...> --from-prefix @ui` | Preview moving installed imports to the configured prefix. Use `--apply` to write the changes. |
 | `release` / `rollback` | Compare a recorded release or preview a saved inverse patch. |
 | `pack <new-directory>` | Stage a standalone private CLI with the verified catalog. |
+| `init --preset <name>` | Apply a built-in palette in the Angular setup transaction. |
+| `recipe <file.json>` | Preview a [Create recipe](../../docs/recipes.md) or apply it with `--apply`. |
+| `registry connect <url-pattern>` | Preview the [external client namespace and paths](../../docs/audits/registry-client.md) before using `--apply`. |
+| `mcp` / `skill` | Start a read-only [MCP session](../../docs/assistant.md) or print optional assistant instructions. |
 
 See [Review and reproduce CLI upgrades](../../docs/cli-upgrades.md) for reviewed merges, rollback, pinned snapshots, migration examples and private archives.
 
 ## Configuration and dependencies
+
+Set `"importPrefix": "@iexui"` in the application's `iex-ui.config.json` to import Button from `@iexui/components/button`. The default is `@ui`. The registry address remains `@iex-ui/button`. Follow [Choose an import prefix](../../docs/installation-and-contracts.md#choose-an-import-prefix) to apply the setting, select a workspace project or migrate existing code.
 
 Before writing configuration, `init` checks the declared versions of Angular, its compiler and build packages, TypeScript, and RxJS against the repository manifest. The `validate` command checks each item’s imports against its own files and declared dependencies. A source file in an unrelated component cannot satisfy a missing dependency.
 

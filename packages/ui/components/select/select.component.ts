@@ -4,6 +4,7 @@ import type { UiListDensity } from '../../utils/list-density';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { UiNativeDisabledState } from '../../utils/native-disabled';
 import { UiNativeFormName } from '../../utils/native-form-name';
+import { adjacentOptionIndex } from '../../utils/virtual-list';
 import { adjacentSelectTabTarget } from './select-tab';
 import { SelectCollection, type UiSelectRegisteredItem } from './select-collection';
 import { UI_FORM_CONTROL_BRIDGE } from '../form/form.tokens';
@@ -1428,7 +1429,8 @@ export class UiSelectComponent
     }
 
     /**
-     * Moves the highlight between options.
+     * Move through enabled options in rendered or virtual order. At a blocked edge, reveal
+     * the current option in case manual scrolling has moved it outside the visible window.
      *
      * @param step Direction of travel.
      */
@@ -1441,15 +1443,13 @@ export class UiSelectComponent
         }
 
         const currentId = this.highlightedItemId();
-        const currentIndex = enabledItems.findIndex((item) => item.id === currentId);
+        const currentIndex =
+            this.virtualScroll() && currentId !== null
+                ? (this.collection.enabledById().position(currentId) ?? -1)
+                : enabledItems.findIndex((item) => item.id === currentId);
         const nextIndex =
-            currentIndex === -1
-                ? step === 1
-                    ? 0
-                    : enabledItems.length - 1
-                : this.loopFocus()
-                  ? (currentIndex + step + enabledItems.length) % enabledItems.length
-                  : Math.max(0, Math.min(enabledItems.length - 1, currentIndex + step));
+            adjacentOptionIndex(currentIndex, enabledItems.length, step, this.loopFocus()) ??
+            currentIndex;
         const nextItem = enabledItems[nextIndex];
 
         this.highlightedItemId.set(nextItem?.id ?? null);

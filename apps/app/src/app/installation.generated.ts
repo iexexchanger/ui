@@ -3,7 +3,7 @@ import type { InstallationSummary } from './demo/installation-summary';
 export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   "accordion": {
     "files": 30,
-    "bytes": 102221,
+    "bytes": 102622,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -18,7 +18,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "alert": {
     "files": 33,
-    "bytes": 72526,
+    "bytes": 72927,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -32,7 +32,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "alert-dialog": {
     "files": 59,
-    "bytes": 225442,
+    "bytes": 225843,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -55,7 +55,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "app-shell": {
     "files": 84,
-    "bytes": 312579,
+    "bytes": 312980,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -88,7 +88,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "attachment": {
     "files": 32,
-    "bytes": 88198,
+    "bytes": 88599,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -103,7 +103,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "avatar": {
     "files": 35,
-    "bytes": 95301,
+    "bytes": 95702,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -117,7 +117,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "badge": {
     "files": 29,
-    "bytes": 71584,
+    "bytes": 71985,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -131,7 +131,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "breadcrumb": {
     "files": 26,
-    "bytes": 68768,
+    "bytes": 69169,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -146,7 +146,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "bubble": {
     "files": 32,
-    "bytes": 74076,
+    "bytes": 74477,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -160,7 +160,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "button": {
     "files": 30,
-    "bytes": 87800,
+    "bytes": 88201,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -174,7 +174,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "button-group": {
     "files": 32,
-    "bytes": 77281,
+    "bytes": 77682,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -188,7 +188,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "calendar": {
     "files": 104,
-    "bytes": 591723,
+    "bytes": 593496,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -218,7 +218,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "card": {
     "files": 34,
-    "bytes": 74799,
+    "bytes": 75200,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -232,7 +232,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "carousel": {
     "files": 40,
-    "bytes": 130133,
+    "bytes": 130534,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -249,7 +249,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "cascade-select": {
     "files": 105,
-    "bytes": 554153,
+    "bytes": 554554,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -284,7 +284,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "chart": {
     "files": 43,
-    "bytes": 177096,
+    "bytes": 177497,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -299,7 +299,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "checkbox": {
     "files": 53,
-    "bytes": 208109,
+    "bytes": 208510,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -320,7 +320,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "clipboard": {
     "files": 28,
-    "bytes": 72456,
+    "bytes": 72857,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -338,7 +338,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "code-block": {
     "files": 40,
-    "bytes": 113646,
+    "bytes": 114047,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -357,7 +357,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "collapsible": {
     "files": 41,
-    "bytes": 134680,
+    "bytes": 135081,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -372,7 +372,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "color-picker": {
     "files": 41,
-    "bytes": 148226,
+    "bytes": 148627,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -391,7 +391,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "combobox": {
     "files": 114,
-    "bytes": 525898,
+    "bytes": 527343,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -421,7 +421,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "command": {
     "files": 42,
-    "bytes": 149564,
+    "bytes": 151030,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -438,7 +438,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "connectivity": {
     "files": 25,
-    "bytes": 64146,
+    "bytes": 64547,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -452,7 +452,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "context-menu": {
     "files": 72,
-    "bytes": 291476,
+    "bytes": 291877,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -474,7 +474,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "data-table": {
     "files": 56,
-    "bytes": 230224,
+    "bytes": 230625,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -495,7 +495,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "date-picker": {
     "files": 153,
-    "bytes": 818119,
+    "bytes": 819892,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -531,7 +531,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "decimal-field": {
     "files": 74,
-    "bytes": 250324,
+    "bytes": 250725,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -555,7 +555,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "dialog": {
     "files": 74,
-    "bytes": 331502,
+    "bytes": 331903,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -580,7 +580,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "drawer": {
     "files": 89,
-    "bytes": 468564,
+    "bytes": 468965,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -611,7 +611,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "dropdown-menu": {
     "files": 68,
-    "bytes": 268627,
+    "bytes": 269028,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -632,7 +632,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "dynamic-form": {
     "files": 121,
-    "bytes": 538893,
+    "bytes": 539294,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -668,7 +668,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "empty": {
     "files": 33,
-    "bytes": 72002,
+    "bytes": 72403,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -682,7 +682,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "field": {
     "files": 37,
-    "bytes": 86535,
+    "bytes": 86936,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -696,7 +696,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "file-picker": {
     "files": 26,
-    "bytes": 70454,
+    "bytes": 70855,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -710,7 +710,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "form": {
     "files": 41,
-    "bytes": 155637,
+    "bytes": 156038,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -728,7 +728,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "horizontal-scroll": {
     "files": 40,
-    "bytes": 136371,
+    "bytes": 136772,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -747,7 +747,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "hover-card": {
     "files": 43,
-    "bytes": 170434,
+    "bytes": 170835,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -766,7 +766,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "image-cropper": {
     "files": 27,
-    "bytes": 87663,
+    "bytes": 88064,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -781,7 +781,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "input": {
     "files": 63,
-    "bytes": 255554,
+    "bytes": 255955,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -804,7 +804,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "input-group": {
     "files": 46,
-    "bytes": 142107,
+    "bytes": 142508,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -820,7 +820,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "input-otp": {
     "files": 34,
-    "bytes": 119818,
+    "bytes": 120219,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -838,7 +838,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "item": {
     "files": 35,
-    "bytes": 74792,
+    "bytes": 75193,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -852,7 +852,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "kbd": {
     "files": 26,
-    "bytes": 62333,
+    "bytes": 62734,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -866,7 +866,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "label": {
     "files": 27,
-    "bytes": 66990,
+    "bytes": 67391,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -890,7 +890,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "load-more": {
     "files": 50,
-    "bytes": 175540,
+    "bytes": 175941,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -914,7 +914,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "marker": {
     "files": 32,
-    "bytes": 74507,
+    "bytes": 74908,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -928,7 +928,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "master-detail": {
     "files": 38,
-    "bytes": 150959,
+    "bytes": 151360,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -948,7 +948,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "media-gallery": {
     "files": 77,
-    "bytes": 338814,
+    "bytes": 339215,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -974,7 +974,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "menubar": {
     "files": 71,
-    "bytes": 284043,
+    "bytes": 284444,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -996,7 +996,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "message": {
     "files": 33,
-    "bytes": 76291,
+    "bytes": 76692,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1010,7 +1010,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "message-scroller": {
     "files": 45,
-    "bytes": 185271,
+    "bytes": 185672,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1027,7 +1027,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "native-select": {
     "files": 30,
-    "bytes": 77878,
+    "bytes": 78279,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1042,7 +1042,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "navigation-menu": {
     "files": 51,
-    "bytes": 256537,
+    "bytes": 256938,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1065,7 +1065,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "number-field": {
     "files": 79,
-    "bytes": 333558,
+    "bytes": 333959,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1089,7 +1089,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "onboarding": {
     "files": 25,
-    "bytes": 64631,
+    "bytes": 65032,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1103,7 +1103,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "page-panel": {
     "files": 93,
-    "bytes": 480110,
+    "bytes": 480511,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1135,7 +1135,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "pagination": {
     "files": 46,
-    "bytes": 134021,
+    "bytes": 134422,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1153,7 +1153,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "password-input": {
     "files": 61,
-    "bytes": 247018,
+    "bytes": 247419,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1177,7 +1177,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "popover": {
     "files": 57,
-    "bytes": 250569,
+    "bytes": 250970,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1197,7 +1197,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "progress": {
     "files": 28,
-    "bytes": 81716,
+    "bytes": 82117,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1212,7 +1212,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "pull-to-refresh": {
     "files": 25,
-    "bytes": 65445,
+    "bytes": 65846,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1226,7 +1226,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "questionnaire": {
     "files": 84,
-    "bytes": 327043,
+    "bytes": 327444,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1251,7 +1251,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "radio-group": {
     "files": 54,
-    "bytes": 214638,
+    "bytes": 215039,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1272,7 +1272,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "range-calendar": {
     "files": 109,
-    "bytes": 609953,
+    "bytes": 611726,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1303,7 +1303,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "rating": {
     "files": 51,
-    "bytes": 208811,
+    "bytes": 209212,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1324,7 +1324,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "resizable": {
     "files": 26,
-    "bytes": 75952,
+    "bytes": 76353,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1339,7 +1339,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "responsive-overlay": {
     "files": 113,
-    "bytes": 583115,
+    "bytes": 583516,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1373,7 +1373,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "scroll-area": {
     "files": 34,
-    "bytes": 123141,
+    "bytes": 123542,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1387,7 +1387,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "search-bar": {
     "files": 25,
-    "bytes": 64774,
+    "bytes": 65175,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1401,7 +1401,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "segmented-control": {
     "files": 34,
-    "bytes": 97275,
+    "bytes": 97676,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1418,7 +1418,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "select": {
     "files": 86,
-    "bytes": 476226,
+    "bytes": 477999,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1445,7 +1445,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "separator": {
     "files": 28,
-    "bytes": 65966,
+    "bytes": 66367,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1459,7 +1459,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "sheet": {
     "files": 96,
-    "bytes": 483195,
+    "bytes": 483596,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1491,7 +1491,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "sidebar": {
     "files": 109,
-    "bytes": 541042,
+    "bytes": 541443,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1526,7 +1526,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "skeleton": {
     "files": 27,
-    "bytes": 65790,
+    "bytes": 66191,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1540,7 +1540,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "slider": {
     "files": 31,
-    "bytes": 79202,
+    "bytes": 79603,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1555,7 +1555,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "sonner": {
     "files": 46,
-    "bytes": 248998,
+    "bytes": 249399,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1574,7 +1574,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "spinner": {
     "files": 30,
-    "bytes": 84779,
+    "bytes": 85180,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1590,7 +1590,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "stepper": {
     "files": 33,
-    "bytes": 103040,
+    "bytes": 103441,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1605,7 +1605,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "swipe-actions": {
     "files": 26,
-    "bytes": 68987,
+    "bytes": 69388,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1620,7 +1620,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "switch": {
     "files": 51,
-    "bytes": 200604,
+    "bytes": 201005,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1641,7 +1641,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "table": {
     "files": 37,
-    "bytes": 90537,
+    "bytes": 90938,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1655,7 +1655,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "tabs": {
     "files": 35,
-    "bytes": 119268,
+    "bytes": 119669,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1671,7 +1671,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "textarea": {
     "files": 25,
-    "bytes": 83576,
+    "bytes": 83977,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1686,7 +1686,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "time-input": {
     "files": 30,
-    "bytes": 77673,
+    "bytes": 78074,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1701,7 +1701,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "toast": {
     "files": 39,
-    "bytes": 228532,
+    "bytes": 228933,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1719,7 +1719,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "toggle": {
     "files": 48,
-    "bytes": 177190,
+    "bytes": 177591,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1739,7 +1739,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "toggle-group": {
     "files": 55,
-    "bytes": 201582,
+    "bytes": 201983,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1760,7 +1760,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "token-input": {
     "files": 55,
-    "bytes": 217621,
+    "bytes": 218022,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1782,7 +1782,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "toolbar": {
     "files": 80,
-    "bytes": 298224,
+    "bytes": 298625,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1804,7 +1804,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "tooltip": {
     "files": 45,
-    "bytes": 189597,
+    "bytes": 189998,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1823,7 +1823,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "trace": {
     "files": 32,
-    "bytes": 83203,
+    "bytes": 83604,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1838,7 +1838,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "tree": {
     "files": 31,
-    "bytes": 96804,
+    "bytes": 98270,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1863,7 +1863,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "wheel-picker": {
     "files": 26,
-    "bytes": 68840,
+    "bytes": 69241,
     "packages": [
       "@angular/common",
       "@angular/core",

@@ -47,6 +47,8 @@ Pass existing UTF-8 application files. Invalid UTF-8 stops the batch before any 
 
 Inspect the diff before applying it. Install any new registry items, follow the remaining [contract migrations](migration.md) and compile with strict Angular template checking. A second pass through supported changes prints `No changes.` The separate `migrate` command records an existing installation in the lockfile.
 
+For an [import prefix change](installation-and-contracts.md#move-existing-imports), pass `--from-prefix @ui` to `codemod` with the TypeScript files to migrate. This mode skips template and calendar migrations. The destination comes from `importPrefix` in `iex-ui.config.json`. In a multi-app workspace, use the same `--project` for `update --backup` and `rollback` so the CLI can verify the build configurations before restoring them.
+
 ## Record a release
 
 ```sh
@@ -77,6 +79,8 @@ The CLI verifies the complete snapshot before planning writes, even for a single
 
 ## Build a private CLI archive
 
+For a distributable candidate, follow [Stage a release](releasing.md). Use [archive verification](archive-verification.md) to exercise the actual package in separate applications. The commands below are useful for a single local build.
+
 ```sh
 pnpm run cli:build
 pnpm run cli pack dist/private-cli --dry-run
@@ -88,3 +92,5 @@ npm pack --ignore-scripts
 Choose a new directory. If the directory appears during preparation, the CLI stops before writing the package. The checkout command verifies the source hashes and packages the compiled CLI, schema, templates and exact catalog. The staged manifest records the catalog revision in `iexRegistryRevision` and pins direct runtime dependency versions. The package stays private. No command publishes it.
 
 Install the local archive as a development dependency with your project's package manager. Run the installed `iex-ui` binary in an Angular project using `init --template angular-app` or `init --template angular-workspace`, followed by `add button`. Use `--dry-run` first for both operations. Run the project's package manager after adding components to install any new dependencies.
+
+To label an individual test archive, add `--version 0.2.0-rc.1` to both `pack` commands. Use a canonical version without a leading v, range or build metadata. This sets the version on the staged CLI, its bundled registry and catalog package metadata. It leaves the source checkout alone. The archive also includes component Markdown for [local assistant tools](assistant.md).

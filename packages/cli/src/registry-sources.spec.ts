@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IexUiRegistry } from '@iexexchanger/iex-ui-schema';
+import type { IexUiRegistry, IexUiRegistryItem } from '@iexexchanger/iex-ui-schema';
 import type { CliContext } from './commands';
-import { runCli } from './index';
-import { loadRegistry } from './registry';
+import { runCli, runCliAsync } from './index';
+import { loadRegistry, registryContentHash } from './registry';
 import { runRegistrySource } from './registry-sources';
 import { requireJsonObject, requireNonEmptyString } from './json';
 
@@ -40,8 +40,16 @@ const registry = {
  * @param catalog Published registry contents.
  * @param code Button source used to verify the checksum.
  * @param angularRange Angular requirement from the publisher's manifest.
+ * @param files Extra resources available to the mocked publisher, keyed by relative path.
+ * @param peers Additional package requirements declared by the catalog under test.
  */
-function mockSource(catalog: unknown = registry, code = content, angularRange = '^22.0.0'): void {
+function mockSource(
+    catalog: unknown = registry,
+    code = content,
+    angularRange = '^22.0.0',
+    files: ReadonlyMap<string, string> = new Map(),
+    peers: Readonly<Record<string, string>> = {},
+): void {
     const responses = new Map([
         [origin + 'registry/registry.json', JSON.stringify(catalog)],
         [
@@ -50,7 +58,7 @@ function mockSource(catalog: unknown = registry, code = content, angularRange = 
                 name: 'team',
                 version: '1.2.3',
                 scripts: { build: 'ignored' },
-                peerDependencies: { '@angular/core': angularRange },
+                peerDependencies: { '@angular/core': angularRange, ...peers },
                 devDependencies: {
                     typescript: '~6.0.3',
                     '@angular/cli': '^22.0.0',
@@ -60,6 +68,7 @@ function mockSource(catalog: unknown = registry, code = content, angularRange = 
         ],
         [origin + source, code],
     ]);
+    for (const [path, text] of files) responses.set(origin + path, text);
     vi.stubGlobal(
         'fetch',
         vi.fn(async (request: URL | string, init?: RequestInit): Promise<Response> => {
@@ -70,6 +79,43 @@ function mockSource(catalog: unknown = registry, code = content, angularRange = 
             return new Response(body);
         }),
     );
+}
+
+/**
+ * Builds small installable families with a shared dependency and an unrelated item.
+ * The source map lets each test decide which publisher requests should succeed.
+ */
+function catalogFixture(): { catalog: IexUiRegistry; files: Map<string, string> } {
+    const files = new Map<string, string>();
+
+    /**
+     * Give each family its own install path so accidental downloads are observable.
+     */
+    function family(name: string, ...dependencies: string[]): IexUiRegistryItem {
+        const target = 'components/' + name + '/index.ts';
+        const path = 'packages/ui/' + target;
+        const text = 'export const name = "' + name + '";\n';
+        files.set(path, text);
+        return {
+            name,
+            type: 'registry:ui',
+            title: name,
+            description: 'A standalone test family.',
+            dependencies: [],
+            registryDependencies: dependencies,
+            files: [{ path, type: 'registry:ui', target }],
+            meta: { contentHash: registryContentHash([{ path, content: text }]) },
+        };
+    }
+
+    const items = [
+        family('shared'),
+        family('input', 'shared'),
+        family('select', 'input'),
+        family('dialog', 'shared'),
+        family('unrelated'),
+    ];
+    return { catalog: { ...registry, items }, files };
 }
 
 describe('named CLI registry sources', () => {
@@ -275,6 +321,208 @@ describe('named CLI registry sources', () => {
         ).toBe(0);
         expect(JSON.parse(output)).toMatchObject({ files: 1, verifiedItems: 2 });
         expect(fetch).toHaveBeenCalledTimes(3);
+        expect(existsSync(join(context.cwd, '.iex-ui'))).toBe(false);
+    });
+
+    it('fetches only the dependency closure and installs it from a reviewed offline pin', async () => {
+        const { catalog, files } = catalogFixture();
+        files.delete('packages/ui/components/unrelated/index.ts');
+        mockSource(catalog, content, '^22.0.0', files);
+        const args = ['registry', 'fetch', '@team@1.2.3', 'dialog', 'select', 'dialog'];
+        const flags = ['--cwd', context.cwd, '--json'];
+        const errors: string[] = [];
+        const io = {
+            stdout: context.stdout,
+            stderr: (message: string): void => {
+                errors.push(message);
+            },
+        };
+        const preview = await runCliAsync([...args, ...flags, '--dry-run'], root, io);
+        expect(preview, errors.join(' ')).toBe(0);
+        const planned = requireJsonObject(JSON.parse(output), 'fetch preview');
+        expect(planned).toMatchObject({
+            verifiedItems: 4,
+            files: 4,
+            cachedFiles: 0,
+            downloadedFiles: 4,
+            names: ['shared', 'input', 'select', 'dialog'],
+        });
+        expect(fetch).toHaveBeenCalledTimes(6);
+        expect(existsSync(join(context.cwd, '.iex-ui'))).toBe(false);
+
+        await runRegistrySource(context, ['fetch', '@team', 'select', 'dialog'], options);
+        const report = requireJsonObject(JSON.parse(output), 'selected snapshot');
+        const directory = requireNonEmptyString(report['directory'], 'directory');
+        const pin = requireNonEmptyString(report['pin'], 'pin');
+        expect(planned).toMatchObject({ directory, pin });
+        const snapshot = loadRegistry(join(context.cwd, directory)).registry;
+        expect(snapshot.items.map((item) => item.name)).toEqual(planned['names']);
+        const requests = vi.mocked(fetch).mock.calls.length;
+        writeFileSync(join(context.cwd, 'package.json'), '{}');
+        const offline = ['--snapshot', directory, '--pin', pin, ...flags];
+        expect(runCli(['add', 'select', ...offline], root, io), errors.join(' ')).toBe(0);
+        expect(existsSync(join(context.cwd, 'src/ui/components/shared/index.ts'))).toBe(true);
+        expect(runCli(['add', 'unrelated', ...offline], root, io)).toBe(1);
+        expect(errors.join(' ')).toContain('unrelated');
+        expect(fetch).toHaveBeenCalledTimes(requests);
+    });
+
+    it('reuses verified source bytes across selections without skipping fresh metadata', async () => {
+        const { catalog, files } = catalogFixture();
+        mockSource(catalog, content, '^22.0.0', files);
+        const args = ['fetch', '@team', 'select'];
+        await runRegistrySource(context, args, options);
+        const first = requireJsonObject(JSON.parse(output), 'snapshot');
+        expect(fetch).toHaveBeenCalledTimes(5);
+        files.delete('packages/ui/components/shared/index.ts');
+        mockSource(catalog, content, '^22.0.0', files);
+        await runRegistrySource(context, ['fetch', '@team', 'dialog'], options);
+        expect(JSON.parse(output)).toMatchObject({ cachedFiles: 1, downloadedFiles: 1 });
+        expect(fetch).toHaveBeenCalledTimes(3);
+        await runRegistrySource(context, args, options);
+        expect(fetch).toHaveBeenCalledTimes(5);
+        expect(JSON.parse(output)).toMatchObject({
+            directory: first['directory'],
+            changed: false,
+            pin: first['pin'],
+            cachedFiles: 3,
+            downloadedFiles: 0,
+        });
+        await runRegistrySource(context, ['fetch', '@team'], options);
+        const complete = requireJsonObject(JSON.parse(output), 'full snapshot');
+        expect(complete).toMatchObject({ cachedFiles: 4, downloadedFiles: 1, verifiedItems: 5 });
+        expect(complete['directory']).not.toBe(first['directory']);
+        expect(complete['pin']).not.toBe(first['pin']);
+        expect(first['sourceRevision']).toBe(complete['revision']);
+    });
+
+    it('protects unrelated baselines during a partial offline update', async () => {
+        const { catalog, files } = catalogFixture();
+        mockSource(catalog, content, '^22.0.0', files);
+        writeFileSync(join(context.cwd, 'package.json'), '{}');
+        const errors: string[] = [];
+        const io = {
+            stdout: context.stdout,
+            stderr: (message: string): void => {
+                errors.push(message);
+            },
+        };
+
+        /**
+         * Keep each snapshot directory and its pin paired across subsequent CLI calls.
+         */
+        async function fetchFlags(...names: string[]): Promise<string[]> {
+            await runRegistrySource(context, ['fetch', '@team', ...names], options);
+            const result = requireJsonObject(JSON.parse(output), 'snapshot');
+            return [
+                '--cwd',
+                context.cwd,
+                '--snapshot',
+                requireNonEmptyString(result['directory'], 'directory'),
+                '--pin',
+                requireNonEmptyString(result['pin'], 'pin'),
+            ];
+        }
+
+        const full = await fetchFlags();
+        expect(runCli(['add', 'select', 'dialog', ...full], root, io)).toBe(0);
+        const installed = join(context.cwd, 'iex-ui.lock.json');
+        const original = readFileSync(installed, 'utf8');
+        const subset = await fetchFlags('dialog');
+        expect(runCli(['update', ...subset], root, io)).toBe(1);
+        expect(errors.join(' ')).toMatch(/partial snapshot.*select/i);
+        expect(runCli(['update', 'select', ...subset], root, io)).toBe(1);
+        expect(readFileSync(installed, 'utf8')).toBe(original);
+        expect(runCli(['update', 'dialog', ...subset], root, io)).toBe(0);
+        expect(existsSync(join(context.cwd, 'src/ui/components/select/index.ts'))).toBe(true);
+    });
+
+    it('pins the full publisher revision even when only an omitted family changes', async () => {
+        const { catalog, files } = catalogFixture();
+        mockSource(catalog, content, '^22.0.0', files);
+        const args = ['fetch', '@team', 'dialog'];
+        await runRegistrySource(context, args, options);
+        const first = requireJsonObject(JSON.parse(output), 'original snapshot');
+        const items = catalog.items.filter((item) => item.name !== 'unrelated');
+        mockSource({ ...catalog, items });
+        await runRegistrySource(context, args, options);
+        const second = requireJsonObject(JSON.parse(output), 'next snapshot');
+        expect(second['sourceRevision']).not.toBe(first['sourceRevision']);
+        expect(second['revision']).toBe(first['revision']);
+        expect(second['pin']).not.toBe(first['pin']);
+        expect(second['directory']).not.toBe(first['directory']);
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it('downloads a changed family once and reuses its unchanged dependencies', async () => {
+        const { catalog, files } = catalogFixture();
+        mockSource(catalog, content, '^22.0.0', files);
+        const args = ['fetch', '@team', 'select'];
+        await runRegistrySource(context, args, options);
+        const path = 'packages/ui/components/select/index.ts';
+        const text = 'export const name = "updated";\n';
+        const contentHash = registryContentHash([{ path, content: text }]);
+        const items = catalog.items.map((item): IexUiRegistryItem => {
+            if (item.name === 'select') return { ...item, meta: { contentHash } };
+            return item;
+        });
+        mockSource({ ...catalog, items }, content, '^22.0.0', new Map([[path, text]]));
+        await runRegistrySource(context, args, options);
+        const result = requireJsonObject(JSON.parse(output), 'next snapshot');
+        expect(result).toMatchObject({ cachedFiles: 2, downloadedFiles: 1 });
+        expect(fetch).toHaveBeenCalledTimes(3);
+        const directory = requireNonEmptyString(result['directory'], 'directory');
+        expect(readFileSync(join(context.cwd, directory, path), 'utf8')).toBe(text);
+    });
+
+    it('includes built-in symbols when icons are disabled for a selected family', async () => {
+        const config = join(context.cwd, 'iex-ui.config.json');
+        const current = requireJsonObject(JSON.parse(readFileSync(config, 'utf8')), 'fixture');
+        writeFileSync(config, JSON.stringify({ ...current, icons: 'none' }));
+        const { catalog, files } = catalogFixture();
+        const items = catalog.items.map((item): IexUiRegistryItem => {
+            if (item.name === 'dialog') return { ...item, dependencies: ['@lucide/icons'] };
+            if (item.name === 'unrelated') return { ...item, name: 'control-symbols' };
+            return item;
+        });
+        mockSource({ ...catalog, items }, content, '^22.0.0', files, { '@lucide/icons': '1.90.0' });
+        await runRegistrySource(context, ['fetch', '@team', 'dialog'], options);
+        expect(JSON.parse(output)).toMatchObject({
+            names: ['shared', 'dialog', 'control-symbols'],
+            downloadedFiles: 3,
+        });
+    });
+
+    it('checks each reused item against the new publisher checksum', async () => {
+        const { catalog, files } = catalogFixture();
+        mockSource(catalog, content, '^22.0.0', files);
+        await runRegistrySource(context, ['fetch', '@team', 'shared'], options);
+        const report = requireJsonObject(JSON.parse(output), 'snapshot');
+        const directory = requireNonEmptyString(report['directory'], 'directory');
+        const shared = join(context.cwd, directory, 'packages/ui/components/shared/index.ts');
+        writeFileSync(shared, 'local edits');
+        await runRegistrySource(context, ['fetch', '@team', 'dialog'], options);
+        expect(JSON.parse(output)).toMatchObject({ cachedFiles: 0, downloadedFiles: 2 });
+        expect(readFileSync(shared, 'utf8')).toBe('local edits');
+        await expect(
+            runRegistrySource(context, ['fetch', '@team', 'shared'], options),
+        ).rejects.toThrow(/snapshot/i);
+        rmSync(shared);
+        symlinkSync(join(context.cwd, 'iex-ui.config.json'), shared);
+        await expect(
+            runRegistrySource(context, ['fetch', '@team', 'shared'], options),
+        ).rejects.toThrow(/snapshot|symbolic/i);
+    });
+
+    it('rejects unknown items before downloading sources and rejects extra health arguments', async () => {
+        await expect(
+            runRegistrySource(context, ['fetch', '@team', 'missing'], options),
+        ).rejects.toThrow(/unknown registry item.*missing/i);
+        expect(fetch).toHaveBeenCalledTimes(1);
+        await expect(
+            runRegistrySource(context, ['health', '@team', 'button'], options),
+        ).rejects.toThrow(/registry/i);
+        expect(fetch).toHaveBeenCalledTimes(1);
         expect(existsSync(join(context.cwd, '.iex-ui'))).toBe(false);
     });
 

@@ -28,6 +28,25 @@ class GlyphHost {
 }
 
 /**
+ * A deferred view can paint its SVG host before the first input binding. Capture that creation
+ * phase separately and check that the temporary size yields to the caller after binding.
+ */
+it('reserves one line for an unbound glyph and releases it when the icon is ready', async () => {
+    const fixture = TestBed.createComponent(GlyphHost);
+    const host: HTMLElement = fixture.nativeElement;
+    const glyph = host.querySelector('svg');
+    if (!glyph) throw new Error('Expected the SVG host during creation.');
+    const initial = getComputedStyle(glyph);
+    const box = [initial.width, initial.height];
+
+    await fixture.whenStable();
+    expect(box).toEqual(['1em', '1em']);
+    expect(glyph.getAttribute('viewBox')).toBe('0 0 24 24');
+    expect(glyph.classList.contains('size-5')).toBe(true);
+    expect(getComputedStyle(glyph).height).not.toBe('1em');
+});
+
+/**
  * Check SVG namespaces and exclude unsupported elements, links, and provider metadata from the
  * DOM.
  */

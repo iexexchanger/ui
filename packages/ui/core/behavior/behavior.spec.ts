@@ -15,7 +15,8 @@ import {
 } from '@ui/core/behavior';
 
 /**
- * Keep this fixture independent of any design-specific styles or overlay.
+ * Exercise the same single-selection behavior in two independently styled lists without overlays.
+ * Projected rows can disappear during filtering while the host keeps its selected key.
  */
 @Component({
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,6 +29,7 @@ import {
                 [class]="style"
                 [value]="initial()"
                 [disabled]="unavailable()"
+                [loop]="wrap()"
                 (valueChange)="values.push($event)"
             >
                 @for (city of cities(); track city) {
@@ -43,6 +45,7 @@ class ListboxExample {
     readonly styles = ['plain', 'cards'];
     readonly initial = signal<string | null>(null);
     readonly unavailable = signal(false);
+    readonly wrap = signal(false);
     readonly values: (string | null)[] = [];
     readonly cities = signal(['Lima', 'Paris', 'Oslo']);
 }
@@ -231,6 +234,41 @@ describe('Optional behaviors', () => {
         list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
         await fixture.whenStable();
         expect(fixture.componentInstance.values).toEqual(['New Delhi']);
+    });
+
+    it('keeps a filtered key at a boundary and wraps past disabled options', async () => {
+        const fixture = TestBed.createComponent(ListboxExample);
+        const host: HTMLElement = fixture.nativeElement;
+        const model = fixture.componentInstance;
+        model.initial.set('Oslo');
+        model.cities.set(['Lima', 'Paris']);
+        await fixture.whenStable();
+        const list = host.querySelector<HTMLElement>('[role="listbox"]');
+        if (!list) {
+            throw new Error('Expected the first list to be present.');
+        }
+        list.focus();
+        await fixture.whenStable();
+        list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+        await fixture.whenStable();
+        expect(list.querySelector('[data-highlighted]')?.textContent?.trim()).toBe('Lima');
+
+        model.cities.set(['Lima', 'Paris', 'Oslo']);
+        model.wrap.set(true);
+        await fixture.whenStable();
+        expect(list.querySelector('[data-highlighted]')?.textContent?.trim()).toBe('Oslo');
+        for (const [key, city] of [
+            ['ArrowDown', 'Lima'],
+            ['ArrowDown', 'Oslo'],
+            ['ArrowUp', 'Lima'],
+            ['ArrowUp', 'Oslo'],
+        ]) {
+            list.dispatchEvent(new KeyboardEvent('keydown', { key }));
+            await fixture.whenStable();
+            expect(list.querySelector('[data-highlighted]')?.textContent?.trim()).toBe(city);
+            expect(document.activeElement).toBe(list);
+        }
+        expect(model.values).toEqual([]);
     });
 
     it('handles typeahead, arrows, disabled options, IME and parent writes in both skins', async () => {

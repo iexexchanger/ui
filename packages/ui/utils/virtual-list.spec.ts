@@ -1,4 +1,23 @@
-import { createVirtualEntries, UiListIndex } from './virtual-list';
+import { adjacentOptionIndex, createVirtualEntries, UiListIndex } from './virtual-list';
+
+describe('Navigation through enabled options', () => {
+    it('enters at the directional edge when a filter removes the previous highlight', () => {
+        expect(adjacentOptionIndex(-1, 3, 1, true)).toBe(0);
+        expect(adjacentOptionIndex(-1, 3, -1, false)).toBe(2);
+        expect(adjacentOptionIndex(5, 3, -1, true)).toBe(2);
+        expect(adjacentOptionIndex(5, 3, 1, false)).toBe(0);
+    });
+
+    it('distinguishes a blocked edge from a wrapped step to the same row', () => {
+        expect(adjacentOptionIndex(-1, 0, 1, true)).toBeUndefined();
+        expect(adjacentOptionIndex(0, 1, 1, false)).toBeUndefined();
+        expect(adjacentOptionIndex(0, 1, -1, true)).toBe(0);
+        expect(adjacentOptionIndex(0, 4, -1, true)).toBe(3);
+        expect(adjacentOptionIndex(3, 4, 1, true)).toBe(0);
+        expect(adjacentOptionIndex(3, 4, 1, false)).toBeUndefined();
+        expect(adjacentOptionIndex(2, 4, 1, false)).toBe(3);
+    });
+});
 
 describe('Logical option identities', () => {
     it('keeps long safe keys compact and stable across reordering without collisions', () => {

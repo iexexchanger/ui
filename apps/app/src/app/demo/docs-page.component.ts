@@ -36,8 +36,10 @@ const PAGES = {
             'Set up iEX UI in your Angular application and add only the components you need.',
         toc: [
             { id: 'requirements', title: 'Requirements' },
+            { id: 'archive', title: 'Install from an archive' },
             { id: 'initialize', title: 'Initialize' },
             { id: 'add-components', title: 'Add Components' },
+            { id: 'import-prefix', title: 'Import prefix' },
             { id: 'styles', title: 'Styles' },
             { id: 'adaptive-controls', title: 'Adaptive controls' },
             { id: 'responsive-layout', title: 'Responsive layout' },
@@ -65,6 +67,9 @@ const PAGES = {
             { id: 'install', title: 'Install' },
             { id: 'workspace', title: 'Angular workspace' },
             { id: 'registry', title: 'Registry' },
+            { id: 'project-recipes', title: 'Recipes and blocks' },
+            { id: 'review-updates', title: 'Review updates' },
+            { id: 'assistant', title: 'Assistant tools' },
             { id: 'validate', title: 'Validate' },
         ],
     },
@@ -85,9 +90,8 @@ function isPageName(value: string | null): value is PageName {
 }
 
 /**
- * Displays guides to installation, theming, and the Angular CLI workflow. The route parameter
- * drives the title, table of contents, and adjacent article links. The theme switcher uses the
- * site theme.
+ * Displays installation, theming and CLI guides with a route-specific outline. The archive
+ * examples run in a consumer application. Checkout commands name their target explicitly.
  */
 @Component({
     selector: 'iex-docs-page',
@@ -172,9 +176,21 @@ import { webViewHost } from '@ui/integrations/mobile-host';
 
 export const providers = [provideUi({ host: () => webViewHost() })];`,
         adaptiveViewport: '<meta name="viewport" content="width=device-width, initial-scale=1" />',
+        archive:
+            'pnpm add -D ./iex-ui.tgz\npnpm exec iex-ui init --preset graphite --dry-run\npnpm exec iex-ui init --preset graphite\npnpm exec iex-ui add button dialog select --save-base\npnpm install',
+        projectRecipe:
+            'pnpm exec iex-ui recipe iex-recipe.json\npnpm exec iex-ui recipe iex-recipe.json --apply\npnpm exec iex-ui blocks list',
+        review: 'pnpm exec iex-ui outdated --json\npnpm exec iex-ui update --merge\npnpm exec iex-ui update --merge --backup --apply',
+        assistant: 'pnpm exec iex-ui info --json\npnpm exec iex-ui skill',
         install:
             'pnpm install --lockfile-only --ignore-scripts\npnpm install --frozen-lockfile\npnpm run cli init --cwd ../my-angular-app --dry-run\npnpm run cli init --cwd ../my-angular-app',
         add: 'pnpm run cli add button input card --cwd ../my-angular-app --dry-run\npnpm run cli add button input card --cwd ../my-angular-app',
+        importPrefix: '{\n  "importPrefix": "@iexui"\n}',
+        applyPrefix:
+            'pnpm run cli init --cwd ../my-angular-app --dry-run\npnpm run cli init --cwd ../my-angular-app',
+        customImport: "import { UiButtonComponent } from '@iexui/components/button';",
+        moveImports:
+            'pnpm run cli codemod src/app/app.ts --from-prefix @ui --cwd ../my-angular-app --dry-run',
         styles: '@import "tailwindcss";\n@import "./ui/styles/foundation.css";\n\n@source "./ui";',
         tokens: ':root {\n    --background: #ffffff;\n    --foreground: #0a0a0a;\n    --primary: #171717;\n    --primary-foreground: #fafafa;\n    --radius: 0.625rem;\n}',
         theme: "import { provideTheme, ThemeService } from '@ui/core/theme';\n\n// In your application providers:\nprovideTheme({ initialMode: 'light' });\n\n// In a component:\nreadonly theme = inject(ThemeService);\n\n// Choose light, dark or system:\nthis.theme.setMode('system');",

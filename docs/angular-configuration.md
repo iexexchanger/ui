@@ -28,6 +28,7 @@ The [CLI](installation-and-contracts.md) follows the imports of each component. 
 | `behavior-layout` | `@ui/core/behavior/layout` | Container breakpoints and presentation |
 | `behavior-actions` | `@ui/core/behavior/shortcuts` | Action and shortcut registrations |
 | `behavior-changes` | `@ui/core/behavior/changes` | Pending edits and leave confirmation |
+| `behavior-listbox` | `@ui/core/behavior/listbox` | [Single selection with custom markup](headless-navigation.md) |
 
 For example, run `pnpm run cli add behavior-errors --cwd ../my-app` and import `provideUiErrors` from `@ui/core/behavior/errors`. See [rendering profiles](rendering-performance.md), [selective and deferred form editors](form-workflows.md#choose-the-picker-bundle), [indexed search](indexed-search.md), [layout](../packages/ui/components/layout/README.md) and [adaptive panels](../packages/ui/components/page-panel/README.md).
 
@@ -445,7 +446,9 @@ browser and Angular to settle before checking the final rendered value.
 
 ## Compose an unstyled listbox
 
-Import `UiListboxDirective` and `UiListboxOptionDirective` from the behavior entry point.
+For a [standalone example with filtering and keyboard checks](headless-navigation.md),
+install `behavior-listbox`. If you already use `behavior`, import `UiListboxDirective`
+and `UiListboxOptionDirective` from the existing entry point.
 Provide unique string keys, a list name, plain option content and visible focus styles.
 
 ```html

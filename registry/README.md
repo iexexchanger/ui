@@ -15,7 +15,7 @@ pnpm run cli explain button
 pnpm run cli registry health @iex-ui
 ```
 
-`button` and `@iex-ui/button` refer to the same local item. The CLI records it once as `button` in `iex-ui.lock.json`. In an Angular application, import it from `@ui/components/button` unless you configured a different path alias.
+`button` and `@iex-ui/button` refer to the same local item. The CLI records it once as `button` in `iex-ui.lock.json`. The default Angular import is `@ui/components/button`. Changing [`importPrefix`](../docs/installation-and-contracts.md#choose-an-import-prefix) changes application imports while keeping the catalog metadata, item addresses and file locations stable.
 
 In the [Button manifest](items/button.json), `files[].path` identifies a file in the repository. The CLI resolves `files[].target` relative to your application’s configured installation directories. The `registryDependencies` array lists other items the CLI installs alongside Button. The `dependencies` array names external packages. Their version ranges come from `peerDependencies` in [package.json](../package.json).
 
@@ -52,6 +52,8 @@ pnpm run registry:validate
 The `registry:check` script compares the expected output with the files on disk without writing changes. The `registry:validate` script checks configuration, indexes, and source files. It also verifies that each item can resolve its imports from its own files and declared dependencies.
 
 ## Export a static catalog
+
+For a versioned export, [stage a release](../docs/releasing.md). To configure a client with `iex-ui registry connect <url-pattern>`, see the [external client comparison](../docs/audits/registry-client.md). For a smaller offline snapshot, [fetch individual families](../docs/registry-sources.md).
 
 Choose a separate output directory to publish the catalog and source files on a static host.
 

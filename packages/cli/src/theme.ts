@@ -5,6 +5,7 @@ import {
     listThemes,
     parseThemeSource,
     serializeThemeSource,
+    type IexUiConfig,
     type UiThemeSource,
     type UiThemeFormat,
 } from '@iexexchanger/iex-ui-schema';
@@ -48,11 +49,11 @@ function readTheme(cwd: string, name: string, fileOnly: boolean): UiThemeSource 
 }
 
 /**
- * Locates the application stylesheet from project settings. The shared foundation.css must retain
- * its original hash.
+ * Resolves the managed stylesheet inside the application even through symlinks.
+ * Reject the shared foundation so its installation hash stays valid after a theme change.
+ * A recipe passes its original configuration so the theme follows the same project aliases.
  */
-function applicationStylesheet(cwd: string): string {
-    const config = loadConfig(cwd);
+export function applicationStylesheet(cwd: string, config: IexUiConfig = loadConfig(cwd)): string {
     const path = projectFile(cwd, config.tailwind.css);
     if (
         !['.css', '.scss'].includes(extname(path)) ||
@@ -66,13 +67,16 @@ function applicationStylesheet(cwd: string): string {
 }
 
 /**
- * Replaces only the marked section. The hash detects manual edits inside it while tolerating line
- * ending changes.
+ * Replaces only the marked section for a theme import, initialization or recipe. The hash detects
+ * manual edits inside it while tolerating line ending changes.
  * @param current Original application stylesheet in UTF-8.
  * @param css Validated CSS for both palettes.
  * @returns Updated text and any conflict with local edits.
  */
-function replacePalette(current: string, css: string): { contents: string; conflict: boolean } {
+export function replacePalette(
+    current: string,
+    css: string,
+): { contents: string; conflict: boolean } {
     const newline = current.includes('\r\n') ? '\r\n' : '\n';
     const managed = (startMarker + hashContents(css) + ' */\n' + css + endMarker).replaceAll(
         '\n',

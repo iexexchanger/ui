@@ -41,6 +41,42 @@ test('the home page configures a button through iEX UI menus and preserves selec
 });
 
 /**
+ * Observe the entire deferred render. A transient resize above the playground can move
+ * the tab between pointer down and pointer up even when the final height is correct.
+ */
+test('deferred example cards keep the button playground in place at 320px', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 750 });
+    await page.goto('/');
+    const examples = page.getByRole('region', { name: 'More live examples' });
+    const cards = examples.locator('.more-reserve');
+    await expect(cards).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    const measure = await cards.evaluateHandle((container) => {
+        const initial = container.getBoundingClientRect().height;
+        let largestShift = 0;
+        /**
+         * Measure at insertion as well as after the first bindings have settled. Waiting
+         * until the next paint alone can miss the browser's intermediate scroll adjustment.
+         */
+        function sampleHeight(): void {
+            const shift = Math.abs(container.getBoundingClientRect().height - initial);
+            largestShift = Math.max(largestShift, shift);
+        }
+        const observer = new MutationObserver(sampleHeight);
+        observer.observe(container, { childList: true, subtree: true });
+        return (): number => {
+            observer.disconnect();
+            sampleHeight();
+            return largestShift;
+        };
+    });
+    await page.getByRole('tab', { name: 'TypeScript', exact: true }).scrollIntoViewIfNeeded();
+    await expect(examples.getByRole('textbox', { name: 'Write a message' })).toBeVisible();
+    await expect(examples.getByRole('button', { name: 'Send message' })).toBeDisabled();
+    expect(await measure.evaluate((finish) => finish())).toBeLessThanOrEqual(1);
+});
+
+/**
  * After switching to a long source file, the keyboard should scroll Code Block independently of
  * the page.
  */

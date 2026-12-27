@@ -1,6 +1,7 @@
 import { uiLabel } from '../../utils/locale';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
+    adjacentOptionIndex,
     createVirtualEntries,
     refineListSearch,
     UiListIndex,
@@ -1025,8 +1026,11 @@ export class UiComboboxComponent
     }
 
     /**
-     * Moves the highlight with optional wrapping. The input retains DOM focus unless a layout with
-     * a separate trigger explicitly requests option focus.
+     * Move through the filtered list and reveal the current row again at a blocked edge.
+     * Editable inputs keep DOM focus while trigger-based layouts can focus an option.
+     *
+     * @param step Forward (1) or backward (-1) navigation.
+     * @param options Set focus to false when the input owns the active descendant.
      */
     moveHighlighted(step: 1 | -1, options: { focus?: boolean } = {}): void {
         const items = this.getNavigableItems();
@@ -1039,14 +1043,7 @@ export class UiComboboxComponent
             this.virtualScroll() && currentId !== null
                 ? (this.virtualIndices().position(currentId) ?? -1)
                 : items.findIndex((item) => item.id === currentId);
-        const next =
-            current < 0
-                ? step > 0
-                    ? 0
-                    : items.length - 1
-                : this.loopFocus()
-                  ? (current + step + items.length) % items.length
-                  : Math.max(0, Math.min(items.length - 1, current + step));
+        const next = adjacentOptionIndex(current, items.length, step, this.loopFocus()) ?? current;
         const item = items[next];
         if (item) {
             this.keyboardNavigation.move(item.id);

@@ -64,6 +64,10 @@
     "consumers:verify": "node tools/verify-consumers.mjs --report dist/verification/consumers.json",
     "ssr:verify": "pnpm run verification:build && pnpm run integrations:check --stats dist/apps/verification/browser-stats.json && node tools/verify-ssr.mjs",
     "release:verify": "node tools/verify-all.mjs --release",
+    "release:stage": "node tools/stage-release.mjs",
+    "blocks:verify": "pnpm --silent run cli:build && node tools/verify-blocks.mjs",
+    "registry:verify-client": "pnpm --silent run cli:build && node tools/verify-registry-client.mjs",
+    "archive:verify": "pnpm --silent run cli:build && node tools/verify-archive.mjs",
     "verify:all": "node tools/verify-all.mjs",
     "test:ui": "pnpm --silent run cli:build && node tools/compile-test-ui.mjs && ngc -p tsconfig.test-demo.json && vitest run",
     "integrations:check": "node tools/verify-integrations.mjs"

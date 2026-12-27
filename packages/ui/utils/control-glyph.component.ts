@@ -18,7 +18,8 @@ type LucideGeometry = Extract<UiIcon, { readonly node: unknown }>;
  * Draws a decorative icon or built-in control indicator in an existing SVG. An override replaces
  * both the artwork and its provider marker. The fixed shape and attribute bindings keep SSR and
  * hydration consistent and exclude arbitrary attributes, external links, and nested markup. The
- * button names the action. The caller sets size and color.
+ * button names the action. The caller sets size and color. Only an unsized host waiting for its
+ * first viewBox uses the surrounding font size to reserve space.
  */
 @Component({
     selector: 'svg[uiControlGlyph]',
@@ -76,6 +77,13 @@ type LucideGeometry = Extract<UiIcon, { readonly node: unknown }>;
         }
     `,
     styles: `
+        /* A deferred view can insert the SVG before Angular binds the icon. Avoid the
+           browser's 300 × 150 fallback without changing the size of a rendered glyph. */
+        :host(:not([viewBox]):not([width]):not([height])) {
+            width: 1em;
+            height: 1em;
+        }
+
         :host([data-provider='fontawesome']) path:first-child:nth-last-child(2) {
             fill: var(--fa-secondary-color, currentColor);
             opacity: var(--fa-secondary-opacity, 0.4);

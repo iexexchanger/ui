@@ -48,6 +48,7 @@ describe('Sequential child processes during full verification', () => {
             'adaptive:report',
             'i18n:report',
             'icons:verify',
+            'blocks:verify',
             'quality:examples',
             'sdk:verify',
             'docs:verify',

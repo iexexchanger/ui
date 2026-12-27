@@ -30,6 +30,10 @@ The [adaptive drawer](adaptive-controls.md#use-a-short-list-or-a-searchable-draw
 
 ## Add an icon to a button
 
+For decorative control icons, `uiControlGlyph` reserves a one-em square while a deferred
+view binds its first icon. Explicit SVG dimensions take precedence. Once the viewBox is
+available, the control or your own CSS sets the size.
+
 With `@lucide/icons` installed, add `UiIconComponent` to the Angular component’s `imports` and expose the icon as a field for the template.
 
 ```ts

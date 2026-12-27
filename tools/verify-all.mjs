@@ -7,7 +7,8 @@ import { pathToFileURL } from 'node:url';
 
 /**
  * Runs browser checks and gallery budgets against the same verified production build. Check the
- * static export against the source registry before finishing. Launch a JavaScript npm_execpath
+ * static export against the source registry before finishing. Release checks also exercise
+ * installed blocks in a separate Angular consumer. Launch a JavaScript npm_execpath
  * with the current Node executable or a native pnpm directly. Pass arguments without a shell to
  * preserve spaces in paths.
  * @param {string} packageManagerCli Absolute path to the running package manager.
@@ -60,6 +61,7 @@ export function verificationStages(packageManagerCli, workers, release = false) 
                   'adaptive:report',
                   'i18n:report',
                   'icons:verify',
+                  'blocks:verify',
                   'quality:examples',
                   'sdk:verify',
                   'docs:verify',

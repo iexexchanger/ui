@@ -65,6 +65,19 @@
                         APIs. Each standalone component uses typed inputs and signals to keep state
                         changes easy to follow.
                     </p>
+                    <p>
+                        For an inline list with your own markup, install
+                        <code>behavior-listbox</code>
+                        and apply
+                        <code>uiListbox</code>
+                        to the container. The directive handles focus, selection and keyboard
+                        navigation. Your application styles the active and selected rows. For a
+                        popup field with form support, use
+                        <a routerLink="/components/select">Select</a>
+                        or
+                        <a routerLink="/components/combobox">Combobox</a>
+                        directly.
+                    </p>
                     <a class="demo-button demo-button--outline" routerLink="/examples">
                         Explore Examples
                         <ui-icon [icon]="icons.arrow" aria-hidden="true" />
@@ -109,10 +122,29 @@
                     <aside class="doc-notice doc-notice--icon">
                         <ui-icon [icon]="icons.info" aria-hidden="true" />
                         <p>
-                            Run these commands from the iEX UI source checkout. The workspace
-                            packages are private, so the examples use the local CLI.
+                            Choose the archive if your team supplies one. To work from the source
+                            checkout, skip to
+                            <a routerLink="/docs/installation" fragment="initialize">Initialize</a>
+                            .
                         </p>
                     </aside>
+                </section>
+                <section id="archive" class="docs-section">
+                    <h2>Install from an archive</h2>
+                    <p>
+                        Save your team's verified CLI archive as
+                        <code>iex-ui.tgz</code>
+                        in the application directory. Run these commands there with Node.js 24.15 or
+                        later in the 24.x line. Omit
+                        <code>--preset graphite</code>
+                        to keep your current theme.
+                    </p>
+                    <iex-code-block [code]="commands.archive" language="terminal" />
+                    <p>
+                        Import the controls from your configured paths. See
+                        <a routerLink="/docs/cli" fragment="review-updates">Review updates</a>
+                        before switching to another archive.
+                    </p>
                 </section>
                 <section id="initialize" class="docs-section">
                     <h2>Initialize</h2>
@@ -140,10 +172,43 @@
                     <p>
                         Install the dependencies listed in your application's
                         <code>package.json</code>
-                        and use the
+                        and import each component from its own entry point. The default alias is
                         <code>&#64;ui/components/...</code>
-                        alias to import each component.
+                        .
                     </p>
+                </section>
+                <section id="import-prefix" class="docs-section">
+                    <h2>Import prefix</h2>
+                    <p>
+                        To use
+                        <code dir="ltr">&#64;iexui</code>
+                        in your application, change this top-level setting in the existing
+                        <code>iex-ui.config.json</code>
+                        file. Keep the other settings. Omit the final slash and wildcard.
+                    </p>
+                    <iex-code-block [code]="commands.importPrefix" language="json" />
+                    <p>
+                        Run the CLI from the iEX UI checkout. In a workspace with multiple apps, add
+                        <code dir="ltr">--project web</code>
+                        using your application name.
+                    </p>
+                    <iex-code-block [code]="commands.applyPrefix" language="terminal" />
+                    <p>
+                        The CLI sets the TypeScript paths for the selected build and its variants.
+                        The registry name stays
+                        <code dir="ltr">&#64;iex-ui/button</code>
+                        and the files stay in their current directories.
+                    </p>
+                    <iex-code-block [code]="commands.customImport" language="typescript" />
+                    <p>
+                        Existing imports keep working. To move them, preview the changes to your
+                        TypeScript files. Replace
+                        <code dir="ltr">--dry-run</code>
+                        with
+                        <code dir="ltr">--apply</code>
+                        after reviewing the diff.
+                    </p>
+                    <iex-code-block [code]="commands.moveImports" language="terminal" />
                 </section>
                 <section id="styles" class="docs-section">
                     <h2>Styles</h2>
@@ -443,9 +508,13 @@
                         or
                         <code>&#64;iex-ui/button</code>
                         to install the same component from your checkout. Both names share one
-                        lockfile entry. In Angular, import the component from
-                        <code>&#64;ui/components/button</code>
-                        .
+                        lockfile entry. The default Angular import is
+                        <code dir="ltr">&#64;ui/components/button</code>
+                        . You can
+                        <a routerLink="/docs/installation" fragment="import-prefix">
+                            choose a different import prefix
+                        </a>
+                        in your application.
                     </p>
                     <p>
                         By default, the CLI checks the local catalog and its source files offline.
@@ -453,6 +522,58 @@
                         snapshot leaves your installed components and their update source unchanged.
                     </p>
                     <iex-code-block [code]="commands.registry" language="terminal" />
+                </section>
+                <section id="project-recipes" class="docs-section">
+                    <h2>Recipes and blocks</h2>
+                    <p>
+                        Export a recipe from
+                        <a routerLink="/create">Create</a>
+                        . In an initialized application with the
+                        <a routerLink="/docs/installation" fragment="archive">local CLI</a>
+                        , preview the profile and files before applying them. The catalog and block
+                        versions must match the recipe. Install any added dependencies afterwards.
+                    </p>
+                    <iex-code-block [code]="commands.projectRecipe" language="terminal" />
+                    <p>
+                        Try
+                        <code>blocks add records-workspace --dry-run</code>
+                        for a table with a details drawer. Your application owns the copied block
+                        and supplies its data.
+                    </p>
+                </section>
+                <section id="review-updates" class="docs-section">
+                    <h2>Review updates</h2>
+                    <p>
+                        Add components with
+                        <code>--save-base</code>
+                        before customizing them. After installing a newer CLI archive, review the
+                        proposed merge. Overlapping edits stop the update. Apply only the changes
+                        you have reviewed.
+                    </p>
+                    <iex-code-block [code]="commands.review" language="terminal" />
+                    <p>
+                        Preview the last backup with
+                        <code>iex-ui rollback</code>
+                        . Add
+                        <code>--apply</code>
+                        to restore it. Restore your package manager lockfile separately if
+                        dependencies changed.
+                    </p>
+                </section>
+                <section id="assistant" class="docs-section">
+                    <h2>Assistant tools</h2>
+                    <p>
+                        Inspect installed components, paths and icon settings before generating
+                        code. The skill command prints optional instructions for your assistant.
+                    </p>
+                    <iex-code-block [code]="commands.assistant" language="terminal" />
+                    <p>
+                        For a local MCP client, use
+                        <code>iex-ui mcp</code>
+                        over standard input and output in the application directory. The tools can
+                        look up examples and preview installations. File changes stay in the regular
+                        CLI.
+                    </p>
                 </section>
                 <section id="validate" class="docs-section">
                     <h2>Validate</h2>

@@ -490,6 +490,17 @@ describe('Isolated production registry consumers', () => {
             '@ui/integrations/form-editors/select',
             '@ui/integrations/form-editors/select/lazy',
         ]);
+        expect(
+            publicRegistryEntrypoints(
+                catalog,
+                ['behavior-errors', 'form-select-editor'],
+                '@team/ui',
+            ),
+        ).toEqual([
+            '@team/ui/core/behavior/errors',
+            '@team/ui/integrations/form-editors/select',
+            '@team/ui/integrations/form-editors/select/lazy',
+        ]);
     });
 
     it('selects public primitive and foundation entry points with TypeScript indexes, skipping CSS and entries without a TypeScript index', () => {

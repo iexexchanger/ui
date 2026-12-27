@@ -1,22 +1,26 @@
 import { isUtf8 } from 'node:buffer';
-import { readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import type { TmplAstElement } from '@angular/compiler';
+import { DEFAULT_IMPORT_PREFIX, type IexUiConfig } from '@iexexchanger/iex-ui-schema';
 import type { ImportDeclaration, SourceFile } from 'typescript';
 import type { CliContext, CommandOptions } from './commands.js';
 import {
     assertRealPathInsideDirectory,
     assertSafeRelativePath,
     relativePosix,
+    resolveConfigPath,
     writeFilesAtomically,
     type AtomicWrite,
     type FileSnapshot,
 } from './fs.js';
-import { formatFileDiff, readInstallManifest } from './installation.js';
+import { moduleOperand } from './imports.js';
+import { formatFileDiff, readInstallManifest, type InstallManifest } from './installation.js';
 import { requireStringArray } from './json.js';
 import { installationItem } from './optional-assets.js';
 import { loadConfig, loadRegistry } from './registry.js';
+import { configuredImportPrefixes } from './setup.js';
 
 const require = createRequire(import.meta.url);
 
@@ -254,16 +258,20 @@ function templateEdits(html: string, path: string, offset: number, delimiter?: s
 }
 
 /**
- * Moves the range calendar only when the entire import belongs to it. A mixed declaration may
+ * Moves the range calendar only under the selected application prefix. A mixed declaration may
  * have comments and type-only bindings that require an explicit decision when splitting.
  */
-function calendarImport(node: ImportDeclaration, source: SourceFile): Edit | undefined {
+function calendarImport(
+    node: ImportDeclaration,
+    source: SourceFile,
+    prefix: string,
+): Edit | undefined {
     const ts: typeof import('typescript') = require('typescript');
     const module = node.moduleSpecifier;
     const imports = node.importClause?.namedBindings;
     if (
         !ts.isStringLiteral(module) ||
-        module.text !== '@ui/components/calendar' ||
+        module.text !== `${prefix}/components/calendar` ||
         !imports ||
         !ts.isNamedImports(imports)
     )
@@ -280,12 +288,92 @@ function calendarImport(node: ImportDeclaration, source: SourceFile): Edit | und
     return {
         start: module.getStart(source) + 1,
         end: module.end - 1,
-        replacement: '@ui/components/range-calendar',
+        replacement: `${prefix}/components/range-calendar`,
     };
 }
 
 /**
- * Rewrites supported migrations for explicitly named consumer files. Any ambiguous file aborts
+ * Resolve an application-relative path or an exact public prefix against recorded files.
+ * Accept NodeNext .js specifiers and directory barrels without consulting node_modules.
+ * Reject traversal inside a prefix even when it would resolve back into installed sources.
+ */
+function installedItem(
+    cwd: string,
+    config: IexUiConfig,
+    files: InstallManifest['files'],
+    specifier: string,
+    prefixes: readonly string[],
+    importer?: string,
+): string | undefined {
+    const prefix = prefixes.find((value) => specifier.startsWith(value + '/'));
+    let base: string;
+    if (prefix) {
+        const suffix = specifier.slice(prefix.length + 1);
+        const parts = suffix.split('/');
+        if (suffix.includes('\\') || parts.some((part) => !part || part === '.' || part === '..'))
+            return;
+        const [group, ...rest] = parts;
+        const alias = Object.entries(config.aliases).find(([key]) => key !== 'ui' && key === group);
+        base = alias ? resolve(cwd, alias[1], ...rest) : resolve(cwd, config.aliases.ui, suffix);
+    } else if (importer && specifier.startsWith('.')) {
+        base = resolve(dirname(importer), specifier);
+    } else {
+        return;
+    }
+    const sourcePath = base.endsWith('.js') ? base.slice(0, -3) : base;
+    for (const candidate of [
+        base,
+        sourcePath + '.ts',
+        join(base, 'index.ts'),
+        join(base, 'public-api.ts'),
+    ]) {
+        const file = files[relativePosix(cwd, candidate)];
+        if (file) return file.item;
+    }
+    return undefined;
+}
+
+/**
+ * Change only the prefix of recorded TypeScript imports. Leave template strings, unrelated
+ * packages and comments byte-for-byte intact. Escapes can change offsets in the literal.
+ */
+function prefixEdits(
+    source: SourceFile,
+    cwd: string,
+    config: IexUiConfig,
+    files: InstallManifest['files'],
+    from: string,
+): Edit[] {
+    const ts: typeof import('typescript') = require('typescript');
+    const replacement = config.importPrefix ?? DEFAULT_IMPORT_PREFIX;
+    if (from === replacement) return [];
+    const prefixes = [from];
+    const edits: Edit[] = [];
+    /**
+     * Limit edits to unescaped prefix text at the beginning of a literal module operand.
+     */
+    function visit(node: import('typescript').Node): void {
+        const literal = moduleOperand(ts, node);
+        if (
+            literal &&
+            ts.isStringLiteralLike(literal) &&
+            installedItem(cwd, config, files, literal.text, prefixes)
+        ) {
+            const start = literal.getStart(source) + 1;
+            if (source.text.slice(start, start + from.length + 1) !== from + '/') {
+                throw new Error('Review escaped module prefix in ' + source.fileName);
+            }
+            edits.push({ start, end: start + from.length, replacement });
+        }
+        ts.forEachChild(node, visit);
+    }
+    visit(source);
+    return edits;
+}
+
+/**
+ * Rewrites supported migrations for explicitly named consumer files. Prefix changes are
+ * independent of calendar and template migrations. Any ambiguous file aborts
  * the entire batch before staging, including files already reported in the preview. Decode only
  * valid UTF-8 so a migration cannot replace unrelated bytes with the Unicode replacement character.
  */
@@ -299,6 +387,8 @@ export function migrateSources(
     const writes: AtomicWrite[] = [];
     const reviewed = new Map<string, FileSnapshot>();
     const installed = readInstallManifest(context.cwd);
+    const config = existsSync(resolveConfigPath(context.cwd)) ? loadConfig(context.cwd) : undefined;
+    const prefix = config?.importPrefix ?? DEFAULT_IMPORT_PREFIX;
     for (const path of new Set(paths)) {
         assertSafeRelativePath(path, 'migration target');
         const absolute = assertRealPathInsideDirectory(context.cwd, join(context.cwd, path));
@@ -314,13 +404,23 @@ export function migrateSources(
         if (!isUtf8(bytes)) throw new Error('Expected a UTF-8 application file: ' + path);
         const text = bytes.toString('utf8');
         const edits: Edit[] = [];
-        if (path.endsWith('.html')) {
+        if (options.fromPrefix) {
+            if (!installed || !config || !path.endsWith('.ts')) {
+                throw new Error(
+                    'Use --from-prefix with installed components and application .ts files.',
+                );
+            }
+            const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+            edits.push(
+                ...prefixEdits(source, context.cwd, config, installed.files, options.fromPrefix),
+            );
+        } else if (path.endsWith('.html')) {
             edits.push(...templateEdits(text, path, 0));
         } else {
             const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
             for (const node of source.statements) {
                 if (!ts.isImportDeclaration(node)) continue;
-                const edit = calendarImport(node, source);
+                const edit = calendarImport(node, source, prefix);
                 if (edit) edits.push(edit);
             }
             visitInlineTemplates(source, (html, offset) => {
@@ -360,7 +460,7 @@ function* applicationFiles(directory: string): Generator<string> {
 }
 
 /**
- * Resolves public Angular aliases and relative imports against the recorded installation.
+ * Resolves the configured public prefix and relative imports against the recorded installation.
  * Include type queries and emitted .js paths used by TypeScript in NodeNext projects.
  * Nonliteral imports or unreadable templates make otherwise unused entries uncertain.
  */
@@ -373,6 +473,7 @@ export function inspectUsage(context: CliContext, options: CommandOptions): void
     const { files } = manifest;
     const catalog = loadRegistry(context.rootDir);
     const config = loadConfig(cwd);
+    const prefixes = configuredImportPrefixes(cwd, config, options.project);
     const matcher = new ng.SelectorMatcher<string>();
     const used = new Set<string>();
     const uncertain = new Set<string>();
@@ -414,46 +515,14 @@ export function inspectUsage(context: CliContext, options: CommandOptions): void
             const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
             /**
              * Follow literal imports and re-exports without loading or executing consumer modules.
+             * Strip the whole prefix before finding the directory, including nested scopes.
              */
             function inspectNode(node: import('typescript').Node): void {
-                let module: import('typescript').Node | undefined;
-                if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-                    module = node.moduleSpecifier;
-                } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
-                    module = node.argument.literal;
-                } else if (ts.isExternalModuleReference(node)) {
-                    module = node.expression;
-                } else if (
-                    ts.isCallExpression(node) &&
-                    (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-                        (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
-                ) {
-                    module = node.arguments[0];
-                    if (!module || !ts.isStringLiteralLike(module)) reasons.add(relative);
-                }
+                const module = moduleOperand(ts, node);
                 if (module && ts.isStringLiteralLike(module)) {
-                    const specifier = module.text;
-                    let base = resolve(dirname(path), specifier);
-                    if (specifier.startsWith('@ui/')) {
-                        const [, group, ...parts] = specifier.split('/');
-                        const alias = Object.entries(config.aliases).find(
-                            ([key]) => key === group,
-                        )?.[1];
-                        base = alias
-                            ? resolve(cwd, alias, ...parts)
-                            : resolve(cwd, config.aliases.ui, specifier.slice(4));
-                    }
-                    const sourcePath = base.endsWith('.js') ? base.slice(0, -3) : base;
-                    for (const candidate of [
-                        base,
-                        sourcePath + '.ts',
-                        join(base, 'index.ts'),
-                        join(base, 'public-api.ts'),
-                    ]) {
-                        const file = files[relativePosix(cwd, candidate)];
-                        if (file) used.add(file.item);
-                    }
-                }
+                    const item = installedItem(cwd, config, files, module.text, prefixes, path);
+                    if (item) used.add(item);
+                } else if (module) reasons.add(relative);
                 ts.forEachChild(node, inspectNode);
             }
             inspectNode(source);

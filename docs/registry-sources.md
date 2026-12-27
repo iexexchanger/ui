@@ -45,10 +45,38 @@ pnpm run cli registry fetch @team@1.2.3 --cwd ../my-app
 | --- | --- |
 | `list` | Reads the manifest and reports item names, version, and catalog revision. |
 | `health` | Checks the manifest, names, paths, and dependency graph without downloading source files. |
-| `fetch --dry-run` | Downloads sources into memory, checks dependencies, and verifies the SHA-256 hash of each item. Writes nothing to disk. |
-| `fetch`           | Runs the same checks, saves the snapshot and reports its `directory` and `pin`.                                         |
+| `fetch --dry-run` | Verifies package requirements, cached files and any missing downloads in memory. Writes nothing to disk. |
+| `fetch` | Runs the same checks, saves the snapshot and reports its `directory` and `pin`. |
+| `fetch @team button select` | Saves only Button, Select and their transitive dependencies. |
 
-The version after the second `@` must match the manifest at the configured URL. To switch releases, change the URL. For reproducible downloads, use a fixed release or commit URL and compare the returned `revision`. Choose a publisher you trust. The hashes establish that the files match the manifest.
+The version after the second `@` must match the manifest at the configured URL. To switch releases, change the URL. For reproducible downloads, use a fixed release or commit URL and compare the returned `sourceRevision` with the `revision` from `registry list`. Choose a publisher you trust. The hashes establish that the files match the manifest.
+
+## Fetch selected components
+
+Pass short item names after the source selector. Omit all names to keep a complete offline catalog.
+
+```sh
+pnpm run cli registry fetch @team@1.2.3 button select --cwd ../my-app --dry-run --json
+pnpm run cli registry fetch @team@1.2.3 button select --cwd ../my-app --json
+```
+
+The CLI checks the whole dependency graph before resolving the selection. It includes shared dependencies once, preserves the publisher's item order and follows your icon configuration for built-in control symbols. The snapshot keeps every original file of a selected item so its checksum remains verifiable. For example, disabling natural dates still omits the parser from the installed app.
+
+Compare `names`, `verifiedItems` and `files` with your intended selection. The `sourceRevision` identifies the complete publisher catalog. The `revision` identifies the saved catalog. A partial copy lives under `.iex-ui/registries/team/1.2.3/<sourceRevision>.<revision>/`. Reordering or repeating item names leaves the snapshot and pin unchanged.
+
+Save the returned `directory` and `pin` separately from the snapshot. Set `SNAPSHOT` and `PIN` to the reviewed values. Preview a targeted update using the same selection.
+
+```sh
+pnpm run cli update button select --cwd ../my-app --snapshot "$SNAPSHOT" --pin "$PIN" --dry-run
+```
+
+An update without names checks every installed item. If a partial snapshot omits any of them, the CLI stops before changing files. Fetch a full catalog to review upstream removals, or name only the families you intend to update. Fetch again after changing the icon configuration if the new mode requires additional dependencies.
+
+## Reuse verified files
+
+Every fetch reads the current manifest and package metadata. The CLI checks the exact destination first and considers up to seven other recent snapshots in the same namespace. An item can supply cached bytes only when the files match its current publisher hash. The CLI verifies the assembled selection again before saving. No extra cache directory is needed.
+
+The `cachedFiles` and `downloadedFiles` counts cover source files only. A repeated fetch can report zero downloaded files and still check updated dependency requirements. A genuinely offline install uses the reviewed snapshot and pin directly.
 
 ## Inspect the local files
 

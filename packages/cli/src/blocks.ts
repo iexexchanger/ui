@@ -1,10 +1,16 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import type { IexUiConfig } from '@iexexchanger/iex-ui-schema';
 import { installRegistryItems, type CliContext, type CommandOptions } from './commands.js';
 import { assertRealPathInsideDirectory, relativePosix, type AtomicWrite } from './fs.js';
 import { rewriteInstalledImports } from './imports.js';
 import type { InstallationPlan } from './installation.js';
-import { loadConfig, resolveRegistrySourcePath, type InstallOperation } from './registry.js';
+import {
+    loadConfig,
+    loadRegistry,
+    resolveRegistrySourcePath,
+    type InstallOperation,
+} from './registry.js';
 
 /**
  * Describes a composition of installable primitives. Both the CLI and the library can read the
@@ -50,10 +56,12 @@ const catalog: readonly UiBlock[] = Object.freeze([
         'empty',
         'button',
     ]),
-    defineBlock('summary-card', 'Summary Card', 'A summary card with a value and an optional label.', [
-        'card',
-        'badge',
-    ]),
+    defineBlock(
+        'summary-card',
+        'Summary Card',
+        'A summary card with a value and an optional label.',
+        ['card', 'badge'],
+    ),
     defineBlock(
         'settings-panel',
         'Settings Panel',
@@ -71,6 +79,60 @@ const catalog: readonly UiBlock[] = Object.freeze([
         'Tree Explorer',
         'A section tree with a button to collapse all branches.',
         ['tree', 'button'],
+    ),
+    defineBlock(
+        'records-workspace',
+        'Records Workspace',
+        'Filter and sort records, then open a details drawer without leaving the results.',
+        ['data-table', 'drawer', 'button'],
+    ),
+    defineBlock(
+        'amount-form',
+        'Amount Form',
+        'Validate an exact decimal and submit it together with a selected unit.',
+        ['decimal-field', 'button'],
+    ),
+    defineBlock(
+        'account-settings',
+        'Account Settings',
+        'Edit a display name in a dialog that protects unsaved changes.',
+        ['dialog', 'input-primitive', 'button'],
+    ),
+    defineBlock(
+        'verification-code',
+        'Verification Code',
+        'Confirm a six-digit code or request a replacement.',
+        ['input-otp', 'button'],
+    ),
+    defineBlock(
+        'member-invite',
+        'Member Invite',
+        'Collect an email address and a role for a workspace invitation.',
+        ['input-primitive', 'native-select', 'button'],
+    ),
+    defineBlock(
+        'file-import',
+        'File Import',
+        'Pick or drop one file, review its name and confirm the import.',
+        ['file-picker', 'button'],
+    ),
+    defineBlock(
+        'notification-preferences',
+        'Notification Preferences',
+        'Select notification channels individually or silence all of them.',
+        ['switch', 'button'],
+    ),
+    defineBlock(
+        'activity-feed',
+        'Activity Feed',
+        'Browse an activity timeline and retry failed page requests without losing entries.',
+        ['load-more', 'button'],
+    ),
+    defineBlock(
+        'date-range-filter',
+        'Date Range Filter',
+        'Apply or clear an inclusive date range using native calendar controls.',
+        ['input-primitive', 'button'],
     ),
 ]);
 
@@ -132,7 +194,7 @@ function prepareBlock(context: CliContext, block: UiBlock, components: string): 
  * @param plan Installation plan including all required items.
  * @param options Preview and conflict resolution flags.
  */
-function blockWrites(
+export function blockWrites(
     context: CliContext,
     operations: readonly InstallOperation[],
     plan: InstallationPlan,
@@ -170,8 +232,31 @@ function blockWrites(
 }
 
 /**
+ * Resolve application-owned templates and their registry dependencies before planning writes.
+ * Recipes use the same source and destination checks as an individual block installation.
+ *
+ * @param context Registry checkout and initialized application.
+ * @param names Short catalog names in the order chosen by the application.
+ * @param config The same alias settings used to install the dependencies.
+ * @returns One operation per distinct block and its combined direct dependencies.
+ * @throws If a block is unknown or its source or target crosses the configured boundaries.
+ */
+export function prepareBlocks(
+    context: CliContext,
+    names: readonly string[],
+    config: IexUiConfig,
+): { items: readonly string[]; operations: readonly InstallOperation[] } {
+    const blocks = [...new Set(names)].map(getBlock);
+    const components = resolve(context.cwd, config.aliases.components);
+    return {
+        items: [...new Set(blocks.flatMap((block) => block.items))],
+        operations: blocks.map((block) => prepareBlock(context, block, components)),
+    };
+}
+
+/**
  * Displays block sources or passes them to the installer. Blocks, dependencies, package.json, and
- * the installation record are written together.
+ * the installation record are written together. Duplicate names preserve their first position.
  * @param context Library root, application directory, and output streams.
  * @param values Subcommand and selected block names.
  * @param options Preview, dry run, and overwrite settings.
@@ -200,11 +285,8 @@ export function runBlocks(
         throw new Error('Usage: blocks list | view <name> | add <name...>');
     }
 
-    const blocks = [...new Set(names)].map(getBlock);
     const config = loadConfig(context.cwd);
-    const components = resolve(context.cwd, config.aliases.components);
-    const operations = blocks.map((block) => prepareBlock(context, block, components));
-    const items = [...new Set(blocks.flatMap((block) => block.items))];
+    const { items, operations } = prepareBlocks(context, names, config);
     const messages: string[] = [];
     const target: CliContext = options.json
         ? {
@@ -214,14 +296,17 @@ export function runBlocks(
               },
           }
         : context;
-    installRegistryItems(target, items, options, 'add', (plan) =>
-        blockWrites(target, operations, plan, options),
-    );
+    installRegistryItems(target, items, options, 'add', {
+        loaded: loadRegistry(context.rootDir),
+        config,
+        planWrites: (plan: InstallationPlan): readonly AtomicWrite[] =>
+            blockWrites(target, operations, plan, options),
+    });
     if (options.json) {
         context.stdout(
             JSON.stringify(
                 {
-                    blocks: blocks.map((block) => block.name),
+                    blocks: operations.map((operation) => operation.itemName),
                     items,
                     dryRun: options.dryRun,
                     paths: operations.map((operation) =>

@@ -278,6 +278,8 @@ export function createConsumerWorkspace(directory, layout, dependencies) {
     /** @type {UiConfig} */
     const config = {
         style: 'iex-default',
+        ...(layout === 'aliases' ? { importPrefix: '@iexui' } : {}),
+        ...(layout === 'multi' ? { importPrefix: '@company/ui' } : {}),
         framework: 'angular',
         typescript: true,
         tailwind: { css: `${source}/tailwind.css`, cssVariables: true },
@@ -450,9 +452,10 @@ export function bootstrapSource(modules) {
  * actually works. Include direct modules and deferred editor imports alongside public barrels.
  * @param {Registry} registry
  * @param {string[]} names
+ * @param {string} importPrefix Consumer path root used for the generated Angular entry file.
  * @returns {string[]}
  */
-export function publicRegistryEntrypoints(registry, names) {
+export function publicRegistryEntrypoints(registry, names, importPrefix = '@ui') {
     const modules = new Set();
     for (const name of names) {
         for (const item of registryClosure(registry, name)) {
@@ -471,7 +474,7 @@ export function publicRegistryEntrypoints(registry, names) {
             }
         }
     }
-    return [...modules].sort();
+    return [...modules].map((specifier) => specifier.replace(/^@ui\//u, importPrefix + '/')).sort();
 }
 
 /**
@@ -766,7 +769,16 @@ export function parseOptions(args) {
     return options;
 }
 
-/** @param {string[]} args @param {string} root */
+/**
+ * Install each selected family in independent Angular layouts and compile the public
+ * imports under that layout's configured prefix. Check the registry and source hashes
+ * again before accepting the combined report.
+ *
+ * @param {string[]} args Consumer selection, package manager and report options.
+ * @param {string} root Checkout containing the built CLI and its registry.
+ * @returns {Promise<number>} Zero on success, or one for failed builds or changed sources.
+ * @throws When the selection is invalid or the verifier cannot prepare the workspaces.
+ */
 export async function verifyConsumers(args, root = ROOT) {
     const options = parseOptions(args);
     if (options.help) {
@@ -912,7 +924,11 @@ export async function verifyConsumers(args, root = ROOT) {
                     item,
                     'styles',
                 ]);
-                const publicEntrypoints = publicRegistryEntrypoints(registry, [item, 'styles']);
+                const publicEntrypoints = publicRegistryEntrypoints(
+                    registry,
+                    [item, 'styles'],
+                    workspace.config.importPrefix,
+                );
                 const files = installBuildHarness(directory, workspace.app, publicEntrypoints);
                 const ts = /** @type {typeof import('typescript')} */ (
                     createRequire(join(cache, 'package.json'))('typescript')

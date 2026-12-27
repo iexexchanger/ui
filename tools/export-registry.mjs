@@ -234,9 +234,11 @@ function blockEntries(root) {
  * @param {string} rootDir Checkout with a built registry.
  * @param {string} outputDir Separate publication directory.
  * @param {boolean} [checkOnly] Check the file list and JSON contents without writing.
+ * @param {string} [releaseVersion] Version from the staged CLI archive. A regular checkout
+ * export keeps the version from the source catalog.
  * @returns {number} Number of published items including examples.
  */
-export function exportRegistry(rootDir, outputDir, checkOnly = false) {
+export function exportRegistry(rootDir, outputDir, checkOnly = false, releaseVersion) {
     const root = realpathSync(rootDir);
     const output = resolveProjectedRealPath(outputDir);
     if (output === root || output === resolveProjectedRealPath(join(root, 'registry'))) {
@@ -295,7 +297,7 @@ export function exportRegistry(rootDir, outputDir, checkOnly = false) {
             meta: {
                 ...item.meta,
                 framework: 'angular',
-                sourceVersion: loaded.registry.version,
+                sourceVersion: releaseVersion ?? loaded.registry.version,
                 sourceContentHash: item.meta?.['contentHash'],
                 contentHash: registryContentHash(files),
             },

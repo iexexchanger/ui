@@ -139,6 +139,41 @@ describe('Linear-time Combobox navigation snapshot', () => {
         expect(combo.isItemHighlighted(options[options.length - 1]?.id ?? '')).toBe(true);
     });
 
+    it('enters from the arrow direction and keeps focus in the input', async () => {
+        const fixture = TestBed.createComponent(ComboboxNavigationHost);
+        fixture.componentInstance.values.set(['first', 'blocked', 'last']);
+        fixture.componentInstance.disabled.set('blocked');
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        const input = root.querySelector('input');
+        if (!input) {
+            throw new Error('Expected a searchable Combobox input.');
+        }
+        const combo = fixture.debugElement
+            .query(By.directive(UiComboboxComponent))
+            .injector.get(UiComboboxComponent);
+        combo.openCombobox();
+        await fixture.whenStable();
+        input.focus();
+        await fixture.whenStable();
+        expect(input.getAttribute('aria-activedescendant')).toBeNull();
+        for (const [key, value] of [
+            ['ArrowUp', 'last'],
+            ['ArrowDown', 'first'],
+            ['ArrowDown', 'last'],
+            ['ArrowUp', 'first'],
+        ]) {
+            input.dispatchEvent(
+                new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+            );
+            await fixture.whenStable();
+            const activeId = input.getAttribute('aria-activedescendant');
+            expect(document.getElementById(activeId ?? '')?.textContent?.trim()).toBe(value);
+            expect(document.activeElement).toBe(input);
+            expect(input.value).toBe('');
+        }
+    });
+
     it('changes highlight between visible options without rereading neighboring IDs', async () => {
         const fixture = TestBed.createComponent(UiComboboxComponent);
         await fixture.whenStable();

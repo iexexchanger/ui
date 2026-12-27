@@ -1,5 +1,6 @@
 import { computed } from '@angular/core';
 import type { Signal } from '@angular/core';
+import { UiListIndex } from '../../utils/virtual-list';
 import type { UiSelectOption, UiSelectVirtualOption } from './select.types';
 
 /**
@@ -186,9 +187,11 @@ export class SelectCollection {
     readonly enabledItems = computed<readonly UiSelectRegisteredItem[]>(() =>
         this.visibleItems().filter((item) => !item.isDisabled()),
     );
-    readonly enabledById = computed<ReadonlyMap<string, UiSelectRegisteredItem>>(
-        () => new Map(this.enabledItems().map((item) => [item.id, item])),
-    );
+    /**
+     * Reuse one index for ID lookups and virtual keyboard positions. Projected rows can move
+     * independently of their registration order, so only virtual rows use these positions.
+     */
+    readonly enabledById = computed(() => new UiListIndex(this.enabledItems()));
 
     /**
      * Checks virtual selections against the enabled row index to avoid a full scan on Enter.

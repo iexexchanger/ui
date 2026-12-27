@@ -21,12 +21,17 @@ export type IexUiRegistryItemType =
 export type IexUiRegistryFileType = IexUiRegistryItemType;
 
 /**
- * Describes supported Angular installations. Components rely on semantic CSS variables. Reject
- * static themes before writing files.
+ * Describes an Angular installation. Public imports and physical destinations are independent.
+ * Components rely on semantic CSS variables, so static themes cannot be installed.
  */
 export interface IexUiConfig {
     readonly $schema?: string;
     readonly style: string;
+    /**
+     * Prefix for application imports such as `@iexui/components/button`. Omit it to use `@ui`.
+     * The registry namespace and the directories in `aliases` remain independent.
+     */
+    readonly importPrefix?: string;
     /**
      * Defaults to Lucide. Both keeps Lucide for unmapped names. Font Awesome and none use
      * package-free control indicators until the application provides an override.
@@ -242,10 +247,26 @@ function requireStringArray(context: MutableValidation, value: unknown, path: st
 }
 
 /**
+ * The import root shared by older installations and the publisher's canonical sources.
+ */
+export const DEFAULT_IMPORT_PREFIX = '@ui';
+
+/**
+ * Accept a literal module name with optional scope and subpaths. The CLI supplies the slash
+ * and wildcard itself, so relative paths, empty segments and patterns are invalid.
+ */
+export function isImportPrefix(value: unknown): value is string {
+    return (
+        typeof value === 'string' &&
+        /^@?[A-Za-z0-9_][A-Za-z0-9_-]*(?:\/[A-Za-z0-9_][A-Za-z0-9_-]*)*$/u.test(value)
+    );
+}
+
+/**
  * Validates iex-ui.config.json at runtime. Reject cssVariables set to false so the CLI cannot
  * write a theme that contradicts the user's settings.
  * @param value Parsed JSON.
- * @returns Validation result.
+ * @returns All configuration errors, including unsafe TypeScript path patterns.
  */
 export function validateIexUiConfig(value: unknown): ValidationResult {
     const context: MutableValidation = { errors: [] };
@@ -263,6 +284,7 @@ export function validateIexUiConfig(value: unknown): ValidationResult {
         [
             '$schema',
             'style',
+            'importPrefix',
             'icons',
             'naturalDates',
             'framework',
@@ -276,6 +298,12 @@ export function validateIexUiConfig(value: unknown): ValidationResult {
     validateOptionalString(context, value, '$schema', 'config');
 
     requireString(context, value, 'style', 'config');
+
+    if (Object.hasOwn(value, 'importPrefix') && !isImportPrefix(value['importPrefix'])) {
+        context.errors.push(
+            'config.importPrefix must be a module prefix such as @ui, @iexui or @team/ui without a trailing slash or wildcard.',
+        );
+    }
 
     const icons = value['icons'];
     if (

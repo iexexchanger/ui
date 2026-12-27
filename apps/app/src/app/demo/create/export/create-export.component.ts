@@ -18,7 +18,12 @@ import {
 } from '@ui/components/dialog';
 import { UiControlGlyphComponent } from '@ui/utils/control-glyph.component';
 
-import { UI_THEME_TOKENS, type UiDesignProfile } from '@iexexchanger/iex-ui-schema';
+import {
+    UI_THEME_TOKENS,
+    type IexUiIconMode,
+    type UiDesignProfile,
+} from '@iexexchanger/iex-ui-schema';
+import { BLOCK_HASHES, RECIPE_CATALOG } from '../../../recipe-catalog.generated';
 import type { CreateDesign } from '../create-design';
 import type { CreateTheme } from '../create-theme';
 import { projectCommands, projectFile, validProjectName } from './export-plan';
@@ -41,6 +46,12 @@ const layouts = [
     { value: 'workspace', label: 'Workspace' },
 ] as const;
 const managers = ['pnpm', 'npm', 'yarn', 'bun'] as const;
+const iconModes = [
+    { value: 'lucide', label: 'Lucide' },
+    { value: 'fontawesome', label: 'Font Awesome' },
+    { value: 'both', label: 'Both' },
+    { value: 'none', label: 'No icons' },
+] as const;
 const formats = [
     { value: 'css', label: 'CSS' },
     { value: 'cli', label: 'CLI JSON' },
@@ -49,10 +60,12 @@ const formats = [
 ] as const;
 const operations = [
     { value: 'install', label: 'Install UI' },
+    { value: 'recipe', label: 'Recipe' },
     { value: 'theme', label: 'Theme only' },
     { value: 'fonts', label: 'Fonts only' },
 ] as const;
 const hints: Record<FileKind, string> = {
+    recipe: 'Save iex-recipe.json in your app root and use the matching local CLI. Review the preview, replace --dry-run with --apply, then install dependencies.',
     profile:
         'Keep both palettes, aliases, density, motion and editor settings. Import this file into Theme Builder or the CLI.',
     css: 'Paste after your global styles. Add .dark to the root element for dark mode.',
@@ -62,9 +75,9 @@ const hints: Record<FileKind, string> = {
 };
 
 /**
- * Shows export coverage for the active format before copying or downloading a project. Local choices
- * of structure and package manager determine the startup commands without changing editor
- * history or the shared URL.
+ * Previews an export before copying or downloading it. The optional installation recipe pairs
+ * confirmed design choices with the source revision and selected blocks. Export settings remain
+ * local to the dialog and never change the shared editor URL.
  */
 @Component({
     selector: 'iex-create-export',
@@ -110,6 +123,15 @@ export class CreateExportComponent {
     protected readonly managers = managers;
     protected readonly formats = formats;
     protected readonly operations = operations;
+    protected readonly blocks = Object.keys(BLOCK_HASHES).map((name) => ({
+        name,
+        title: name.charAt(0).toUpperCase() + name.slice(1).replaceAll('-', ' '),
+    }));
+    protected readonly selectedBlocks = signal<readonly string[]>([]);
+    protected readonly iconModes = iconModes;
+    protected readonly icons = signal<IexUiIconMode>('lucide');
+    protected readonly naturalDates = signal(true);
+    protected readonly catalog = RECIPE_CATALOG;
     protected readonly target = signal<(typeof targets)[number]>('New Project');
     protected readonly name = signal('my-app');
     protected readonly manager = signal<ExportPlan['manager']>('pnpm');
@@ -127,9 +149,13 @@ export class CreateExportComponent {
             this.target() === 'New Project' ||
             (this.target() === 'Existing Project' && this.operation() !== 'fonts'),
     );
+    protected readonly usesRecipe = computed(
+        () => this.target() === 'Existing Project' && this.operation() === 'recipe',
+    );
     protected readonly showSetup = computed(
         () =>
             this.target() === 'New Project' ||
+            this.usesRecipe() ||
             (this.target() === 'Existing Project' && this.operation() === 'install'),
     );
     protected readonly invalid = computed(
@@ -143,6 +169,9 @@ export class CreateExportComponent {
         theme: this.theme(),
         profile: this.profile(),
         shareUrl: this.shareUrl(),
+        blocks: this.usesRecipe() ? this.selectedBlocks() : [],
+        icons: this.usesRecipe() ? this.icons() : 'lucide',
+        naturalDates: this.usesRecipe() ? this.naturalDates() : true,
     }));
 
     protected readonly coverage = computed(() => {
@@ -197,6 +226,14 @@ export class CreateExportComponent {
                 hint: 'Extract the ZIP. In the parent folder, run these commands with Node.js 24.',
             };
         }
+        if (this.usesRecipe()) {
+            return {
+                source: this.invalid() ? '' : projectCommands(plan, 'recipe'),
+                language: 'Commands',
+                hint: hints.recipe,
+                file: projectFile(plan, 'recipe'),
+            };
+        }
         return {
             source: this.invalid()
                 ? ''
@@ -218,6 +255,20 @@ export class CreateExportComponent {
         }
         return file.name.endsWith('.css') ? 'Download CSS' : 'Download JSON';
     });
+
+    /**
+     * Rebuilds the selection in catalog order. Exporting the same set in a different click
+     * order must yield the same recipe and block digests.
+     */
+    protected selectBlock(name: string, checked: boolean): void {
+        const selected = new Set(this.selectedBlocks());
+        if (checked) {
+            selected.add(name);
+        } else {
+            selected.delete(name);
+        }
+        this.selectedBlocks.set(Object.keys(BLOCK_HASHES).filter((key) => selected.has(key)));
+    }
 
     /**
      * Copies the visible code during the click event. If the browser denies access, leave the

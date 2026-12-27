@@ -1,4 +1,24 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
+
+type ControlBox = Pick<DOMRectReadOnly, 'x' | 'y' | 'width' | 'height'>;
+
+/**
+ * Measure two visible controls in DOM order within the same browser task. A web font can
+ * reflow the preview above them between two independent Playwright layout requests.
+ * The coordinates describe one frame even if the entire row subsequently moves.
+ */
+async function measureRow(before: Locator, after: Locator): Promise<ControlBox[]> {
+    await expect(before).toBeVisible();
+    await expect(after).toBeVisible();
+    const boxes = await before.or(after).evaluateAll((elements): ControlBox[] =>
+        elements.map((element): ControlBox => {
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return { x, y, width, height };
+        }),
+    );
+    expect(boxes).toHaveLength(2);
+    return boxes;
+}
 
 /**
  * Supporting layers should have no background or shadow of their own. Check standalone and
@@ -102,16 +122,15 @@ test('the install command and example controls fit a phone screen', async ({ pag
     const command = installation.locator('pre');
     await expect(command).toHaveText('npm run cli -- add responsive-overlay');
     const copy = installation.getByRole('button', { name: 'Copy code' });
-    const code = await command.boundingBox();
-    const action = await copy.boundingBox();
-    if (!code || !action) throw new Error('The install area is missing its command or button.');
+    const [action, code] = await measureRow(copy, command);
     expect(code.x + code.width).toBeLessThanOrEqual(action.x);
     expect(action.y + action.height / 2).toBeGreaterThan(code.y);
     expect(action.y + action.height / 2).toBeLessThan(code.y + code.height);
     const buttons = preview.getByRole('button');
-    const first = await buttons.first().boundingBox();
-    const last = await preview.getByRole('button', { name: 'Right-to-left preview' }).boundingBox();
-    if (!first || !last) throw new Error('Example controls unavailable.');
+    const [first, last] = await measureRow(
+        buttons.first(),
+        preview.getByRole('button', { name: 'Right-to-left preview' }),
+    );
     expect(Math.abs(first.y + first.height / 2 - last.y - last.height / 2)).toBeLessThan(1);
     await installation.getByRole('button', { name: 'Manual' }).click();
     await expect(installation.getByLabel('Component entry point')).toBeVisible();

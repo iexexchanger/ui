@@ -12,15 +12,18 @@ import {
     model,
     signal,
 } from '@angular/core';
+import type { OnInit } from '@angular/core';
 import { UiIdGenerator } from '../../utils/id-generator';
 import { ownsContainerNavigation } from '../../utils/keyboard';
 import { revealListItem } from '../../utils/scroll-list-item';
 import { UI_TYPEAHEAD_FACTORY, isUiTypeaheadKey } from '../../utils/typeahead';
+import { adjacentOptionIndex } from '../../utils/virtual-list';
 
 /**
  * Unstyled, single-selection listbox. Focus stays on the host while aria-activedescendant points
  * to an enabled option. Navigation changes only the highlight. The application owns the option
- * markup and must give the listbox a name and visible focus style.
+ * markup and must give the listbox a name and visible focus style. A temporarily filtered
+ * selection stays in the model until the user commits another option.
  */
 @Directive({
     selector: '[uiListbox]',
@@ -61,7 +64,7 @@ export class UiListboxDirective {
     private readonly enabled = computed(() => {
         const keys = new Set<string>();
         return this.children().filter((option) => {
-            if (option.owner !== this) {
+            if (option.owner !== this || !option.initialized()) {
                 return false;
             }
             const value = option.value();
@@ -136,6 +139,7 @@ export class UiListboxDirective {
     /**
      * Handle only committed, unmodified navigation keys and printable typeahead keys. Unmatched
      * printable input, nested control shortcuts and IME composition keep their native behavior.
+     * Hitting a blocked edge must leave a temporarily filtered highlight intact.
      */
     protected onKeydown(event: KeyboardEvent): void {
         const active = this.active();
@@ -170,13 +174,16 @@ export class UiListboxDirective {
             this.choose(active);
             return;
         }
-        let next: number;
+        let next: number | undefined;
         switch (key) {
             case 'ArrowDown':
-                next = index + 1;
-                break;
             case 'ArrowUp':
-                next = index - 1;
+                next = adjacentOptionIndex(
+                    index,
+                    enabled.length,
+                    key === 'ArrowDown' ? 1 : -1,
+                    this.loop(),
+                );
                 break;
             case 'Home':
                 next = 0;
@@ -189,19 +196,16 @@ export class UiListboxDirective {
         }
         event.preventDefault();
         this.typeahead.reset();
-        if (this.loop()) {
-            next = (next + enabled.length) % enabled.length;
-        }
-        const target = enabled[next];
-        if (target) {
-            this.highlight.set(target.value());
+        if (next !== undefined) {
+            this.highlight.set(enabled[next].value());
         }
     }
 }
 
 /**
  * Projects a named option into the nearest uiListbox. Provide plain presentational content only.
- * The parent owns focus and selection, so each option stays out of the tab order.
+ * The parent owns focus and selection, so each option stays out of the tab order. Dynamic
+ * options join keyboard navigation once Angular has supplied their required inputs.
  */
 @Directive({
     selector: '[uiListboxOption]',
@@ -216,10 +220,12 @@ export class UiListboxDirective {
         '(click)': 'onClick($event)',
     },
 })
-export class UiListboxOptionDirective {
+export class UiListboxOptionDirective implements OnInit {
     readonly owner = inject(UiListboxDirective);
     readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly fallbackId = inject(UiIdGenerator).getId('ui-listbox-option-');
+    private readonly initializedState = signal(false);
+    readonly initialized = this.initializedState.asReadonly();
 
     /**
      * Unique option key. Keep it stable when translating or reordering options.
@@ -241,6 +247,14 @@ export class UiListboxOptionDirective {
      */
     readonly disabled = input(false, { transform: booleanAttribute });
     readonly optionId = computed(() => this.id() || this.fallbackId);
+
+    /**
+     * A focused sibling can read the content query before Angular binds a newly inserted
+     * option. Wake the owner's enabled list when this option is safe to read.
+     */
+    ngOnInit(): void {
+        this.initializedState.set(true);
+    }
 
     /**
      * Respect cancellation by a host handler before committing the selection.

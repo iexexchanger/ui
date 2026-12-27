@@ -24,6 +24,42 @@ const plan: ExportPlan = {
 };
 
 describe('Angular project export', () => {
+    it('records optional packages independently of the preview glyph style', () => {
+        for (const icons of ['none', 'lucide', 'both', 'fontawesome'] as const) {
+            const selected: ExportPlan = { ...plan, icons, naturalDates: false };
+            const steps = projectCommands(selected, 'recipe').split('\n');
+            expect(steps[2]).toBe(
+                `# Check iex-ui.config.json for "icons": "${icons}", "naturalDates": false`,
+            );
+            expect(steps[3]).toContain('recipe iex-recipe.json --dry-run');
+            const recipe: unknown = JSON.parse(projectFile(selected, 'recipe').content);
+            expect(recipe).toMatchObject({
+                icons,
+                naturalDates: false,
+                profile: { editor: { create: { iconLibrary: plan.design.iconLibrary } } },
+            });
+        }
+    });
+
+    it('provides a review step for the selected workspace blocks and pinned design', () => {
+        const selected: ExportPlan = {
+            ...plan,
+            layout: 'workspace',
+            blocks: ['summary-card'],
+        };
+        const command = projectCommands(selected, 'recipe');
+        expect(command).toContain('iex-ui init --template angular-workspace --project web');
+        expect(command).toContain('iex-ui recipe iex-recipe.json --project web --dry-run');
+        expect(command).not.toContain('--apply');
+        const file = projectFile(selected, 'recipe');
+        expect(file.name).toBe('iex-recipe.json');
+        expect(JSON.parse(file.content)).toMatchObject({
+            template: 'angular-workspace',
+            blocks: { 'summary-card': expect.stringMatching(/^[a-f0-9]{64}$/) },
+        });
+        expect(() => projectFile({ ...plan, blocks: ['unknown'] }, 'recipe')).toThrow();
+    });
+
     it('does not apply light-only button overrides to a dark project', () => {
         const light = { ...plan.theme.light, '--primary-button-bg-color': '#345678' };
         const css = projectFile({ ...plan, theme: { ...plan.theme, light } }, 'css').content;

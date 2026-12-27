@@ -6,6 +6,8 @@ Run `pnpm run verify:all` for the full production suite, then `pnpm run docs:ver
 
 ## Release verification
 
+The release suite includes `pnpm run blocks:verify` for the installed blocks. Review the [standalone archive](archive-verification.md) separately against the precise candidate before [promoting it](releasing.md). Use the [external client comparison](audits/registry-client.md#compatibility-checks) for the pinned `pnpm run registry:verify-client --client <package@version>` check against the local static catalog.
+
 Run `UI_VERIFY_WORKERS=4 pnpm run release:verify` to run the production suite and
 the adaptive report, translation inventory, icon combinations, state examples, optional SDK,
 documentation site, visual pilot and runtime budgets in order. Keep this checkout unchanged

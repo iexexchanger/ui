@@ -18,6 +18,112 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'reduced-motion-menu-position',
+        date: '2026-12-27',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Keep nested menus aligned with reduced motion',
+        description:
+            'The showcase now applies positioning changes immediately when you request reduced motion.',
+        details: [
+            'Open Export, Tables and Additional options in the three-level example. Scroll the page and check that each submenu stays aligned with its trigger.',
+        ],
+        components: ['dropdown-menu'],
+        links: [{ title: 'Dropdown Menu examples', path: '/components/dropdown-menu#examples' }],
+    },
+    {
+        id: 'deferred-control-glyph-size',
+        date: '2026-12-27',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Keep controls in place while icons load',
+        description:
+            'Deferred icons reserve space before their first render so nearby controls stay under the pointer.',
+        details: [
+            'At a narrow width, scroll directly to the button playground and switch to TypeScript while the example cards load.',
+            'Explicit icon dimensions and the size of the finished control stay unchanged.',
+        ],
+        components: ['button', 'input-group'],
+        links: [
+            { title: 'Button playground', path: '/#playground' },
+            { title: 'Input Group', path: '/components/input-group' },
+        ],
+    },
+    {
+        id: 'portable-project-installation',
+        date: '2026-12-27',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Install a versioned catalog and keep your own changes',
+        description:
+            'Run the CLI from a local package, choose a theme during setup and preview upgrades before changing your application.',
+        details: [
+            'Try init --preset graphite --dry-run. Add components with --save-base to review a later three-way merge.',
+            'Fetch individual families and their dependencies from a named source. Repeating a fetch reuses verified files.',
+            'Use registry connect to preview components.json and workspace aliases before sharing a static catalog. Use info --json or the local MCP tools to check the active project.',
+        ],
+        components: ['button', 'dialog', 'select'],
+        links: [
+            { title: 'Install from an archive', path: '/docs/installation#archive' },
+            { title: 'Review updates', path: '/docs/cli#review-updates' },
+            { title: 'Assistant tools', path: '/docs/cli#assistant' },
+        ],
+    },
+    {
+        id: 'reusable-recipes-and-blocks',
+        date: '2026-12-27',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Reuse a Create recipe and start with a working screen',
+        description:
+            'Save your design profile and component choices in a recipe. Nine new blocks cover tasks including record review, amount entry and account settings.',
+        details: [
+            'Download a recipe from Create and preview it with the matching CLI. The preview checks the catalog and block versions.',
+            'Try blocks add records-workspace --dry-run to inspect the files for a filterable table and details drawer.',
+        ],
+        components: ['data-table', 'decimal-field', 'dialog', 'drawer'],
+        links: [
+            { title: 'Create', path: '/create' },
+            { title: 'Recipes and blocks', path: '/docs/cli#project-recipes' },
+        ],
+    },
+    {
+        id: 'option-navigation-filtered-lists',
+        date: '2026-12-27',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Keep keyboard navigation responsive as options change',
+        description:
+            'Virtual Select reuses the list index when moving between options. A focused listbox can restore filtered options without reading them before Angular binds their values.',
+        details: [
+            'Open a long list and move back from the last option. Disabled options are skipped and the selected value stays unchanged until you commit.',
+            'Filter a listbox, bring back the selected row and check that keyboard focus stays on the list.',
+        ],
+        components: ['combobox', 'select'],
+        links: [
+            { title: 'Select', path: '/components/select' },
+            { title: 'Combobox', path: '/components/combobox' },
+        ],
+    },
+    {
+        id: 'cli-import-prefix',
+        date: '2026-12-27',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Choose a TypeScript import prefix for your application',
+        description:
+            'Set importPrefix in iex-ui.config.json to use your own namespace. Existing projects keep @ui by default.',
+        details: [
+            'Set importPrefix to @iexui and run init with --dry-run to preview the TypeScript paths. Install @iex-ui/button and import it from @iexui/components/button.',
+            'Use codemod with --from-prefix @ui to preview changes to selected files before applying them.',
+        ],
+        components: ['button'],
+        links: [
+            { title: 'Choose an import prefix', path: '/docs/installation#import-prefix' },
+            { title: 'CLI and Registry', path: '/docs/cli#registry' },
+        ],
+    },
+    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',

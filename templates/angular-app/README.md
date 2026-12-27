@@ -5,7 +5,7 @@ Use this template to install iEX UI source files directly in a single Angular ap
 | Path or alias | Purpose |
 | --- | --- |
 | `src/ui` | Component source and shared UI files |
-| `@ui/*` | TypeScript alias for `src/ui/*` |
+| `@ui/*` | Default TypeScript alias for `src/ui/*`. Change [`importPrefix`](../../docs/installation-and-contracts.md#choose-an-import-prefix) to use a different name. |
 | `src/tailwind.css` | Global entry point for tokens, base styles, and `ui/styles` |
 | `iex-ui.config.json` | Installation paths, aliases, and registry settings |
 

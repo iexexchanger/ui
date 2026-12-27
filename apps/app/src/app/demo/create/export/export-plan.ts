@@ -4,9 +4,11 @@ import {
     UI_THEME_TOKENS,
     designProfile,
     serializeThemeSource,
+    type IexUiIconMode,
     type UiDesignProfile,
 } from '@iexexchanger/iex-ui-schema';
 
+import { BLOCK_HASHES, RECIPE_CATALOG } from '../../../recipe-catalog.generated';
 import type { CreateDesign } from '../create-design';
 import type { CreateTheme } from '../create-theme';
 
@@ -23,6 +25,17 @@ export interface ExportPlan {
     /** Preserves source aliases and typography from the shared session when available. */
     readonly profile?: UiDesignProfile;
     readonly shareUrl: string;
+    /**
+     * Optional application-owned templates. Each entry refers to a block packaged alongside
+     * the current catalog. The default recipe installs only Button and the theme.
+     */
+    readonly blocks?: readonly string[];
+    /**
+     * Match the receiving application's optional packages. These settings are independent
+     * of the appearance of the sample icons in Create.
+     */
+    readonly icons?: IexUiIconMode;
+    readonly naturalDates?: boolean;
 }
 
 /**
@@ -33,8 +46,8 @@ export interface ProjectFile {
     readonly content: string;
 }
 
-export type FileKind = 'css' | 'cli' | 'settings' | 'fonts' | 'profile';
-export type CommandKind = 'start' | 'install' | 'theme';
+export type FileKind = 'css' | 'cli' | 'settings' | 'fonts' | 'profile' | 'recipe';
+export type CommandKind = 'start' | 'install' | 'theme' | 'recipe';
 
 /**
  * Validates the name before using it in commands or as the ZIP root. Excludes relative paths,
@@ -109,8 +122,57 @@ function stylesheet(theme: CreateTheme, fontsOnly: boolean): string {
 }
 
 /**
- * Separates resolved styles, the backward-compatible CLI palette, the editor recipe and the complete profile. The project URL
- * stays in the JSON data and never enters CSS or commands.
+ * Preserves references when a profile exists. A caller with only rendered palettes still
+ * receives a complete, validated document with the original Create settings.
+ */
+function projectProfile(plan: ExportPlan): UiDesignProfile {
+    return designProfile(
+        plan.profile ?? {
+            ...plan.theme,
+            schemaVersion: 2,
+            density: 'default',
+            motion: 'system',
+            editor: { create: { ...plan.design } },
+        },
+    );
+}
+
+/**
+ * Use the same optional dependencies in the downloaded file and setup instructions.
+ * A fresh init uses the standard application defaults until the owner changes them.
+ */
+function recipeOptions(plan: ExportPlan): { icons: IexUiIconMode; naturalDates: boolean } {
+    return { icons: plan.icons ?? 'lucide', naturalDates: plan.naturalDates ?? true };
+}
+
+/**
+ * Records catalog identity and the source digest of each selected block. Keep the design
+ * portable across project names, machines and package managers by excluding local paths.
+ */
+function installationRecipe(plan: ExportPlan): ProjectFile {
+    const blocks: Record<string, string> = {};
+    for (const name of [...new Set(plan.blocks)].sort()) {
+        const digest = BLOCK_HASHES[name];
+        if (!digest || !Object.hasOwn(BLOCK_HASHES, name)) {
+            throw new Error('Unknown block in this catalog.');
+        }
+        blocks[name] = digest;
+    }
+    const recipe = {
+        schemaVersion: 1,
+        catalog: RECIPE_CATALOG,
+        template: plan.layout === 'workspace' ? 'angular-workspace' : 'angular-app',
+        components: ['button'],
+        blocks,
+        ...recipeOptions(plan),
+        profile: projectProfile(plan),
+    };
+    return { name: 'iex-recipe.json', content: JSON.stringify(recipe, null, 2) + '\n' };
+}
+
+/**
+ * Separates resolved styles, the backward-compatible CLI palette, the project settings and
+ * the pinned installation recipe. Only the settings file contains the editor URL.
  *
  * @param plan Current editor snapshot.
  * @param kind Intended use of the file.
@@ -118,18 +180,13 @@ function stylesheet(theme: CreateTheme, fontsOnly: boolean): string {
  */
 export function projectFile(plan: ExportPlan, kind: FileKind): ProjectFile {
     switch (kind) {
-        case 'profile': {
-            const profile =
-                plan.profile ??
-                designProfile({
-                    ...plan.theme,
-                    schemaVersion: 2,
-                    density: 'default',
-                    motion: 'system',
-                    editor: { create: { ...plan.design } },
-                });
-            return { name: 'iex-profile.json', content: serializeThemeSource(profile, 'json') };
-        }
+        case 'profile':
+            return {
+                name: 'iex-profile.json',
+                content: serializeThemeSource(projectProfile(plan), 'json'),
+            };
+        case 'recipe':
+            return installationRecipe(plan);
         case 'cli':
             return { name: 'iex-theme.json', content: cliTheme(plan.theme) };
         case 'css':
@@ -150,8 +207,9 @@ export function projectFile(plan: ExportPlan, kind: FileKind): ProjectFile {
 }
 
 /**
- * Separates application dependency installation from CLI commands run in the iEX UI checkout.
- * The CLI always uses the pinned pnpm version regardless of the application's package manager.
+ * Preserves the checkout-based install path. Recipes use the matching CLI installed in the
+ * application. Show the configuration expected by the recipe before the preview so a new
+ * project can opt out of the default dependencies without modifying existing installations.
  *
  * @param plan Folder, package manager, and project structure settings.
  * @param kind Setup step for which to display commands.
@@ -167,6 +225,25 @@ export function projectCommands(plan: ExportPlan, kind: CommandKind): string {
     const cwd = ' --cwd ../' + name;
     const apply = 'pnpm run cli theme import iex-theme.json' + cwd;
     switch (kind) {
+        case 'recipe': {
+            const runner = {
+                pnpm: 'pnpm exec',
+                npm: 'npm exec --offline --',
+                yarn: 'yarn exec',
+                bun: 'bun run',
+            }[manager];
+            const cli = runner + ' iex-ui';
+            const workspace = layout === 'workspace';
+            const template = workspace ? 'angular-workspace' : 'angular-app';
+            const project = workspace ? ' --project web' : '';
+            const { icons, naturalDates } = recipeOptions(plan);
+            return [
+                'cd ' + name,
+                cli + ' init --template ' + template + project,
+                `# Check iex-ui.config.json for "icons": "${icons}", "naturalDates": ${naturalDates}`,
+                cli + ' recipe iex-recipe.json' + project + ' --dry-run',
+            ].join('\n');
+        }
         case 'start':
             return start;
         case 'install': {

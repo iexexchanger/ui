@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 
+import { isImportPrefix } from '@iexexchanger/iex-ui-schema';
+import { printAssistantSkill } from './assistant-skill.js';
 import { stageDistribution } from './distribution.js';
+import { runRecipe } from './recipe.js';
+import { connectRegistry } from './registry-connect.js';
 import { rollbackUpdate, reportRelease } from './history.js';
 import { runRegistrySource, verifySnapshot } from './registry-sources.js';
 import { inspectUsage, migrateSources } from './application.js';
@@ -55,7 +59,8 @@ function optionValue(option: string, value: string | undefined): string {
 
 /**
  * Parses arguments without external dependencies. A help flag before or after the command name
- * prints usage only, so even init --help leaves project files untouched.
+ * prints usage only, so even init --help leaves project files untouched. Keep import
+ * migrations separate from registry names and ordinary template migrations.
  * @param argv Arguments after the Node executable and script path.
  * @returns Parsed command-line arguments.
  */
@@ -68,6 +73,9 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
     let force = false;
     let template = DEFAULT_TEMPLATE;
     let project: string | undefined;
+    let packageVersion: string | undefined;
+    let preset: string | undefined;
+    let fromPrefix: string | undefined;
     let commandWasSet = false;
     let apply = false;
     let backup = false;
@@ -95,6 +103,24 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
             case '--project':
                 project = optionValue(arg, argv[index + 1]);
                 index += 1;
+                break;
+
+            case '--version':
+                if (packageVersion !== undefined) {
+                    throw new Error('Pass a single release version.');
+                }
+                packageVersion = optionValue(arg, argv[++index]);
+                break;
+
+            case '--preset':
+                if (preset !== undefined) {
+                    throw new Error('Pass a single theme preset.');
+                }
+                preset = optionValue(arg, argv[++index]);
+                break;
+
+            case '--from-prefix':
+                fromPrefix = optionValue(arg, argv[++index]);
                 break;
 
             case '--snapshot':
@@ -152,6 +178,17 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
     }
 
     if (command !== 'help') {
+        if (packageVersion !== undefined && command !== 'pack') {
+            throw new Error('Use --version only with pack.');
+        }
+        if (preset !== undefined && command !== 'init') {
+            throw new Error('Use --preset only with init.');
+        }
+        if (fromPrefix !== undefined && (command !== 'codemod' || !isImportPrefix(fromPrefix))) {
+            throw new Error(
+                'Use --from-prefix with codemod and a valid import prefix such as @ui.',
+            );
+        }
         const install = ['add', 'update', 'migrate'].includes(command);
         if ((snapshot || pin) && (!snapshot || !pin || !install)) {
             throw new Error(
@@ -164,12 +201,12 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
         if ((saveBase || release) && !install) {
             throw new Error('Use --save-base or --release on add, update or migrate.');
         }
-        if (apply && (dryRun || !(merge || command === 'rollback' || command === 'codemod'))) {
-            throw new Error(
-                'Use --apply only to commit a merge, rollback or codemod, without --dry-run.',
-            );
+        const connect = command === 'registry' && values[0] === 'connect';
+        const review = merge || connect || ['rollback', 'codemod', 'recipe'].includes(command);
+        if (apply && (dryRun || !review)) {
+            throw new Error('Use --apply for a reviewed change without --dry-run.');
         }
-        if (force && (merge || command === 'rollback' || command === 'codemod')) {
+        if (force && review) {
             throw new Error('Review commands never accept --force.');
         }
     }
@@ -189,32 +226,39 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
             dryRun,
             force,
             template,
+            ...(packageVersion === undefined ? {} : { packageVersion }),
+            ...(preset === undefined ? {} : { preset }),
             ...(project === undefined ? {} : { project }),
+            ...(fromPrefix === undefined ? {} : { fromPrefix }),
         },
     };
 }
 
 /**
- * Lists supported CLI commands and local installation examples.
+ * Lists supported commands and distinguishes project import settings from registry addresses.
  * @param stdout Function that writes help text.
  */
 function printHelp(stdout: (message: string) => void): void {
     stdout(`iEX UI CLI
 
 Usage:
-  iex-ui info [--cwd .] [--json]
+  iex-ui info [--cwd .] [--project <name>] [--json]
   iex-ui doctor|check-compatibility [item...] [--cwd .] [--json]
   iex-ui analyze|size|duplicates [item...] [--json]
-  iex-ui pack <new-directory> [--dry-run]
+  iex-ui pack <new-directory> [--version <semver>] [--dry-run]
   iex-ui impact <item> [--json]
   iex-ui inventory [--cwd .] [--json]
   iex-ui release [--cwd .] [--json]
   iex-ui rollback [--cwd .] [--dry-run|--apply]
-  iex-ui codemod <file.ts|file.html...> [--cwd .] [--dry-run|--apply]
+  iex-ui codemod <file.ts|file.html...> [--from-prefix @ui] [--cwd .] [--dry-run|--apply]
   iex-ui compare <first> <second> [item...] [--json]
   iex-ui explain <item> [--json]
   iex-ui registry list|health [@namespace[@version]] [--json]
-  iex-ui registry fetch @namespace[@version] [--cwd .] [--dry-run]
+  iex-ui registry fetch @namespace[@version] [item ...] [--cwd .] [--dry-run] [--json]
+  iex-ui registry connect <registry-url-pattern> [--project <name>] [--dry-run|--apply] [--json]
+  iex-ui recipe <file.json> [--cwd .] [--project <name>] [--dry-run|--apply] [--json]
+  iex-ui mcp [--cwd .] [--project <name>]
+  iex-ui skill [--cwd .]
   iex-ui blocks list|view|add [name...] [--cwd .] [--dry-run]
   iex-ui theme list|show|apply|import|export [theme] [json|css|scss] [path] [--dry-run]
   iex-ui outdated [item...] [--cwd .] [--json]
@@ -223,14 +267,15 @@ Usage:
   iex-ui search <query> [--json]
   iex-ui view <item> [--json]
   iex-ui view-file <item> <path>
-  iex-ui init [--cwd .] [--template angular-app|angular-workspace] [--dry-run]
+  iex-ui init [--cwd .] [--template angular-app|angular-workspace] [--preset <theme>] [--dry-run]
   iex-ui add <item...> [--cwd .] [--dry-run] [--force]
   iex-ui status|diff [item...] [--cwd .] [--json]
   iex-ui update [item...] [--cwd .] [--dry-run] [--force]
   iex-ui migrate <item...> [--cwd .] [--dry-run]
   add, migrate and update also accept --save-base, --release and --snapshot <directory> --pin <digest>.
   update also accepts --backup and --merge [--apply].
-  init also accepts --project <Angular application name>.
+  Set importPrefix in iex-ui.config.json to customize @ui imports.
+  init, add, blocks add, update, inventory and rollback accept --project <Angular application name>.
 
 Examples:
   iex-ui validate --cwd .
@@ -241,10 +286,14 @@ Examples:
 
 /**
  * Named sources can require network access. Route them through the asynchronous entry point so
- * the source configuration determines which catalog to read.
+ * the source configuration determines which catalog to read. Connecting a static client
+ * only prepares local workspace files, even when a malformed URL starts with a namespace.
  */
 function isRegistrySourceRequest({ command, values }: ParsedArgs): boolean {
-    return command === 'registry' && (values[0] === 'fetch' || values[1]?.startsWith('@') === true);
+    if (command !== 'registry' || values[0] === 'connect') {
+        return false;
+    }
+    return values[0] === 'fetch' || values[1]?.startsWith('@') === true;
 }
 
 /**
@@ -259,8 +308,9 @@ function localItemName(name: string): string {
 }
 
 /**
- * Dispatches a parsed local command. Both entry points share --cwd and --help handling. Reject
- * unknown commands before inspecting the project or writing configuration.
+ * Dispatches local commands, including connection previews that never contact the catalog.
+ * When updating from a verified snapshot,
+ * check the requested scope before a missing item can be treated as an upstream removal.
  * @param context Library and project directories and output streams.
  * @param parsed Previously parsed arguments.
  * @returns Local command exit code.
@@ -269,9 +319,16 @@ function runLocalCommand(context: CliContext, parsed: ParsedArgs): number {
     const names = parsed.values.map(localItemName);
     const { snapshot, pin } = parsed.options;
     if (snapshot && pin && parsed.command !== 'help') {
-        context = { ...context, rootDir: verifySnapshot(context.cwd, snapshot, pin) };
+        const scope = parsed.command === 'update' ? names : undefined;
+        context = { ...context, rootDir: verifySnapshot(context.cwd, snapshot, pin, scope) };
     }
     switch (parsed.command) {
+        case 'skill':
+            printAssistantSkill(context, parsed.values);
+            return 0;
+        case 'recipe':
+            runRecipe(context, parsed.values, parsed.options);
+            return 0;
         case 'blocks': {
             const [action = ''] = parsed.values;
             runBlocks(context, [action, ...names.slice(1)], parsed.options);
@@ -304,6 +361,10 @@ function runLocalCommand(context: CliContext, parsed: ParsedArgs): number {
         case 'explain':
             return inspect(context, parsed.command, names, parsed.options);
         case 'registry':
+            if (parsed.values[0] === 'connect') {
+                connectRegistry(context, parsed.values.slice(1), parsed.options);
+                return 0;
+            }
             return inspect(context, parsed.command, parsed.values, parsed.options);
         case 'info':
             runInfo(context, parsed.options);
@@ -363,8 +424,8 @@ function runLocalCommand(context: CliContext, parsed: ParsedArgs): number {
 }
 
 /**
- * Runs local commands synchronously. Rejects named sources before opening the catalog because
- * those requests require the asynchronous entry point.
+ * Runs local commands synchronously. Named sources and streaming requests need the async entry
+ * point so callers never receive a premature success while work is pending.
  * @param argv Arguments after the executable and script path.
  * @param rootDir Installed CLI root.
  * @param output Report and error streams.
@@ -377,6 +438,9 @@ export function runCli(
 ): number {
     try {
         const parsed = parseArgs(argv);
+        if (parsed.command === 'mcp') {
+            throw new Error('Use runCliAsync for MCP sessions.');
+        }
         if (isRegistrySourceRequest(parsed)) {
             throw new Error('Use runCliAsync for named registry sources.');
         }
@@ -389,8 +453,8 @@ export function runCli(
 }
 
 /**
- * Handles named registries and ordinary CLI commands. Only explicitly configured HTTPS sources
- * require network access.
+ * Handles named registries, local tools and ordinary CLI commands. Load the stdio protocol
+ * only for a requested session and keep all ordinary CLI logging off that stream.
  * @param argv Arguments after the executable and script path.
  * @param rootDir Installed CLI root.
  * @param output Report and error streams.
@@ -404,6 +468,10 @@ export async function runCliAsync(
     try {
         const parsed = parseArgs(argv);
         const context = { rootDir, cwd: normalizeCwd(parsed.options.cwd), ...output };
+        if (parsed.command === 'mcp') {
+            const { runAssistantServer } = await import('./assistant.js');
+            return await runAssistantServer(context, parsed.values, parsed.options);
+        }
         if (isRegistrySourceRequest(parsed)) {
             return await runRegistrySource(context, parsed.values, parsed.options);
         }

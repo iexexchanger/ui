@@ -103,6 +103,42 @@ describe('iEX UI schema runtime validation', () => {
         expect(result.errors).toEqual([]);
     });
 
+    it.each(['@ui', '@iexui', '@iex-ui', '@company/ui', 'design/system'])(
+        'accepts the import prefix %s in both project schemas',
+        (importPrefix) => {
+            const config = { ...createValidConfig(), importPrefix };
+            expect(validateIexUiConfig(config).errors).toEqual([]);
+            expect(validateConfigJsonSchema(config)).toBe(true);
+        },
+    );
+
+    it.each([
+        '',
+        ' ',
+        '@',
+        '@ui/',
+        '/ui',
+        './ui',
+        '../ui',
+        '@ui//lib',
+        '@ui/../x',
+        '@ui/*',
+        '@ui\\lib',
+        '@ui\n',
+        'ui lib',
+        'https://host',
+        'x"y',
+        1,
+        false,
+        null,
+    ])('rejects an unsafe import prefix %j in both project schemas', (importPrefix) => {
+        const config = { ...createValidConfig(), importPrefix };
+        expect(validateIexUiConfig(config).errors).toEqual([
+            expect.stringContaining('config.importPrefix'),
+        ]);
+        expect(validateConfigJsonSchema(config)).toBe(false);
+    });
+
     it.each(['lucide', 'fontawesome', 'both', 'none'])(
         'accepts %s with optional natural date parsing in both schemas',
         (icons) => {

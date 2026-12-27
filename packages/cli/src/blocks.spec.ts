@@ -58,6 +58,40 @@ function createBlockProject() {
 }
 
 describe('CLI blocks', () => {
+    it.each([
+        ['records-workspace', ['data-table', 'drawer', 'button']],
+        ['amount-form', ['decimal-field', 'button']],
+        ['account-settings', ['dialog', 'input-primitive', 'button']],
+        ['verification-code', ['input-otp', 'button']],
+        ['member-invite', ['input-primitive', 'native-select', 'button']],
+        ['file-import', ['file-picker', 'button']],
+        ['notification-preferences', ['switch', 'button']],
+        ['activity-feed', ['load-more', 'button']],
+        ['date-range-filter', ['input-primitive', 'button']],
+    ] as const)(
+        'installs %s independently and leaves the application in charge of its template',
+        (name, dependencies) => {
+            const { cwd, run } = createBlockProject();
+            const path = 'src/widgets/blocks/' + name + '.component.ts';
+            const command = ['add', name];
+            const result = run(command, { dryRun: true });
+            expect(result).toContain('create ' + path);
+            expect(existsSync(join(cwd, 'src'))).toBe(false);
+            run(command);
+            const contents = readFileSync(join(cwd, path), 'utf8');
+            expect(contents).toContain("selector: 'iex-" + name + "'");
+            expect(contents).not.toContain('@ui/');
+            expect(contents).not.toContain('@demo/');
+            expect(readInstallManifest(cwd)?.items).toEqual(
+                expect.arrayContaining([...dependencies]),
+            );
+            expect(run(command)).toContain('unchanged ' + path);
+            writeFileSync(join(cwd, path), contents + '\n// Keep this local edit.\n');
+            expect(() => run(command)).toThrow(/local block conflict/i);
+            expect(readFileSync(join(cwd, path), 'utf8')).toContain('Keep this local edit.');
+        },
+    );
+
     it('shows the catalog and actual source files without changing the project', () => {
         const { cwd, run } = createBlockProject();
         expect(listBlocks().length).toBeGreaterThanOrEqual(6);

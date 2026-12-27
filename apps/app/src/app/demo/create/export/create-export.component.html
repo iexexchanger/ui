@@ -114,6 +114,50 @@
                     </div>
                 }
             }
+            @if (usesRecipe()) {
+                <details class="coverage">
+                    <summary>
+                        Optional blocks ({{ selectedBlocks().length }}) · v{{ catalog.version }} ·
+                        {{ catalog.revision.slice(0, 8) }}
+                    </summary>
+                    <fieldset class="blocks" aria-label="Include blocks in recipe">
+                        @for (block of blocks; track block.name) {
+                            <label>
+                                <input
+                                    #choice
+                                    type="checkbox"
+                                    [checked]="selectedBlocks().includes(block.name)"
+                                    (change)="selectBlock(block.name, choice.checked)"
+                                />
+                                {{ block.title }}
+                            </label>
+                        }
+                    </fieldset>
+                    <fieldset class="blocks">
+                        <legend>Match the settings in iex-ui.config.json</legend>
+                        @for (mode of iconModes; track mode.value) {
+                            <label>
+                                <input
+                                    type="radio"
+                                    name="recipe-icons"
+                                    [checked]="icons() === mode.value"
+                                    (change)="icons.set(mode.value)"
+                                />
+                                {{ mode.label }}
+                            </label>
+                        }
+                        <label>
+                            <input
+                                #dates
+                                type="checkbox"
+                                [checked]="naturalDates()"
+                                (change)="naturalDates.set(dates.checked)"
+                            />
+                            Natural language dates
+                        </label>
+                    </fieldset>
+                </details>
+            }
             <ui-dialog-description class="text-[13px] leading-5">
                 {{ current.hint }}
             </ui-dialog-description>

@@ -3,7 +3,14 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import type * as TypeScript from 'typescript';
 import type * as Postcss from 'postcss';
-import { asIexUiConfig, type IexUiConfig } from '@iexexchanger/iex-ui-schema';
+import {
+    asIexUiConfig,
+    DEFAULT_IMPORT_PREFIX,
+    getTheme,
+    isImportPrefix,
+    serializeThemeSource,
+    type IexUiConfig,
+} from '@iexexchanger/iex-ui-schema';
 import {
     assertCompatibleDependency,
     assertProjectCompatibility,
@@ -11,9 +18,11 @@ import {
     readDeclaredDependencies,
 } from './compatibility.js';
 import { assertRealPathInsideDirectory, formatRelativeImport, readJsonFile, relativePosix, type AtomicWrite } from './fs.js';
+import { extendCompilerOptions } from './compiler-options.js';
 import { planInstallation } from './installation.js';
 import { requireJsonObject, requireNonEmptyString, requireStringArray, type JsonObject } from './json.js';
 import { loadRegistry } from './registry.js';
+import { replacePalette } from './theme.js';
 
 const require = createRequire(import.meta.url);
 const CONFIG_SCHEMA_PATH = '.iex-ui/config.schema.json';
@@ -32,10 +41,11 @@ const SETUP_DEPENDENCIES = [
 ] as const;
 
 /**
- * Holds only the selected Angular app and its build configurations. Deduplicate explicit
- * TypeScript configurations and include the base file when present.
+ * Keep the resolved application name and its compiler paths together. A single application
+ * is selected implicitly, while several candidates require an explicit project name.
  */
 interface AngularApplication {
+    readonly name: string;
     readonly workspace: JsonObject;
     readonly buildOptions: JsonObject;
     readonly configurationOptions: readonly JsonObject[];
@@ -43,6 +53,13 @@ interface AngularApplication {
 }
 
 type ProjectPath = (relativePath: string) => string;
+
+/**
+ * Resolve setup and inspection paths against the same workspace, including symlink checks.
+ */
+function workspacePaths(cwd: string): ProjectPath {
+    return (path: string): string => assertRealPathInsideDirectory(cwd, join(cwd, path));
+}
 
 /** Parse JSON with comments using TypeScript's own parser. */
 function readConfigObject(path: string): JsonObject {
@@ -63,12 +80,16 @@ function jsonWrite(targetPath: string, contents: unknown): AtomicWrite {
 /**
  * Selects a single app regardless of project order in angular.json. Check every explicit tsconfig
  * before writing. Angular inherits omitted options from the base configuration, but a complete
- * named configuration can also stand alone.
+ * named configuration can also stand alone. An installation without a project selection
+ * must leave other applications alone, while init requires an unambiguous choice.
  * @param projectPath Path resolver scoped to the workspace.
  * @param projectName Required when the workspace contains multiple applications.
- * @returns Base options, named builds, and distinct tsconfig paths.
+ * @returns The resolved application name and build, or undefined for an ambiguous choice.
  */
-function selectApplication(projectPath: ProjectPath, projectName: string | undefined): AngularApplication {
+function selectApplication(
+    projectPath: ProjectPath,
+    projectName: string | undefined,
+): AngularApplication | undefined {
     const workspace = readConfigObject(projectPath('angular.json'));
     const projects = requireJsonObject(workspace['projects'], 'angular.json projects');
     const applications = Object.entries(projects)
@@ -79,10 +100,11 @@ function selectApplication(projectPath: ProjectPath, projectName: string | undef
         : applications.find(([name]) => name === projectName);
 
     if (!selected) {
+        if (projectName === undefined) return undefined;
         throw new Error('Select an Angular application with --project <name>.');
     }
 
-    const [, project] = selected;
+    const [name, project] = selected;
     const targets = requireJsonObject(project['architect'] ?? project['targets'], 'Angular targets');
     const build = requireJsonObject(targets['build'], 'Angular build target');
     const buildOptions = requireJsonObject(
@@ -118,28 +140,58 @@ function selectApplication(projectPath: ProjectPath, projectName: string | undef
         throw new Error('Angular build tsConfig is required in options or a build configuration.');
     }
 
-    return { workspace, buildOptions, configurationOptions, tsConfigPaths: [...tsConfigPaths] };
+    return {
+        name,
+        workspace,
+        buildOptions,
+        configurationOptions,
+        tsConfigPaths: [...tsConfigPaths],
+    };
 }
 
 /**
- * TypeScript inherits paths as a whole. Rebase existing mappings when writing them to the child
- * config so they still resolve to the same files. Preserve inherited environment types when types
- * is omitted.
+ * Check whether a generated mapping is missing or already resolves to this directory.
+ * A competing mapping can silently redirect other parts of the consumer application.
+ *
+ * @throws If an existing key points elsewhere or provides fallback destinations.
  */
-function configureTypeScript(
-    config: IexUiConfig,
-    projectPath: ProjectPath,
+function needsImportPath(
+    paths: Record<string, string[]>,
+    alias: string,
+    target: string,
     tsConfigPath: string,
-): AtomicWrite {
-    const ts = require('typescript') as typeof TypeScript;
-    const tsConfig = readConfigObject(tsConfigPath);
-    const compiler = requireJsonObject(tsConfig['compilerOptions'] ?? {}, 'compilerOptions');
-    const parsed = ts.getParsedCommandLineOfConfigFile(tsConfigPath, {}, {
-        ...ts.sys,
-        onUnRecoverableConfigFileDiagnostic: () => {
-            throw new Error('Cannot resolve the inherited TypeScript configuration.');
+): boolean {
+    const current = paths[alias];
+    if (current && (current.length !== 1 || current[0] !== target)) {
+        throw new Error(
+            `Conflicting TypeScript mapping for ${alias} in ${tsConfigPath}. ` +
+                'Choose a different importPrefix or resolve the existing mapping.',
+        );
+    }
+    return !current;
+}
+
+/**
+ * Load inherited settings without enumerating application source files. TypeScript inherits
+ * paths as a whole, so rebase the effective map before writing it to a child configuration.
+ */
+function readCompilerPaths(tsConfigPath: string): {
+    paths: Record<string, string[]>;
+    base: string;
+    types: readonly string[];
+} {
+    const ts: typeof TypeScript = require('typescript');
+    const parsed = ts.getParsedCommandLineOfConfigFile(
+        tsConfigPath,
+        {},
+        {
+            ...ts.sys,
+            readDirectory: () => [],
+            onUnRecoverableConfigFileDiagnostic: () => {
+                throw new Error('Cannot resolve the inherited TypeScript configuration.');
+            },
         },
-    });
+    );
     if (!parsed) {
         throw new Error('Cannot resolve TypeScript configuration.');
     }
@@ -161,25 +213,147 @@ function configureTypeScript(
         ]),
     );
 
+    return { paths, base: nextBase, types: parsed.options.types ?? [] };
+}
+
+/**
+ * Build prefix-independent suffixes once per configuration. The root wildcard covers
+ * integrations. A bare utils import also needs its barrel when utilities live elsewhere.
+ */
+function importTargets(
+    config: IexUiConfig,
+    projectPath: ProjectPath,
+    base: string,
+): Map<string, string> {
+    const targets = new Map<string, string>();
     for (const [alias, directory] of Object.entries(config.aliases)) {
-        const prefix = alias === 'ui' ? '@ui' : `@ui/${alias}`;
-        const target = `./${relativePosix(nextBase, projectPath(directory))}`;
-        paths[`${prefix}/*`] = [`${target}/*`];
+        const suffix = alias === 'ui' ? '' : '/' + alias;
+        const target = projectPath(directory);
+        targets.set(suffix + '/*', './' + relativePosix(base, join(target, '*')));
         if (alias === 'utils') {
-            paths[prefix] = [`${target}/index.ts`];
+            targets.set(suffix, './' + relativePosix(base, join(target, 'index.ts')));
         }
     }
+    return targets;
+}
 
-    const currentTypes = compiler['types'] === undefined
-        ? parsed.options.types ?? []
-        : requireStringArray(compiler['types'], 'compilerOptions.types');
-    tsConfig['compilerOptions'] = {
-        ...compiler,
-        paths,
-        types: [...new Set([...currentTypes, LOCALIZE_PACKAGE])],
-    };
+/**
+ * Include earlier prefixes still in use during gradual migration. Accept only complete
+ * matching mappings, so an unrelated library with a similar name cannot mark an item used.
+ */
+export function configuredImportPrefixes(
+    cwd: string,
+    config: IexUiConfig,
+    projectName?: string,
+): readonly string[] {
+    const prefixes = new Set([config.importPrefix ?? DEFAULT_IMPORT_PREFIX]);
+    const projectPath = workspacePaths(cwd);
+    for (const path of applicationTypeScriptPaths(cwd, projectName)) {
+        const { paths, base } = readCompilerPaths(path);
+        const targets = [...importTargets(config, projectPath, base)];
+        for (const key of Object.keys(paths)) {
+            if (!key.endsWith('/*')) continue;
+            const prefix = key.slice(0, -2);
+            if (!isImportPrefix(prefix) || prefixes.has(prefix)) continue;
+            const matches = targets.every(([suffix, target]) => {
+                const values = paths[prefix + suffix];
+                return values?.length === 1 && values[0] === target;
+            });
+            if (matches) prefixes.add(prefix);
+        }
+    }
+    return [...prefixes].sort((a, b) => b.length - a.length);
+}
 
-    return jsonWrite(tsConfigPath, tsConfig);
+/**
+ * Only init installs localization types. Ordinary installs skip writes when the effective
+ * mappings already match, even if the developer has reformatted a JSONC file.
+ */
+function configureTypeScript(
+    config: IexUiConfig,
+    projectPath: ProjectPath,
+    tsConfigPath: string,
+    mode: 'init' | 'paths',
+): AtomicWrite[] {
+    const { paths, base, types } = readCompilerPaths(tsConfigPath);
+    const additions: Record<string, string[]> = {};
+    const root = config.importPrefix ?? DEFAULT_IMPORT_PREFIX;
+    for (const [suffix, target] of importTargets(config, projectPath, base)) {
+        const key = root + suffix;
+        if (needsImportPath(paths, key, target, tsConfigPath)) additions[key] = [target];
+    }
+    const nextTypes =
+        mode === 'init' && !types.includes(LOCALIZE_PACKAGE)
+            ? [...types, LOCALIZE_PACKAGE]
+            : undefined;
+    if (!nextTypes && !Object.keys(additions).length) return [];
+    return [extendCompilerOptions(tsConfigPath, { ...paths, ...additions }, additions, nextTypes)];
+}
+
+/**
+ * Resolve the build once for both CLI and assistant reports. A catalog checkout or a
+ * project with no Angular workspace has no selected application or compiler paths.
+ */
+export function applicationBuild(
+    cwd: string,
+    projectName?: string,
+): Pick<AngularApplication, 'name' | 'tsConfigPaths'> | undefined {
+    const projectPath = workspacePaths(cwd);
+    if (!existsSync(projectPath('angular.json'))) return undefined;
+    return selectApplication(projectPath, projectName);
+}
+
+/**
+ * Restrict updates and rollback to the same build reported by info. A workspace with
+ * multiple applications needs --project to opt into changes outside init.
+ */
+export function applicationTypeScriptPaths(cwd: string, projectName?: string): readonly string[] {
+    return applicationBuild(cwd, projectName)?.tsConfigPaths ?? [];
+}
+
+/**
+ * Reconcile explicit import settings inside the installation transaction. Older configurations
+ * without importPrefix retain their original init-only setup behavior.
+ */
+export function planImportPaths(
+    cwd: string,
+    config: IexUiConfig,
+    projectName?: string,
+): AtomicWrite[] {
+    if (config.importPrefix === undefined) return [];
+    const projectPath = workspacePaths(cwd);
+    const writes = applicationTypeScriptPaths(cwd, projectName).flatMap((path) =>
+        configureTypeScript(config, projectPath, path, 'paths'),
+    );
+    return changedWrites(writes);
+}
+
+/**
+ * Prepare the extra workspace-level aliases for components.json. Angular builds can override
+ * the entire paths map, so verify the selected application's own settings before exposing
+ * a mapping at the root. Only a registry connection preview may schedule that shared write.
+ *
+ * @throws If the workspace is ambiguous, init is incomplete or an alias points elsewhere.
+ */
+export function planRootImportPaths(
+    cwd: string,
+    config: IexUiConfig,
+    projectName?: string,
+): AtomicWrite[] {
+    const projectPath = workspacePaths(cwd);
+    const root = projectPath('tsconfig.json');
+    const applications = applicationTypeScriptPaths(cwd, projectName);
+    if (!applications.length) {
+        throw new Error('Run init in an Angular workspace and select one app with --project.');
+    }
+    for (const path of applications) {
+        if (path !== root && configureTypeScript(config, projectPath, path, 'paths').length) {
+            throw new Error(
+                'Run init for the selected application before configuring components.json.',
+            );
+        }
+    }
+    return changedWrites(configureTypeScript(config, projectPath, root, 'paths'));
 }
 
 /** Extracts a CSS directive path, including the @import url("...") form. */
@@ -188,10 +362,16 @@ function cssSpecifier(parameters: string): string | null {
 }
 
 /**
- * Parse actual CSS directives so commented examples cannot count as installed themes. Load PostCSS
- * only during init and preserve the user's original text and comments.
+ * Parse live CSS directives and prepare a single stylesheet write. When a preset is selected,
+ * check the existing managed theme before committing any of the project setup changes.
+ *
+ * @throws If an edited palette would be overwritten by a preset.
  */
-function configureStylesheet(config: IexUiConfig, projectPath: ProjectPath): AtomicWrite {
+function configureStylesheet(
+    config: IexUiConfig,
+    projectPath: ProjectPath,
+    preset?: string,
+): AtomicWrite {
     const postcss = require('postcss') as typeof Postcss;
     const cssPath = projectPath(config.tailwind.css);
     const cssDirectory = dirname(cssPath);
@@ -227,7 +407,15 @@ function configureStylesheet(config: IexUiConfig, projectPath: ProjectPath): Ato
     const prefix = importLines.length > 0 ? `${importLines.join('\n')}\n` : '';
     const suffix = sourceLines.length > 0 ? `\n${sourceLines.join('\n')}\n` : '';
 
-    return { targetPath: cssPath, contents: `${prefix}${currentCss}${suffix}` };
+    const contents = `${prefix}${currentCss}${suffix}`;
+    if (preset === undefined) {
+        return { targetPath: cssPath, contents };
+    }
+    const palette = replacePalette(contents, serializeThemeSource(getTheme(preset), 'css'));
+    if (palette.conflict) {
+        throw new Error('Local theme conflict. Review the managed palette before running init.');
+    }
+    return { targetPath: cssPath, contents: palette.contents };
 }
 
 /**
@@ -344,11 +532,12 @@ function configureDependencies(rootDir: string, projectPath: ProjectPath): Atomi
 /**
  * Plans initialization as a single transaction. Repeat runs preserve user settings. An empty
  * directory needs only the configuration and local schema until an app is added. For an existing
- * app, include all builds and their TypeScript configurations.
+ * app, include all builds and their TypeScript configurations under the same import prefix.
  * @param rootDir Checkout with registry sources and dependency versions.
  * @param cwd Workspace root that bounds all writes.
  * @param template Initial configuration for a new installation.
  * @param projectName Selected application in a multi-app workspace.
+ * @param preset Optional built-in palette for the selected application stylesheet.
  * @returns Only changed files, ready to commit together.
  */
 export function createProjectSetup(
@@ -356,8 +545,9 @@ export function createProjectSetup(
     cwd: string,
     template: unknown,
     projectName?: string,
+    preset?: string,
 ): AtomicWrite[] {
-    const projectPath: ProjectPath = (relativePath) => assertRealPathInsideDirectory(cwd, join(cwd, relativePath));
+    const projectPath = workspacePaths(cwd);
     const configPath = projectPath('iex-ui.config.json');
     const config = asIexUiConfig(existsSync(configPath) ? readJsonFile(configPath) : template);
     const writes = [
@@ -366,10 +556,14 @@ export function createProjectSetup(
     ];
     const angularPath = projectPath('angular.json');
     if (!existsSync(angularPath)) {
+        if (preset !== undefined) {
+            throw new Error('Create the Angular workspace before using init --preset.');
+        }
         return changedWrites(writes);
     }
 
     const application = selectApplication(projectPath, projectName);
+    if (!application) throw new Error('Select an Angular application with --project <name>.');
     const dependencies = configureDependencies(rootDir, projectPath);
     const foundation = planInstallation(loadRegistry(rootDir), config, cwd, ['styles'], 'add');
     if (foundation.files.some((file) => file.action === 'conflict')) {
@@ -392,8 +586,10 @@ export function createProjectSetup(
     }
     writes.push(
         foundation.manifestWrite,
-        ...application.tsConfigPaths.map((path) => configureTypeScript(config, projectPath, path)),
-        configureStylesheet(config, projectPath),
+        ...application.tsConfigPaths.flatMap((path) =>
+            configureTypeScript(config, projectPath, path, 'init'),
+        ),
+        configureStylesheet(config, projectPath, preset),
         configurePostcss(projectPath),
         dependencies,
         jsonWrite(angularPath, application.workspace),

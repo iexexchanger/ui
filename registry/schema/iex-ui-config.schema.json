@@ -16,6 +16,12 @@
       "minLength": 1,
       "pattern": "\\S"
     },
+    "importPrefix": {
+      "type": "string",
+      "pattern": "^@?[A-Za-z0-9_][A-Za-z0-9_-]*(?:/[A-Za-z0-9_][A-Za-z0-9_-]*)*$",
+      "default": "@ui",
+      "description": "TypeScript import prefix for this application, for example @iexui or @team/ui. Omit the trailing slash and wildcard. Registry addresses and installation directories stay the same."
+    },
     "icons": {
       "type": "string",
       "enum": ["lucide", "fontawesome", "both", "none"],

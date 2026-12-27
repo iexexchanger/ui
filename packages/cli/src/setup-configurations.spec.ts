@@ -3,8 +3,10 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
+import { getTheme, serializeTheme } from '@iexexchanger/iex-ui-schema';
 import { afterEach, describe, expect, it } from 'vitest';
 import { writeFilesAtomically } from './fs';
+import { runCli } from './index';
 import { requireJsonObject, requireStringArray, type JsonObject } from './json';
 import { createProjectSetup } from './setup';
 
@@ -153,7 +155,262 @@ function resolveConfiguredModule(tsConfigPath: string, specifier: string): strin
     return realpathSync(resolved.resolvedFileName);
 }
 
+/**
+ * Run the public CLI against one app in the test workspace and retain the preview or diagnostic.
+ */
+function runForApp(cwd: string, ...args: string[]): string {
+    const lines: string[] = [];
+    const code = runCli([...args, '--cwd', cwd, '--project', 'app'], rootDir, {
+        stdout: (line) => lines.push(line),
+        stderr: (line) => lines.push(line),
+    });
+    expect(code, lines.join('\n')).toBe(0);
+    return lines.join('\n');
+}
+
 describe('init and Angular build configuration overrides', () => {
+    it('plans a preset alongside Angular setup and preserves local palette edits on a rerun', () => {
+        const cwd = createAngularWorkspace();
+        const path = join(cwd, 'src/tailwind.css');
+        const original = 'body { margin: 0; }\n';
+        writeFileSync(path, original);
+        const args = ['init', '--preset', 'graphite'];
+        expect(runForApp(cwd, ...args, '--dry-run')).toContain('configure src/tailwind.css');
+        expect(readFileSync(path, 'utf8')).toBe(original);
+        expect(existsSync(join(cwd, 'iex-ui.lock.json'))).toBe(false);
+        runForApp(cwd, ...args);
+        const installed = readFileSync(path, 'utf8');
+        expect(installed).toContain(original);
+        expect(installed).toContain(serializeTheme(getTheme('graphite'), 'css'));
+        expect(runForApp(cwd, ...args)).toBe('');
+        expect(JSON.parse(runForApp(cwd, 'info', '--json'))).toMatchObject({
+            project: 'app',
+            tsConfigs: ['tsconfig.app.json', 'config/tsconfig.production.json'],
+        });
+        const modified = installed.replace('--primary:', '--project-color:');
+        writeFileSync(path, modified);
+        const result = runCli(
+            ['init', '--cwd', cwd, '--project', 'app', '--preset', 'teal'],
+            rootDir,
+            {
+                stdout: () => undefined,
+                stderr: () => undefined,
+            },
+        );
+        expect(result).toBe(1);
+        expect(readFileSync(path, 'utf8')).toBe(modified);
+    });
+
+    it('rejects an unknown preset without initializing the project', () => {
+        const cwd = createAngularWorkspace();
+        const diagnostics: string[] = [];
+        const result = runCli(
+            ['init', '--cwd', cwd, '--project', 'app', '--preset', 'unknown'],
+            rootDir,
+            {
+                stdout: () => undefined,
+                stderr: (line: string) => diagnostics.push(line),
+            },
+        );
+        expect(result).toBe(1);
+        expect(diagnostics.join(' ')).toMatch(/unknown theme/i);
+        expect(existsSync(join(cwd, 'iex-ui.config.json'))).toBe(false);
+    });
+
+    it.each(['paths', 'types'])(
+        'rejects a null compilerOptions.%s instead of adding a duplicate key',
+        (key) => {
+            const cwd = createAngularWorkspace();
+            const path = join(cwd, 'tsconfig.app.json');
+            writeJson(path, { compilerOptions: { [key]: null } });
+            const original = readFileSync(path);
+            expect(() => createProjectSetup(rootDir, cwd, templateConfig(), 'app')).toThrow(key);
+            expect(readFileSync(path)).toEqual(original);
+            expect(existsSync(join(cwd, 'iex-ui.lock.json'))).toBe(false);
+        },
+    );
+
+    it('rolls back only build configs owned by the selected app, including JSONC files', () => {
+        const cwd = createAngularWorkspace();
+        const workspace = join(cwd, 'angular.json');
+        writeFileSync(
+            workspace,
+            readFileSync(workspace, 'utf8').replaceAll('tsconfig.app.json', 'tsconfig.app.jsonc'),
+        );
+        const config = join(cwd, 'iex-ui.config.json');
+        const path = join(cwd, 'tsconfig.app.jsonc');
+        writeJson(path, { compilerOptions: {} });
+        runForApp(cwd, 'init');
+        const before = readFileSync(path);
+        writeJson(config, { ...readObject(config), importPrefix: '@iex-ui' });
+        runForApp(cwd, 'update', '--backup');
+        const updated = readFileSync(path);
+        expect(updated.toString()).toContain('@iex-ui/*');
+        const errors: string[] = [];
+        const code = runCli(
+            ['rollback', '--apply', '--cwd', cwd, '--project', 'sibling'],
+            rootDir,
+            {
+                stdout: () => undefined,
+                stderr: (message) => errors.push(message),
+            },
+        );
+        expect(code).toBe(1);
+        expect(errors.join('\n')).toContain('Untracked or duplicate rollback path');
+        expect(readFileSync(path)).toEqual(updated);
+        runForApp(cwd, 'rollback', '--apply');
+        expect(readFileSync(path)).toEqual(before);
+    });
+
+    it('adds just the missing prefix paths to JSONC and retains application comments', () => {
+        const cwd = createAngularWorkspace();
+        const path = join(cwd, 'tsconfig.app.json');
+        const config = join(cwd, 'iex-ui.config.json');
+        const text = `{
+  "extends": "./config/tsconfig.shared.json",
+  "compilerOptions": {
+    // Keep this fallback for the application.
+    "paths": { "@app/*": ["./src/app/*", "./src/legacy/*"], },
+    "types": ["node"],
+  }
+}\n`;
+        writeFileSync(path, text);
+        writeJson(config, { ...templateConfig(), importPrefix: '@iexui' });
+        runForApp(cwd, 'add', 'button');
+        const after = readFileSync(path, 'utf8');
+        expect(after).toContain('// Keep this fallback for the application.');
+        expect(after).toContain('"@app/*": ["./src/app/*", "./src/legacy/*"]');
+        expect(after).not.toContain('@angular/localize');
+        expect(resolveConfiguredModule(path, '@iexui/components/button')).toBe(
+            join(cwd, 'src/ui/components/button/index.ts'),
+        );
+        runForApp(cwd, 'add', 'button');
+        expect(readFileSync(path, 'utf8')).toBe(after);
+    });
+
+    it('uses @ui for a legacy configuration and keeps a concurrent change during init', () => {
+        const cwd = createAngularWorkspace();
+        const config = templateConfig();
+        delete config['importPrefix'];
+        writeJson(join(cwd, 'iex-ui.config.json'), config);
+        const path = join(cwd, 'tsconfig.app.json');
+        const before = readFileSync(path, 'utf8');
+        const changed = before + '\n// New local configuration\n';
+        const errors: string[] = [];
+        const result = runCli(['init', '--cwd', cwd, '--project', 'app'], rootDir, {
+            stdout: () => writeFileSync(path, changed),
+            stderr: (message) => errors.push(message),
+        });
+        expect(result, errors.join('\n')).toBe(1);
+        expect(readFileSync(path, 'utf8')).toBe(changed);
+        expect(existsSync(join(cwd, 'iex-ui.lock.json'))).toBe(false);
+        runForApp(cwd, 'init');
+        expect(readFileSync(path, 'utf8')).toContain('// New local configuration');
+        const saved = ts.readConfigFile(path, ts.sys.readFile);
+        expect(saved.error).toBeUndefined();
+        const document = requireJsonObject(saved.config, 'JSONC configuration');
+        const compiler = requireJsonObject(document['compilerOptions'], 'compiler');
+        expect(compiler['paths']).toMatchObject({ '@ui/*': ['./src/ui/*'] });
+        expect(JSON.parse(runForApp(cwd, 'info', '--json'))).toMatchObject({ importPrefix: '@ui' });
+    });
+
+    it('applies prefix edits with add and update, keeping prior imports and local edits usable', () => {
+        const cwd = createAngularWorkspace();
+        const config = join(cwd, 'iex-ui.config.json');
+        const tsconfig = join(cwd, 'tsconfig.app.json');
+        const production = join(cwd, 'config/tsconfig.production.json');
+        const sibling = join(cwd, 'sibling/tsconfig.app.json');
+        const beforeSibling = readFileSync(sibling);
+        runForApp(cwd, 'init');
+        const before = readFileSync(tsconfig);
+        writeJson(config, { ...readObject(config), importPrefix: '@iexui' });
+        expect(runForApp(cwd, 'add', '@iex-ui/button', '--dry-run')).toContain(
+            'configure tsconfig.app.json',
+        );
+        expect(readFileSync(tsconfig)).toEqual(before);
+        runForApp(cwd, 'add', '@iex-ui/button');
+        writeFileSync(join(cwd, 'src/app.ts'), "export * from '@ui/components/button';\n");
+        expect(JSON.parse(runForApp(cwd, 'inventory', '--json'))).toMatchObject({
+            used: expect.arrayContaining(['button']),
+        });
+        const button = join(cwd, 'src/ui/components/button/index.ts');
+        for (const build of [tsconfig, production]) {
+            expect(resolveConfiguredModule(build, '@iexui/components/button')).toBe(button);
+            expect(resolveConfiguredModule(build, '@ui/components/button')).toBe(button);
+        }
+        const edited = readFileSync(button, 'utf8') + '// Local application extension.\n';
+        writeFileSync(button, edited);
+        const installed = readFileSync(join(cwd, 'iex-ui.lock.json'));
+        const previous = readFileSync(tsconfig);
+        writeJson(config, { ...readObject(config), importPrefix: '@new/ui' });
+        runForApp(cwd, 'update', '--backup');
+        expect(resolveConfiguredModule(production, '@new/ui/components/button')).toBe(button);
+        expect(runForApp(cwd, 'update', '--dry-run')).not.toContain('configure ');
+        expect(readFileSync(button, 'utf8')).toBe(edited);
+        expect(readFileSync(join(cwd, 'iex-ui.lock.json'))).toEqual(installed);
+        expect(readFileSync(sibling)).toEqual(beforeSibling);
+        runForApp(cwd, 'rollback', '--apply');
+        expect(readFileSync(tsconfig)).toEqual(previous);
+        expect(readFileSync(button, 'utf8')).toBe(edited);
+    });
+
+    it('resolves a custom prefix in every selected build without claiming the default alias', () => {
+        const cwd = createAngularWorkspace();
+        const config = templateConfig();
+        const aliases = requireJsonObject(config['aliases'], 'aliases');
+        writeJson(join(cwd, 'iex-ui.config.json'), {
+            ...config,
+            importPrefix: '@team/design',
+            aliases: { ...aliases, components: 'design/widgets', utils: 'shared/lib' },
+        });
+        const modules = {
+            'components/button': 'design/widgets/button/index.ts',
+            'core/theme': 'src/ui/core/theme.ts',
+            'integrations/editor': 'src/ui/integrations/editor.ts',
+            utils: 'shared/lib/index.ts',
+            'utils/filter': 'shared/lib/filter.ts',
+        };
+        for (const path of Object.values(modules)) {
+            mkdirSync(dirname(join(cwd, path)), { recursive: true });
+            writeFileSync(join(cwd, path), 'export {};\n');
+        }
+        const sibling = join(cwd, 'sibling/tsconfig.app.json');
+        const before = readFileSync(sibling);
+        writeFilesAtomically(createProjectSetup(rootDir, cwd, templateConfig(), 'app'));
+        for (const file of ['tsconfig.app.json', 'config/tsconfig.production.json']) {
+            const path = join(cwd, file);
+            const compiler = requireJsonObject(readObject(path)['compilerOptions'], 'compiler');
+            const paths = requireJsonObject(compiler['paths'], 'paths');
+            expect(Object.keys(paths).sort()).toEqual([
+                '@domain/*',
+                '@team/design/*',
+                '@team/design/components/*',
+                '@team/design/core/*',
+                '@team/design/styles/*',
+                '@team/design/utils',
+                '@team/design/utils/*',
+            ]);
+            for (const [key, target] of Object.entries(modules)) {
+                expect(resolveConfiguredModule(path, '@team/design/' + key)).toBe(
+                    join(cwd, target),
+                );
+            }
+        }
+        expect(readFileSync(sibling)).toEqual(before);
+        expect(createProjectSetup(rootDir, cwd, templateConfig(), 'app')).toEqual([]);
+    });
+
+    it('protects a conflicting inherited alias before writing any project changes', () => {
+        const cwd = createAngularWorkspace();
+        const path = join(cwd, 'config/tsconfig.shared.json');
+        writeJson(path, { compilerOptions: { paths: { '@iexui/*': ['../other/*'] } } });
+        const before = readFileSync(path);
+        const config = { ...templateConfig(), importPrefix: '@iexui' };
+        expect(() => createProjectSetup(rootDir, cwd, config, 'app')).toThrow('@iexui/*');
+        expect(readFileSync(path)).toEqual(before);
+        expect(existsSync(join(cwd, 'iex-ui.lock.json'))).toBe(false);
+    });
+
     it.each(['base', 'production'] as const)(
         'recognizes equivalent styles paths in %s without adding them twice',
         (scope) => {

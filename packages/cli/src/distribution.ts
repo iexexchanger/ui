@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { listBlocks } from './blocks.js';
+import { isRegistryVersion } from './compatibility.js';
 import type { CliContext, CommandOptions } from './commands.js';
 import {
     assertRealPathInsideDirectory,
@@ -18,7 +19,9 @@ import { assertAcyclicRegistry } from './registry-graph.js';
 const require = createRequire(import.meta.url);
 
 /**
- * Stages a private npm package for an exact checkout revision. Build output is selected from
+ * Stages a private npm package for an exact checkout revision. An explicit release version
+ * applies to both the CLI and its catalog before the catalog digest is computed.
+ * Build output is selected from
  * current source filenames and the catalog allowlist, excluding old compiled modules, tests,
  * configuration, application data and the publisher's scripts. Recheck that the output is
  * unused after review so a concurrent export cannot overwrite a maintainer's local files.
@@ -40,7 +43,12 @@ export function stageDistribution(
     if (output !== join(realpathSync(cwd), directory) || existsSync(output)) {
         throw new Error('Choose a new package directory without symbolic links.');
     }
-    const { registry } = loadRegistry(rootDir);
+    const loaded = loadRegistry(rootDir);
+    const version = options.packageVersion;
+    if (version !== undefined && (!isRegistryVersion(version) || version.includes('+'))) {
+        throw new Error('Use an exact release version such as 1.0.0 or 1.0.0-rc.1.');
+    }
+    const registry = version === undefined ? loaded.registry : { ...loaded.registry, version };
     assertAcyclicRegistry(registry.items);
     const sources = new Map<string, Buffer>();
     const writes: AtomicWrite[] = [];
@@ -72,6 +80,10 @@ export function stageDistribution(
             stage('catalog/' + file.path, contents);
         }
         assertRegistryItemHash(item, sources);
+        const reference = 'docs/components/' + item.name + '.md';
+        if (item.type === 'registry:ui' && existsSync(join(rootDir, reference))) {
+            copy(reference);
+        }
         stage('catalog/registry/items/' + item.name + '.json', JSON.stringify(item));
     }
     stage('catalog/registry/registry.json', JSON.stringify(registry));
@@ -133,7 +145,7 @@ export function stageDistribution(
     }
     const manifest = {
         name: requireNonEmptyString(metadata['name'], 'CLI name'),
-        version: requireNonEmptyString(metadata['version'], 'CLI version'),
+        version: version ?? requireNonEmptyString(metadata['version'], 'CLI version'),
         license: 'UNLICENSED',
         private: true,
         type: 'module',

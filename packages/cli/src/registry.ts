@@ -46,10 +46,15 @@ import {
  */
 export const REGISTRY_NAMESPACE = '@iex-ui';
 
+/**
+ * Keep the catalog and its name index together. A pinned installation also carries the
+ * verified bytes for its entire selection, keyed by the publisher's relative file paths.
+ */
 export interface LoadedRegistry {
     readonly rootDir: string;
     readonly registry: IexUiRegistry;
     readonly itemByName: ReadonlyMap<string, IexUiRegistryItem>;
+    readonly verifiedSources?: ReadonlyMap<string, Uint8Array>;
 }
 
 export interface ValidationIssue {
@@ -227,6 +232,8 @@ function retiredParser(
 /**
  * Plans file writes for the requested items. Reject cycles in this dependency tree before
  * reading source files, while leaving unrelated items available for installation.
+ * When a recipe pins its selection, never reopen a verified file or fall back to disk
+ * for a missing entry. The checkout may have changed since verification.
  * @param loaded Loaded registry.
  * @param config Project settings.
  * @param cwd Application root.
@@ -257,11 +264,18 @@ export function createInstallOperations(
 
     for (const item of items) {
         for (const file of item.files) {
-            const operation = cache?.operations.get(file) ?? readInstallOperation(
-                item.name,
-                resolveTargetPath(cwd, config, file),
-                resolveRegistrySourcePath(loaded.rootDir, file),
-            );
+            const verified = loaded.verifiedSources?.get(file.path);
+            if (loaded.verifiedSources && !verified) {
+                throw new Error(`Missing verified source for ${file.path}.`);
+            }
+            const operation =
+                cache?.operations.get(file) ??
+                readInstallOperation(
+                    item.name,
+                    resolveTargetPath(cwd, config, file),
+                    resolveRegistrySourcePath(loaded.rootDir, file),
+                    verified,
+                );
             const existingOperation = operationByTarget.get(operation.writePath);
 
             if (!existingOperation) {

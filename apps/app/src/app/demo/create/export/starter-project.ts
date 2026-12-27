@@ -255,8 +255,8 @@ void bootstrapApplication(App);
 
 /**
  * Assembles the archive for either Angular template supported by the iEX UI CLI. Includes an
- * editable app, uiButton source, license files, and a design snapshot with settings and a link
- * to reopen the project.
+ * editable app, uiButton source, license files, the design snapshot and a recipe for applying
+ * the same profile in another app with the corresponding version of the catalog.
  *
  * @param plan Project name, package manager, and appearance settings.
  * @param sources Local component source, styles, and open fonts.
@@ -300,6 +300,8 @@ export function starterFiles(plan: ExportPlan, sources: StarterSources): Project
                 '/components/button`. No icon package is required.',
             'The design settings and a link to reopen the editor are in `iex-design.json`.',
             'The complete profile lives in `iex-profile.json`. The 13 core tokens per palette are in `iex-theme.json`.',
+            'To reuse this design in another initialized app, copy `iex-recipe.json` to its root.',
+            'Run `iex-ui recipe iex-recipe.json --dry-run` with the matching CLI, review the plan and replace `--dry-run` with `--apply`.',
             '',
         ].join('\n'),
         [src + '/main.ts']: application(plan.design),
@@ -328,7 +330,7 @@ export function starterFiles(plan: ExportPlan, sources: StarterSources): Project
     for (const [path, content] of Object.entries(sources.ui)) {
         files[ui + '/' + path] = content;
     }
-    for (const kind of ['cli', 'settings', 'profile'] as const) {
+    for (const kind of ['cli', 'settings', 'profile', 'recipe'] as const) {
         const file = projectFile(plan, kind);
         files[file.name] = file.content;
     }

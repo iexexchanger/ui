@@ -15,7 +15,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { writeFilesAtomically } from './fs';
 import { runCli } from './index';
-import { registryContentHash } from './registry';
+import { loadConfig, registryContentHash } from './registry';
 
 let workspace: string;
 let cwd: string;
@@ -229,6 +229,80 @@ it('marks templates and imports as references, distinguishes unknown dynamic usa
     expect(readFileSync(target, 'utf8')).toBe(original);
 });
 
+it('migrates only installed module references in the named files when switching prefixes', () => {
+    expect(cli('add', 'demo', '--release').code).toBe(0);
+    const config = loadConfig(cwd);
+    const path = join(cwd, 'iex-ui.config.json');
+    write(path, JSON.stringify({ ...config, importPrefix: '@team/ui' }));
+    expect(JSON.parse(cli('info', '--json').output)).toMatchObject({ importPrefix: '@team/ui' });
+    expect(JSON.parse(cli('release', '--json').output)).toMatchObject({ profileChanged: true });
+    const imports = [
+        "import { alpha } from '@ui/components/demo/demo';",
+        'export * from "@ui/components/demo/demo.js";',
+        "type Module = typeof import('@ui/components/demo/demo');",
+        "const load = () => import('@ui/components/demo/demo');",
+        "const common = require('@ui/components/demo/demo');",
+        "import demo = require('@ui/components/demo/demo');",
+    ];
+    const unchanged = [
+        "// import '@ui/components/demo/demo';",
+        "const note = '@ui/components/demo/demo';",
+        "import '@ui/components/foreign';",
+        "import '@ui-sdk/core';",
+        "import '@ui-kit/components/demo/demo';",
+        "import './ui/components/demo/demo';",
+        "import '@ui/../ui/components/demo/demo';",
+        "import { Component } from '@angular/core';",
+        "@Component({template: '<ui-toggle />'}) class View {}",
+    ];
+    const page = join(cwd, 'src/page.ts');
+    const before = [...imports, ...unchanged].join('\n');
+    write(page, before);
+    const args = ['codemod', 'src/page.ts', '--from-prefix', '@ui'];
+    const preview = cli(...args, '--dry-run');
+    expect(preview.code, preview.output).toBe(0);
+    expect(preview.output).toContain('@team/ui/components/demo/demo');
+    expect(readFileSync(page, 'utf8')).toBe(before);
+    expect(cli(...args, '--apply').code).toBe(0);
+    expect(readFileSync(page, 'utf8')).toBe(
+        [...imports.map((line) => line.replace('@ui/', '@team/ui/')), ...unchanged].join('\n'),
+    );
+    expect(cli(...args, '--apply').output).toMatch(/no changes/i);
+    expect(cli('codemod', 'src/page.ts', '--from-prefix', '../ui', '--apply').code).toBe(1);
+    expect(cli('add', 'demo', '--from-prefix', '@ui').code).toBe(1);
+    expect(
+        cli('codemod', 'src/ui/components/demo/demo.ts', '--from-prefix', '@ui', '--apply').code,
+    ).toBe(1);
+    expect(readFileSync(target, 'utf8')).toBe(original);
+});
+
+it('uses the configured prefix for inventory and calendar migrations without matching lookalikes', () => {
+    const config = loadConfig(cwd);
+    write(
+        join(cwd, 'iex-ui.config.json'),
+        JSON.stringify({
+            ...config,
+            importPrefix: '@team/iex-ui',
+            aliases: { ...config.aliases, components: 'design/widgets' },
+        }),
+    );
+    const result = cli('add', 'demo');
+    expect(result.code, result.output).toBe(0);
+    const page = join(cwd, 'src/page.ts');
+    write(page, "export * from '@team/iex-ui-kit/components/demo/demo';");
+    expect(JSON.parse(cli('inventory').output)).toMatchObject({ unused: ['demo'] });
+    write(page, "type T = typeof import('@team/iex-ui/components/demo/demo.js');");
+    expect(JSON.parse(cli('inventory').output)).toMatchObject({ used: ['demo'] });
+    const other = "import { UiRangeCalendarComponent as Other } from '@ui/components/calendar';";
+    const module = "import { UiRangeCalendarComponent } from '@team/iex-ui/components/calendar';";
+    write(page, [other, module].join('\n'));
+    const change = cli('codemod', 'src/page.ts', '--apply');
+    expect(change.code, change.output).toBe(0);
+    expect(readFileSync(page, 'utf8')).toBe(
+        [other, module.replace('/calendar', '/range-calendar')].join('\n'),
+    );
+});
+
 it('rewrites native actions, bindings and moved imports only after explicit review', () => {
     const path = join(cwd, 'src/page.ts');
     const source = [
@@ -304,6 +378,86 @@ it('stages a versioned CLI with only checked registry files and reusable templat
     write(join(root, 'packages/ui/components/demo/demo.ts'), 'modified without a new registry');
     expect(cli('pack', 'other').code).toBe(1);
     expect(existsSync(join(cwd, 'other'))).toBe(false);
+});
+
+it('binds an explicit release version to the archive and its catalog without changing source', () => {
+    preparePackage();
+    write(join(root, 'docs/components/demo.md'), '# Demo\n');
+    write(join(root, 'docs/components/unlisted.md'), '# Internal\n');
+    const version = '1.2.0-rc.4';
+    const originalInfo = cli('info', '--json').output;
+    const preview = cli('pack', 'candidate', '--version', version, '--dry-run');
+    expect(preview.code, preview.output).toBe(0);
+    expect(existsSync(join(cwd, 'candidate'))).toBe(false);
+    const staged = cli('pack', 'candidate', '--version', version);
+    expect(staged.code, staged.output).toBe(0);
+    expect(staged.output).toBe(preview.output);
+    const report = JSON.parse(staged.output);
+    expect(report.version).toBe(version);
+    const destination = join(cwd, 'candidate');
+    expect(JSON.parse(readFileSync(join(destination, 'package.json'), 'utf8'))).toMatchObject({
+        version,
+        private: true,
+        iexRegistryRevision: report.revision,
+    });
+    expect(cli('info', '--json').output).toBe(originalInfo);
+    root = join(destination, 'catalog');
+    expect(JSON.parse(cli('info', '--json').output)).toMatchObject({
+        version,
+        revision: report.revision,
+    });
+    expect(readFileSync(join(root, 'docs/components/demo.md'), 'utf8')).toBe('# Demo\n');
+    expect(existsSync(join(root, 'docs/components/unlisted.md'))).toBe(false);
+});
+
+it.each(['next', 'v1.0.0', '1.0.0+ci.1', '1.0.0-01', '../escape'])(
+    'rejects the ambiguous package identity %s before writing a release',
+    (version: string) => {
+        preparePackage();
+        expect(cli('pack', 'candidate', '--version', version).code).toBe(1);
+        expect(existsSync(join(cwd, 'candidate'))).toBe(false);
+    },
+);
+
+it('identifies the implicit Angular application in the same pass as its compiler paths', () => {
+    const store = {
+        projectType: 'application',
+        architect: { build: { options: { tsConfig: 'tsconfig.app.json' } } },
+    };
+    write(join(cwd, 'angular.json'), JSON.stringify({ projects: { store } }));
+    expect(JSON.parse(cli('info', '--json').output)).toMatchObject({
+        project: 'store',
+        tsConfigs: ['tsconfig.app.json'],
+    });
+    write(join(cwd, 'angular.json'), JSON.stringify({ projects: { store, admin: store } }));
+    expect(JSON.parse(cli('info', '--json').output)).toMatchObject({
+        project: null,
+        tsConfigs: [],
+    });
+});
+
+it('reports the installed baseline separately from the available catalog and effective options', () => {
+    const config = loadConfig(cwd);
+    write(
+        join(cwd, 'iex-ui.config.json'),
+        JSON.stringify({ ...config, icons: 'none', naturalDates: false, importPrefix: '@kit' }),
+    );
+    expect(cli('add', 'demo').code).toBe(0);
+    const installed = JSON.parse(cli('info', '--json').output);
+    publish(revised);
+    const updated = JSON.parse(cli('info', '--json').output);
+    expect(updated).toMatchObject({
+        installedItems: 1,
+        installed: { items: ['demo'], revision: installed.revision, version: '1.0.0' },
+        aliases: config.aliases,
+        stylesheet: 'src/tailwind.css',
+        importPrefix: '@kit',
+        icons: 'none',
+        naturalDates: false,
+        project: null,
+    });
+    expect(updated.revision).not.toBe(installed.revision);
+    expect(updated).not.toHaveProperty('registries');
 });
 
 it('keeps directory contents and all earlier destinations intact on an invalid write', () => {

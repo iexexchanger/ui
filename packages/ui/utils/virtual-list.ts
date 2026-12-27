@@ -12,6 +12,36 @@ import {
 const virtualDelimiter = '-virtual-';
 
 /**
+ * Resolves one arrow press in a list of enabled options. The caller supplies the logical order,
+ * which may include virtual rows outside the viewport. Enter a list with no current highlight
+ * from the first row when moving forward or the last row when moving backward.
+ *
+ * @param current Zero-based position in the enabled list, or -1 for an absent highlight.
+ * @param count Number of enabled options after filtering.
+ * @param step Forward (1) or backward (-1) navigation.
+ * @param loop Whether to wrap past either edge.
+ * @returns The adjacent position, or undefined for an empty list or a blocked boundary.
+ */
+export function adjacentOptionIndex(
+    current: number,
+    count: number,
+    step: 1 | -1,
+    loop: boolean,
+): number | undefined {
+    if (count === 0) {
+        return undefined;
+    }
+    if (current < 0 || current >= count) {
+        return step === 1 ? 0 : count - 1;
+    }
+    const next = current + step;
+    if (next >= 0 && next < count) {
+        return next;
+    }
+    return loop ? (next + count) % count : undefined;
+}
+
+/**
  * Refines the previous substring matches while a normalized query grows. Replacing the
  * immutable index or editing an earlier character starts a fresh scan in source order.
  * Arbitrary filters can return new matches for a longer query and must bypass this helper.

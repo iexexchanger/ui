@@ -80,6 +80,15 @@ pnpm run cli blocks add search-toolbar empty-state --cwd ../my-app
 | `settings-panel` | Uses a native form with field validation, a `(saved)` event, and reset. |
 | `documents-table` | Accepts `{ id, name, pages }` records through `[rows]` and binds `[(query)]` and `[(selected)]`. |
 | `tree-explorer` | Displays `[nodes]`, binds `[(expanded)]` and `[(selected)]`, and emits `(opened)`. |
+| `records-workspace` | Filters and sorts `[rows]`, retains `[(query)]` when a details drawer opens and emits `(retry)` on request. |
+| `amount-form` | Edits `[(draft)]` and `[(unit)]` together. Emits `(submitted)` with an exact decimal string and a valid unit. |
+| `account-settings` | Edits `[(displayName)]` in a dialog with discard confirmation and optional asynchronous `[persist]`. |
+| `verification-code` | Emits a six-digit string through `(submitted)`. Use `[canResend]` and `(resendRequested)` to control replacement codes. |
+| `member-invite` | Lets the user choose one of the supplied `[roles]` and emits `(invited)` with an email address and role. |
+| `file-import` | Reviews one nonempty CSV file selected by dialog, drop or paste. Emits the browser `File` through `(confirmed)`. |
+| `notification-preferences` | Displays switches for `[channels]` and binds selected labels through `[(enabled)]`. Muting preserves hidden channels. |
+| `activity-feed` | Displays `[entries]` and emits `(requested)` for a next page or a retry. Keep previously loaded entries during requests. |
+| `date-range-filter` | Emits an inclusive `{ start, end }` date interval through `(applied)`. Clearing the filter emits `null`. |
 
 The CLI writes files to `<aliases.components>/blocks/`, which defaults to `src/ui/components/blocks/`. If `package.json` changed, install the new dependencies with your application’s package manager. Add `SearchToolbarComponent` and `EmptyStateComponent` from the blocks directory to your page’s `imports`, then connect them to your search logic.
 
@@ -91,3 +100,28 @@ The CLI writes files to `<aliases.components>/blocks/`, which defaults to `src/u
 ```
 
 The CLI tracks block dependencies in `iex-ui.lock.json` and includes them in `status`, `diff`, and `update`. Your application owns the block itself. Running `blocks add` again skips identical files. If you edited a block, the CLI stops unless you explicitly allow replacement with `--force`.
+
+## Try three workflows
+
+Run the preview in the library checkout, review the paths, then repeat without `--dry-run`. Install any new dependencies in the application.
+
+```sh
+pnpm run cli blocks add records-workspace amount-form account-settings --cwd ../my-app --dry-run
+pnpm run cli blocks add records-workspace amount-form account-settings --cwd ../my-app
+```
+
+Add `RecordsWorkspaceComponent`, `AmountFormComponent` and `AccountSettingsComponent` from your installed `blocks` directory to the page's Angular imports. Use a writable signal for `displayName`. The [standalone consumer](../tests/blocks/consumer.ts) demonstrates the bindings for every block.
+
+```html
+<iex-records-workspace [rows]="records" />
+<iex-amount-form [units]="['g', 'kg']" unit="g" (submitted)="review($event)" />
+<iex-account-settings [(displayName)]="displayName" [persist]="saveDisplayName" />
+```
+
+- **Records.** Supply a stable `id`, `title`, `status` and `details` for each row. A title opens its drawer and closing it restores keyboard focus. To paginate on the server, bind `[total]`, handle `(queryChange)` and return only the matching page. Set `[loading]` during the request and bind `[problem]` and `(retry)` for recovery. The host cancels obsolete requests.
+- **Amount.** Enter `001.`, change units and finish the value. A valid submission such as `001.250` produces `{ amount: '1.250', unit: 'kg' }`. Configure `[minimum]`, `[maximum]` and `[scale]` to match the host's rules. No conversion is performed. Set `[pending]` during submission and provide a `[problem]` message for a retry.
+- **Account.** Pass a function with the signature `(name: string, signal: AbortSignal) => boolean | Promise<boolean>`. Return true after persistence succeeds. A rejection preserves the draft for another attempt. Discarding the edit or destroying the block aborts the request. Without a callback, changes stay local to the bound model.
+
+The host owns verification, user permissions, file validation, persistence and network requests. Each block runs without a product API.
+
+Run `pnpm run blocks:verify` from the checkout to install every template in an isolated Angular project, compile the production build and exercise the workflows in Chromium at 1280 px and 320 px. The narrow run also uses the dark palette and right-to-left text direction.

@@ -13,7 +13,8 @@ async function menuPositions(page: Page): Promise<number[]> {
 
 /**
  * Only the root trigger is inside the scroll container. The two submenus live in
- * separate portals and receive no scroll event from their own DOM ancestors.
+ * separate portals and receive no scroll event from their own DOM ancestors. Even a
+ * sub-millisecond transition on the CDK pane can delay its transform by a frame.
  */
 test('three menu levels move together when only the outer trigger scrolls', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -32,6 +33,11 @@ test('three menu levels move together when only the outer trigger scrolls', asyn
     await page.getByRole('menuitem', { name: 'Tables' }).press('ArrowRight');
     await page.getByRole('menuitem', { name: 'Additional options' }).press('ArrowRight');
     await expect(page.getByRole('menuitem', { name: 'JSON' })).toBeFocused();
+    const panes = page.locator('.ui-anchored-overlay-pane').filter({ has: page.getByRole('menu') });
+    await expect(panes).toHaveCount(3);
+    for (const pane of await panes.all()) {
+        await expect(pane).toHaveCSS('transition-duration', '0s');
+    }
     // Allow the first ResizeObserver delivery and its scheduled placement to finish.
     await page.evaluate(async () => {
         await document.fonts.ready;

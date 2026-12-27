@@ -1,12 +1,14 @@
 import { realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
+import { DEFAULT_IMPORT_PREFIX } from '@iexexchanger/iex-ui-schema';
 import type * as TypeScript from 'typescript';
 import type { InstallOperation } from './registry.js';
 import { formatRelativeImport, relativePosix } from './fs.js';
 import { usesControlSymbols, type InstallationOptions } from './optional-assets.js';
 
 const require = createRequire(import.meta.url);
+const registryRootPrefix = DEFAULT_IMPORT_PREFIX + '/';
 type TypeScriptApi = typeof TypeScript;
 
 /**
@@ -24,38 +26,47 @@ interface ModuleReference {
 export type ModuleReferenceCache = Map<string, readonly ModuleReference[]>;
 
 /**
+ * Extract the module operand without interpreting code. An unresolved call still has an
+ * operand for inventory reporting, while installers and migrations require a literal.
+ */
+export function moduleOperand(
+    ts: TypeScriptApi,
+    node: TypeScript.Node,
+): TypeScript.Node | undefined {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) return node.moduleSpecifier;
+    if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument))
+        return node.argument.literal;
+    if (ts.isExternalModuleReference(node)) return node.expression;
+    if (
+        ts.isCallExpression(node) &&
+        (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+            (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+    ) {
+        return node.arguments[0] ?? node.expression;
+    }
+    return undefined;
+}
+
+/**
  * Visit only module references. Comments, templateUrl values, and unrelated strings can look like
- * imports. Return matches in source order so the installer can rewrite the file in one pass.
+ * imports. Match the publisher's canonical prefix regardless of the consumer's import settings.
  */
 function collectModuleReferences(sourcePath: string, sourceText: string): ModuleReference[] {
-    const ts = require('typescript') as TypeScriptApi;
+    const ts: TypeScriptApi = require('typescript');
     const source = ts.createSourceFile(sourcePath, sourceText, ts.ScriptTarget.Latest, true);
     const references: ModuleReference[] = [];
 
     /**
-     * Tracks local references and the one external module that supports package-free substitution.
+     * Collect local references in source order and the optional artwork dependency.
      */
     const visit = (node: TypeScript.Node): void => {
-        let literal: TypeScript.Node | undefined;
-        if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
-            literal = node.moduleSpecifier;
-        } else if (
-            ts.isCallExpression(node)
-            && (node.expression.kind === ts.SyntaxKind.ImportKeyword
-                || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
-        ) {
-            literal = node.arguments[0];
-        } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) {
-            literal = node.argument.literal;
-        } else if (ts.isExternalModuleReference(node)) {
-            literal = node.expression;
-        }
+        const literal = moduleOperand(ts, node);
 
         if (
             literal &&
             ts.isStringLiteralLike(literal) &&
             (literal.text.startsWith('.') ||
-                literal.text.startsWith('@ui/') ||
+                literal.text.startsWith(registryRootPrefix) ||
                 literal.text === '@lucide/icons')
         ) {
             references.push({
@@ -74,15 +85,17 @@ function collectModuleReferences(sourcePath: string, sourceText: string): Module
     return references;
 }
 
-/** Resolve references only within the planned files and their dependencies. */
+/**
+ * Resolve canonical and relative references only within planned files and their dependencies.
+ */
 function resolveInstalledTarget(
     specifier: string,
     sourcePath: string,
     rootDir: string,
     targets: ReadonlyMap<string, string>,
 ): string {
-    const base = specifier.startsWith('@ui/')
-        ? resolve(rootDir, 'packages/ui', specifier.slice('@ui/'.length))
+    const base = specifier.startsWith(registryRootPrefix)
+        ? resolve(rootDir, 'packages/ui', specifier.slice(registryRootPrefix.length))
         : resolve(dirname(sourcePath), specifier);
     const candidates = [base, `${base}.ts`, resolve(base, 'index.ts'), resolve(base, 'public-api.ts')];
     const target = candidates.map((candidate) => targets.get(candidate)).find((candidate) => candidate !== undefined);
@@ -94,8 +107,8 @@ function resolveInstalledTarget(
 }
 
 /**
- * Rewrites module paths using the syntax tree. Load the compiler only for TypeScript files.
- * Resolve @ui and source paths from the same canonical checkout root, even through symlinks.
+ * Keep installed imports relative so a new public prefix never invalidates source checksums.
+ * Resolve registry and source paths from the same canonical checkout root, even through symlinks.
  * @param operations Files and destinations for one dependency tree.
  * @param rootDir Library checkout root.
  * @param referenceCache Source parse cache shared across the catalog. Resolve destinations
@@ -149,7 +162,7 @@ export function rewriteInstalledImports(
             }
             const isLucide = specifier === '@lucide/icons';
             if (isLucide && !usesControlSymbols(options)) continue;
-            const planned = isLucide ? '@ui/utils/control-symbols' : specifier;
+            const planned = isLucide ? registryRootPrefix + 'utils/control-symbols' : specifier;
             const target = resolveInstalledTarget(
                 planned,
                 operation.sourcePath,

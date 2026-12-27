@@ -32,6 +32,25 @@ const sources: StarterSources = {
 };
 
 describe('Downloadable application source', () => {
+    it('includes the same pinned recipe and profile offered for an existing project', () => {
+        const files = starterFiles(plan, sources);
+        const recipe = files['iex-recipe.json'];
+        expect(recipe).toBeTypeOf('string');
+        if (typeof recipe !== 'string') {
+            throw new Error('Missing installation recipe.');
+        }
+        expect(recipe).toBe(projectFile(plan, 'recipe').content);
+        expect(JSON.parse(recipe)).toMatchObject({
+            schemaVersion: 1,
+            catalog: { revision: expect.stringMatching(/^[a-f0-9]{64}$/) },
+            template: 'angular-app',
+            components: ['button'],
+            blocks: {},
+            profile: JSON.parse(projectFile(plan, 'profile').content),
+        });
+        expect(recipe).not.toContain(plan.shareUrl);
+    });
+
     it('includes Geist Mono used only by the typography profile in the other palette', () => {
         const theme = {
             light: plan.theme.light,

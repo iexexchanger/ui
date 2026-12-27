@@ -1,6 +1,7 @@
 {
   "$schema": "../../registry/schema/iex-ui-config.schema.json",
   "style": "iex-default",
+  "importPrefix": "@ui",
   "framework": "angular",
   "typescript": true,
   "tailwind": {

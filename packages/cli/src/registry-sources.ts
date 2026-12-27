@@ -16,7 +16,7 @@ import type { CliContext, CommandOptions } from './commands.js';
 import { isDependencyRange, isRegistryVersion } from './compatibility.js';
 import { assertRealPathInsideDirectory, relativePosix } from './fs.js';
 import { checkLocalRegistry } from './inspect.js';
-import { hashContents } from './installation.js';
+import { hashContents, readInstallManifest } from './installation.js';
 import { requireJsonObject, requireStringRecord } from './json.js';
 import {
     REGISTRY_NAMESPACE,
@@ -24,12 +24,21 @@ import {
     loadConfig,
     loadRegistry,
     registryContentHash,
+    resolveRegistryItems,
 } from './registry.js';
 import { assertAcyclicRegistry } from './registry-graph.js';
+import { readCachedSources } from './registry-sources-cache.js';
 
 const itemSuffix = 'registry/items/{name}.json';
 const maxFileBytes = 4 * 1024 * 1024;
 const maxSnapshotBytes = 64 * 1024 * 1024;
+
+/**
+ * Count each shared path once for network requests, size checks and snapshot verification.
+ */
+function catalogPaths(registry: IexUiRegistry): ReadonlySet<string> {
+    return new Set(registry.items.flatMap((item) => item.files.map((file) => file.path)));
+}
 
 /**
  * A null root selects the CLI's checkout. Only an explicit HTTPS source can supply a snapshot.
@@ -149,22 +158,53 @@ function validateCatalog(registry: IexUiRegistry, fileCount: number): void {
 }
 
 /**
- * Fetches shared files once with at most four concurrent requests. Count each source once toward
- * the total size limit.
+ * Preserve publisher order and unmodified files for reproducible offline checksums. Conditional
+ * dependencies such as control symbols follow the consumer settings used by the installer.
+ *
+ * @param cwd Consumer project containing the desired icon and date preferences.
+ * @param registry Complete catalog validated before selecting any individual entry.
+ * @param names Short names supplied after the source selector. Omission requests a full copy.
+ * @returns A self-contained catalog for the selected roots and all transitive dependencies.
+ */
+function selectCatalog(
+    cwd: string,
+    registry: IexUiRegistry,
+    names: readonly string[],
+): IexUiRegistry {
+    if (names.length === 0) return registry;
+    const itemByName = new Map(registry.items.map((item) => [item.name, item]));
+    const entries = resolveRegistryItems(
+        { rootDir: cwd, registry, itemByName },
+        names,
+        loadConfig(cwd),
+    );
+    if (entries.length === registry.items.length) return registry;
+    const selected = new Set(entries.map((item) => item.name));
+    return { ...registry, items: registry.items.filter((item) => selected.has(item.name)) };
+}
+
+/**
+ * Fetch shared files once with at most four concurrent requests. Include verified cached bytes
+ * in the total size limit and check all item hashes again after assembling the snapshot.
  * @param root Base URL for the selected HTTPS catalog.
  * @param registry Validated manifest with checksums for each item.
  * @param paths Unique source paths relative to the catalog root.
- * @returns File map after every item's hash has been verified.
+ * @param target Canonical destination within the consumer's registry directory.
+ * @returns Verified source bytes and the number of files reused from local snapshots.
  */
 async function readVerifiedFiles(
     root: URL,
     registry: IexUiRegistry,
     paths: ReadonlySet<string>,
-): Promise<Map<string, Buffer>> {
-    const files = new Map<string, Buffer>();
+    target: string,
+): Promise<{ files: Map<string, Buffer>; cachedFiles: number }> {
+    const files = readCachedSources(target, registry.items, maxFileBytes, maxSnapshotBytes);
+    const cachedFiles = files.size;
     const requests = new AbortController();
-    const pending = paths.values();
+    const missing = [...paths].filter((path) => !files.has(path));
+    const pending = missing.values();
     let bytes = 0;
+    for (const content of files.values()) bytes += content.length;
 
     /**
      * Read the next path from the shared iterator when the previous request finishes.
@@ -179,26 +219,28 @@ async function readVerifiedFiles(
     }
 
     try {
-        await Promise.all(Array.from({ length: Math.min(paths.size, 4) }, consume));
+        await Promise.all(Array.from({ length: Math.min(missing.length, 4) }, consume));
     } finally {
         requests.abort();
     }
     for (const item of registry.items) {
         assertRegistryItemHash(item, files);
     }
-    return files;
+    return { files, cachedFiles };
 }
 
 /**
  * Builds a local catalog from a validated manifest. Copy only package version data from the remote
  * package.json, excluding scripts and binaries. Check required ranges before downloading sources.
  * @param root Base URL for the selected HTTPS catalog.
- * @param registry Manifest to compare with the package name, version, and peer dependencies.
+ * @param registry Selected manifest to compare with the package name, version and peer dependencies.
+ * @param sourceRevision Full publisher digest for a partial catalog. The offline pin includes it.
  * @returns Files for loadRegistry and dependency resolution.
  */
 async function snapshotMetadata(
     root: URL,
     registry: IexUiRegistry,
+    sourceRevision?: string,
 ): Promise<Map<string, Buffer>> {
     const data = await readResource(root, 'package.json');
     const manifest = requireJsonObject(JSON.parse(data.toString('utf8')), 'package.json');
@@ -235,6 +277,7 @@ async function snapshotMetadata(
         version: registry.version,
         private: true,
         peerDependencies: peers,
+        ...(sourceRevision ? { iexSourceRevision: sourceRevision } : {}),
         ...(Object.keys(compatibility).length ? { devDependencies: compatibility } : {}),
     });
     add('registry/registry.json', registry);
@@ -243,6 +286,18 @@ async function snapshotMetadata(
         add('registry/items/' + item.name + '.json', item);
     }
     return files;
+}
+
+/**
+ * Require the literal registry destination both before reading the cache and after the
+ * asynchronous downloads, when the consumer's directory structure may have changed.
+ */
+function snapshotTarget(cwd: string, path: string): string {
+    const target = assertRealPathInsideDirectory(cwd, path);
+    if (target !== join(realpathSync(cwd), relativePosix(cwd, path))) {
+        throw new Error('Registry snapshot path must not contain symbolic links.');
+    }
+    return target;
 }
 
 /**
@@ -256,17 +311,15 @@ function publishSnapshot(
     files: ReadonlyMap<string, Buffer>,
     dryRun: boolean,
 ): boolean {
-    const target = assertRealPathInsideDirectory(cwd, path);
-    if (target !== join(realpathSync(cwd), relativePosix(cwd, path))) {
-        throw new Error('Registry snapshot path must not contain symbolic links.');
-    }
+    const target = snapshotTarget(cwd, path);
     if (existsSync(target)) {
         for (const [name, bytes] of files) {
             const file = join(target, name);
+            const stat = lstatSync(file, { throwIfNoEntry: false });
             if (
-                assertRealPathInsideDirectory(target, file) !== file ||
-                !existsSync(file) ||
-                !lstatSync(file).isFile() ||
+                assertRealPathInsideDirectory(target, file, 'snapshot') !== file ||
+                !stat?.isFile() ||
+                stat.size !== bytes.length ||
                 !readFileSync(file).equals(bytes)
             ) {
                 throw new Error('Local snapshot differs from registry: ' + name);
@@ -296,7 +349,7 @@ function publishSnapshot(
  * Checks the actual files for a local catalog and the manifest for HTTPS sources. Fetch verifies
  * a remote snapshot without running the downloaded code or changing installed components.
  * @param context Local project and CLI output streams.
- * @param values Action and source name with an optional version.
+ * @param values Action and source name with an optional version and, for fetch, item names.
  * @param options Output format and dry run settings.
  * @returns Zero on success. The CLI entry point handles errors.
  */
@@ -305,14 +358,16 @@ export async function runRegistrySource(
     values: readonly string[],
     options: CommandOptions,
 ): Promise<number> {
-    const [action, selector] = values;
+    const [action, selector, ...names] = values;
     if (
-        values.length !== 2 ||
+        (names.length > 0 && action !== 'fetch') ||
         !selector ||
         !action ||
         !['list', 'health', 'fetch'].includes(action)
     ) {
-        throw new Error('Use registry list|health|fetch @namespace[@version].');
+        throw new Error(
+            'Use registry list|health @namespace or registry fetch @namespace[@version] [item ...].',
+        );
     }
     const source = resolveSource(context.cwd, selector);
     let registry: IexUiRegistry;
@@ -328,17 +383,17 @@ export async function runRegistrySource(
     ) {
         throw new Error('Unexpected registry version ' + registry.version);
     }
-    const paths = new Set(registry.items.flatMap((item) => item.files.map((file) => file.path)));
+    const sourcePaths = catalogPaths(registry);
     // Local health reports collect all issues, including cycles, in a single response.
     const checkCheckout = source.root === null && action === 'health';
-    if (!checkCheckout) validateCatalog(registry, paths.size);
+    if (!checkCheckout) validateCatalog(registry, sourcePaths.size);
     const revision = hashContents(JSON.stringify(registry));
     const summary = {
         namespace: source.namespace,
         name: registry.name,
         version: registry.version,
         revision,
-        files: paths.size,
+        files: sourcePaths.size,
         items: registry.items.length,
     };
 
@@ -360,25 +415,48 @@ export async function runRegistrySource(
         report({ healthy: true, checked: registry.items.length, scope: 'manifest' });
     } else {
         if (source.root === null) {
-            throw new Error('The local registry is already available. Use registry health to check it.');
+            throw new Error(
+                'The local registry is already available. Use registry health to check it.',
+            );
         }
-        const metadata = await snapshotMetadata(source.root, registry);
-        const files = await readVerifiedFiles(source.root, registry, paths);
-        for (const [name, bytes] of metadata) files.set(name, bytes);
+        const selected = selectCatalog(context.cwd, registry, names);
+        const partial = selected !== registry;
+        const snapshotRevision = partial ? hashContents(JSON.stringify(selected)) : revision;
         const path = join(
             context.cwd,
             '.iex-ui/registries',
             source.namespace.slice(1),
             registry.version,
-            revision,
+            partial ? revision + '.' + snapshotRevision : revision,
         );
+        const paths = partial ? catalogPaths(selected) : sourcePaths;
+        const metadata = await snapshotMetadata(
+            source.root,
+            selected,
+            partial ? revision : undefined,
+        );
+        const target = snapshotTarget(context.cwd, path);
+        const { files, cachedFiles } = await readVerifiedFiles(
+            source.root,
+            selected,
+            paths,
+            target,
+        );
+        for (const [name, bytes] of metadata) files.set(name, bytes);
         const changed = publishSnapshot(context.cwd, path, files, options.dryRun);
         report({
             changed,
+            sourceRevision: revision,
+            revision: snapshotRevision,
+            files: paths.size,
+            items: selected.items.length,
+            cachedFiles,
+            downloadedFiles: paths.size - cachedFiles,
+            names: selected.items.map((item) => item.name),
             pin: snapshotPin(files),
             directory: relativePosix(context.cwd, path),
             dryRun: options.dryRun,
-            verifiedItems: registry.items.length,
+            verifiedItems: selected.items.length,
         });
     }
     return 0;
@@ -398,23 +476,49 @@ function snapshotPin(files: ReadonlyMap<string, Buffer>): string {
 }
 
 /**
+ * A partial catalog cannot establish that an installed family has been retired. Reject any
+ * update that would report those omitted families as upstream removals.
+ *
+ * @param cwd Project whose existing installation supplies the default update scope.
+ * @param registry Verified selection of publisher items.
+ * @param names Explicit update roots, or an empty array to update every tracked item.
+ */
+function assertUpdateScope(cwd: string, registry: IexUiRegistry, names: readonly string[]): void {
+    const requested = names.length ? names : (readInstallManifest(cwd)?.items ?? []);
+    const available = new Set(registry.items.map((item) => item.name));
+    const absent = requested.filter((name) => !available.has(name));
+    if (absent.length === 0) return;
+    throw new Error(
+        'Partial snapshot omits ' +
+            absent.join(', ') +
+            '. Update selected items by name or fetch a complete snapshot.',
+    );
+}
+
+/**
  * Revalidates a previously fetched release before allowing the ordinary installer to use it.
  * The caller supplies the reviewed digest separately from the on-disk manifest.
  *
  * @param cwd Consumer working directory.
  * @param directory Exact relative path reported by registry fetch.
  * @param pin Reviewed package and content digest printed at fetch time.
+ * @param updateNames For updates, the requested roots or an empty list for all installed items.
  * @throws When any file, directory, version, digest or dependency graph differs.
  */
-export function verifySnapshot(cwd: string, directory: string, pin: string): string {
-    const match = /^\.iex-ui\/registries\/[\w-]+\/([\w.+-]+)\/([a-f0-9]{64})$/u.exec(directory);
+export function verifySnapshot(
+    cwd: string,
+    directory: string,
+    pin: string,
+    updateNames?: readonly string[],
+): string {
+    const match =
+        /^\.iex-ui\/registries\/[\w-]+\/([\w.+-]+)\/([a-f0-9]{64})(?:\.([a-f0-9]{64}))?$/u.exec(
+            directory,
+        );
     if (!match || !match[1] || !isRegistryVersion(match[1]) || !/^[a-f0-9]{64}$/u.test(pin)) {
         throw new Error('Expected an exact registry fetch directory and SHA-256 pin.');
     }
-    const root = assertRealPathInsideDirectory(cwd, join(cwd, directory));
-    if (root !== join(realpathSync(cwd), directory)) {
-        throw new Error('Snapshot directories must not contain symbolic links.');
-    }
+    const root = snapshotTarget(cwd, join(cwd, directory));
     const files = new Map<string, Buffer>();
     let total = 0;
     /**
@@ -438,12 +542,23 @@ export function verifySnapshot(cwd: string, directory: string, pin: string): str
         return content;
     }
     const registry = asIexUiRegistry(JSON.parse(read('registry/registry.json').toString('utf8')));
-    if (registry.version !== match[1] || hashContents(JSON.stringify(registry)) !== match[2]) {
+    const snapshotRevision = match[3] ?? match[2];
+    if (
+        registry.version !== match[1] ||
+        hashContents(JSON.stringify(registry)) !== snapshotRevision
+    ) {
         throw new Error('Registry version or revision differs from the snapshot path.');
     }
-    const paths = new Set(registry.items.flatMap((item) => item.files.map((file) => file.path)));
+    const paths = catalogPaths(registry);
     validateCatalog(registry, paths.size);
-    read('package.json');
+    const metadata = requireJsonObject(
+        JSON.parse(read('package.json').toString('utf8')),
+        'package.json',
+    );
+    const sourceRevision = match[3] ? match[2] : undefined;
+    if (metadata['iexSourceRevision'] !== sourceRevision) {
+        throw new Error('Publisher revision differs from the snapshot path.');
+    }
     read('registry/index.json');
     for (const path of paths) read(path);
     for (const item of registry.items) {
@@ -451,5 +566,8 @@ export function verifySnapshot(cwd: string, directory: string, pin: string): str
         assertRegistryItemHash(item, files);
     }
     if (snapshotPin(files) !== pin) throw new Error('Snapshot differs from the reviewed pin.');
+    if (sourceRevision && updateNames) {
+        assertUpdateScope(cwd, registry, updateNames);
+    }
     return root;
 }

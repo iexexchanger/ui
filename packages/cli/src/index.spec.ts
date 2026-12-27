@@ -146,6 +146,7 @@ describe('iEX UI CLI', () => {
         const result = runCliWithCapturedOutput(['--help']);
         expect(result.code).toBe(0);
         const usage = result.stdout.join('\n').split('Examples:')[0] ?? '';
+        expect(usage).toContain('iex-ui registry connect <registry-url-pattern>');
         const commands = [...usage.matchAll(/^  iex-ui ([\w|-]+)/gm)].flatMap(
             (match) => match[1]?.split('|') ?? [],
         );
@@ -165,14 +166,17 @@ describe('iEX UI CLI', () => {
             'init',
             'inventory',
             'list',
+            'mcp',
             'migrate',
             'outdated',
             'pack',
+            'recipe',
             'registry',
             'release',
             'rollback',
             'search',
             'size',
+            'skill',
             'status',
             'theme',
             'update',

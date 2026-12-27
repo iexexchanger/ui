@@ -1,4 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
+import { DEFAULT_IMPORT_PREFIX, type IexUiConfig } from '@iexexchanger/iex-ui-schema';
 import { backupUpdate, previewMerges, releaseRecord, reviewHistory, saveBases } from './history.js';
 import {
     formatFileDiff,
@@ -9,7 +10,7 @@ import {
     type InstallationMode,
     type InstallationPlan,
 } from './installation.js';
-import { createProjectSetup } from './setup.js';
+import { applicationBuild, createProjectSetup, planImportPaths } from './setup.js';
 import {
     assertRealPathInsideDirectory,
     readJsonFile,
@@ -30,6 +31,7 @@ import {
     resolveTemplateConfigPath,
     searchItems,
     validateWorkspace,
+    type LoadedRegistry,
 } from './registry.js';
 
 export interface CliContext {
@@ -44,6 +46,18 @@ export interface CliContext {
  * until an explicit apply flag is supplied.
  */
 export interface CommandOptions {
+    /**
+     * Bind a staged CLI and its bundled catalog to one exact release without editing the checkout.
+     */
+    readonly packageVersion?: string;
+    /**
+     * Apply a named palette in the same transaction as the initial Angular setup.
+     */
+    readonly preset?: string;
+    /**
+     * Restrict codemod to moving imports from this prefix into the configured namespace.
+     */
+    readonly fromPrefix?: string;
     readonly apply?: boolean;
     readonly merge?: boolean;
     readonly backup?: boolean;
@@ -59,13 +73,17 @@ export interface CommandOptions {
 }
 
 /**
- * Summarizes the registry and current project.
+ * Report the installed baseline separately from the publisher's current catalog. Only expose
+ * settings needed to compose Angular imports and controls. A configured registry URL or an
+ * entire file manifest is unnecessary for project discovery.
  * @param context Project paths and output streams.
  * @param options Report options.
  */
 export function runInfo(context: CliContext, options: CommandOptions): void {
     const loaded = loadRegistry(context.rootDir);
     const configPath = resolveConfigPath(context.cwd);
+    const config = existsSync(configPath) ? loadConfig(context.cwd) : undefined;
+    const installation = readInstallManifest(context.cwd);
     const payload = {
         name: loaded.registry.name,
         version: loaded.registry.version,
@@ -73,13 +91,34 @@ export function runInfo(context: CliContext, options: CommandOptions): void {
         items: loaded.registry.items.length,
         components: loaded.registry.items.filter((item) => item.type === 'registry:ui').length,
         cwd: context.cwd,
-        installedItems: readInstallManifest(context.cwd)?.items.length ?? 0,
+        installedItems: installation?.items.length ?? 0,
         revision: hashContents(JSON.stringify(loaded.registry)),
-        config: existsSync(configPath) ? relativePosix(context.cwd, configPath) : null,
+        config: config ? relativePosix(context.cwd, configPath) : null,
+        importPrefix: config?.importPrefix ?? DEFAULT_IMPORT_PREFIX,
     };
 
     if (options.json) {
-        context.stdout(JSON.stringify(payload, null, 2));
+        const installed = installation && {
+            registry: installation.registry,
+            version: installation.version,
+            revision: installation.revision,
+            items: installation.items,
+        };
+        const build = applicationBuild(context.cwd, options.project);
+        const typeScriptPaths = build?.tsConfigPaths ?? [];
+        const settings = {
+            ...payload,
+            installed,
+            project: build?.name ?? null,
+            tsConfigs: typeScriptPaths.map((path: string): string =>
+                relativePosix(context.cwd, path),
+            ),
+            aliases: config?.aliases ?? null,
+            stylesheet: config?.tailwind.css ?? null,
+            icons: config?.icons ?? 'lucide',
+            naturalDates: config?.naturalDates ?? true,
+        };
+        context.stdout(JSON.stringify(settings, null, 2));
         return;
     }
 
@@ -89,6 +128,7 @@ export function runInfo(context: CliContext, options: CommandOptions): void {
     context.stdout(`components: ${payload.components}`);
     context.stdout(`cwd: ${payload.cwd}`);
     context.stdout(`config: ${payload.config ?? 'not found'}`);
+    context.stdout(`importPrefix: ${payload.importPrefix}`);
 }
 
 /**
@@ -179,7 +219,8 @@ export function runValidate(context: CliContext): void {
 }
 
 /**
- * Creates iex-ui.config.json in the target project.
+ * Prepare project settings and any requested theme together. Check for concurrent edits
+ * after presenting the plan so an interrupted setup can be retried safely.
  * @param context Project paths and output streams.
  * @param options Initialization options.
  */
@@ -194,14 +235,18 @@ export function runInit(context: CliContext, options: CommandOptions): void {
         context.cwd,
         readJsonFile(sourceConfigPath),
         options.project,
+        options.preset,
     );
+    const reviewed = options.dryRun
+        ? undefined
+        : new Map(writes.map(({ targetPath }) => [targetPath, snapshotFile(targetPath)]));
     for (const write of writes) {
         const action = existsSync(write.targetPath) ? 'configure' : 'create';
         context.stdout(`${action} ${relativePosix(context.cwd, write.targetPath)}`);
     }
 
-    if (!options.dryRun) {
-        writeFilesAtomically(writes);
+    if (reviewed) {
+        writeFilesAtomically(writes, [], reviewed);
     }
 }
 
@@ -219,22 +264,33 @@ export function runAdd(
 }
 
 /**
+ * Blocks and recipes resolve their own files before entering the shared installer.
+ * Keep their catalog and configuration fixed until the last destination is planned.
+ */
+interface InstallationExtension {
+    readonly loaded: LoadedRegistry;
+    readonly config: IexUiConfig;
+    readonly planWrites: (plan: InstallationPlan) => readonly AtomicWrite[];
+}
+
+/**
  * Reports retained files during preview and installation so consumers can review stale imports.
- * Uses one configuration snapshot for sources, dependencies, and records. Validate extra block files
- * before writing, but keep them out of registry management and the component update log.
+ * Uses one configuration snapshot for sources, dependencies, TypeScript paths and records.
+ * Keep application-owned blocks and build settings out of registry checksums. Adoption
+ * only records existing files, so it never changes a build configuration.
  * Preserve permissions on existing consumer files even when their contents are merged.
  * @param context Target directory and output streams.
  * @param names Items to check, including dependencies.
  * @param options Planning and conflict resolution flags.
  * @param mode Install, update, or adopt existing files.
- * @param planExtra Plans extra writes using the resolved destinations.
+ * @param extension Additional application files and the inputs used to prepare them.
  */
 export function installRegistryItems(
     context: CliContext,
     names: readonly string[],
     options: CommandOptions,
     mode: InstallationMode,
-    planExtra?: (plan: InstallationPlan) => readonly AtomicWrite[],
+    extension?: InstallationExtension,
 ): void {
     if (names.length === 0) {
         throw new Error('Pass at least one registry item name.');
@@ -243,15 +299,17 @@ export function installRegistryItems(
         throw new Error('Install components before recording a reversible update.');
     }
 
-    const loaded = loadRegistry(context.rootDir);
-    const config = loadConfig(context.cwd);
+    const loaded = extension?.loaded ?? loadRegistry(context.rootDir);
+    const config = extension?.config ?? loadConfig(context.cwd);
     const plan = planInstallation(loaded, config, context.cwd, names, mode);
     // Files from a removed item remain available for review. Its previous npm requirements cannot
     // be inferred from a missing manifest.
     const dependencyItems =
         mode === 'update' ? names.filter((name) => loaded.itemByName.has(name)) : names;
     const dependencies = createPackageJsonUpdate(loaded, context.cwd, dependencyItems, config);
-    const extraWrites = planExtra?.(plan) ?? [];
+    const pathWrites =
+        mode === 'migrate' ? [] : planImportPaths(context.cwd, config, options.project);
+    const extraWrites = [...pathWrites, ...(extension?.planWrites(plan) ?? [])];
     if (extraWrites.length > 0) {
         const destinations = new Set([
             dependencies.targetPath,
@@ -280,6 +338,9 @@ export function installRegistryItems(
         if (dependencies.additions.length > 0 && mode !== 'migrate')
             paths.push(dependencies.targetPath);
         for (const path of paths) reviewed.set(path, snapshotFile(path));
+    }
+    for (const write of pathWrites) {
+        context.stdout(`configure ${relativePosix(context.cwd, write.targetPath)}`);
     }
     for (const file of plan.files) {
         context.stdout(`${file.action} ${file.path} (${file.operation.itemName})`);

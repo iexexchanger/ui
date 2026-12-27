@@ -4,6 +4,26 @@ The CLI copies Angular component source files into your application. You can edi
 
 See [Providers & Configuration](providers.md) for provider imports, defaults and example profiles.
 
+## Install from a team archive
+
+If you received a [verified CLI archive](archive-verification.md), you can start in the Angular application without a library checkout. Use Node.js 24.15 or later in the 24.x line. Save the archive at a stable project-relative path and replace the sample filename below. Keep that file available wherever the application installs its dependencies.
+
+```sh
+pnpm add -D ./iex-ui.tgz
+pnpm exec iex-ui info --json
+pnpm exec iex-ui init --preset graphite --dry-run
+pnpm exec iex-ui init --preset graphite
+pnpm exec iex-ui add button dialog select --save-base --dry-run
+pnpm exec iex-ui add button dialog select --save-base
+pnpm install
+```
+
+For npm, use `npm install -D ./iex-ui.tgz`, run the installed binary with `npm exec -- iex-ui` and finish with `npm install`. The archive includes the catalog and component reference. In the examples below, replace `pnpm run cli` with the installed binary and omit `--cwd` when already in the target project.
+
+Choose a palette with `init --preset` or omit it to preserve the existing theme. The preset and Angular setup share one transaction. A changed managed palette stops the operation for review. To reproduce a complete design profile and a set of blocks, [apply a Create recipe](recipes.md) after initialization.
+
+The `--save-base` option preserves the publisher's original files for [reviewed updates](cli-upgrades.md#review-a-merge-and-undo-an-update). Keep the private cache and rollback journal out of version control. Store separate copies of the application lockfile and installation record with the application.
+
 ## Install your first components
 
 Use Node.js 24.15.0 or later in the 24.x line and pnpm 12.21.0 for the iEX UI repository. Check that your application supports Angular `^22.2.6`, CDK `^22.2.2`, and TypeScript `~6.0.3`. See [package.json](../package.json) for the full version ranges.
@@ -76,7 +96,47 @@ The [application template](../templates/angular-app/iex-ui.config.json) places c
 - `iex-ui.config.json` defines source and style paths. Editors can use the JSON Schema in `.iex-ui/config.schema.json`. Running `init` again respects existing settings. If `angular.json` is missing, the CLI writes only the configuration and schema. Run `init` again after creating the application.
 - The CLI configures CDK Overlay and iEX UI styles, Tailwind CSS, PostCSS, and Angular localization. Use a single JSON file for PostCSS, either `.postcssrc.json` or `postcss.config.json`. If the CLI finds an executable PostCSS configuration, it stops before writing files.
 - Set `tailwind.css` to a dedicated application stylesheet and `tailwind.cssVariables` to `true`. See [Themes and blocks](themes-and-blocks.md) for customization options.
-- Configure `aliases.components`, `aliases.core`, `aliases.utils`, and `aliases.styles` independently. The CLI updates the selected build’s `tsconfig` and its variants. If tests use a separate configuration, check that it inherits the same `@ui/*` paths.
+- Configure `aliases.components`, `aliases.core`, `aliases.utils`, and `aliases.styles` independently of the import prefix. The CLI updates the selected build’s `tsconfig` and its variants. If tests use a separate configuration, check that it inherits the same paths.
+
+## Choose an import prefix
+
+The default is `@ui`, including projects that omit `importPrefix`. To use `@iexui`, change this top-level setting in the application's existing `iex-ui.config.json`. Keep the other settings.
+
+```json
+{
+  "importPrefix": "@iexui"
+}
+```
+
+Use a literal name such as `@iexui`, `@iex-ui`, `@team/ui` or `design/system`. Each segment starts with a letter, digit or underscore and can also contain hyphens. The first segment may start with `@`. Leave off the final slash and wildcard.
+
+Run these commands from the iEX UI checkout to apply the setting and check which prefix the CLI reads.
+
+```sh
+pnpm run cli init --cwd ../my-app --dry-run
+pnpm run cli init --cwd ../my-app
+pnpm run cli info --cwd ../my-app
+pnpm run cli add @iex-ui/button --cwd ../my-app
+```
+
+```ts
+import { UiButtonComponent } from '@iexui/components/button';
+```
+
+The registry address stays `@iex-ui/button`. The CLI maps `@iexui/*` to `aliases.ui` and adds more specific paths for components, core, styles and utilities. This includes the bare `@iexui/utils` barrel. Integrations use the root mapping. Installed sources use relative imports, so the prefix does not move files or change their checksums.
+
+With an explicit `importPrefix`, `add`, `blocks add` and `update` also apply missing paths. In a workspace with several applications, pass `--project web` to target the `web` build and its variants. Without a selection, installation leaves those builds untouched. An existing mapping to a different location stops the operation before any writes. Pick another prefix or reconcile that mapping first.
+
+### Move existing imports
+
+Existing paths remain available during migration. To move selected application files from `@ui` to the configured prefix, preview and apply the same command.
+
+```sh
+pnpm run cli codemod src/app/app.ts --from-prefix @ui --cwd ../my-app --dry-run
+pnpm run cli codemod src/app/app.ts --from-prefix @ui --cwd ../my-app --apply
+```
+
+Replace the example file with one or more paths relative to the application. This mode changes only literal module references to files recorded in `iex-ui.lock.json`. It leaves templates, comments and other packages alone. Keep old mappings until all consumers have moved. To return to the default, set `importPrefix` to `@ui`, rerun `init` and pass the old prefix to `--from-prefix`.
 
 ## Choose components
 

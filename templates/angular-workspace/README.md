@@ -6,7 +6,7 @@ Use this template when an Angular workspace or monorepo shares UI source across 
 | --- | --- |
 | `apps/web` | Angular application |
 | `packages/ui` | Shared component source and UI utilities |
-| `@ui/*` | TypeScript alias for `packages/ui/*` |
+| `@ui/*` | Default TypeScript alias for `packages/ui/*`. Set [`importPrefix`](../../docs/installation-and-contracts.md#choose-an-import-prefix) and run `init --project web` to customize it. |
 
 The template defines source locations and aliases. Your workspace controls dependency installation. For a new workspace, we recommend running `pnpm install` at the workspace root. Existing npm, pnpm, Yarn, and Bun workspaces can keep their settings and lockfiles.
 

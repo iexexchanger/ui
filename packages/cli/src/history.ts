@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { DEFAULT_IMPORT_PREFIX } from '@iexexchanger/iex-ui-schema';
 import type { CliContext, CommandOptions } from './commands.js';
 import {
     assertRealPathInsideDirectory,
@@ -33,6 +34,7 @@ import {
 } from './installation.js';
 import { requireJsonObject, requireNonEmptyString, requireStringRecord } from './json.js';
 import { loadConfig } from './registry.js';
+import { applicationTypeScriptPaths } from './setup.js';
 
 const backupPath = '.iex-ui/rollback.json';
 const releasePath = '.iex-ui/release.json';
@@ -156,6 +158,7 @@ function environment(cwd: string): Record<string, string | null> {
 /**
  * Captures a reproducible fingerprint of all managed source revisions in path order. The active
  * profile contributes its digest only, so customer fonts and palette values never enter reports.
+ * Record a custom import root without changing the fingerprint of existing default projects.
  */
 function releaseMetadata(cwd: string, manifest: InstallManifest): Record<string, unknown> {
     const config = loadConfig(cwd);
@@ -173,6 +176,9 @@ function releaseMetadata(cwd: string, manifest: InstallManifest): Record<string,
         files: Object.fromEntries(baseline),
         profile: {
             style: config.style,
+            ...(config.importPrefix && config.importPrefix !== DEFAULT_IMPORT_PREFIX
+                ? { importPrefix: config.importPrefix }
+                : {}),
             icons: config.icons ?? 'lucide',
             naturalDates: config.naturalDates ?? true,
             digest: existsSync(profile) ? hashContents(readFileSync(profile)) : null,
@@ -323,7 +329,8 @@ export function backupUpdate(cwd: string, writes: readonly AtomicWrite[]): Atomi
 /**
  * Validates checksums and available POSIX modes before restoring any file. Older journals
  * lack permission metadata and retain the original content-only check. A new file can be
- * removed only when the current installation still owns its path and contents.
+ * removed only when the current installation still owns its path and contents. For a path
+ * configuration update, verify the build still selects the same file before restoring it.
  */
 export function rollbackUpdate(context: CliContext, options: CommandOptions): void {
     const { cwd } = context;
@@ -341,10 +348,22 @@ export function rollbackUpdate(context: CliContext, options: CommandOptions): vo
         'package.json',
         releasePath,
     ]);
+    let buildPaths: Set<string> | undefined;
     for (const entry of entries) {
         const file = requireJsonObject(entry, 'rollback file');
         const path = requireNonEmptyString(file['path'], 'rollback path');
-        if (!allowed.delete(path)) throw new Error('Untracked or duplicate rollback path: ' + path);
+        if (!allowed.delete(path)) {
+            const root = realpathSync(cwd);
+            buildPaths ??= new Set(
+                applicationTypeScriptPaths(cwd, options.project).map((target) =>
+                    relativePosix(root, target),
+                ),
+            );
+            // Prefix updates can extend existing build settings but never create or remove them.
+            if (typeof file['before'] !== 'string' || !buildPaths.delete(path)) {
+                throw new Error('Untracked or duplicate rollback path: ' + path);
+            }
+        }
         const targetPath = localFile(cwd, path);
         const afterMode = file['afterMode'];
         const snapshot = snapshotFile(targetPath);
