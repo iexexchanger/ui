@@ -5,6 +5,11 @@
   "description": "Optional form-select-editor integration for iEX UI.",
   "files": [
     {
+      "path": "packages/ui/integrations/form-editors/select/amount-unit-select.component.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/select/amount-unit-select.component.ts"
+    },
+    {
       "path": "packages/ui/integrations/form-editors/select/index.ts",
       "type": "registry:file",
       "target": "integrations/form-editors/select/index.ts"
@@ -24,6 +29,7 @@
     "@angular/core"
   ],
   "registryDependencies": [
+    "decimal-field",
     "dynamic-form",
     "select"
   ],
@@ -31,6 +37,6 @@
     "rootAlias": "@ui/integrations/form-editors/select",
     "layer": "integration",
     "framework": "angular",
-    "contentHash": "9444e932ae4f47dc81ebc92207873baffa4dab715e475922fdc624ca25472430"
+    "contentHash": "6a4e98545bd6a23e2e02d44a93d27857ea7c44ac2eca3177a27bdca7af2dc85b"
   }
 }

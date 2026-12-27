@@ -61,15 +61,44 @@ test('updates conditional fields and preserves the draft without loading product
         node.setAttribute('dir', 'rtl');
         node.style.width = '270px';
     });
-    await form.getByLabel('Account').selectOption('company');
+    const account = form.getByRole('combobox', { name: 'Account' });
+    await expect(account).toHaveAttribute('data-slot', 'select-trigger');
+    await account.click();
+    await page.getByRole('option', { name: 'Company' }).click();
     await form.getByLabel('Company name').fill('Studio');
-    await form.getByLabel('Account').selectOption('personal');
+    await account.click();
+    await page.getByRole('option', { name: 'Personal' }).click();
     await expect(form.getByLabel('Company name')).toHaveCount(0);
-    await form.getByLabel('Account').selectOption('company');
+    await account.click();
+    await page.getByRole('option', { name: 'Company' }).click();
     await expect(form.getByLabel('Company name')).toHaveValue('Studio');
     expect(await form.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(
         1,
     );
     await page.keyboard.press('Alt+Shift+i');
     await expect(page.locator('ui-devtools')).toHaveCount(0);
+});
+
+/**
+ * The first example should share the adaptive picker and error presentation of the full form.
+ * A phone user can correct the missing selection without leaving the current draft.
+ */
+test('shows a field error and opens account options in a mobile drawer', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto('/components/dynamic-form');
+    const form = page.locator('iex-dynamic-form-preview');
+    const account = form.getByRole('combobox', { name: 'Account' });
+    const name = form.getByRole('textbox', { name: 'Name', exact: true });
+    await name.fill('Alex');
+    await form.getByRole('button', { name: 'Submit' }).click();
+    await expect(account).toBeFocused();
+    await expect(account).toHaveAttribute('aria-invalid', 'true');
+    await expect(form.locator('ui-field-error')).toBeVisible();
+    await account.click();
+    const drawer = page.getByRole('dialog', { name: 'Account' });
+    await drawer.getByRole('option', { name: 'Personal' }).click();
+    await expect(drawer).toBeHidden();
+    await expect(account).toBeFocused();
+    await expect(form.getByRole('alert')).toHaveCount(0);
+    await expect(name).toHaveValue('Alex');
 });

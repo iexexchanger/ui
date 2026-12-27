@@ -41,7 +41,7 @@ Import from `@ui/components/decimal-field`.
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
 | label | input | import("@angular/core").InputSignal&lt;string&gt; | Visible group legend. The projected decimal still needs its own accessible name. |
-| unitLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Accessible name for the native unit selector. |
+| unitLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Accessible name for the unit selector and its compact panel. |
 | units | input | import("@angular/core").InputSignal&lt;readonly string[]&gt; | Unit strings in display order. Provide distinct options including the selected unit. |
 | unit | model | import("@angular/core").ModelSignal&lt;string&gt; | Current unit. Selecting a unit or resetting the form can emit unitChange. |
 | unitName | input | import("@angular/core").InputSignal&lt;string&gt; | Native form key for the unit, omitted by default. |
@@ -81,7 +81,7 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
             Enter a complete number with up to 20 whole digits and 18 fractional places.
         }
     </p>
-    <button type="reset" class="justify-self-start underline underline-offset-4">
+    <button uiButton type="reset" variant="outline" class="justify-self-start">
         Reset mass and unit
     </button>
 </form>

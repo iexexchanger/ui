@@ -34,9 +34,10 @@ describe('Schema editors', () => {
         ]);
         await fixture.whenStable();
         const root: HTMLElement = fixture.nativeElement;
-        expect(root.querySelector('textarea')).toBeTruthy();
+        expect(root.querySelector('textarea')?.getAttribute('data-slot')).toBe('textarea');
         expect(root.querySelectorAll('input[type=date]')).toHaveLength(3);
-        expect(root.querySelector('input[type=file]')).toBeTruthy();
+        expect(root.querySelector('input[type=file]')?.getAttribute('data-slot')).toBe('input');
+        expect(root.querySelector('label')?.getAttribute('data-slot')).toBe('field-label');
         const toggle = root.querySelector<HTMLInputElement>('[role=switch]');
         toggle?.click();
         const select = root.querySelector<HTMLSelectElement>('select[multiple]');

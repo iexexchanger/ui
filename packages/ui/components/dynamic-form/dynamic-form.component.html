@@ -42,12 +42,19 @@
                 </div>
             }
             @case ('editor') {
-                <div class="editor text-sm" [hidden]="hidden">
-                    <label [attr.for]="id">
-                        {{ row.label }}
-                        @if (row.required) {
-                            <span aria-hidden="true">*</span>
-                        }
+                <ui-field
+                    class="text-sm"
+                    [hidden]="hidden"
+                    [disabled]="unavailable()"
+                    [invalid]="!!error"
+                >
+                    <label uiFieldLabel [attr.for]="id">
+                        <span>
+                            {{ row.label }}
+                            @if (row.required) {
+                                <span aria-hidden="true">*</span>
+                            }
+                        </span>
                     </label>
                     @switch (row.field.type) {
                         @case ('custom') {
@@ -71,15 +78,16 @@
                         }
                         @case ('textarea') {
                             <textarea
+                                uiTextarea
                                 #area
                                 [id]="id"
                                 [name]="row.path"
                                 [value]="row.value"
                                 [required]="row.required"
                                 [disabled]="unavailable()"
-                                [attr.aria-invalid]="!!error"
+                                [invalid]="!!error"
                                 [attr.aria-describedby]="errorId"
-                                class="min-h-20 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-2"
+                                class="min-w-0"
                                 (input)="edit(row, area, $event)"
                                 (compositionend)="update(row, area.value)"
                             ></textarea>
@@ -103,15 +111,15 @@
                         }
                         @case ('file') {
                             <input
+                                uiInput
                                 #upload
                                 type="file"
                                 [id]="id"
                                 [name]="row.path"
                                 [required]="row.required"
                                 [disabled]="unavailable()"
-                                [attr.aria-invalid]="!!error"
+                                [invalid]="!!error"
                                 [attr.aria-describedby]="errorId"
-                                class="w-full min-w-0"
                                 (change)="selectFile(row, upload)"
                             />
                         }
@@ -152,11 +160,9 @@
                         }
                     }
                     @if (error) {
-                        <p class="text-destructive" role="alert" [id]="errorId">
-                            {{ error }}
-                        </p>
+                        <ui-field-error [id]="errorId">{{ error }}</ui-field-error>
                     }
-                </div>
+                </ui-field>
             }
         }
     }

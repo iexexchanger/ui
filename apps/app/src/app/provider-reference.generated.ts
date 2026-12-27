@@ -384,7 +384,7 @@ export const PROVIDERS = [
     },
     {
         "name": "provideUiFormEditors",
-        "description": "Install adaptive pickers for a form subtree. Set a family to false to restore its\nnative controls, even under an inherited provider. Import a single family directly\nwhen other editor bundles should stay out of the application.",
+        "description": "Install adaptive pickers for Dynamic Form and Amount Field. Set a family to false to restore its\nnative controls, even under an inherited provider. Import a single family directly\nwhen other editor bundles should stay out of the application.",
         "signature": "provideUiFormEditors(options: UiFormEditorOptions = {}): Provider",
         "parameters": [
             {
@@ -396,7 +396,7 @@ export const PROVIDERS = [
             {
                 "name": "select",
                 "type": "boolean",
-                "description": "Use Select for both single and multiple choices.",
+                "description": "Use Select for single and multiple choices and Amount Field units.",
                 "fallback": "true"
             },
             {
@@ -832,7 +832,7 @@ export const PROVIDERS = [
     },
     {
         "name": "provideUiSelectEditor",
-        "description": "Install Select for single and multiple choices in the current injector.\nOther editor families retain their existing controls.",
+        "description": "Install Select for single and multiple choices in Dynamic Form and for Amount Field units.\nThe nearest adaptive controls provider determines when the list opens in a drawer.",
         "signature": "provideUiSelectEditor(): Provider",
         "parameters": [],
         "options": [],

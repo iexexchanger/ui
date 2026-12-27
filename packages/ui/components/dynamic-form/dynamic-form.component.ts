@@ -30,7 +30,9 @@ import {
 import { UI_FORMS, UiChanges, type UiSaveChanges } from '../../core/behavior/changes';
 import { UiIdGenerator } from '../../utils/id-generator';
 import { injectUiText } from '../../utils/locale';
+import { UiFieldComponent, UiFieldErrorComponent, UiFieldLabelDirective } from '../field';
 import { UiInputDirective } from '../input/input.directive';
+import { UiTextareaDirective } from '../textarea';
 import { UiDynamicChoiceComponent } from './choice.component';
 import { UiDecimalFieldComponent } from '../decimal-field/decimal-field.component';
 import { parseUiDecimal } from '../decimal-field/decimal';
@@ -50,15 +52,19 @@ import type {
 } from './dynamic-form.types';
 
 /**
- * Render an allowlisted schema as native controls and exact decimal editors. The model is
- * the editable draft. Only the validated, visible projection is emitted on submission.
+ * Render an allowlisted schema with Field labels, errors and registered editor families.
+ * The model keeps the editable draft. Submission emits only validated, visible fields.
  */
 @Component({
     selector: 'ui-dynamic-form',
     exportAs: 'uiDynamicForm',
     imports: [
         NgTemplateOutlet,
+        UiFieldComponent,
+        UiFieldErrorComponent,
+        UiFieldLabelDirective,
         UiInputDirective,
+        UiTextareaDirective,
         UiDynamicChoiceComponent,
         UiDecimalFieldComponent,
         UiButtonComponent,
@@ -91,14 +97,8 @@ import type {
             .wide {
                 grid-column: 1 / -1;
             }
-            .editor {
-                min-width: 0;
+            ui-field {
                 overflow-wrap: anywhere;
-            }
-            .editor:not([hidden]) {
-                display: grid;
-                align-content: start;
-                gap: 0.375rem;
             }
             @container (min-width: 36rem) {
                 .fields {

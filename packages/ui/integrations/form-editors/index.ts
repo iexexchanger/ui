@@ -1,4 +1,5 @@
 import type { Provider } from '@angular/core';
+import { UI_AMOUNT_UNIT_PICKER } from '../../components/decimal-field/amount.tokens';
 import { registerPicker } from '../../components/dynamic-form/picker-registry';
 import { provideUiComboboxEditor } from './combobox';
 import { provideUiDateEditor } from './date';
@@ -10,7 +11,7 @@ import { provideUiSelectEditor } from './select';
  */
 export interface UiFormEditorOptions {
     /**
-     * Use Select for both single and multiple choices.
+     * Use Select for single and multiple choices and Amount Field units.
      * @defaultValue true
      */
     readonly select?: boolean;
@@ -27,7 +28,7 @@ export interface UiFormEditorOptions {
 }
 
 /**
- * Install adaptive pickers for a form subtree. Set a family to false to restore its
+ * Install adaptive pickers for Dynamic Form and Amount Field. Set a family to false to restore its
  * native controls, even under an inherited provider. Import a single family directly
  * when other editor bundles should stay out of the application.
  * @param options Families to enable or restore to native controls. Omitted families are enabled.
@@ -35,7 +36,9 @@ export interface UiFormEditorOptions {
  */
 export function provideUiFormEditors(options: UiFormEditorOptions = {}): Provider {
     return [
-        options.select === false ? registerPicker('select', null) : provideUiSelectEditor(),
+        options.select === false
+            ? [registerPicker('select', null), { provide: UI_AMOUNT_UNIT_PICKER, useValue: null }]
+            : provideUiSelectEditor(),
         options.combobox === false ? registerPicker('combobox', null) : provideUiComboboxEditor(),
         options.date === false ? registerPicker('date', null) : provideUiDateEditor(),
     ];

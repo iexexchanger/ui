@@ -934,6 +934,11 @@
       "description": "Optional form-select-editor integration for iEX UI.",
       "files": [
         {
+          "path": "packages/ui/integrations/form-editors/select/amount-unit-select.component.ts",
+          "type": "registry:file",
+          "target": "integrations/form-editors/select/amount-unit-select.component.ts"
+        },
+        {
           "path": "packages/ui/integrations/form-editors/select/index.ts",
           "type": "registry:file",
           "target": "integrations/form-editors/select/index.ts"
@@ -953,6 +958,7 @@
         "@angular/core"
       ],
       "registryDependencies": [
+        "decimal-field",
         "dynamic-form",
         "select"
       ],
@@ -960,7 +966,7 @@
         "rootAlias": "@ui/integrations/form-editors/select",
         "layer": "integration",
         "framework": "angular",
-        "contentHash": "9444e932ae4f47dc81ebc92207873baffa4dab715e475922fdc624ca25472430"
+        "contentHash": "6a4e98545bd6a23e2e02d44a93d27857ea7c44ac2eca3177a27bdca7af2dc85b"
       }
     },
     {
@@ -979,6 +985,7 @@
         "@angular/core"
       ],
       "registryDependencies": [
+        "decimal-field",
         "dynamic-form",
         "form-combobox-editor",
         "form-date-editor",
@@ -988,7 +995,7 @@
         "rootAlias": "@ui/integrations/form-editors",
         "layer": "integration",
         "framework": "angular",
-        "contentHash": "80150bc43f0c1b3ee8cbcc67310cf72eb8f12246f9c6af14252c9e587000e5de"
+        "contentHash": "6d0e60198ee2507418d14ef125011b7fa9841f21ecec1836288a38792ae54970"
       }
     },
     {
@@ -3632,11 +3639,13 @@
         }
       ],
       "dependencies": [
+        "@angular/common",
         "@angular/core",
         "@angular/forms",
         "@angular/localize"
       ],
       "registryDependencies": [
+        "field",
         "form",
         "input-primitive",
         "native-select",
@@ -3660,7 +3669,7 @@
           "input"
         ],
         "framework": "angular",
-        "contentHash": "54d5a29c07214bf150d3ed656cc9bdf5f6d5f03c95cd4ab5fb659bce815bc026"
+        "contentHash": "221c026b05feeaf0f4eb64f4f5664d8c3b351be84d5e4fe9ef7ea0aa3d349588"
       }
     },
     {
@@ -4318,8 +4327,10 @@
         "behavior-resources",
         "button",
         "decimal-field",
+        "field",
         "input-primitive",
         "native-select",
+        "textarea",
         "utils"
       ],
       "meta": {
@@ -4338,7 +4349,7 @@
           "questionnaire"
         ],
         "framework": "angular",
-        "contentHash": "27ea053e2b6dd0c9544da892d8b6e3ec2d15f2c087b93ca2c9f43a87e8d16018"
+        "contentHash": "5f9cf40da89bc166b8d855bbc6c86944c95525a8c4f62a0896156b9cf682570c"
       }
     },
     {

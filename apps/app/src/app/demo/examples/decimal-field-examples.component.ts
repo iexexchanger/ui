@@ -1,13 +1,21 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiButtonComponent } from '@ui/components/button';
 import { UiAmountFieldComponent, UiDecimalFieldComponent } from '@ui/components/decimal-field';
+import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';
 import { ExampleCardComponent } from '../../example-card.component';
 
 /**
- * Demonstrates exact text entry and an independent unit selector with native form reset.
+ * Reset the decimal and adaptive unit selector together using the enclosing form.
  */
 @Component({
     selector: 'iex-decimal-field-detailed-examples',
-    imports: [ExampleCardComponent, UiDecimalFieldComponent, UiAmountFieldComponent],
+    imports: [
+        ExampleCardComponent,
+        UiButtonComponent,
+        UiDecimalFieldComponent,
+        UiAmountFieldComponent,
+    ],
+    providers: [provideUiSelectEditor()],
     host: { class: 'contents' },
     template: `
         <iex-example-card
@@ -40,7 +48,7 @@ import { ExampleCardComponent } from '../../example-card.component';
                         Enter a complete number with up to 20 whole digits and 18 fractional places.
                     }
                 </p>
-                <button type="reset" class="justify-self-start underline underline-offset-4">
+                <button uiButton type="reset" variant="outline" class="justify-self-start">
                     Reset mass and unit
                 </button>
             </form>

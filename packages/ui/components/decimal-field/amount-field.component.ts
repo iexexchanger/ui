@@ -1,3 +1,4 @@
+import { NgComponentOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -13,63 +14,79 @@ import {
 } from '@angular/core';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { UiIdGenerator } from '../../utils/id-generator';
+import { UiFieldDescriptionComponent, UiFieldLegendDirective, UiFieldSetDirective } from '../field';
 import { UiNativeSelectDirective } from '../native-select/native-select.directive';
-import { UI_PRESERVE_AMOUNT_DRAFT } from './amount.tokens';
+import { UI_AMOUNT_UNIT_PICKER, UI_PRESERVE_AMOUNT_DRAFT } from './amount.tokens';
 
 /**
- * Pairs a projected decimal control with a native unit selector and optional description.
+ * Pairs a projected decimal control with a unit selector and optional description.
+ * Register provideUiSelectEditor() for an adaptive Select. The default uses a native select.
  * The projected field owns its draft, constraints and form bindings. A unit change never
  * infers a conversion or overwrites an unfinished decimal.
  */
 @Component({
     selector: 'ui-amount-field',
-    imports: [UiNativeSelectDirective],
+    imports: [
+        NgComponentOutlet,
+        UiFieldDescriptionComponent,
+        UiFieldLegendDirective,
+        UiFieldSetDirective,
+        UiNativeSelectDirective,
+    ],
     providers: [{ provide: UI_PRESERVE_AMOUNT_DRAFT, useValue: true }],
     host: { 'data-slot': 'amount-field', class: 'block min-w-0' },
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <fieldset
-            class="grid min-w-0 gap-1"
+            #group
+            uiFieldSet
+            class="gap-2"
             [disabled]="disabled()"
             [attr.aria-describedby]="descriptionId"
         >
-            <legend class="text-sm font-medium">{{ label() }}</legend>
+            <legend uiFieldLegend variant="label">{{ label() }}</legend>
             <div class="flex min-w-0 flex-wrap items-start gap-2">
                 <ng-content select="ui-decimal-field" />
-                <select
-                    uiNativeSelect
-                    class="w-auto max-w-full"
-                    [attr.aria-label]="unitLabel()"
-                    [attr.name]="hasUnit() ? unitName() || null : null"
-                    [required]="!hasUnit()"
-                    #choice
-                    (change)="choose(choice)"
-                >
-                    @for (option of units(); track option) {
-                        <option
-                            [value]="option"
-                            [attr.selected]="option === unit() ? '' : null"
-                            [selected]="option === unit()"
-                        >
-                            {{ option }}
-                        </option>
-                    }
-                </select>
+                @if (picker) {
+                    <ng-container [ngComponentOutlet]="picker" />
+                } @else {
+                    <select
+                        uiNativeSelect
+                        class="w-auto max-w-full"
+                        [attr.aria-label]="unitLabel()"
+                        [attr.name]="hasUnit() ? unitName() || null : null"
+                        [required]="!hasUnit()"
+                        #choice
+                        (change)="choose(choice)"
+                    >
+                        @for (option of units(); track option) {
+                            <option
+                                [value]="option"
+                                [attr.selected]="option === unit() ? '' : null"
+                                [selected]="option === unit()"
+                            >
+                                {{ option }}
+                            </option>
+                        }
+                    </select>
+                }
             </div>
-            <div [id]="descriptionId" class="text-sm text-muted-foreground"><ng-content /></div>
+            <ui-field-description [id]="descriptionId"><ng-content /></ui-field-description>
         </fieldset>
     `,
 })
 export class UiAmountFieldComponent {
-    private readonly selector = viewChild.required<ElementRef<HTMLSelectElement>>('choice');
+    private readonly group = viewChild.required<ElementRef<HTMLFieldSetElement>>('group');
+    private readonly selector = viewChild<ElementRef<HTMLSelectElement>>('choice');
     private readonly scheduler = new UiNativeResetScheduler();
+    protected readonly picker = inject(UI_AMOUNT_UNIT_PICKER, { optional: true });
     protected readonly descriptionId = inject(UiIdGenerator).getId('ui-amount-help-');
     /**
      * Visible group legend. The projected decimal still needs its own accessible name.
      */
     readonly label = input.required<string>();
     /**
-     * Accessible name for the native unit selector.
+     * Accessible name for the unit selector and its compact panel.
      */
     readonly unitLabel = input.required<string>();
     /**
@@ -91,26 +108,25 @@ export class UiAmountFieldComponent {
     protected readonly hasUnit = computed(() => this.units().includes(this.unit()));
 
     /**
-     * Suppress the browser's automatic first option when a unit disappears. The host owns
-     * the replacement decision, including after a reset to an unavailable initial unit.
+     * The fieldset owns reset for both presentations. Clear the native browser's implicit
+     * first option when a unit disappears, including after reset to an unavailable unit.
      */
     constructor() {
         afterRenderEffect(() => {
-            const unit = this.unit();
-            const units = this.units();
-            const field = this.selector().nativeElement;
-            if (!units.includes(unit)) field.selectedIndex = -1;
+            const field = this.selector()?.nativeElement;
+            if (field && !this.units().includes(this.unit())) field.selectedIndex = -1;
         });
         afterNextRender(() => {
             const initial = this.unit();
-            const field = this.selector().nativeElement;
+            const group = this.group().nativeElement;
             this.scheduler.bind(
-                () => field.form,
+                () => group.form,
                 () => {
                     this.unit.set(initial);
-                    field.value = initial;
+                    const field = this.selector()?.nativeElement;
+                    if (field) field.value = initial;
                 },
-                field,
+                group.getRootNode(),
             );
         });
     }

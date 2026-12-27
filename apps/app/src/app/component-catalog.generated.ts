@@ -712,8 +712,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 2,
-    "referenceAsset": "reference/decimal-field.4c87d0bebba32773.json",
-    "sourceAsset": "examples/decimal-field-preview.41d6f4d34731422e.txt"
+    "referenceAsset": "reference/decimal-field.2bd658df7fc33ccb.json",
+    "sourceAsset": "examples/decimal-field-preview.5762aec943ec2088.txt"
   },
   {
     "name": "dialog",
@@ -837,7 +837,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "section": "forms",
     "parts": 1,
     "referenceAsset": "reference/dynamic-form.bb4e8f6be383f00e.json",
-    "sourceAsset": "examples/dynamic-form-preview.e0546ccb754cdf8a.txt"
+    "sourceAsset": "examples/dynamic-form-preview.6ae58bf5503814f4.txt"
   },
   {
     "name": "empty",

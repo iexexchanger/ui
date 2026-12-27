@@ -93,8 +93,8 @@ remains a string, including zero, an empty draft and an incomplete date range.
 
 ### Choose the picker bundle
 
-Dynamic Form works with native controls by default. A combobox field uses a native select
-until its adapter is registered. For all three families, install `form-editors` and add
+Dynamic Form uses the shared Field labels and errors, Textarea and Input styles. A choice
+field uses a native list until its adapter is registered. For all three families, install `form-editors` and add
 `provideUiFormEditors()` from `@ui/integrations/form-editors` to the form's providers.
 Use [adaptive controls](adaptive-controls.md) to configure anchored and compact panels.
 
@@ -250,6 +250,16 @@ The form keeps field nodes mounted while the user moves between steps. Navigatio
 ## Preserve an exact amount
 
 Decimal Field edits a string of ASCII digits with an optional minus sign and decimal point. Use Number Field for applications that already exchange JavaScript numbers. Keep the original string throughout the request and storage layers when precision matters.
+
+To use the same Select as the Dynamic Form account picker, install `form-select-editor` and register
+`provideUiSelectEditor()` from `@ui/integrations/form-editors/select` in the enclosing component
+or route. The combined `provideUiFormEditors()` also includes it. With [adaptive controls](adaptive-controls.md),
+the unit list opens in a drawer on phones. Enter or Space opens the list from the keyboard.
+Escape closes it and returns focus without changing the draft.
+
+With no provider, Amount Field uses Native Select. Use `provideUiFormEditors({ select: false })`
+to restore native choices in a subtree. The deferred `provideUiLazySelectEditor()` handles
+Dynamic Form rows only and leaves the unit selector unchanged.
 
 ```html
 <ui-amount-field

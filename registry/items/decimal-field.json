@@ -36,11 +36,13 @@
     }
   ],
   "dependencies": [
+    "@angular/common",
     "@angular/core",
     "@angular/forms",
     "@angular/localize"
   ],
   "registryDependencies": [
+    "field",
     "form",
     "input-primitive",
     "native-select",
@@ -64,6 +66,6 @@
       "input"
     ],
     "framework": "angular",
-    "contentHash": "54d5a29c07214bf150d3ed656cc9bdf5f6d5f03c95cd4ab5fb659bce815bc026"
+    "contentHash": "221c026b05feeaf0f4eb64f4f5664d8c3b351be84d5e4fe9ef7ea0aa3d349588"
   }
 }

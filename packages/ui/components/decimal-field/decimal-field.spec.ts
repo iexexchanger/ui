@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { FormField, form } from '@angular/forms/signals';
+import { provideUiFormEditors } from '@ui/integrations/form-editors';
+import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';
 import {
     UiAmountFieldComponent,
     UiDecimalFieldComponent,
@@ -80,6 +82,66 @@ function edit(field: HTMLInputElement, value: string): void {
 }
 
 describe('Exact decimals', () => {
+    it('uses the scoped select editor and submits only available units once', async () => {
+        TestBed.configureTestingModule({ providers: [provideUiSelectEditor()] });
+        const fixture = TestBed.createComponent(DecimalHost);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        const form = root.querySelector('form');
+        if (!form) throw new Error('Expected a native form.');
+        const selector = form.querySelector('button[role=combobox]');
+        expect(selector?.getAttribute('aria-label')).toBe('Unit');
+        expect(form.querySelector('select')).toBeNull();
+        expect(new FormData(form).getAll('unit')).toEqual(['kg']);
+
+        fixture.componentInstance.unit.set('oz');
+        await fixture.whenStable();
+        expect(new FormData(form).has('unit')).toBe(false);
+        expect(form.checkValidity()).toBe(false);
+        form.reset();
+        await fixture.whenStable();
+        expect(selector?.textContent?.trim()).toBe('kg');
+        expect(new FormData(form).getAll('unit')).toEqual(['kg']);
+        expect(form.checkValidity()).toBe(true);
+    });
+
+    it('reverts to native units when the local form disables Select', async () => {
+        TestBed.configureTestingModule({ providers: [provideUiSelectEditor()] });
+        TestBed.overrideComponent(DecimalHost, {
+            add: { providers: [provideUiFormEditors({ select: false })] },
+        });
+        const fixture = TestBed.createComponent(DecimalHost);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        expect(root.querySelector('ui-select')).toBeNull();
+        expect(root.querySelector('select')?.value).toBe('kg');
+    });
+
+    it('keeps a disabled unit out of FormData and restores the current choice on enable', async () => {
+        TestBed.configureTestingModule({ providers: [provideUiFormEditors()] });
+        const fixture = TestBed.createComponent(UiAmountFieldComponent);
+        const root: HTMLElement = fixture.nativeElement;
+        const form = document.createElement('form');
+        root.before(form);
+        form.append(root);
+        fixture.componentRef.setInput('label', 'Quantity');
+        fixture.componentRef.setInput('unitLabel', 'Unit');
+        fixture.componentRef.setInput('unitName', 'unit');
+        fixture.componentRef.setInput('units', ['mg', 'kg']);
+        fixture.componentRef.setInput('unit', 'mg');
+        fixture.componentRef.setInput('disabled', true);
+        await fixture.whenStable();
+        const trigger = root.querySelector<HTMLButtonElement>('button[role=combobox]');
+        expect(trigger?.disabled).toBe(true);
+        expect(new FormData(form).has('unit')).toBe(false);
+        fixture.componentRef.setInput('unit', 'kg');
+        fixture.componentRef.setInput('disabled', false);
+        await fixture.whenStable();
+        expect(trigger?.disabled).toBe(false);
+        expect(trigger?.textContent?.trim()).toBe('kg');
+        expect(new FormData(form).getAll('unit')).toEqual(['kg']);
+    });
+
     it('rounds exact ties, checks carry overflow and never normalizes a partial number to zero', () => {
         expect(parseUiDecimal('000.123456789012345678')).toEqual({
             kind: 'valid',

@@ -14,6 +14,7 @@
     "@angular/core"
   ],
   "registryDependencies": [
+    "decimal-field",
     "dynamic-form",
     "form-combobox-editor",
     "form-date-editor",
@@ -23,6 +24,6 @@
     "rootAlias": "@ui/integrations/form-editors",
     "layer": "integration",
     "framework": "angular",
-    "contentHash": "80150bc43f0c1b3ee8cbcc67310cf72eb8f12246f9c6af14252c9e587000e5de"
+    "contentHash": "6d0e60198ee2507418d14ef125011b7fa9841f21ecec1836288a38792ae54970"
   }
 }

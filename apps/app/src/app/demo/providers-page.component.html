@@ -147,9 +147,21 @@
                 data.
             </p>
             <p>
-                To load one family on first use, install
+                For the
+                <a routerLink="/components/dynamic-form" fragment="preview">account picker</a>
+                and
+                <a routerLink="/components/decimal-field" fragment="preview">unit selector</a>
+                , install
                 <code>form-select-editor</code>
                 and register
+                <a iexPageFragment="provideUiSelectEditor" (click)="clearSearch()">
+                    provideUiSelectEditor()
+                </a>
+                . Both use Select and follow your adaptive settings. Without an editor provider, the
+                browser opens its native list.
+            </p>
+            <p>
+                To defer just the Dynamic Form picker until first use, register
                 <a iexPageFragment="provideUiLazySelectEditor" (click)="clearSearch()">
                     provideUiLazySelectEditor()
                 </a>

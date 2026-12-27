@@ -333,6 +333,18 @@
                 <h2>Usage</h2>
                 <p>Import the parts you need into your standalone component.</p>
                 <iex-code-block [code]="importsCode()" language="typescript" label="Imports" />
+                @if (doc.name === 'decimal-field' || doc.name === 'dynamic-form') {
+                    <p>
+                        To match the preview, install
+                        <code>form-select-editor</code>
+                        and add
+                        <a routerLink="/docs/providers" fragment="provideUiSelectEditor">
+                            provideUiSelectEditor()
+                        </a>
+                        to your component’s providers. The list follows your adaptive settings.
+                        Without this provider, the browser opens its native list.
+                    </p>
+                }
             </section>
             @if (hasPreview()) {
                 <section id="examples" class="docs-section">

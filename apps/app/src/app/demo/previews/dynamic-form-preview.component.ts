@@ -4,13 +4,16 @@ import {
     type UiDynamicField,
     type UiDynamicValue,
 } from '@ui/components/dynamic-form';
+import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';
 
 /**
- * The draft keeps exact decimal text. The submitted snapshot contains only visible fields.
+ * The account picker uses the same Select as the dependent fields example. Conditional
+ * fields retain their draft and only visible fields enter the submitted snapshot.
  */
 @Component({
     selector: 'iex-dynamic-form-preview',
     imports: [UiDynamicFormComponent],
+    providers: [provideUiSelectEditor()],
     templateUrl: './dynamic-form-preview.component.html',
     host: { class: 'block w-full min-w-0' },
     changeDetection: ChangeDetectionStrategy.OnPush,

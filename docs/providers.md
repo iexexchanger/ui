@@ -296,7 +296,7 @@ same safe message remains available in the local issue signal. Default · `Inlin
 
 `provideUiFormEditors(options: UiFormEditorOptions = {}): Provider`
 
-Install adaptive pickers for a form subtree. Set a family to false to restore its
+Install adaptive pickers for Dynamic Form and Amount Field. Set a family to false to restore its
 native controls, even under an inherited provider. Import a single family directly
 when other editor bundles should stay out of the application.
 
@@ -310,7 +310,7 @@ export const providers = [
 ];
 ```
 
-- `select` (`boolean`) — Use Select for both single and multiple choices. Default · `true`
+- `select` (`boolean`) — Use Select for single and multiple choices and Amount Field units. Default · `true`
 - `combobox` (`boolean`) — Use Combobox for searchable single choices. Default · `true`
 - `date` (`boolean`) — Use Date Picker for single dates and date ranges. Default · `true`
 
@@ -603,8 +603,8 @@ export const providers = [
 
 `provideUiSelectEditor(): Provider`
 
-Install Select for single and multiple choices in the current injector.
-Other editor families retain their existing controls.
+Install Select for single and multiple choices in Dynamic Form and for Amount Field units.
+The nearest adaptive controls provider determines when the list opens in a drawer.
 
 ```ts
 import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';

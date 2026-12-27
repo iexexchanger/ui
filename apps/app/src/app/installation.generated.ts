@@ -530,8 +530,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "decimal-field": {
-    "files": 59,
-    "bytes": 222690,
+    "files": 74,
+    "bytes": 250324,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -542,6 +542,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "tailwind-merge"
     ],
     "direct": [
+      "field",
       "form",
       "input-primitive",
       "native-select",
@@ -630,8 +631,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "dynamic-form": {
-    "files": 103,
-    "bytes": 487590,
+    "files": 121,
+    "bytes": 538893,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -647,8 +648,10 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "behavior-resources",
       "button",
       "decimal-field",
+      "field",
       "input-primitive",
       "native-select",
+      "textarea",
       "utils"
     ],
     "transitive": [
