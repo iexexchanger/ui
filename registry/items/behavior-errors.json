@@ -1,0 +1,24 @@
+{
+  "name": "behavior-errors",
+  "type": "registry:lib",
+  "title": "Behavior Errors",
+  "description": "Map errors to localized messages and recovery actions.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/errors.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/errors.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/errors",
+    "layer": "core",
+    "contentHash": "ee7c66cbd555f13e924ae77fb9d3df022f84eee8400e22197b8a64bc5721da8f"
+  }
+}

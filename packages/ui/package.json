@@ -11,12 +11,14 @@
     "./components/*": "./components/*/index.ts",
     "./core/*": "./core/*/index.ts",
     "./integrations/*": "./integrations/*/index.ts",
+    "./integrations/form-editors/*/lazy": "./integrations/form-editors/*/lazy.ts",
     "./integrations/ui-sdk/async-options": "./integrations/ui-sdk/async-options.ts",
     "./integrations/ui-sdk/resize": "./integrations/ui-sdk/resize.ts",
     "./integrations/ui-sdk/spatial": "./integrations/ui-sdk/spatial.ts",
     "./integrations/ui-sdk/typeahead": "./integrations/ui-sdk/typeahead.ts",
     "./integrations/ui-sdk/text": "./integrations/ui-sdk/text.ts",
     "./utils": "./utils/index.ts",
+    "./utils/local-search": "./utils/local-search.ts",
     "./styles/*": "./styles/*"
   }
 }

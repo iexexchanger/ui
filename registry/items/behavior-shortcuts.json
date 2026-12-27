@@ -1,0 +1,25 @@
+{
+  "name": "behavior-shortcuts",
+  "type": "registry:lib",
+  "title": "Behavior Shortcuts",
+  "description": "Handle scoped shortcuts in nested overlays.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/shortcuts.directive.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/shortcuts.directive.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "behavior-actions",
+    "overlay"
+  ],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/shortcuts.directive",
+    "layer": "core",
+    "contentHash": "415ef980e1dc1f1ac38f5c47323011851d0555f3682732235bf82bd13948796f"
+  }
+}

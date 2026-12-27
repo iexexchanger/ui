@@ -15,6 +15,16 @@
       "target": "components/dynamic-form/choice.component.ts"
     },
     {
+      "path": "packages/ui/components/dynamic-form/deferred-picker.component.html",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/deferred-picker.component.html"
+    },
+    {
+      "path": "packages/ui/components/dynamic-form/deferred-picker.component.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/deferred-picker.component.ts"
+    },
+    {
       "path": "packages/ui/components/dynamic-form/dynamic-form.component.html",
       "type": "registry:ui",
       "target": "components/dynamic-form/dynamic-form.component.html"
@@ -45,6 +55,11 @@
       "target": "components/dynamic-form/index.ts"
     },
     {
+      "path": "packages/ui/components/dynamic-form/picker-registry.ts",
+      "type": "registry:ui",
+      "target": "components/dynamic-form/picker-registry.ts"
+    },
+    {
       "path": "packages/ui/components/dynamic-form/picker.ts",
       "type": "registry:ui",
       "target": "components/dynamic-form/picker.ts"
@@ -66,7 +81,8 @@
     "@angular/forms"
   ],
   "registryDependencies": [
-    "behavior",
+    "behavior-changes",
+    "behavior-resources",
     "button",
     "decimal-field",
     "input-primitive",
@@ -89,6 +105,6 @@
       "questionnaire"
     ],
     "framework": "angular",
-    "contentHash": "2bb872d6d2c1a2860a646364e9d34ce06c47ab86dda2f7d01285cee81245d761"
+    "contentHash": "27ea053e2b6dd0c9544da892d8b6e3ec2d15f2c087b93ca2c9f43a87e8d16018"
   }
 }

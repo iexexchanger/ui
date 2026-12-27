@@ -1,0 +1,22 @@
+{
+  "name": "behavior-host",
+  "type": "registry:lib",
+  "title": "Behavior Host",
+  "description": "Integrate with the application host.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/host.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/host.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/host",
+    "layer": "core",
+    "contentHash": "bf8ea5791e6284de92f1cb02f1f5d8af3a0cd5a9183c6979a3a75aa936f6730d"
+  }
+}

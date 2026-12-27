@@ -39,6 +39,7 @@ Import from `@ui/components/data-table`.
 | columnFilters | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Adds text filters to searchable column headers. |
 | configurable | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Enables menu controls for order, size, pinning, and visibility. |
 | virtual | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Limits the DOM to a window of fixed-height rows. Long content truncates to one line. Custom templates must fit that height. |
+| virtualPolicy | input | import("@angular/core").InputSignal&lt;"auto" \| "manual"&gt; | In auto mode, allow the performance profile to window pages with at least 100 plain rows. Compact cards and custom templates keep their natural height. Setting virtual to true always requests a fixed-height window, including for custom templates. |
 | viewportHeight | input | import("@angular/core").InputSignal&lt;number&gt; | Maximum virtual viewport height in CSS pixels. |
 | density | input | import("@angular/core").InputSignal&lt;UiTableDensity&gt; | Controls cell padding and virtual row height. Inherits the native table density setting. |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Additional classes for the component root. |

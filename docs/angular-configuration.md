@@ -15,6 +15,45 @@ Use the [provider reference](providers.md#provider-reference) to find the import
 - Use [family defaults](#choose-defaults-for-a-feature) to configure a group of components. For one instance, bind the input on that instance.
 - Register `provideTheme()` at application startup. Install the optional [UI SDK integration](ui-sdk.md) only when you need it. Choose one of its typeahead entry points per environment injector.
 
+## Choose a smaller installation
+
+The [CLI](installation-and-contracts.md) follows the imports of each component. Keep using `@ui/core/behavior` with the aggregate `behavior` item. To install a single feature, choose its focused registry item and import the matching module. The registry installs transitive dependencies automatically.
+
+| Registry item | TypeScript import | Purpose |
+| --- | --- | --- |
+| `behavior-errors` | `@ui/core/behavior/errors` | Localized errors without overlay controls |
+| `behavior-resources` | `@ui/core/behavior/resource` | Reads, cancellation and shared requests |
+| `behavior-profile` | `@ui/core/behavior/profile` | Scoped user and application preferences |
+| `behavior-performance` | `@ui/core/behavior/performance` | Rendering policies for a route or application |
+| `behavior-layout` | `@ui/core/behavior/layout` | Container breakpoints and presentation |
+| `behavior-actions` | `@ui/core/behavior/shortcuts` | Action and shortcut registrations |
+| `behavior-changes` | `@ui/core/behavior/changes` | Pending edits and leave confirmation |
+
+For example, run `pnpm run cli add behavior-errors --cwd ../my-app` and import `provideUiErrors` from `@ui/core/behavior/errors`. See [rendering profiles](rendering-performance.md), [selective and deferred form editors](form-workflows.md#choose-the-picker-bundle), [indexed search](indexed-search.md), [layout](../packages/ui/components/layout/README.md) and [adaptive panels](../packages/ui/components/page-panel/README.md).
+
+### Keep the application shell small
+
+The [showcase and SSR site](../apps/app/src/app/app.config.ts) register adaptive controls,
+layout and preferences individually. With `drawer` installed, these providers reproduce
+the default panel, tab and preference settings of `provideUi()`.
+
+```ts
+import { provideUiAdaptiveControls } from '@ui/components/drawer';
+import { provideUiLayout } from '@ui/core/behavior/layout';
+import { provideUiPreferences } from '@ui/core/behavior/preferences';
+
+export const providers = [
+    provideUiAdaptiveControls(),
+    provideUiLayout({ tabs: 'auto' }),
+    provideUiPreferences({}),
+];
+```
+
+Choose one registration style per injector. Keep feature providers with the routes
+that use them. An eager import elsewhere can still pull that code into the initial bundle.
+Check the production build before and after moving a provider. The registry controls which
+source files the CLI installs. The bundler determines which of those files a browser loads.
+
 ## Read data and present errors
 
 Install `behavior` for the individual providers or use the matching `resources`, `errors`

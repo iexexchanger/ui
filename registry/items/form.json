@@ -103,7 +103,7 @@
     "rxjs"
   ],
   "registryDependencies": [
-    "behavior",
+    "behavior-persistence",
     "utils"
   ],
   "meta": {

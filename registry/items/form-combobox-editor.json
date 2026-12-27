@@ -1,0 +1,36 @@
+{
+  "name": "form-combobox-editor",
+  "type": "registry:lib",
+  "title": "Form Combobox Editor",
+  "description": "Optional form-combobox-editor integration for iEX UI.",
+  "files": [
+    {
+      "path": "packages/ui/integrations/form-editors/combobox/combobox-editor.component.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/combobox/combobox-editor.component.ts"
+    },
+    {
+      "path": "packages/ui/integrations/form-editors/combobox/index.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/combobox/index.ts"
+    },
+    {
+      "path": "packages/ui/integrations/form-editors/combobox/lazy.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/combobox/lazy.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "combobox",
+    "dynamic-form"
+  ],
+  "meta": {
+    "rootAlias": "@ui/integrations/form-editors/combobox",
+    "layer": "integration",
+    "framework": "angular",
+    "contentHash": "93c05f962775625d3fbf591a0d4a5592470cf718b3f7751e422d172fc4c50b5c"
+  }
+}

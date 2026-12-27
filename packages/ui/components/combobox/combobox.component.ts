@@ -2,6 +2,7 @@ import { uiLabel } from '../../utils/locale';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
     createVirtualEntries,
+    refineListSearch,
     UiListIndex,
     UiVirtualListEntry,
     UiVirtualNavigation,
@@ -271,20 +272,29 @@ export class UiComboboxComponent
             ...(item instanceof UiVirtualListEntry ? [item.groupId] : []),
         ].map(normalizeComboboxText),
     })));
+    private readonly activeQuery = computed(() => this.closingQuery() ?? this.inputValue());
+    private readonly normalizedSearch = computed(() => normalizeComboboxText(this.activeQuery()));
+    private readonly defaultMatches = refineListSearch(
+        this.searchIndex,
+        this.normalizedSearch,
+        ({ fields }, query) => fields.some((field) => field.includes(query)),
+    );
     private readonly navigationOrder = new UiProjectedListOrder<UiComboboxRegisteredItem>();
+    /**
+     * Custom matchers always see the original query and every label. Only built-in substring
+     * matching can safely reuse a subset of the previous results.
+     */
     private readonly visibleItems = computed(() => {
-        const query = this.closingQuery() ?? this.inputValue();
-        const search = normalizeComboboxText(query);
+        const search = this.normalizedSearch();
         const filter = this.filter();
         if (!search || filter === false) {
             return this.logicalItems();
         }
         if (typeof filter === 'function') {
+            const query = this.activeQuery();
             return this.logicalItems().filter((item) => filter(item.label(), query));
         }
-        return this.searchIndex()
-            .filter(({ fields }) => fields.some((field) => field.includes(search)))
-            .map(({ item }) => item);
+        return this.defaultMatches().map(({ item }) => item);
     });
     private readonly visibleIds = computed(() => new UiListIndex(this.visibleItems()));
     private readonly visibleGroups = computed(

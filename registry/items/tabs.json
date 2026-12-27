@@ -71,7 +71,7 @@
     "@angular/forms"
   ],
   "registryDependencies": [
-    "behavior",
+    "behavior-layout",
     "utils"
   ],
   "meta": {

@@ -1,0 +1,32 @@
+{
+  "name": "behavior-profile",
+  "type": "registry:lib",
+  "title": "Behavior Profile",
+  "description": "Scope preferences and workspace state.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/preferences.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/preferences.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/profile.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/profile.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "behavior-layout",
+    "overlay-motion",
+    "utils"
+  ],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/profile",
+    "layer": "core",
+    "contentHash": "dfbd88525ce3543afb9328023274a398e4a7b911e36232e4b4faaecfddf717d2"
+  }
+}

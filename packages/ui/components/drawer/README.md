@@ -4,6 +4,8 @@ An Angular slide-out panel with the styling and composition of [shadcn/ui Base D
 
 The shadcn examples use **base-rhea** with an 8 px inset, a 24 px radius on every corner, and a `black/30` backdrop with 8 px of blur. Drawers open fully unless you specify intermediate positions with `snapPoints`.
 
+Drawer titles wrap long words and identifiers within the header. With the close button visible, the header reserves space for it at the inline end.
+
 ## Basic composition
 
 ```html

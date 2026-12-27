@@ -63,6 +63,7 @@
                         @case ('date')
                         @case ('date-range') {
                             <ui-dynamic-choice
+                                [active]="!hidden"
                                 [row]="row"
                                 [context]="context(row)"
                                 [sources]="sources()"

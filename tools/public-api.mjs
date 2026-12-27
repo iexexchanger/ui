@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { angularMetadata, componentProperties, objectProperty } from './component-api.mjs';
 import { emitGeneratedFile, requireObject } from './generation.mjs';
-import { listSourceFiles } from './source-files.mjs';
+import { isFormEditorEntry, listSourceFiles } from './source-files.mjs';
 
 /**
  * Public names and Angular bindings grouped by independent entry point.
@@ -187,7 +187,7 @@ function symbolKind(symbol) {
 }
 
 /**
- * Follows wildcard re-exports from public entry points. Internal classes stay out of the snapshot.
+ * Tracks barrels and focused entry points, including lazy form editors. Internal classes stay out of the snapshot.
  * The snapshot tracks exported names and bindings. Consumer builds also check argument types.
  * @param {string} root Workspace root.
  * @returns {PublicApi} Snapshot without timestamps or absolute paths.
@@ -197,6 +197,8 @@ export function buildPublicApi(root) {
     const entries = listSourceFiles(ui).filter(
         (path) =>
             path.endsWith(sep + 'index.ts') ||
+            isFormEditorEntry(relative(ui, path).split(sep).join('/')) ||
+            path === join(ui, 'utils/local-search.ts') ||
             path === join(ui, 'components/input/input.directive.ts'),
     );
     if (!entries.length) throw new Error('No public entry points found in ' + ui);

@@ -11,20 +11,18 @@
     }
   ],
   "dependencies": [
-    "@angular/core",
-    "@internationalized/date"
+    "@angular/core"
   ],
   "registryDependencies": [
-    "calendar",
-    "combobox",
-    "date-picker",
     "dynamic-form",
-    "select"
+    "form-combobox-editor",
+    "form-date-editor",
+    "form-select-editor"
   ],
   "meta": {
     "rootAlias": "@ui/integrations/form-editors",
     "layer": "integration",
     "framework": "angular",
-    "contentHash": "a64ad642fb9835c289aa08cbed7ede1c6b3c393d4c268126bc0e29945fa081b8"
+    "contentHash": "80150bc43f0c1b3ee8cbcc67310cf72eb8f12246f9c6af14252c9e587000e5de"
   }
 }

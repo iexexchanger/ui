@@ -1,0 +1,22 @@
+{
+  "name": "overlay-motion",
+  "type": "registry:lib",
+  "title": "Overlay Motion",
+  "description": "Share the motion policy without installing overlay positioning.",
+  "files": [
+    {
+      "path": "packages/ui/core/overlay/animation.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/animation.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "rootAlias": "@ui/core/overlay/animation",
+    "layer": "core",
+    "contentHash": "57f796bc30b4d31f4fa30266f6bbbdfd518d99fff06fa66c876824de4b99d507"
+  }
+}

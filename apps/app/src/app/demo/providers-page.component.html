@@ -147,6 +147,31 @@
                 data.
             </p>
             <p>
+                To load one family on first use, install
+                <code>form-select-editor</code>
+                and register
+                <a iexPageFragment="provideUiLazySelectEditor" (click)="clearSearch()">
+                    provideUiLazySelectEditor()
+                </a>
+                . Combobox and Date Picker have separate adapters. For all controls except dates,
+                use
+                <code>provideUiFormEditors(&#123; date: false &#125;)</code>
+                .
+            </p>
+            <p>
+                Set rendering defaults with
+                <a iexPageFragment="provideUiPerformance" (click)="clearSearch()">
+                    provideUiPerformance()
+                </a>
+                or the
+                <code>performance</code>
+                option of
+                <code>provideUi()</code>
+                . Use
+                <code>virtualPolicy="auto"</code>
+                on a Data Table to let the policy choose windowing for large pages of plain rows.
+            </p>
+            <p>
                 Configure read defaults with
                 <code>resources</code>
                 and map application failures with

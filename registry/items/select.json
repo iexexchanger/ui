@@ -50,6 +50,11 @@
       "target": "components/select/select-label.component.ts"
     },
     {
+      "path": "packages/ui/components/select/select-panel.directive.ts",
+      "type": "registry:ui",
+      "target": "components/select/select-panel.directive.ts"
+    },
+    {
       "path": "packages/ui/components/select/select-position.ts",
       "type": "registry:ui",
       "target": "components/select/select-position.ts"
@@ -129,6 +134,7 @@
   "meta": {
     "entrypoint": "@ui/components/select",
     "selectors": [
+      "ng-template[uiSelectPanel]",
       "ui-select",
       "ui-select-content",
       "ui-select-group",
@@ -150,6 +156,6 @@
       "radio-group"
     ],
     "framework": "angular",
-    "contentHash": "50a24a79ba6aa9e8dde75c480113643080e306f11b4b8f7cb5714c2f3ccf9409"
+    "contentHash": "2b3a7835c14f76e7192135f7fdd874a6f5a3fd5752a03af9af6b3f1c1c996474"
   }
 }

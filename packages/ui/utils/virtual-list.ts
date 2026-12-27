@@ -1,6 +1,7 @@
 import {
     afterRenderEffect,
     computed,
+    linkedSignal,
     signal,
     untracked,
     type ElementRef,
@@ -9,6 +10,35 @@ import {
 } from '@angular/core';
 
 const virtualDelimiter = '-virtual-';
+
+/**
+ * Refines the previous substring matches while a normalized query grows. Replacing the
+ * immutable index or editing an earlier character starts a fresh scan in source order.
+ * Arbitrary filters can return new matches for a longer query and must bypass this helper.
+ *
+ * @param index Searchable entries with fields normalized independently of the query.
+ * @param query Current search text after applying the same normalization as the fields.
+ * @param matches A pure substring test over a single indexed entry.
+ * @returns A read-only view retaining only the most recent subset.
+ */
+export function refineListSearch<T>(
+    index: Signal<readonly T[]>,
+    query: Signal<string>,
+    matches: (entry: T, query: string) => boolean,
+): Signal<readonly T[]> {
+    return linkedSignal<{ index: readonly T[]; query: string }, readonly T[]>({
+        source: () => ({ index: index(), query: query() }),
+        computation: (current, previous) => {
+            if (!current.query) return current.index;
+            const candidates =
+                previous?.source.index === current.index &&
+                current.query.startsWith(previous.source.query)
+                    ? previous.value
+                    : current.index;
+            return candidates.filter((entry) => matches(entry, current.query));
+        },
+    }).asReadonly();
+}
 
 /**
  * Shared list data. A string stands for an option whose label equals its value. Extra fields

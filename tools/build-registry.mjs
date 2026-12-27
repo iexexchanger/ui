@@ -62,6 +62,83 @@ function utilityOwner(path) {
     const module = basename(path, '.ts');
     return utilityUnits.find((unit) => unit.modules.includes(module))?.name ?? 'utils';
 }
+
+// The first module is the documented entry point. Preserve the original barrel as an
+// aggregate so existing installations and direct imports keep the same file paths.
+const coreUnits = [
+    {
+        name: 'overlay-motion',
+        modules: ['overlay/animation'],
+        description: 'Share the motion policy without installing overlay positioning.',
+    },
+    {
+        name: 'behavior-errors',
+        modules: ['behavior/errors'],
+        description: 'Map errors to localized messages and recovery actions.',
+    },
+    {
+        name: 'behavior-resources',
+        modules: ['behavior/resource', 'behavior/async-options', 'behavior/read-pool'],
+        description: 'Load data, share reads and discard stale responses.',
+    },
+    {
+        name: 'behavior-profile',
+        modules: ['behavior/profile', 'behavior/preferences'],
+        description: 'Scope preferences and workspace state.',
+    },
+    {
+        name: 'behavior-layout',
+        modules: ['behavior/layout'],
+        description: 'Select layout rules for the available space.',
+    },
+    {
+        name: 'behavior-host',
+        modules: ['behavior/host'],
+        description: 'Integrate with the application host.',
+    },
+    {
+        name: 'behavior-persistence',
+        modules: ['behavior/persistence'],
+        description: 'Configure storage and retention for drafts.',
+    },
+    {
+        name: 'behavior-changes',
+        modules: ['behavior/changes', 'behavior/leave-prompt'],
+        description: 'Protect pending edits when a view closes.',
+    },
+    {
+        name: 'behavior-actions',
+        modules: ['behavior/shortcuts', 'behavior/actions'],
+        description: 'Register commands and map their shortcuts.',
+    },
+    {
+        name: 'behavior-shortcuts',
+        modules: ['behavior/shortcuts.directive'],
+        description: 'Handle scoped shortcuts in nested overlays.',
+    },
+    {
+        name: 'behavior-listbox',
+        modules: ['behavior/listbox'],
+        description: 'Control list selection and keyboard navigation.',
+    },
+    {
+        name: 'behavior-performance',
+        modules: ['behavior/performance'],
+        description: 'Configure rendering and loading policies.',
+    },
+];
+
+/**
+ * Resolves a core source file and extensionless imports to the same installation unit.
+ * @param {string} path Absolute path inside a core layer.
+ * @param {string} fallback Owning layer for modules without a dedicated item.
+ * @returns {string} Registry item owning the source or the public barrel.
+ */
+function coreOwner(path, fallback) {
+    const module = toPosix(relative(coreDir, path)).replace(/\.ts$/, '');
+    return coreUnits.find((unit) => unit.modules.includes(module))?.name ?? fallback;
+}
+
 const inputPrimitiveFiles = [
     join(componentsDir, 'input/input.directive.ts'),
     join(componentsDir, 'input/input.types.ts'),
@@ -392,15 +469,14 @@ function isInputPrimitivePath(resolvedPath) {
  * @throws If the import does not identify an installable core layer.
  */
 function resolveRegistryDependencyName(currentComponentName, resolvedPath) {
-    const integrationDirectory = integrationDirs.find((directory) =>
-        isInsideDirectory(directory, resolvedPath),
-    );
-    if (integrationDirectory) {
-        const integrationName = basename(integrationDirectory);
+    const integration = integrationOwner(resolvedPath);
+    if (integration) {
+        const integrationName = integration.name;
         if (
             ['theme', 'overlay', 'viewport', 'behavior', 'utils', 'styles'].includes(
                 currentComponentName,
             ) ||
+            coreUnits.some((unit) => unit.name === currentComponentName) ||
             utilityUnits.some((unit) => unit.name === currentComponentName)
         ) {
             throw new Error(
@@ -419,7 +495,7 @@ function resolveRegistryDependencyName(currentComponentName, resolvedPath) {
     }
 
     if (isInsideDirectory(overlayDir, resolvedPath)) {
-        return 'overlay';
+        return coreOwner(resolvedPath, 'overlay');
     }
 
     if (isInsideDirectory(themeDir, resolvedPath)) {
@@ -431,7 +507,7 @@ function resolveRegistryDependencyName(currentComponentName, resolvedPath) {
     }
 
     if (isInsideDirectory(behaviorDir, resolvedPath)) {
-        return 'behavior';
+        return coreOwner(resolvedPath, 'behavior');
     }
 
     if (isInsideDirectory(coreDir, resolvedPath)) {
@@ -478,7 +554,10 @@ function collectRegistryDependencies(currentComponentName, files) {
                 : resolveUiAliasImport(specifier);
             if (!resolvedPath) continue;
 
-            const dependencyName = resolveRegistryDependencyName(currentComponentName, resolvedPath);
+            const dependencyName = resolveRegistryDependencyName(
+                currentComponentName,
+                resolvedPath,
+            );
             if (dependencyName) {
                 dependencies.add(dependencyName);
             }
@@ -517,21 +596,42 @@ const packageJson = readJson(packageJsonPath);
 const peerDependencies = packageJson.peerDependencies ?? {};
 const componentDirs = listSourceDirectories(componentsDir);
 
-/**
- * Each integration installs independently. The directory can be absent. Sort names for consistent
- * catalogs across file systems.
- */
-const integrationDirs = existsSync(integrationsDir)
-    ? listSourceDirectories(integrationsDir)
-    : [];
+// A focused editor owns both its direct and lazy entry points. Other integrations
+// continue to install their entire directory, including nested adapter modules.
+const integrationUnits = (
+    existsSync(integrationsDir) ? listSourceDirectories(integrationsDir) : []
+).flatMap((directory) => {
+    const name = basename(directory);
+    const root = { name, directory };
+    if (name !== 'form-editors') return [root];
+    return [
+        ...listSourceDirectories(directory).map((child) => ({
+            name: 'form-' + basename(child) + '-editor',
+            directory: child,
+        })),
+        root,
+    ];
+});
 
+/**
+ * Finds the most specific integration for an import or file. Child entries precede
+ * their parent so a shared path cannot acquire two owners in the consumer lockfile.
+ * @param {string} path Absolute source path.
+ * @returns {{name:string, directory:string} | undefined} Matching installation unit.
+ */
+function integrationOwner(path) {
+    return integrationUnits.find((unit) => isInsideDirectory(unit.directory, path));
+}
+
+const behaviorFiles = listSourceFiles(behaviorDir);
+const overlayFiles = listSourceFiles(overlayDir);
 const baseLayerFiles = {
     styles: listSourceFiles(stylesDir),
     utils: listSourceFiles(utilsDir).filter((file) => utilityOwner(file) === 'utils'),
-    overlay: listSourceFiles(overlayDir),
+    overlay: overlayFiles.filter((file) => coreOwner(file, 'overlay') === 'overlay'),
     theme: listSourceFiles(themeDir),
     viewport: listSourceFiles(viewportDir),
-    behavior: listSourceFiles(behaviorDir),
+    behavior: behaviorFiles.filter((file) => coreOwner(file, 'behavior') === 'behavior'),
 };
 
 /**
@@ -595,6 +695,23 @@ const baseLayerCatalogItems = [
             layer: 'core',
         },
     ),
+    ...coreUnits.flatMap(({ name, description, modules }) => {
+        const files = [...overlayFiles, ...behaviorFiles].filter(
+            (file) => coreOwner(file, '') === name,
+        );
+        if (files.length === 0) return [];
+        return [
+            createCatalogItem(
+                name,
+                'registry:lib',
+                buildTitle(name),
+                description,
+                files,
+                collectRegistryDependencies(name, files),
+                { rootAlias: '@ui/core/' + modules[0], layer: 'core' },
+            ),
+        ];
+    }),
     createCatalogItem(
         'behavior',
         'registry:lib',
@@ -637,9 +754,9 @@ const baseLayerCatalogItems = [
  * Build optional integrations from their own sources. Use production imports to determine peer
  * packages and registry dependencies. Exclude test dependencies.
  */
-const integrationCatalogItems = integrationDirs.map((directory) => {
-    const name = basename(directory);
-    const files = listSourceFiles(directory);
+const integrationCatalogItems = integrationUnits.map((unit) => {
+    const { name, directory } = unit;
+    const files = listSourceFiles(directory).filter((file) => integrationOwner(file) === unit);
     return createCatalogItem(
         name,
         'registry:lib',
@@ -648,7 +765,7 @@ const integrationCatalogItems = integrationDirs.map((directory) => {
         files,
         collectRegistryDependencies(name, files),
         {
-            rootAlias: `@ui/integrations/${name}`,
+            rootAlias: `@ui/integrations/${toPosix(relative(integrationsDir, directory))}`,
             layer: 'integration',
             framework: 'angular',
         },
@@ -798,7 +915,9 @@ function installationSummary(root) {
         bytes,
         packages: [...packages].sort(),
         direct: root.registryDependencies,
-        transitive: [...resolved].filter((name) => !root.registryDependencies.includes(name)).sort(),
+        transitive: [...resolved]
+            .filter((name) => !root.registryDependencies.includes(name))
+            .sort(),
     };
 }
 
@@ -806,15 +925,19 @@ const itemsByName = new Map(versionedCatalogItems.map((item) => [item.name, item
 const demo = join(rootDir, 'apps/app/src/app');
 if (existsSync(demo)) {
     const summaries = Object.fromEntries(
-        versionedCatalogItems.filter((item) => item.type === 'registry:ui')
+        versionedCatalogItems
+            .filter((item) => item.type === 'registry:ui')
             .map((item) => [item.name, installationSummary(item)]),
     );
-    outputs.set(join(demo, 'installation.generated.ts'), [
-        '// Generated by pnpm run registry:build.',
-        "import type { InstallationSummary } from './demo/installation-summary';",
-        `export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = ${JSON.stringify(summaries, null, 2)};`,
-        '',
-    ].join('\n'));
+    outputs.set(
+        join(demo, 'installation.generated.ts'),
+        [
+            '// Generated by pnpm run registry:build.',
+            "import type { InstallationSummary } from './demo/installation-summary';",
+            `export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = ${JSON.stringify(summaries, null, 2)};`,
+            '',
+        ].join('\n'),
+    );
 }
 
 // Detect extra files before writing anything so a change in the distributed file list cannot leave
@@ -822,7 +945,9 @@ if (existsSync(demo)) {
 if (existsSync(registryItemsDir)) {
     for (const name of readdirSync(registryItemsDir)) {
         if (!outputs.has(join(registryItemsDir, name))) {
-            throw new Error(`Unexpected registry item ${name}. Review it before removing the file.`);
+            throw new Error(
+                `Unexpected registry item ${name}. Review it before removing the file.`,
+            );
         }
     }
 }

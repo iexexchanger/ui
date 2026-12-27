@@ -1,0 +1,253 @@
+{
+  "name": "layout",
+  "keys": [],
+  "example": "<ui-container>\n                <ui-page [empty]=\"!matches().length\">\n                    <ui-page-header>\n                        <h3 class=\"text-lg font-medium\">Review queue</h3>\n                    </ui-page-header>\n                    <ui-filter-bar aria-label=\"Review status\" gap=\"sm\">\n                        @for (status of statuses; track status) {\n                            <button\n                                type=\"button\"\n                                uiButton\n                                [variant]=\"status === selected() ? 'default' : 'outline'\"\n                                [attr.aria-pressed]=\"status === selected()\"\n                                (click)=\"selected.set(status)\"\n                            >\n                                {{ status }}\n                            </button>\n                        }\n                    </ui-filter-bar>\n                    <ui-page-content>\n                        <ui-grid [columns]=\"3\">\n                            @for (item of matches(); track item.title) {\n                                <ui-surface gap=\"sm\">\n                                    <h4 class=\"font-medium\">{{ item.title }}</h4>\n                                    <p class=\"text-muted-foreground\">{{ item.status }}</p>\n                                </ui-surface>\n                            }\n                        </ui-grid>\n                    </ui-page-content>\n                    <ng-template uiSlot=\"empty\">\n                        <p>No archived documents.</p>\n                    </ng-template>\n                    <ui-page-footer>\n                        <output class=\"text-muted-foreground\">\n                            Showing {{ matches().length }} of {{ items.length }} documents\n                        </output>\n                    </ui-page-footer>\n                </ui-page>\n            </ui-container>",
+  "preview": "<ui-stack>\n    <h3 class=\"font-medium\">Activity this week</h3>\n    <ui-grid [columns]=\"2\">\n        <ui-surface gap=\"sm\">\n            <span class=\"text-sm text-muted-foreground\">New subscribers</span>\n            <strong class=\"text-xl\">128</strong>\n        </ui-surface>\n        <ui-surface gap=\"sm\">\n            <span class=\"text-sm text-muted-foreground\">Invitations sent</span>\n            <strong class=\"text-xl\">42</strong>\n        </ui-surface>\n    </ui-grid>\n</ui-stack>",
+  "parts": [
+    {
+      "name": "UiStackComponent",
+      "selector": "ui-stack",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        }
+      ]
+    },
+    {
+      "name": "UiGridComponent",
+      "selector": "ui-grid",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        },
+        {
+          "name": "columns",
+          "binding": "columns",
+          "kind": "input",
+          "valueType": "number",
+          "defaultValue": "2"
+        },
+        {
+          "name": "responsive",
+          "binding": "responsive",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        }
+      ]
+    },
+    {
+      "name": "UiSplitComponent",
+      "selector": "ui-split",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        }
+      ]
+    },
+    {
+      "name": "UiFlexComponent",
+      "selector": "ui-flex",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        },
+        {
+          "name": "direction",
+          "binding": "direction",
+          "kind": "input",
+          "valueType": "\"row\" | \"column\"",
+          "defaultValue": "\"row\""
+        },
+        {
+          "name": "wrap",
+          "binding": "wrap",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "true"
+        },
+        {
+          "name": "align",
+          "binding": "align",
+          "kind": "input",
+          "valueType": "\"start\" | \"end\" | \"center\" | \"stretch\" | \"baseline\"",
+          "defaultValue": "\"stretch\""
+        },
+        {
+          "name": "justify",
+          "binding": "justify",
+          "kind": "input",
+          "valueType": "\"start\" | \"end\" | \"center\" | \"space-between\" | \"space-around\"",
+          "defaultValue": "\"start\""
+        }
+      ]
+    },
+    {
+      "name": "UiContainerComponent",
+      "selector": "ui-container",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        }
+      ]
+    },
+    {
+      "name": "UiSectionComponent",
+      "selector": "ui-section",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        }
+      ]
+    },
+    {
+      "name": "UiClusterComponent",
+      "selector": "ui-cluster",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        }
+      ]
+    },
+    {
+      "name": "UiSurfaceComponent",
+      "selector": "ui-surface",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        }
+      ]
+    },
+    {
+      "name": "UiSlotDirective",
+      "selector": "ng-template[uiSlot]",
+      "members": [
+        {
+          "name": "uiSlot",
+          "binding": "uiSlot",
+          "kind": "input",
+          "valueType": "UiSlotName",
+          "defaultValue": "Required"
+        }
+      ]
+    },
+    {
+      "name": "UiPageComponent",
+      "selector": "ui-page",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        },
+        {
+          "name": "empty",
+          "binding": "empty",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiPageHeaderComponent",
+      "selector": "ui-page-header",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        },
+        {
+          "name": "title",
+          "binding": "title",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "description",
+          "binding": "description",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        }
+      ]
+    },
+    {
+      "name": "UiPageContentComponent",
+      "selector": "ui-page-content",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        }
+      ]
+    },
+    {
+      "name": "UiPageFooterComponent",
+      "selector": "ui-page-footer",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        }
+      ]
+    },
+    {
+      "name": "UiFilterBarComponent",
+      "selector": "ui-filter-bar",
+      "members": [
+        {
+          "name": "gap",
+          "binding": "gap",
+          "kind": "input",
+          "valueType": "UiLayoutGap",
+          "defaultValue": "\"md\""
+        }
+      ]
+    }
+  ]
+}

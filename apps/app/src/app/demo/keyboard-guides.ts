@@ -44,6 +44,25 @@ export const KEYBOARD_GUIDES: ReadonlyMap<string, readonly KeyboardAction[]> = n
         ],
     ],
     [
+        'page-panel',
+        [
+            {
+                keys: ['Enter', 'Space'],
+                description: 'Open the compact panel from its trigger.',
+            },
+            {
+                keys: ['Tab'],
+                description:
+                    'Move through the controls in the open panel. Hold Shift to go back. Inline controls follow the page’s tab order.',
+            },
+            {
+                keys: ['Escape'],
+                description:
+                    'Dismiss the topmost overlay. Closing the panel returns focus to its trigger.',
+            },
+        ],
+    ],
+    [
         'radio-group',
         [
             { keys: ['Tab'], description: 'Move into or out of the group. Hold Shift to go back.' },

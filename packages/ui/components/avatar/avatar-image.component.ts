@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 
 import { cn } from '../../utils';
+import { UI_IMAGE_LOADING } from '../../utils/image-loading';
 import { UI_AVATAR_IMAGE_STATE } from './avatar.tokens';
 import type { UiAvatarImageState } from './avatar.tokens';
 import type { UiAvatarImageLoadingStatus, UiAvatarReferrerPolicy } from './avatar.types';
@@ -40,7 +41,8 @@ interface AvatarImageRequest {
 /**
  * Supports preloading or loading in the rendered image. Browser work starts after rendering and
  * never runs on the server. A failed image and its alt text stay hidden so the fallback
- * provides the accessible name until loading succeeds.
+ * provides the accessible name until loading succeeds. The performance profile only sets the
+ * initial loading policy, so changing system preferences cannot restart a request.
  */
 @Component({
     selector: 'ui-avatar-image',
@@ -108,9 +110,13 @@ export class UiAvatarImageComponent implements UiAvatarImageState {
     readonly alt = input<string>('');
 
     /**
-     * `lazy` loads the image in place and skips preloading.
+     * `lazy` loads the image in place and skips preloading. A binding takes precedence over the
+     * performance profile when the component is created.
+     * @defaultValue eager unless the active profile disables preloading
      */
-    readonly loading = input<'lazy' | 'eager'>('eager');
+    readonly loading = input<'lazy' | 'eager'>(
+        inject(UI_IMAGE_LOADING, { optional: true })?.() ?? 'eager',
+    );
 
     /**
      * Browser hint for image decoding.

@@ -457,6 +457,41 @@ describe('Isolated production registry consumers', () => {
         expect(main).not.toContain('types.d');
     });
 
+    it('exercises individual behavior modules and both form editor entry points', () => {
+        const catalog = {
+            ...registry,
+            items: [
+                {
+                    ...item('behavior-errors'),
+                    meta: { rootAlias: '@ui/core/behavior/errors' },
+                    files: [
+                        {
+                            path: 'packages/ui/core/behavior/errors.ts',
+                            target: 'core/behavior/errors.ts',
+                            type: /** @type {const} */ ('registry:lib'),
+                        },
+                    ],
+                },
+                {
+                    ...item('form-select-editor'),
+                    meta: { rootAlias: '@ui/integrations/form-editors/select' },
+                    files: ['index', 'lazy', 'internal'].map((name) => ({
+                        path: 'packages/ui/integrations/form-editors/select/' + name + '.ts',
+                        target: 'integrations/form-editors/select/' + name + '.ts',
+                        type: /** @type {const} */ ('registry:lib'),
+                    })),
+                },
+            ],
+        };
+        expect(
+            publicRegistryEntrypoints(catalog, ['behavior-errors', 'form-select-editor']),
+        ).toEqual([
+            '@ui/core/behavior/errors',
+            '@ui/integrations/form-editors/select',
+            '@ui/integrations/form-editors/select/lazy',
+        ]);
+    });
+
     it('selects public primitive and foundation entry points with TypeScript indexes, skipping CSS and entries without a TypeScript index', () => {
         const catalog = {
             ...registry,

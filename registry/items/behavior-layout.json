@@ -1,0 +1,22 @@
+{
+  "name": "behavior-layout",
+  "type": "registry:lib",
+  "title": "Behavior Layout",
+  "description": "Select layout rules for the available space.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/layout.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/layout.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/layout",
+    "layer": "core",
+    "contentHash": "f931012a1d0777811ac81d4c714bf449f2aa4dc3fb53db4b3a7e432b311b2ef7"
+  }
+}

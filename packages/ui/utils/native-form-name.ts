@@ -1,6 +1,6 @@
 import { Injector, computed, inject, signal } from '@angular/core';
 import type { Signal, SimpleChanges } from '@angular/core';
-import { FormField } from '@angular/forms/signals';
+import { FORM_FIELD } from '@angular/forms/signals';
 
 /**
  * Resolves the native field name from an explicit input or Signal Forms. Construct in the
@@ -40,11 +40,12 @@ export class UiNativeFormName {
     }
 
     /**
-     * Reads the adjacent FormField after the value accessor is created. Track field.state() so
-     * replacing the bound field also updates the name.
+     * Resolves the adjacent field after the value accessor is created. Using the token lets
+     * applications without Signal Forms omit the directive. Tracking the field state also
+     * keeps the name current when a binding switches fields.
      */
     initialize(): void {
-        const field = this.injector.get(FormField, null, { self: true });
+        const field = this.injector.get(FORM_FIELD, null, { self: true });
         if (field) {
             this.fieldName.set(() => field.state().name());
         }

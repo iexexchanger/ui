@@ -1,4 +1,4 @@
-import { NgComponentOutlet } from '@angular/common';
+import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -7,6 +7,8 @@ import {
     inject,
     input,
     untracked,
+    viewChild,
+    type TemplateRef,
 } from '@angular/core';
 import { injectUiResource } from '../../core/behavior/resource';
 import { injectUiText } from '../../utils/locale';
@@ -26,7 +28,13 @@ import type { FormRow } from './form-state';
 @Component({
     selector: 'ui-dynamic-choice',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [NgComponentOutlet, UiNativeSelectDirective, UiInputDirective, UiButtonComponent],
+    imports: [
+        NgComponentOutlet,
+        NgTemplateOutlet,
+        UiNativeSelectDirective,
+        UiInputDirective,
+        UiButtonComponent,
+    ],
     templateUrl: './choice.component.html',
     host: { class: 'block min-w-0' },
 })
@@ -45,6 +53,14 @@ export class UiDynamicChoiceComponent {
      * Only registered loaders are callable by a remote schema.
      */
     readonly sources = input.required<Readonly<Record<string, UiFieldSource>>>();
+    /**
+     * Stepping away cancels a pending picker even though the form retains this row.
+     */
+    readonly active = input(true);
+    /**
+     * A failed deferred import reuses the same native controls, rules and draft.
+     */
+    readonly native = viewChild.required<TemplateRef<unknown>>('native');
     private readonly source = computed(() => {
         const field = this.row().field;
         return 'source' in field ? field.source : undefined;
@@ -71,6 +87,17 @@ export class UiDynamicChoiceComponent {
         const field = this.row().field;
         if (this.source()) return this.remote.items();
         return 'options' in field ? (field.options ?? []) : [];
+    });
+    /**
+     * Share the current option index between validation and the deferred trigger. A new
+     * selection does not change the options and should not rebuild the index.
+     */
+    readonly optionLabels = computed<ReadonlyMap<string, string>>(() => {
+        const labels = new Map<string, string>();
+        for (const option of this.options()) {
+            labels.set(option.value, option.label);
+        }
+        return labels;
     });
     protected readonly chosen = computed(() => new Set(uiChoiceValues(this.row().value) ?? []));
     protected readonly dates = computed(() => this.row().value.split('/'));
@@ -100,24 +127,24 @@ export class UiDynamicChoiceComponent {
     }
 
     /**
-     * Validate the current row against the loaded choices before forwarding it.
+     * Check the draft before submission or loading its picker. A nonempty date range
+     * needs both endpoints in order, even if the editor has not been activated.
      */
     valid(): boolean {
         const { value, field, required } = this.row();
-        if (field.type === 'date') return !value || validDate(value);
+        if (!value) return !required;
+        if (field.type === 'date') return validDate(value);
         if (field.type === 'date-range') {
-            if (!value) return !required;
             const [from, to, ...extra] = this.dates();
             return !extra.length && validDate(from) && validDate(to) && from <= to;
         }
-        if (!value) return !required;
         if (
             this.source() &&
             (this.remote.query() !== this.requestKey() || this.remote.status() !== 'ready')
         )
             return false;
         const values = field.type === 'multi-select' ? uiChoiceValues(value) : [value];
-        const allowed = new Set(this.options().map((option) => option.value));
+        const allowed = this.optionLabels();
         return (
             values !== null &&
             (!required || values.length > 0) &&

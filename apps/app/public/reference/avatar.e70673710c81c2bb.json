@@ -61,7 +61,7 @@
           "binding": "loading",
           "kind": "input",
           "valueType": "\"lazy\" | \"eager\"",
-          "defaultValue": "\"eager\""
+          "defaultValue": "See source"
         },
         {
           "name": "decoding",

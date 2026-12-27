@@ -1,0 +1,38 @@
+{
+  "name": "form-date-editor",
+  "type": "registry:lib",
+  "title": "Form Date Editor",
+  "description": "Optional form-date-editor integration for iEX UI.",
+  "files": [
+    {
+      "path": "packages/ui/integrations/form-editors/date/date-editor.component.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/date/date-editor.component.ts"
+    },
+    {
+      "path": "packages/ui/integrations/form-editors/date/index.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/date/index.ts"
+    },
+    {
+      "path": "packages/ui/integrations/form-editors/date/lazy.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/date/lazy.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core",
+    "@internationalized/date"
+  ],
+  "registryDependencies": [
+    "calendar",
+    "date-picker",
+    "dynamic-form"
+  ],
+  "meta": {
+    "rootAlias": "@ui/integrations/form-editors/date",
+    "layer": "integration",
+    "framework": "angular",
+    "contentHash": "fe054626dea20237442d871165e07822d244b629c978a5a9adb085a9450bbfbd"
+  }
+}

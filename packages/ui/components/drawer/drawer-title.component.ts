@@ -4,7 +4,7 @@ import { cn } from '../../utils';
 import { UiDrawerComponent } from './drawer.component';
 
 /**
- * Accessible drawer title.
+ * Names the drawer and wraps long words or identifiers within the space beside the close button.
  *
  * Register an ID getter so ARIA references follow input changes. On destruction, remove only
  * this instance's registration.
@@ -28,7 +28,7 @@ export class UiDrawerTitleComponent implements OnInit {
     readonly className = input<string>('', { alias: 'class' });
     protected readonly resolvedId = computed(() => this.id() ?? this.drawer.getFallbackTitleId());
     protected readonly hostClass = computed(() =>
-        cn('block text-base font-medium text-foreground', this.className()),
+        cn('block min-w-0 wrap-anywhere text-base font-medium text-foreground', this.className()),
     );
 
     /**

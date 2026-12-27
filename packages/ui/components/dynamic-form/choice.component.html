@@ -3,6 +3,9 @@
 @if (custom(); as component) {
     <ng-container [ngComponentOutlet]="component" [ngComponentOutletInputs]="bindings()" />
 } @else {
+    <ng-container [ngTemplateOutlet]="native" />
+}
+<ng-template #native>
     @switch (field.type) {
         @case ('radio') {
             <div
@@ -114,7 +117,7 @@
             </select>
         }
     }
-}
+</ng-template>
 @if (remote.loading()) {
     <span role="status">{{ text('ui.dynamic.loading', 'Loading…', 'Loading…', 'Загрузка…') }}</span>
 } @else if (remote.issue(); as issue) {

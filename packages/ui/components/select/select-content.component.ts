@@ -1,6 +1,5 @@
-import { uiLabel } from '../../utils/locale';
+import { injectUiText, uiLabel } from '../../utils/locale';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
-import { createUiPanel } from '../../core/overlay/create-panel';
 import type { UiPanelPresentation } from '../../core/overlay/adaptive';
 import { listDensityClasses } from '../../utils/list-density';
 import {
@@ -8,6 +7,7 @@ import {
     Component,
     DestroyRef,
     afterNextRender,
+    afterRenderEffect,
     booleanAttribute,
     computed,
     contentChild,
@@ -18,7 +18,6 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import type { TemplateRef } from '@angular/core';
 import { UiControlGlyphComponent } from '../../utils/control-glyph.component';
 import {
     getConnectedOverlayCssZoom,
@@ -40,11 +39,12 @@ import type { UiSelectScrollController } from './select-scroll';
 import { UiSelectScrollUpButtonComponent } from './select-scroll-up-button.component';
 import { UiSelectScrollDownButtonComponent } from './select-scroll-down-button.component';
 import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.component';
+import { UiSelectPanelDirective } from './select-panel.directive';
 
 /**
  * Renders a viewport-constrained portal with the trigger's theme and text direction. A shared
- * controller manages geometry, exit, and overlay resources. This component aligns selected text and
- * provides scroll arrows.
+ * controller manages geometry, exit, and overlay resources. The first open loads the renderer and
+ * viewport together. Closed controls still register their projected options for typeahead and labels.
  *
  * In short panels, a full option takes priority over the arrows. If neither side of the anchor
  * fits a virtual row, the panel uses the visible viewport height. The list stays mounted
@@ -54,6 +54,7 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
     selector: 'ui-select-content',
     imports: [
         UiControlGlyphComponent,
+        UiSelectPanelDirective,
         UiInputDirective,
         UiSelectScrollUpButtonComponent,
         UiSelectScrollDownButtonComponent,
@@ -66,85 +67,66 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
         },
     ],
     template: `
-        <ng-template #contentTemplate>
-            <div
-                [class]="panelClass()"
-                [attr.data-modal-panel]="target.dialogId() ? '' : null"
-                data-slot="select-content"
-                [attr.data-density]="select.panelDensity()"
-                data-ui-select-overlay="true"
-                [attr.data-ui-select-scroll-controls]="scrollControlsAvailable() ? null : 'hidden'"
-                [attr.data-state]="select.isOpen() ? 'open' : 'closed'"
-                [attr.data-open]="select.isOpen() ? '' : null"
-                [attr.data-closed]="select.isOpen() ? null : ''"
-                [attr.data-side]="aligned() ? 'none' : layer.placedSide()"
-                [attr.data-align-trigger]="aligned()"
-                [attr.dir]="layer.direction()"
-                tabindex="-1"
-                (keydown)="onKeydown($event)"
-                (pointermove)="select.trackPointerPosition($event)"
-                (focusout)="!target.dialogId() && select.onContentFocusOut($event)"
-            >
-                @if (select.isSearchable()) {
-                    <div class="shrink-0 p-[var(--ui-list-padding)]">
-                        <div [class]="searchClass()">
-                            <span
-                                aria-hidden="true"
-                                class="pointer-events-none absolute top-1/2 start-[var(--ui-input-padding-x)] z-10 flex size-4 -translate-y-1/2 items-center justify-center text-muted-foreground"
-                            >
-                                <svg [uiControlGlyph]="searchIcon" class="size-[var(--ui-input-icon-size,0.75rem)]" />
-                            </span>
-                            <input
-                                uiInput
-                                [uiSize]="searchSize()"
-                                data-ui-select-search-input="true"
-                                type="text"
-                                role="combobox"
-                                autocomplete="off"
-                                spellcheck="false"
-                                class="ps-[calc(var(--ui-input-padding-x)+var(--ui-input-icon-size)+0.5rem)] shadow-none"
-                                aria-autocomplete="list"
-                                aria-haspopup="listbox"
-                                [attr.aria-expanded]="select.isOpen()"
-                                [attr.aria-controls]="select.getContentId()"
-                                [attr.aria-activedescendant]="select.getActiveDescendantId()"
-                                [attr.aria-label]="select.getSearchPlaceholder()"
-                                [value]="select.getSearchQuery()"
-                                [placeholder]="select.getSearchPlaceholder()"
-                                (input)="onSearchInput($event)"
-                            />
-                        </div>
-                    </div>
-                }
+        @defer (when ready() && select.isOpen()) {
+            <ng-template uiSelectPanel #contentTemplate="uiSelectPanel">
                 <div
-                    class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]"
+                    [class]="panelClass()"
+                    [attr.data-modal-panel]="target.dialogId() ? '' : null"
+                    data-slot="select-content"
+                    [attr.data-density]="select.panelDensity()"
+                    data-ui-select-overlay="true"
+                    [attr.data-ui-select-scroll-controls]="scrollControlsAvailable() ? null : 'hidden'"
+                    [attr.data-state]="select.isOpen() ? 'open' : 'closed'"
+                    [attr.data-open]="select.isOpen() ? '' : null"
+                    [attr.data-closed]="select.isOpen() ? null : ''"
+                    [attr.data-side]="aligned() ? 'none' : contentTemplate.layer.placedSide()"
+                    [attr.data-align-trigger]="aligned()"
+                    [attr.dir]="contentTemplate.layer.direction()"
+                    tabindex="-1"
+                    (keydown)="onKeydown($event)"
+                    (pointermove)="select.trackPointerPosition($event)"
+                    (focusout)="!target.dialogId() && select.onContentFocusOut($event)"
                 >
-                    <ng-content select="ui-select-scroll-up-button" />
-                    @if (!customUp()) {
-                        <ui-select-scroll-up-button />
-                    }
-                    @if (select.virtualScroll()) {
-                        <ui-select-virtual-viewport (scrolled)="updateScrollState()" />
-                        @if (!select.hasVisibleItems()) {
-                            <div
-                                role="status"
-                                class="px-3 py-6 text-center text-sm text-muted-foreground"
-                            >
-                                {{ select.getEmptySearchText() }}
+                    @if (select.isSearchable()) {
+                        <div class="shrink-0 p-[var(--ui-list-padding)]">
+                            <div [class]="searchClass()">
+                                <span
+                                    aria-hidden="true"
+                                    class="pointer-events-none absolute top-1/2 start-[var(--ui-input-padding-x)] z-10 flex size-4 -translate-y-1/2 items-center justify-center text-muted-foreground"
+                                >
+                                    <svg [uiControlGlyph]="searchIcon" class="size-[var(--ui-input-icon-size,0.75rem)]" />
+                                </span>
+                                <input
+                                    uiInput
+                                    [uiSize]="searchSize()"
+                                    data-ui-select-search-input="true"
+                                    type="text"
+                                    role="combobox"
+                                    autocomplete="off"
+                                    spellcheck="false"
+                                    class="ps-[calc(var(--ui-input-padding-x)+var(--ui-input-icon-size)+0.5rem)] shadow-none"
+                                    aria-autocomplete="list"
+                                    aria-haspopup="listbox"
+                                    [attr.aria-expanded]="select.isOpen()"
+                                    [attr.aria-controls]="select.getContentId()"
+                                    [attr.aria-activedescendant]="select.getActiveDescendantId()"
+                                    [attr.aria-label]="select.getSearchPlaceholder()"
+                                    [value]="select.getSearchQuery()"
+                                    [placeholder]="select.getSearchPlaceholder()"
+                                    (input)="onSearchInput($event)"
+                                />
                             </div>
+                        </div>
+                    }
+                    <div
+                        class="relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-[inherit]"
+                    >
+                        <ng-content select="ui-select-scroll-up-button" />
+                        @if (!customUp()) {
+                            <ui-select-scroll-up-button />
                         }
-                    } @else {
-                        <div
-                            #list
-                            [id]="select.getContentId()"
-                            data-slot="select-list"
-                            class="ui-select-list flex min-h-0 flex-col gap-[var(--ui-list-gap)] overflow-x-hidden overflow-y-auto overscroll-contain p-[var(--ui-list-padding)]"
-                            role="listbox"
-                            [attr.aria-labelledby]="labelledBy()"
-                            [attr.aria-multiselectable]="select.multiple() ? 'true' : null"
-                            (scroll)="updateScrollEdges(list)"
-                        >
-                            <ng-content />
+                        @if (select.virtualScroll()) {
+                            <ui-select-virtual-viewport (scrolled)="updateScrollState()" />
                             @if (!select.hasVisibleItems()) {
                                 <div
                                     role="status"
@@ -153,24 +135,57 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
                                     {{ select.getEmptySearchText() }}
                                 </div>
                             }
+                        } @else {
+                            <div
+                                #list
+                                [id]="select.getContentId()"
+                                data-slot="select-list"
+                                class="ui-select-list flex min-h-0 flex-col gap-[var(--ui-list-gap)] overflow-x-hidden overflow-y-auto overscroll-contain p-[var(--ui-list-padding)]"
+                                role="listbox"
+                                [attr.aria-labelledby]="labelledBy()"
+                                [attr.aria-multiselectable]="select.multiple() ? 'true' : null"
+                                (scroll)="updateScrollEdges(list)"
+                            >
+                                <ng-content />
+                                @if (!select.hasVisibleItems()) {
+                                    <div
+                                        role="status"
+                                        class="px-3 py-6 text-center text-sm text-muted-foreground"
+                                    >
+                                        {{ select.getEmptySearchText() }}
+                                    </div>
+                                }
+                            </div>
+                        }
+                        <ng-content select="ui-select-scroll-down-button" />
+                        @if (!customDown()) {
+                            <ui-select-scroll-down-button />
+                        }
+                    </div>
+                    @if (select.pendingSelection(); as draft) {
+                        <div class="flex shrink-0 flex-wrap items-center gap-2 border-t p-2" data-slot="select-actions">
+                            <output class="me-auto">{{ draft.length }}</output>
+                            <button type="button" data-ui-hit-area
+                                (click)="select.closeMenu({ focusTrigger: true })">{{ localizedCancelLabel() }}</button>
+                            <button type="button" data-ui-hit-area
+                                (click)="select.applySelection($event)">{{ localizedApplyLabel() }}</button>
                         </div>
                     }
-                    <ng-content select="ui-select-scroll-down-button" />
-                    @if (!customDown()) {
-                        <ui-select-scroll-down-button />
-                    }
                 </div>
-                @if (select.pendingSelection(); as draft) {
-                    <div class="flex shrink-0 flex-wrap items-center gap-2 border-t p-2" data-slot="select-actions">
-                        <output class="me-auto">{{ draft.length }}</output>
-                        <button type="button" data-ui-hit-area
-                            (click)="select.closeMenu({ focusTrigger: true })">{{ localizedCancelLabel() }}</button>
-                        <button type="button" data-ui-hit-area
-                            (click)="select.applySelection($event)">{{ localizedApplyLabel() }}</button>
-                    </div>
-                }
-            </div>
-        </ng-template>
+            </ng-template>
+        } @loading {
+            @if (select.isOpen()) {
+                <span class="sr-only" role="status" [id]="select.getContentId()">
+                    {{ loadingText() }}
+                </span>
+            }
+        } @error {
+            @if (select.isOpen()) {
+                <span class="text-sm text-destructive" role="alert" [id]="select.getContentId()">
+                    {{ loadErrorText() }}
+                </span>
+            }
+        }
     `,
     styles: [
         `
@@ -235,9 +250,12 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
                 --ui-select-enter-x: -8px;
                 --ui-select-enter-y: 0px;
             }
+            .ui-select-content[data-state][data-ui-no-animation] {
+                animation: none;
+            }
             @media (prefers-reduced-motion: reduce) {
-                .ui-select-content[data-state] {
-                    animation: none !important;
+                .ui-select-content[data-state][data-align-trigger] {
+                    animation: none;
                 }
             }
 
@@ -267,7 +285,6 @@ import { UiSelectVirtualViewportComponent } from './select-virtual-viewport.comp
 export class UiSelectContentComponent implements UiSelectScrollController {
     protected readonly select = inject(UiSelectComponent);
     protected readonly target = inject(UiPanelTarget);
-    protected readonly layer = createUiPanel(this.target);
     /**
      * Overrides the adaptive profile for this panel. Omit to use the nearest family policy.
      */
@@ -291,8 +308,20 @@ export class UiSelectContentComponent implements UiSelectScrollController {
         this.cancelLabel, 'ui.selectContent.cancelLabel', 'Cancel', 'Отмена',
     );
     private readonly destroyRef = inject(DestroyRef);
-    private readonly template = viewChild.required<TemplateRef<unknown>>('contentTemplate');
-    private readonly ready = signal(false);
+    private readonly template = viewChild<UiSelectPanelDirective>('contentTemplate');
+    protected readonly ready = signal(false);
+    private readonly text = injectUiText();
+    protected readonly loadingText = computed(() =>
+        this.text('ui.selectContent.loading', 'Loading options', 'Loading options', 'Загрузка списка'),
+    );
+    protected readonly loadErrorText = computed(() =>
+        this.text(
+            'ui.selectContent.loadError',
+            'Unable to load options. Refresh the page and try again.',
+            'Unable to load options. Refresh the page and try again.',
+            'Не удалось загрузить список. Обновите страницу и попробуйте ещё раз.',
+        ),
+    );
     protected readonly customUp = contentChild(UiSelectScrollUpButtonComponent);
     protected readonly customDown = contentChild(UiSelectScrollDownButtonComponent);
     protected readonly aligned = signal(false);
@@ -346,13 +375,34 @@ export class UiSelectContentComponent implements UiSelectScrollController {
     );
 
     /**
-     * Starts the portal after browser rendering and cleans up local resources. Synchronization
-     * tracks signal inputs without making controller measurements trigger an effect loop.
+     * Starts the portal after the first browser open. While the renderer is loading or unavailable,
+     * an outside press or focus change cancels the pending open. Once mounted, the overlay owns
+     * dismissal and reads the latest open state, including changes made during loading.
      */
     constructor() {
         afterNextRender(() => this.ready.set(true));
+        afterRenderEffect((cleanup) => {
+            if (!this.select.isOpen() || this.template()) return;
+            const host = this.target.element;
+            const owner = host.ownerDocument;
+            /**
+             * Avoid stealing focus when the user has already moved to a different field.
+             */
+            const dismiss = (event: Event): void => {
+                if (!this.template() && !event.composedPath().includes(host)) {
+                    this.select.closeMenu({ focusTrigger: false });
+                }
+            };
+            owner.addEventListener('pointerdown', dismiss, true);
+            owner.addEventListener('focusin', dismiss, true);
+            cleanup(() => {
+                owner.removeEventListener('pointerdown', dismiss, true);
+                owner.removeEventListener('focusin', dismiss, true);
+            });
+        });
         effect(() => {
-            if (!this.ready()) {
+            const panel = this.template();
+            if (!panel) {
                 return;
             }
             const anchor = this.select.getTriggerElement();
@@ -362,7 +412,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
                 !this.select.openedWithTouch() &&
                 !this.select.isSearchable();
             this.select.getSearchQuery();
-            this.layer.synchronize({
+            panel.layer.synchronize({
                 task: 'select',
                 presentation: this.presentation(),
                 label: this.panelLabel(),
@@ -373,7 +423,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
                 dismiss: () => this.select.closeMenu({ focusTrigger: true }),
                 open: this.select.isOpen(),
                 anchor,
-                template: this.template(),
+                template: panel.template,
                 side: this.side(),
                 align: this.align(),
                 sideOffset: this.sideOffset(),
@@ -423,7 +473,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
      */
     protected onKeydown(event: KeyboardEvent): void {
         if (event.target instanceof Element && event.target.closest('[data-slot="select-actions"]') && event.key !== 'Escape') return;
-        if (!this.layer.owns(event) || this.moveManualSearchFocus(event)) {
+        if (!this.template()?.layer.owns(event) || this.moveManualSearchFocus(event)) {
             return;
         }
         if (event.key === 'Tab' && (this.target.dialogId() || this.select.pendingSelection())) return;
@@ -535,7 +585,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
         }
         const listener = (event: FocusEvent): void => {
             if (
-                this.layer.owns(event) &&
+                this.template()?.layer.owns(event) &&
                 event.target instanceof Node &&
                 !panel.contains(event.target) &&
                 event.target !== this.select.getTriggerElement()
@@ -669,7 +719,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
         if (!this.select.virtualScroll()) return false;
         const panel = this.panel;
         const list = panel?.querySelector<HTMLElement>('[data-slot="select-list"]');
-        const side = this.layer.placedSide();
+        const side = this.template()?.layer.placedSide();
         if (!panel || !list || (side !== 'top' && side !== 'bottom')) return false;
         const viewport = getConnectedOverlayViewport(trigger.ownerDocument);
         const padding = Number.isFinite(this.collisionPadding())

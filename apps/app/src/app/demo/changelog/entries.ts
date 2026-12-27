@@ -18,6 +18,62 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'nested-panel-position-and-field-validation',
+        date: '2026-12-27',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Keep nested menus aligned and check dates before opening a picker',
+        description:
+            'Nested panels follow their triggers when an outer container scrolls. Long drawer titles wrap beside the close button.',
+        details: [
+            'Scroll the container of an open menu with a submenu. Both panels follow their triggers in the same frame.',
+            'Try submitting a required date range with only a start date. The form keeps the draft and focuses the field even before Date Picker loads.',
+        ],
+        components: ['drawer', 'dropdown-menu', 'dynamic-form', 'date-picker'],
+        links: [
+            { title: 'Drawer', path: '/components/drawer#examples' },
+            { title: 'Dynamic Form', path: '/components/dynamic-form#examples' },
+        ],
+    },
+    {
+        id: 'responsive-page-layout',
+        date: '2026-12-27',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Compose a page for the space it has',
+        description:
+            'Use layout primitives and named templates to place headers, actions, filters, results, details and empty states.',
+        details: [
+            'Resize the Layout example to see the same grid use fewer columns inside a narrow pane.',
+            'Open a document in Page Panel and enter a note. The editor moves between the page, a side sheet and a full-screen panel without losing the draft.',
+        ],
+        components: ['layout', 'page-panel'],
+        links: [
+            { title: 'Layout', path: '/components/layout#examples' },
+            { title: 'Page Panel', path: '/components/page-panel#examples' },
+        ],
+    },
+    {
+        id: 'focused-ui-loading',
+        date: '2026-12-27',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Load fewer controls at startup',
+        description:
+            'Select loads its panel on first use. Dynamic Form can install and load each picker family independently.',
+        details: [
+            'Choose the Select, Combobox or Date Picker provider in the provider guide. Keep provideUiFormEditors() to register all three.',
+            'Type a longer query in Command or Combobox to refine existing built-in matches. Custom filters keep their original behavior.',
+            'Repeat a search with different casing or outer whitespace. A search session reuses the last result without a second worker request.',
+            'Configure rendering with provideUiPerformance() and opt into automatic windowing for plain rows on Data Table.',
+        ],
+        components: ['select', 'combobox', 'dynamic-form', 'command', 'data-table', 'avatar'],
+        links: [
+            { title: 'Deferred form pickers', path: '/docs/providers#provideUiLazySelectEditor' },
+            { title: 'Rendering policy', path: '/docs/providers#provideUiPerformance' },
+        ],
+    },
+    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',

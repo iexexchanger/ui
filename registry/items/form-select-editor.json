@@ -1,0 +1,36 @@
+{
+  "name": "form-select-editor",
+  "type": "registry:lib",
+  "title": "Form Select Editor",
+  "description": "Optional form-select-editor integration for iEX UI.",
+  "files": [
+    {
+      "path": "packages/ui/integrations/form-editors/select/index.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/select/index.ts"
+    },
+    {
+      "path": "packages/ui/integrations/form-editors/select/lazy.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/select/lazy.ts"
+    },
+    {
+      "path": "packages/ui/integrations/form-editors/select/select-editor.component.ts",
+      "type": "registry:file",
+      "target": "integrations/form-editors/select/select-editor.component.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "dynamic-form",
+    "select"
+  ],
+  "meta": {
+    "rootAlias": "@ui/integrations/form-editors/select",
+    "layer": "integration",
+    "framework": "angular",
+    "contentHash": "9444e932ae4f47dc81ebc92207873baffa4dab715e475922fdc624ca25472430"
+  }
+}

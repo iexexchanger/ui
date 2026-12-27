@@ -1,0 +1,37 @@
+{
+  "name": "behavior-resources",
+  "type": "registry:lib",
+  "title": "Behavior Resources",
+  "description": "Load data, share reads and discard stale responses.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/async-options.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/async-options.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/read-pool.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/read-pool.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/resource.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/resource.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "behavior-errors",
+    "behavior-profile",
+    "utils"
+  ],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/resource",
+    "layer": "core",
+    "contentHash": "34f1d2038a0fbb7c342f06fea398051b05c613b2be4bb776cd3683bc84403c7c"
+  }
+}

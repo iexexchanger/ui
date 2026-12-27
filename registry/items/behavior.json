@@ -5,99 +5,29 @@
   "description": "Headless selection, asynchronous options, commands and scoped preferences.",
   "files": [
     {
-      "path": "packages/ui/core/behavior/actions.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/actions.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/async-options.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/async-options.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/changes.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/changes.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/errors.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/errors.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/host.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/host.ts"
-    },
-    {
       "path": "packages/ui/core/behavior/index.ts",
       "type": "registry:lib",
       "target": "core/behavior/index.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/layout.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/layout.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/leave-prompt.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/leave-prompt.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/listbox.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/listbox.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/persistence.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/persistence.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/preferences.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/preferences.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/profile.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/profile.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/read-pool.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/read-pool.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/resource.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/resource.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/shortcuts.directive.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/shortcuts.directive.ts"
-    },
-    {
-      "path": "packages/ui/core/behavior/shortcuts.ts",
-      "type": "registry:lib",
-      "target": "core/behavior/shortcuts.ts"
     }
   ],
-  "dependencies": [
-    "@angular/common",
-    "@angular/core",
-    "@angular/forms"
-  ],
+  "dependencies": [],
   "registryDependencies": [
-    "overlay",
-    "utils",
-    "utils-virtual-list"
+    "behavior-actions",
+    "behavior-changes",
+    "behavior-errors",
+    "behavior-host",
+    "behavior-layout",
+    "behavior-listbox",
+    "behavior-performance",
+    "behavior-persistence",
+    "behavior-profile",
+    "behavior-resources",
+    "behavior-shortcuts",
+    "utils"
   ],
   "meta": {
     "rootAlias": "@ui/core/behavior",
     "layer": "core",
-    "contentHash": "b11bdf5321779707dfd9ad074b6b321232818e0422124ca9cb7a1674a68285f8"
+    "contentHash": "7e633a6b0af5178dbac3ab94976d6d6809aa908dd4e28b21244c4251198e0c91"
   }
 }

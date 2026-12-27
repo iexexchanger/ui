@@ -214,6 +214,65 @@ describe('Registry dependencies of installed code', () => {
         ]);
     });
 
+    it('installs a single behavior or editor without unrelated controls and preserves the barrels', () => {
+        const root = createRegistryFixture();
+        try {
+            const sources: Readonly<Record<string, string>> = {
+                'core/behavior/index.ts': "export * from './resource'; export * from './listbox';",
+                'core/behavior/resource.ts': "import './errors';",
+                'core/behavior/errors.ts': "export const code = 'retry';",
+                'core/overlay/animation.ts': 'export const enabled = true;',
+                'core/overlay/index.ts': "export * from './animation';",
+                'core/behavior/performance.ts': "import '../overlay/animation';",
+                'core/behavior/listbox.ts': "import '../../utils/scroll-list-item';",
+                'integrations/form-editors/index.ts':
+                    "export * from './select'; export * from './date';",
+                'integrations/form-editors/select/index.ts':
+                    "import '../../../core/behavior/errors';",
+                'integrations/form-editors/select/lazy.ts':
+                    "export const load = () => import('./index');",
+                'integrations/form-editors/date/index.ts': "import '../../../components/calendar';",
+            };
+            for (const [path, source] of Object.entries(sources)) {
+                const file = join(root, 'packages/ui', path);
+                mkdirSync(dirname(file), { recursive: true });
+                writeFileSync(file, source);
+            }
+            execFileSync(process.execPath, [join(root, 'tools/build-registry.mjs')]);
+            const registry = loadRegistry(root);
+            expect(
+                resolveRegistryItems(registry, ['behavior-resources']).map((item) => item.name),
+            ).toEqual(['behavior-errors', 'behavior-resources']);
+            expect(
+                resolveRegistryItems(registry, ['form-select-editor']).map((item) => item.name),
+            ).toEqual(['behavior-errors', 'form-select-editor']);
+            expect(
+                resolveRegistryItems(registry, ['behavior-performance']).map((item) => item.name),
+            ).toEqual(['overlay-motion', 'behavior-performance']);
+            const owners = resolveRegistryItems(registry, [
+                'behavior',
+                'form-editors',
+                'overlay',
+                'behavior-performance',
+            ]);
+            expect(owners.map((item) => item.name)).toEqual(
+                expect.arrayContaining([
+                    'behavior-resources',
+                    'behavior-listbox',
+                    'utils-virtual-list',
+                    'form-date-editor',
+                    'form-select-editor',
+                    'calendar',
+                ]),
+            );
+            const targets = owners.flatMap((item) => item.files.map((file) => file.target));
+            expect(targets).toContain('integrations/form-editors/select/lazy.ts');
+            expect(new Set(targets).size).toBe(targets.length);
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+
     it('keeps utility ownership unique and loads helper groups on demand', () => {
         const registry = loadRegistry(directory);
         const targets = registry.registry.items

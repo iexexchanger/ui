@@ -87,7 +87,7 @@
     "@lucide/icons"
   ],
   "registryDependencies": [
-    "behavior",
+    "behavior-layout",
     "button",
     "utils"
   ],

@@ -1,4 +1,5 @@
 import { UI_LOCALE } from '../../utils/locale';
+import { UI_ANIMATIONS } from '../overlay/animation';
 import { UI_LAYOUT } from './layout';
 import {
     Directive,
@@ -80,6 +81,7 @@ export function provideUiPreferences(preferences: UiPreferences | Signal<UiPrefe
 /**
  * Reflects a preference scope through native attributes. Descendants and active overlay panels
  * follow the same scope. Leave the attribute bare to consume an application or route provider.
+ * A reduced performance policy also disables motion for theme transitions.
  */
 @Directive({
     selector: '[uiPreferences]',
@@ -93,13 +95,18 @@ export function provideUiPreferences(preferences: UiPreferences | Signal<UiPrefe
         '[attr.data-ui-contrast]': 'layout.contrast ?? null',
         '[attr.data-ui-density]': 'preferences().density ?? authored.density',
         '[attr.data-ui-task]': 'preferences().task ?? authored.task ?? touchTask',
-        '[attr.data-ui-motion]': 'preferences().motion ?? authored.motion',
+        '[attr.data-ui-motion]': 'motion()',
         '[attr.dir]': 'preferences().direction ?? authored.direction ?? direction()',
         '[attr.lang]': 'preferences().language ?? authored.language ?? language()',
     },
 })
 export class UiPreferencesDirective {
     private readonly region = inject(UI_LOCALE);
+    private readonly animations = inject(UI_ANIMATIONS, { optional: true });
+    protected readonly motion = computed(() => {
+        if (this.animations?.() === false) return 'reduced';
+        return this.preferences().motion ?? this.authored.motion;
+    });
     protected readonly language = computed(() => this.region().locale ?? null);
     protected readonly direction = computed(() => {
         const language = this.language();

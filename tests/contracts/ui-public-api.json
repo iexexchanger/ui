@@ -1012,6 +1012,7 @@
     "UiDataTableComponent input total (total)",
     "UiDataTableComponent input viewportHeight (viewportHeight)",
     "UiDataTableComponent input virtual (virtual)",
+    "UiDataTableComponent input virtualPolicy (virtualPolicy)",
     "UiDataTableComponent output columnStateChange (columnState)",
     "UiDataTableComponent output queryChange (query)",
     "UiDataTableComponent output selectedKeysChange (selectedKeys)",
@@ -1456,6 +1457,7 @@
   ],
   "@ui/components/dynamic-form": [
     "UI_FORM_PICKERS value",
+    "UiDeferredPicker interface",
     "UiDynamicEditor type",
     "UiDynamicField type",
     "UiDynamicFieldContext interface",
@@ -1484,6 +1486,7 @@
     "UiFieldInputs type",
     "UiFieldSource type",
     "UiPickerContext interface",
+    "UiPickerLoader type",
     "parseUiFields function",
     "uiChoiceValues function",
     "validChoices function",
@@ -1931,6 +1934,62 @@
     "UiLabelDirective input class (className)",
     "UiLabelDirective selector label[uiLabel]"
   ],
+  "@ui/components/layout": [
+    "UiClusterComponent class",
+    "UiClusterComponent input gap (gap)",
+    "UiClusterComponent selector ui-cluster",
+    "UiContainerComponent class",
+    "UiContainerComponent input gap (gap)",
+    "UiContainerComponent selector ui-container",
+    "UiFilterBarComponent class",
+    "UiFilterBarComponent input gap (gap)",
+    "UiFilterBarComponent selector ui-filter-bar",
+    "UiFlexComponent class",
+    "UiFlexComponent input align (align)",
+    "UiFlexComponent input direction (direction)",
+    "UiFlexComponent input gap (gap)",
+    "UiFlexComponent input justify (justify)",
+    "UiFlexComponent input wrap (wrap)",
+    "UiFlexComponent selector ui-flex",
+    "UiGridComponent class",
+    "UiGridComponent input columns (columns)",
+    "UiGridComponent input gap (gap)",
+    "UiGridComponent input responsive (responsive)",
+    "UiGridComponent selector ui-grid",
+    "UiLayoutGap type",
+    "UiPageComponent class",
+    "UiPageComponent input empty (empty)",
+    "UiPageComponent input gap (gap)",
+    "UiPageComponent selector ui-page",
+    "UiPageContentComponent class",
+    "UiPageContentComponent input gap (gap)",
+    "UiPageContentComponent selector ui-page-content",
+    "UiPageFooterComponent class",
+    "UiPageFooterComponent input gap (gap)",
+    "UiPageFooterComponent selector ui-page-footer",
+    "UiPageHeaderComponent class",
+    "UiPageHeaderComponent input description (description)",
+    "UiPageHeaderComponent input gap (gap)",
+    "UiPageHeaderComponent input title (title)",
+    "UiPageHeaderComponent selector ui-page-header",
+    "UiSectionComponent class",
+    "UiSectionComponent input gap (gap)",
+    "UiSectionComponent selector ui-section",
+    "UiSlotContext interface",
+    "UiSlotDirective class",
+    "UiSlotDirective input uiSlot (uiSlot) required",
+    "UiSlotDirective selector ng-template[uiSlot]",
+    "UiSlotName type",
+    "UiSplitComponent class",
+    "UiSplitComponent input gap (gap)",
+    "UiSplitComponent selector ui-split",
+    "UiStackComponent class",
+    "UiStackComponent input gap (gap)",
+    "UiStackComponent selector ui-stack",
+    "UiSurfaceComponent class",
+    "UiSurfaceComponent input gap (gap)",
+    "UiSurfaceComponent selector ui-surface"
+  ],
   "@ui/components/load-more": [
     "UiLoadMoreComponent class",
     "UiLoadMoreComponent input ariaLabel (ariaLabel)",
@@ -2227,6 +2286,15 @@
     "UiOnboardingComponent output indexChange (index)",
     "UiOnboardingComponent output openChange (open)",
     "UiOnboardingComponent selector ui-onboarding"
+  ],
+  "@ui/components/page-panel": [
+    "UiPagePanelComponent class",
+    "UiPagePanelComponent input kind (kind)",
+    "UiPagePanelComponent input open (open)",
+    "UiPagePanelComponent input title (title) required",
+    "UiPagePanelComponent output openChange (open)",
+    "UiPagePanelComponent selector ui-page-panel",
+    "UiPagePanelKind type"
   ],
   "@ui/components/pagination": [
     "UiPaginationComponent class",
@@ -3663,6 +3731,8 @@
     "UiOptionPage interface",
     "UiOptionRequest interface",
     "UiOptionStatus type",
+    "UiPerformanceOptions interface",
+    "UiPerformanceProfile interface",
     "UiPersistenceOptions interface",
     "UiPreference interface",
     "UiPreferenceStorage interface",
@@ -3695,6 +3765,7 @@
     "createUiAsyncOptions function",
     "injectUiActions function",
     "injectUiErrors function",
+    "injectUiPerformance function",
     "injectUiPreference function",
     "injectUiResource function",
     "injectUiText function",
@@ -3704,6 +3775,7 @@
     "provideUiForms function",
     "provideUiLayout function",
     "provideUiLocale function",
+    "provideUiPerformance function",
     "provideUiPersistence function",
     "provideUiPreferences function",
     "provideUiProfile function",
@@ -3809,8 +3881,27 @@
   "@ui/integrations/devtools": [
     "provideUiDevtools function"
   ],
+  "@ui/integrations/form-editors/combobox": [
+    "provideUiComboboxEditor function"
+  ],
+  "@ui/integrations/form-editors/combobox/lazy": [
+    "provideUiLazyComboboxEditor function"
+  ],
+  "@ui/integrations/form-editors/date": [
+    "provideUiDateEditor function"
+  ],
+  "@ui/integrations/form-editors/date/lazy": [
+    "provideUiLazyDateEditor function"
+  ],
   "@ui/integrations/form-editors": [
+    "UiFormEditorOptions interface",
     "provideUiFormEditors function"
+  ],
+  "@ui/integrations/form-editors/select": [
+    "provideUiSelectEditor function"
+  ],
+  "@ui/integrations/form-editors/select/lazy": [
+    "provideUiLazySelectEditor function"
   ],
   "@ui/integrations/mobile-host": [
     "UiCapacitorBack interface",
@@ -3863,5 +3954,14 @@
     "ownsContainerNavigation function",
     "provideUiIcons function",
     "snapshotItemsInDomOrder function"
+  ],
+  "@ui/utils/local-search": [
+    "UiLocalSearchOptions interface",
+    "UiSearchMeasurement interface",
+    "UiSearchSession interface",
+    "UiSearchSessionOptions interface",
+    "createUiSearchSession function",
+    "findLocalRows function",
+    "searchLocalRows function"
   ]
 }

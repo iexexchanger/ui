@@ -1,6 +1,12 @@
 export { inspectUiDefault, type UiDefaultInspection } from '../../utils/family-defaults';
 export * from './preferences';
 export {
+    injectUiPerformance,
+    provideUiPerformance,
+    type UiPerformanceOptions,
+    type UiPerformanceProfile,
+} from './performance';
+export {
     provideUiProfile,
     injectUiPreference,
     injectUiWorkspace,

@@ -1,0 +1,10 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { UiGridComponent, UiStackComponent, UiSurfaceComponent } from '@ui/components/layout';
+@Component({
+    selector: 'iex-layout-preview',
+    imports: [UiGridComponent, UiStackComponent, UiSurfaceComponent],
+    templateUrl: './layout-preview.component.html',
+    host: { class: 'block w-full min-w-0' },
+    changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class LayoutPreviewComponent {}

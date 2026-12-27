@@ -1,0 +1,22 @@
+{
+  "name": "behavior-persistence",
+  "type": "registry:lib",
+  "title": "Behavior Persistence",
+  "description": "Configure storage and retention for drafts.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/persistence.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/persistence.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/persistence",
+    "layer": "core",
+    "contentHash": "062f76d4b042403122301a16e41b212d1d5bab23355a599ef7997539e95c10f9"
+  }
+}

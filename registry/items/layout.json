@@ -1,0 +1,87 @@
+{
+  "name": "layout",
+  "type": "registry:ui",
+  "title": "Layout",
+  "description": "Compose a page from stacks, responsive grids, surfaces and named slots.",
+  "files": [
+    {
+      "path": "packages/ui/components/layout/README.md",
+      "type": "registry:ui",
+      "target": "components/layout/README.md"
+    },
+    {
+      "path": "packages/ui/components/layout/index.ts",
+      "type": "registry:ui",
+      "target": "components/layout/index.ts"
+    },
+    {
+      "path": "packages/ui/components/layout/layout-base.ts",
+      "type": "registry:ui",
+      "target": "components/layout/layout-base.ts"
+    },
+    {
+      "path": "packages/ui/components/layout/layout.component.ts",
+      "type": "registry:ui",
+      "target": "components/layout/layout.component.ts"
+    },
+    {
+      "path": "packages/ui/components/layout/layout.types.ts",
+      "type": "registry:ui",
+      "target": "components/layout/layout.types.ts"
+    },
+    {
+      "path": "packages/ui/components/layout/page.component.ts",
+      "type": "registry:ui",
+      "target": "components/layout/page.component.ts"
+    },
+    {
+      "path": "packages/ui/components/layout/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/layout/public-api.ts"
+    },
+    {
+      "path": "packages/ui/components/layout/slot.directive.ts",
+      "type": "registry:ui",
+      "target": "components/layout/slot.directive.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [],
+  "meta": {
+    "entrypoint": "@ui/components/layout",
+    "selectors": [
+      "ng-template[uiSlot]",
+      "ui-cluster",
+      "ui-container",
+      "ui-filter-bar",
+      "ui-flex",
+      "ui-grid",
+      "ui-page",
+      "ui-page-content",
+      "ui-page-footer",
+      "ui-page-header",
+      "ui-section",
+      "ui-split",
+      "ui-stack",
+      "ui-surface"
+    ],
+    "aliases": [
+      "grid",
+      "stack",
+      "split",
+      "cluster",
+      "slots",
+      "page header",
+      "filter bar"
+    ],
+    "alternatives": [
+      "app-shell",
+      "page-panel"
+    ],
+    "framework": "angular",
+    "contentHash": "fa073dbecba06ea898bdb286c869b83a955541994ee5bee2c0dd4601373ddd3e"
+  }
+}

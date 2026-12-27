@@ -14,7 +14,8 @@
     "@angular/core"
   ],
   "registryDependencies": [
-    "behavior"
+    "behavior-host",
+    "behavior-layout"
   ],
   "meta": {
     "rootAlias": "@ui/integrations/mobile-host",

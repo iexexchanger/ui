@@ -1,6 +1,7 @@
 // @ts-check
 import { join, relative, sep } from 'node:path';
 import ts from 'typescript';
+import { isFormEditorEntry } from './source-files.mjs';
 import { DEFAULT_UI_THEME_CONFIG } from '../packages/ui/core/theme/theme.config.ts';
 
 /**
@@ -117,7 +118,7 @@ function profileExamples(program, root) {
 
 /**
  * Discover provider functions through the same entry points used by installed consumers.
- * Internal DI helpers must stay out of both the search results and the copyable imports.
+ * Include lazy form editors with their full import paths. Internal DI helpers must stay out of both the search results and the copyable imports.
  * @param {ts.Program} program Existing documentation program with resolved public re-exports.
  * @param {string} root Absolute repository directory.
  * @returns {{source: string, markdown: string}} Lazy page data and its repository reference.
@@ -127,7 +128,10 @@ export function providerReference(program, root) {
     const providers = [];
     for (const file of program.getSourceFiles()) {
         const path = relative(join(root, 'packages/ui'), file.fileName).split(sep).join('/');
-        if (!/^(?:(?:components|core|integrations)\/[^/]+|utils)\/index\.ts$/.test(path)) continue;
+        if (
+            !/^(?:(?:components|core|integrations)\/[^/]+|utils)\/index\.ts$/.test(path) &&
+            !isFormEditorEntry(path)
+        ) continue;
         const module = checker.getSymbolAtLocation(file);
         if (!module) continue;
         for (const entry of checker.getExportsOfModule(module)) {
@@ -139,7 +143,7 @@ export function providerReference(program, root) {
             if (!fn || !ts.isFunctionDeclaration(fn)) continue;
             const call = tag(symbol, 'example') || (fn.parameters.length === 0 ? name + '()' : '');
             if (!call || !fn.type) throw new Error('Add a typed provider example for ' + name);
-            const source = '@ui/' + path.slice(0, -'/index.ts'.length);
+            const source = '@ui/' + path.replace(/(?:\/index)?\.ts$/, '');
             const parameters = fn.parameters.map((parameter) => parameter.getText()).join(', ');
             providers.push({
                 name,

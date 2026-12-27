@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { UiControlGlyphComponent } from '../../utils/control-glyph.component';
 import { X } from '@lucide/icons';
-import { FormField } from '@angular/forms/signals';
+import { FORM_FIELD } from '@angular/forms/signals';
 import type { FormValueControl } from '@angular/forms/signals';
 
 import { UiButtonComponent } from '../button';
@@ -251,7 +251,8 @@ export class UiTextInputComponent implements UiFormControlBridge, FormValueContr
      *
      * The shared scheduler checks the field's current form at event time, even if the field has
      * moved, then waits for the browser's default action and Angular's render. Signal Forms
-     * owns the model, so reset reconciles the inner input with the final model value.
+     * owns the model, so reset reconciles the inner input with the final model value. The
+     * optional token leaves the Signal Forms directive out of standalone input bundles.
      * Cancellation, a change of form owner, or destruction prevents the write. Pending work
      * counts toward zoneless stability. On the server, `afterRenderEffect` skips browser
      * listeners.
@@ -261,13 +262,16 @@ export class UiTextInputComponent implements UiFormControlBridge, FormValueContr
         afterRenderEffect((onCleanup) => {
             // Look up the form after the directive and component exist to avoid a circular
             // constructor dependency between the custom control and `FormField`.
-            const signalField = injector.get(FormField<string>, null, { self: true });
+            const signalField = injector.get(FORM_FIELD, null, { self: true });
             const release = this.nativeReset.bind(
                 () => this.inputElement()?.nativeElement.form,
                 () => {
                     const element = this.inputElement()?.nativeElement;
                     if (element) {
-                        this.setValue(signalField ? signalField.state().value() : element.value);
+                        const value = signalField ? signalField.state().value() : element.value;
+                        if (typeof value === 'string') {
+                            this.setValue(value);
+                        }
                     }
                 },
             );

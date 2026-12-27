@@ -114,6 +114,14 @@ export const EXAMPLE_LOADERS: ExampleLoaders = Object.freeze({
         import('./file-picker-examples.component').then(
             (module) => module.FilePickerDetailedExamplesComponent,
         ),
+    layout: () =>
+        import('./layout-examples.component').then(
+            (module) => module.LayoutDetailedExamplesComponent,
+        ),
+    'page-panel': () =>
+        import('./page-panel-examples.component').then(
+            (module) => module.PagePanelDetailedExamplesComponent,
+        ),
     'dynamic-form': () =>
         import('./dynamic-form-examples.component').then(
             (module) => module.DynamicFormDetailedExamplesComponent,

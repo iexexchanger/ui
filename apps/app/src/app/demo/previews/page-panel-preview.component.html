@@ -1,0 +1,15 @@
+<div class="mx-auto grid w-full max-w-2xl gap-3">
+    <ui-page-panel title="Filter meetings" kind="filters">
+        <label class="grid gap-2 text-sm">
+            Meeting name
+            <input #term type="search" uiInput [value]="query()" (input)="query.set(term.value)" />
+        </label>
+    </ui-page-panel>
+    <ul class="grid gap-1 text-sm" aria-label="Meetings">
+        @for (meeting of results(); track meeting) {
+            <li>{{ meeting }}</li>
+        } @empty {
+            <li>No matching meetings</li>
+        }
+    </ul>
+</div>

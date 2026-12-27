@@ -1,0 +1,25 @@
+{
+  "name": "behavior-listbox",
+  "type": "registry:lib",
+  "title": "Behavior Listbox",
+  "description": "Control list selection and keyboard navigation.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/listbox.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/listbox.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils",
+    "utils-virtual-list"
+  ],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/listbox",
+    "layer": "core",
+    "contentHash": "a4cf750c8d00904041534bfbcf8d089dd60d9ffdf7819b20dc68dfef55799641"
+  }
+}

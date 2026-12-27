@@ -15,46 +15,20 @@ import {
 } from '@angular/core';
 import type { AfterRenderRef, TemplateRef } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { UI_ANIMATIONS } from './animation';
 import { buildConnectedOverlayPositions, getConnectedOverlaySide } from './connected-position';
 import type { UiConnectedOverlayAlign, UiConnectedOverlaySide } from './connected-position';
 import { registerUiLayer, uiLayerOwnsEvent } from './layer.directive';
 import { acquireBodyScrollLock } from './body-scroll-lock';
-import { constrainConnectedOverlayPosition, getConnectedOverlayCssZoom, getConnectedOverlayViewport, getConnectedOverlayViewportMargin } from './connected-viewport';
-import type { UiConnectedOverlayViewport } from './connected-viewport';
+import {
+    constrainConnectedOverlayPosition,
+    getConnectedOverlayCssZoom,
+    getConnectedOverlayViewport,
+    getConnectedOverlayViewportMargin,
+} from './connected-viewport';
 import { UiPortalContext } from './portal-context';
-
-/**
- * Shares one lazy viewport read between panels awaiting their next animation frame. Readers
- * hold no anchor, callback or component references, even if every panel closes before drawing.
- */
-const pendingViewports = new WeakMap<Window, () => UiConnectedOverlayViewport>();
-
-/**
- * Returns a reader shared by the pending callbacks of this window. The first read detaches
- * the batch, so later requests cannot reuse stale geometry when frame timestamps are rounded.
- * Synchronous openings read separately because a scroll lock can change the available width.
- *
- * @param view Owner of the scheduled frame, including an iframe.
- * @returns A lazy snapshot of visual and layout viewport dimensions in CSS pixels.
- */
-function viewportForNextFrame(view: Window): () => UiConnectedOverlayViewport {
-    const pending = pendingViewports.get(view);
-    if (pending) return pending;
-    let snapshot: UiConnectedOverlayViewport | undefined;
-    /**
-     * Reads once on the first live panel's frame. The other callbacks retain this reader
-     * independently of any later batch.
-     */
-    const read = (): UiConnectedOverlayViewport => {
-        if (!snapshot) {
-            pendingViewports.delete(view);
-            snapshot = getConnectedOverlayViewport(view.document);
-        }
-        return snapshot;
-    };
-    pendingViewports.set(view, read);
-    return read;
-}
+import { UiRenderScheduler, measureOverlay } from './render-scheduler';
+import type { UiOverlayGeometry, UiRenderWatch } from './render-scheduler';
 
 /**
  * Accepts physical sides and logical directions that adapt to RTL.
@@ -148,6 +122,7 @@ export const UI_ANCHORED_OVERLAY_STYLES = `
         from { opacity: 1; transform: scale(1); }
         to { opacity: 0; transform: scale(.95); }
     }
+    .ui-anchored-overlay[data-ui-no-animation] { animation: none; }
     @media (prefers-reduced-motion: reduce) {
         .ui-anchored-overlay[data-state] { animation: none; }
     }
@@ -157,7 +132,8 @@ export const UI_ANCHORED_OVERLAY_STYLES = `
  * Manages one panel's portal, position, exit animation, and cleanup. Construct in the owner's
  * injection context. The component owns open state, selection, and semantics. Subscriptions, the
  * resize observer, frames, and the exit timer share the controller's lifetime.
- * Panels in a single window reuse the same viewport geometry for scheduled updates.
+ * Panels in a single window reuse the same frame and viewport geometry for scheduled updates.
+ * A reduced motion scope skips the exit timer and disposes of the portal immediately.
  */
 export class UiAnchoredOverlay {
     private readonly overlay = inject(Overlay);
@@ -165,6 +141,8 @@ export class UiAnchoredOverlay {
     private readonly injector = inject(Injector);
     private readonly destroyRef = inject(DestroyRef);
     private readonly zone = inject(NgZone);
+    private readonly scheduler = inject(UiRenderScheduler);
+    private readonly animations = inject(UI_ANIMATIONS, { optional: true });
     private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
     private overlayRef: OverlayRef | null = null;
     private positionStrategy: FlexibleConnectedPositionStrategy | null = null;
@@ -174,12 +152,10 @@ export class UiAnchoredOverlay {
     private renderRef: AfterRenderRef | null = null;
     private observer: ResizeObserver | null = null;
     private observedAnchor: HTMLElement | null = null;
-    private releaseViewportEvents: (() => void) | null = null;
+    private watch: UiRenderWatch | null = null;
     private releaseLayer: (() => void) | null = null;
     private releaseScroll: (() => void) | null = null;
     private exitTimer: ReturnType<typeof setTimeout> | null = null;
-    private frame: number | null = null;
-    private frameView: Window | null = null;
     private panel: HTMLElement | null = null;
     private positioning = false;
     private readonly portalContext = new UiPortalContext();
@@ -263,10 +239,11 @@ export class UiAnchoredOverlay {
             this.direction.set(pane.dir === 'rtl' ? 'rtl' : 'ltr');
             this.overlayRef?.setDirection(this.direction());
             this.positionStrategy?.withPositions(this.positions(this.resolveSide(this.options.side), this.options));
-            this.scheduleMeasurements();
+            if (this.panel) this.applyMotionPolicy(this.panel);
+            this.watch?.schedule();
         });
-        this.writeMeasurements(false);
         if (!this.overlayRef.hasAttached()) {
+            this.writeMeasurements(false);
             this.overlayRef.attach(new TemplatePortal(options.template, this.container));
         }
         this.synchronizeBackdrop();
@@ -323,6 +300,7 @@ export class UiAnchoredOverlay {
         }
         const initialActivation = this.panel !== panel;
         this.panel = panel;
+        this.applyMotionPolicy(panel);
         this.releaseLayer ??= registerUiLayer(panel, () => this.options?.anchor ?? null);
         panel.inert = false;
         this.synchronizeBackdrop();
@@ -338,7 +316,7 @@ export class UiAnchoredOverlay {
             const Observer = view?.ResizeObserver;
             if (Observer) {
                 this.zone.runOutsideAngular(() => {
-                    this.observer = new Observer(() => this.scheduleMeasurements());
+                    this.observer = new Observer(() => this.watch?.schedule());
                     this.observer.observe(panel);
                 });
             }
@@ -353,10 +331,29 @@ export class UiAnchoredOverlay {
             }
         }
         this.writeMeasurements();
-        this.bindViewportEvents(panel.ownerDocument.defaultView);
+        const view = panel.ownerDocument.defaultView;
+        const pane = this.overlayRef.overlayElement;
+        if (view && !this.watch) {
+            this.watch = this.zone.runOutsideAngular(() =>
+                this.scheduler.watch(view, {
+                    pane,
+                    anchor: () => this.options?.anchor ?? null,
+                    place: (geometry) => this.updatePosition(geometry),
+                }),
+            );
+        }
         if (initialActivation) {
             this.options.onOpen?.(panel);
         }
+    }
+
+    /**
+     * Apply the same reduced motion policy to the portal and its removal timer. The anchor's
+     * preference scope can change while the panel is open.
+     */
+    private applyMotionPolicy(panel: HTMLElement): void {
+        const reduced = this.overlayRef?.overlayElement.getAttribute('data-ui-motion') === 'reduced';
+        panel.toggleAttribute('data-ui-no-animation', reduced || this.animations?.() === false);
     }
 
     /**
@@ -367,9 +364,11 @@ export class UiAnchoredOverlay {
         if (!this.overlayRef || this.exitTimer !== null) {
             return;
         }
-        const reduced = this.options?.anchor?.ownerDocument.defaultView?.matchMedia?.(
-            '(prefers-reduced-motion: reduce)',
-        ).matches;
+        const view = this.overlayRef.overlayElement.ownerDocument.defaultView;
+        const reduced =
+            this.panel?.hasAttribute('data-ui-no-animation') ||
+            this.animations?.() === false ||
+            view?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
         if (this.panel) {
             this.panel.inert = true;
         }
@@ -401,13 +400,8 @@ export class UiAnchoredOverlay {
         this.observer?.disconnect();
         this.observer = null;
         this.observedAnchor = null;
-        this.releaseViewportEvents?.();
-        this.releaseViewportEvents = null;
-        if (this.frame !== null) {
-            this.frameView?.cancelAnimationFrame(this.frame);
-        }
-        this.frame = null;
-        this.frameView = null;
+        this.watch?.disconnect();
+        this.watch = null;
         this.options?.onPanelChange?.(null);
         this.panel = null;
     }
@@ -423,92 +417,36 @@ export class UiAnchoredOverlay {
     }
 
     /**
-     * Coalesces resize and CDK notifications per panel while sharing one viewport snapshot.
-     * Closing a panel still cancels just its own callback.
-     */
-    private scheduleMeasurements(): void {
-        const view = this.options?.anchor?.ownerDocument.defaultView;
-        if (!view || this.frame !== null || !this.options?.open) {
-            return;
-        }
-        this.frameView = view;
-        const readViewport = viewportForNextFrame(view);
-        this.frame = view.requestAnimationFrame(() => {
-            this.frame = null;
-            if (!this.options?.open || this.destroyRef.destroyed) {
-                return;
-            }
-            this.updatePosition(readViewport());
-        });
-    }
-
-    /**
-     * Combines viewport changes and scrolling on the anchor's ancestors in one measurement frame.
-     * Capture scroll on the document because nested scroll events do not bubble. This replaces CDK
-     * repositioning to avoid duplicate passes for cdkScrollable and document events. Ignore the
-     * panel itself and unrelated containers.
-     * @param view Panel window. Skip listeners when no browser window exists.
-     */
-    private bindViewportEvents(view: Window | null): void {
-        if (!view || this.releaseViewportEvents) {
-            return;
-        }
-        const visual = view.visualViewport;
-        const documentRef = view.document;
-        const NodeType = documentRef.defaultView?.Node;
-        const update = (): void => this.scheduleMeasurements();
-        const scroll = (event: Event): void => {
-            const anchor = this.options?.anchor;
-            // The overlay registry item installs without utils. Use the anchor's document for the
-            // Node constructor, including inside an iframe.
-            if (anchor && NodeType && event.target instanceof NodeType && event.target.contains(anchor)) {
-                update();
-            }
-        };
-        this.zone.runOutsideAngular(() => {
-            documentRef.addEventListener('scroll', scroll, { capture: true, passive: true });
-            view.addEventListener('resize', update, { passive: true });
-            visual?.addEventListener('resize', update, { passive: true });
-            visual?.addEventListener('scroll', update, { passive: true });
-        });
-        this.releaseViewportEvents = () => {
-            documentRef.removeEventListener('scroll', scroll, true);
-            view.removeEventListener('resize', update);
-            visual?.removeEventListener('resize', update);
-            visual?.removeEventListener('scroll', update);
-        };
-    }
-
-    /**
      * Choose a side using the full content, cap the height to the available space, then realign on
      * the chosen side. CDK can omit positionChanges when the connection pair stays the same. Apply
      * constraints on every measurement and use reapplyLastPosition to correct the offset left by
      * the unconstrained height.
-     * @param snapshot Shared frame geometry, omitted during a synchronous open.
+     * @param snapshot Shared viewport and measured anchor, omitted during a synchronous open.
      */
-    private updatePosition(snapshot?: UiConnectedOverlayViewport): void {
+    private updatePosition(snapshot?: UiOverlayGeometry): void {
         const anchor = this.options?.anchor;
-        if (!anchor || !this.options?.open) {
+        const pane = this.overlayRef?.overlayElement;
+        if (!anchor || !this.options?.open || !pane) {
             return;
         }
-        const viewport = snapshot ?? getConnectedOverlayViewport(anchor.ownerDocument);
+        const geometry = snapshot ?? measureOverlay(anchor, pane);
         this.positioning = true;
-        this.overlayRef?.overlayElement.style.removeProperty('translate');
+        pane.style.removeProperty('translate');
         try {
             this.positionStrategy?.withViewportMargin(
                 getConnectedOverlayViewportMargin(
-                    viewport,
+                    geometry.viewport,
                     this.number(this.options.collisionPadding, 8, true),
                 ),
             );
-            this.writeMeasurements(false, viewport);
+            this.writeMeasurements(false, geometry);
             this.overlayRef?.updatePosition();
-            this.writeMeasurements(true, viewport);
+            this.writeMeasurements(true, geometry);
             this.positionStrategy?.reapplyLastPosition();
         } finally {
             this.positioning = false;
         }
-        this.constrainToViewport(viewport);
+        this.constrainToViewport(geometry);
     }
 
     /**
@@ -517,9 +455,9 @@ export class UiAnchoredOverlay {
      * separately from CDK transforms and child animations. Clear previous corrections before
      * measuring to prevent drift. Convert DOMRect offsets to the panel's CSS pixels under CSS
      * zoom.
-     * @param snapshot Viewport used to choose the side and constrain this placement.
+     * @param snapshot Viewport and scale used to choose the side for this placement.
      */
-    private constrainToViewport(snapshot?: UiConnectedOverlayViewport): void {
+    private constrainToViewport(snapshot?: UiOverlayGeometry): void {
         const pane = this.overlayRef?.overlayElement;
         const options = this.options;
         const documentRef = options?.anchor?.ownerDocument;
@@ -529,11 +467,11 @@ export class UiAnchoredOverlay {
         }
         pane.style.removeProperty('translate');
         const rect = pane.getBoundingClientRect();
-        const viewport = snapshot ?? getConnectedOverlayViewport(documentRef);
+        const viewport = snapshot?.viewport ?? getConnectedOverlayViewport(documentRef);
         const padding = this.number(options.collisionPadding, 8, true);
         const { x: shiftX, y: shiftY } = constrainConnectedOverlayPosition(rect, viewport, padding);
         if (shiftX !== 0 || shiftY !== 0) {
-            const zoom = getConnectedOverlayCssZoom(pane);
+            const zoom = snapshot?.zoom ?? getConnectedOverlayCssZoom(pane);
             pane.style.translate = `${shiftX / zoom}px ${shiftY / zoom}px`;
         }
         if (options.anchor) {
@@ -561,33 +499,34 @@ export class UiAnchoredOverlay {
      * by the viewport and height by space on the selected side. Convert measurements to the
      * panel's unscaled pixels so CSS zoom applies only once.
      * @param constrainToSide Cap the premeasured content once CDK has chosen a side.
-     * @param snapshot Current frame dimensions when several panels reposition together.
+     * @param snapshot Anchor dimensions captured before the position strategy writes to the pane.
      */
-    private writeMeasurements(constrainToSide = true, snapshot?: UiConnectedOverlayViewport): void {
+    private writeMeasurements(constrainToSide = true, snapshot?: UiOverlayGeometry): void {
         const anchor = this.options?.anchor;
         const view = anchor?.ownerDocument.defaultView;
         const pane = this.overlayRef?.overlayElement;
         if (!anchor || !view || !pane || !this.options) {
             return;
         }
-        const rect = anchor.getBoundingClientRect();
-        const zoom = getConnectedOverlayCssZoom(pane);
+        const { rect, zoom, viewport } = snapshot ?? measureOverlay(anchor, pane);
         const padding = this.number(this.options.collisionPadding, 8, true);
         const offset = this.number(this.options.sideOffset, 4);
         const side = this.placedSide();
-        const viewport = snapshot ?? getConnectedOverlayViewport(anchor.ownerDocument);
         const width = Math.max(0, viewport.width - padding * 2);
-        const overlap = typeof this.options.overlapAnchor === 'function'
-            ? this.options.overlapAnchor(anchor)
-            : this.options.overlapAnchor;
         const maximumHeight = Math.max(0, viewport.height - padding * 2);
-        const height = !constrainToSide || overlap
-            ? maximumHeight
-            : side === 'top'
-              ? rect.top - viewport.top - padding - offset
-              : side === 'bottom'
-                ? viewport.top + viewport.height - rect.bottom - padding - offset
-                : viewport.height - padding * 2;
+        let height = maximumHeight;
+        if (constrainToSide && (side === 'top' || side === 'bottom')) {
+            // A custom overlap rule may read layout. Only evaluate it once CDK has chosen a
+            // side and the result can affect the height.
+            const rule = this.options.overlapAnchor;
+            const overlap = typeof rule === 'function' ? rule(anchor) : rule;
+            if (!overlap) {
+                const space = side === 'top'
+                    ? rect.top - viewport.top
+                    : viewport.top + viewport.height - rect.bottom;
+                height = Math.min(maximumHeight, space - padding - offset);
+            }
+        }
         const horizontalAlign =
             this.options.align === 'center'
                 ? 'center'
@@ -605,7 +544,7 @@ export class UiAnchoredOverlay {
         pane.style.setProperty('--anchor-width', `${rect.width / zoom}px`);
         pane.style.setProperty('--available-width', `${width / zoom}px`);
         // Cap panel height at the viewport even when scrolling has moved the anchor off screen.
-        pane.style.setProperty('--available-height', `${Math.max(0, Math.floor(Math.min(height, maximumHeight))) / zoom}px`);
+        pane.style.setProperty('--available-height', `${Math.max(0, Math.floor(height)) / zoom}px`);
         pane.style.setProperty('--transform-origin', origin);
         pane.style.setProperty('direction', this.direction());
     }

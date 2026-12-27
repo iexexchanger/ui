@@ -42,8 +42,8 @@ const limits = new Map([
     ['native-input', 2400],
     ['native-button-binding', 3600],
     ['native-input-binding', 3100],
-    ['text-input', 42000],
-    ['select', 95000],
+    ['text-input', 34000],
+
     ['combobox', 85000],
     ['date-picker', 105000],
     ['natural-date', 105000],
@@ -54,10 +54,12 @@ const limits = new Map([
 /**
  * Combine public entry points in a single Angular template. Actual builds count shared code once.
  * Initial and deferred budgets are independent. A lazy regression cannot hide behind a small shell.
- * @typedef {{parts: string[], template: string, fields?: string[], initial: number, deferred: number}} Screen
+ * @typedef {{parts: string[], template?: string, fields?: string[], initial: number, deferred: number}} Screen
  * @type {Map<string, Screen>}
  */
 const screens = new Map([
+    ['select', { parts: ['select'], initial: 64_000, deferred: 32_000 }],
+    ['layout', { parts: ['layout'], initial: 6_000, deferred: 0 }],
     [
         'live-classes',
         {
@@ -98,7 +100,7 @@ const screens = new Map([
                 '<ui-select name="state"><ui-select-trigger aria-label="Status"><ui-select-value /></ui-select-trigger>' +
                 '<ui-select-content><ui-select-item value="open">Open</ui-select-item></ui-select-content></ui-select>' +
                 '<ui-date-picker name="date" aria-label="Created" /><button type="submit" uiButton>Filter</button></form>',
-            initial: 145_000,
+            initial: 105_000,
             deferred: 60_000,
         },
     ],
@@ -146,6 +148,12 @@ for (const [name, screen] of screens) limits.set(name, screen.initial);
 
 /** @type {Map<string, Example>} */
 const examples = new Map([
+    ['layout', {
+        item: 'layout',
+        symbols: ['UiStackComponent', 'UiGridComponent', 'UiSurfaceComponent'],
+        template: '<ui-stack><ui-grid><ui-surface>Activity</ui-surface>' +
+            '<ui-surface>Reports</ui-surface></ui-grid></ui-stack>',
+    }],
     ['button-classes', { item: 'button', symbols: [], helper: 'buttonVariants', template: '' }],
     ['switch', { item: 'switch', symbols: ['UiSwitchComponent'], template: '<ui-switch />' }],
     ['data-table', { item: 'data-table', symbols: ['UiDataTableComponent'], template: '' }],
@@ -229,13 +237,26 @@ const examples = new Map([
 ]);
 
 /**
- * Follows static dependencies from an entry point, counting each shared resource only on first
- * load.
+ * Resolve both relative imports and paths already rooted at the output directory.
+ * Use the same lookup when computing reachability and the first panel download.
+ * @param {BuildStats} stats Validated Angular build statistics.
+ * @param {string} importer Output containing the import.
+ * @param {string} path Path recorded for the imported chunk.
+ * @returns {string} Name of the chunk in the output map.
+ */
+function importedFile(stats, importer, path) {
+    const relative = posix.join(posix.dirname(importer), path);
+    return Object.hasOwn(stats.outputs, relative) ? relative : path;
+}
+
+/**
+ * Follows imports once per output, including nested lazy edges only for a full reachability scan.
  * @param {BuildStats} stats Validated Angular build statistics.
  * @param {string} start Entry point file name.
- * @returns {Set<string>} All statically reachable files, including the entry point.
+ * @param {boolean} [includeLazy] Follow deferred imports as well as synchronous imports.
+ * @returns {Set<string>} Reachable files including the entry point.
  */
-function staticFiles(stats, start) {
+function reachableFiles(stats, start, includeLazy = false) {
     const files = new Set();
     const pending = [start];
     while (pending.length) {
@@ -245,9 +266,8 @@ function staticFiles(stats, start) {
         if (!output) throw new Error('Missing build module ' + file);
         files.add(file);
         for (const dependency of output.imports ?? []) {
-            if (dependency.external || dependency.kind === 'dynamic-import') continue;
-            const fromFile = posix.join(posix.dirname(file), dependency.path);
-            pending.push(Object.hasOwn(stats.outputs, fromFile) ? fromFile : dependency.path);
+            if (dependency.external || (!includeLazy && dependency.kind === 'dynamic-import')) continue;
+            pending.push(importedFile(stats, file, dependency.path));
         }
     }
     return files;
@@ -264,16 +284,18 @@ export function measureBrowserBuild(stats, gzipSize) {
     const chunks = Object.entries(stats.outputs);
     const main = chunks.find(([, value]) => /(^|\/)main\.ts$/.test(value.entryPoint ?? ''));
     if (!main) throw new Error('The build has no main.ts entry point.');
-    const initial = staticFiles(stats, main[0]);
+    const initial = reachableFiles(stats, main[0]);
+    const reachable = reachableFiles(stats, main[0], true);
     for (const [file, output] of chunks) {
         if (output.entryPoint?.startsWith('angular:polyfills:')) {
-            for (const part of staticFiles(stats, file)) initial.add(part);
+            for (const part of reachableFiles(stats, file)) initial.add(part);
+            for (const part of reachableFiles(stats, file, true)) reachable.add(part);
         }
     }
     /** @type {Map<string, number>} */
     const sizes = new Map();
     const result = {
-        initialJs: 0, initialRequests: 0, styles: 0, lazyJs: 0,
+        initialJs: 0, initialRequests: 0, styles: 0, lazyJs: 0, orphanLocaleJs: 0,
         calendarBytes: 0, calendarLoad: 0, iconRendererBytes: 0, tailwindMergeBytes: 0,
         /** @type {Record<string, number>} */
         dictionaries: {},
@@ -297,7 +319,19 @@ export function measureBrowserBuild(stats, gzipSize) {
                 if (source.endsWith('/calendar/calendar.component.ts')) result.calendarBytes += bytesInOutput;
             }
         } else {
-            result.lazyJs += size;
+            // The builder can emit locale entry points after tree shaking removed the last
+            // parser import. Keep these bytes under a separate limit. Unknown chunks and
+            // any reachable dictionaries always count towards the deferred budget.
+            const sources = Object.keys(output.inputs);
+            if (
+                !reachable.has(file) &&
+                sources.length > 0 &&
+                sources.every((source) => source.includes('chrono-node/dist/esm/'))
+            ) {
+                result.orphanLocaleJs += size;
+            } else {
+                result.lazyJs += size;
+            }
         }
     }
     // Removing the optional parser can leave orphaned locale files. Count only resources reachable
@@ -306,7 +340,7 @@ export function measureBrowserBuild(stats, gzipSize) {
     for (const file of initial) {
         for (const dependency of stats.outputs[file].imports ?? []) {
             if (!dependency.external && dependency.kind === 'dynamic-import') {
-                directLazy.add(posix.join(posix.dirname(file), dependency.path));
+                directLazy.add(importedFile(stats, file, dependency.path));
             }
         }
     }
@@ -320,7 +354,7 @@ export function measureBrowserBuild(stats, gzipSize) {
         const language = output.entryPoint.match(/chrono-node\/dist\/esm\/locales\/(\w+)\/index\.js$/)?.[1];
         if (calendar) hasCalendar = true;
         let extra = 0;
-        for (const dependency of staticFiles(stats, file)) {
+        for (const dependency of reachableFiles(stats, file)) {
             if (initial.has(dependency)) continue;
             if (!language) opening.add(dependency);
             extra += sizes.get(dependency) ?? 0;
@@ -349,6 +383,12 @@ export function importBudgetIssues(name, result, baseline) {
     if (result.styles > 20000) issues.push(name + ': CSS gzip ' + result.styles + ' > 20000');
     if (result.iconRendererBytes) issues.push(name + ': initial JavaScript includes fontawesome-svg-core');
     const screen = screens.get(name);
+    if (result.orphanLocaleJs > 31_000) {
+        issues.push(name + ': orphan locale JS gzip ' + result.orphanLocaleJs + ' > 31000');
+    }
+    if (screen && delta + result.lazyJs + result.orphanLocaleJs > limit + screen.deferred) {
+        issues.push(name + ': total emitted JavaScript exceeds the combined budget');
+    }
     if (screen && result.lazyJs > screen.deferred) {
         issues.push(name + ': deferred JS gzip ' + result.lazyJs + ' > ' + screen.deferred);
     }
@@ -572,7 +612,7 @@ async function run(args) {
             const delta = measurement.initialJs - baseline;
             results.push({ name, delta, ...measurement });
             issues.push(...importBudgetIssues(name, measurement, baseline));
-            console.log(name, 'JS gzip +' + delta, 'CSS gzip ' + measurement.styles, 'lazy gzip ' + measurement.lazyJs);
+            console.log(name, 'JS gzip +' + delta, 'CSS gzip ' + measurement.styles, 'lazy gzip ' + measurement.lazyJs, 'orphan locales gzip ' + measurement.orphanLocaleJs);
         }
     } finally {
         rmSync(directory, { recursive: true, force: true });

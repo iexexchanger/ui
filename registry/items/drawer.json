@@ -177,7 +177,15 @@
     "@lucide/icons"
   ],
   "registryDependencies": [
-    "behavior",
+    "behavior-actions",
+    "behavior-changes",
+    "behavior-errors",
+    "behavior-host",
+    "behavior-layout",
+    "behavior-performance",
+    "behavior-persistence",
+    "behavior-profile",
+    "behavior-resources",
     "button",
     "overlay",
     "utils"
@@ -212,6 +220,6 @@
       "responsive-overlay"
     ],
     "framework": "angular",
-    "contentHash": "b95743e822535588d42f5b91108b184962196a4c666da93d8fb5bc51b10df925"
+    "contentHash": "1ac1c8e23857139385f7ccda27dc4143f03ef0645c27f1733eda101b907b6ca8"
   }
 }

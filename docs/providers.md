@@ -125,7 +125,8 @@ preference. Default · `null`
 `provideUi(options: UiOptions = {}): Provider[]`
 
 Provides application or route defaults. Pass adaptive false on a route to opt out of
-inherited picker adaptation. A bare uiPreferences directive applies preferences to its subtree.
+inherited picker adaptation. A bare uiPreferences directive applies preferences and the motion
+policy to its subtree. Omit performance to retain the inherited rendering defaults.
 
 ```ts
 import { provideUi } from '@ui/components/drawer';
@@ -135,6 +136,7 @@ export const providers = [
 ];
 ```
 
+- `performance` (`UiPerformanceOptions`) — Configure optional motion, image preloading and table virtualization in this scope. Default · `Inherited performance policy`
 - `profile` (`UiProfileOptions`) — Scope personal UI preferences to an application and account. Default · `No persistent settings`
 - `resources` (`UiResourceDefaults`) — Configure idempotent reads. Sharing and caching are opt-in. Default · `Inherit read defaults`
 - `errors` (`UiErrorOptions`) — Supply trusted messages and a notification destination for failures. Default · `Localized inline errors`
@@ -204,6 +206,21 @@ export const providers = [
 - `variant` (`"default" | "ghost" | "destructive" | "outline" | "secondary" | "link"`) — Choose the button style for actions and links. Default · `default`
 - `focusableWhenDisabled` (`boolean`) — Keep disabled controls reachable by keyboard without enabling activation. Default · `false`
 
+### provideUiComboboxEditor
+
+`provideUiComboboxEditor(): Provider`
+
+Install Combobox for searchable choices in the current injector.
+Other editor families retain their existing controls.
+
+```ts
+import { provideUiComboboxEditor } from '@ui/integrations/form-editors/combobox';
+
+export const providers = [
+    provideUiComboboxEditor(),
+];
+```
+
 ### provideUiDataTableDefaults
 
 `provideUiDataTableDefaults(defaults: UiDataTableDefaults, origin?: string): Provider`
@@ -226,6 +243,21 @@ export const providers = [
 - `pageSize` (`number`) — Set rows per page. Zero disables local pagination. Server pages require a positive integer. Default · `10`
 - `searchable` (`boolean`) — Show the search control for the table. Default · `true`
 - `emptyText` (`string`) — Message for an empty result. An empty string suppresses the message. Default · `No data (localized)`
+
+### provideUiDateEditor
+
+`provideUiDateEditor(): Provider`
+
+Install Date Picker for single dates and ranges in the current injector.
+Other editor families retain their existing controls.
+
+```ts
+import { provideUiDateEditor } from '@ui/integrations/form-editors/date';
+
+export const providers = [
+    provideUiDateEditor(),
+];
+```
 
 ### provideUiDevtools
 
@@ -262,18 +294,25 @@ same safe message remains available in the local issue signal. Default · `Inlin
 
 ### provideUiFormEditors
 
-`provideUiFormEditors(): Provider`
+`provideUiFormEditors(options: UiFormEditorOptions = {}): Provider`
 
-Install only in a form subtree that needs iEX UI pickers. Configure the presentation
-independently with provideUiAdaptiveControls. Native controls remain the default.
+Install adaptive pickers for a form subtree. Set a family to false to restore its
+native controls, even under an inherited provider. Import a single family directly
+when other editor bundles should stay out of the application.
+
+`options` — Families to enable or restore to native controls. Omitted families are enabled.
 
 ```ts
 import { provideUiFormEditors } from '@ui/integrations/form-editors';
 
 export const providers = [
-    provideUiFormEditors(),
+    provideUiFormEditors({ date: false }),
 ];
 ```
+
+- `select` (`boolean`) — Use Select for both single and multiple choices. Default · `true`
+- `combobox` (`boolean`) — Use Combobox for searchable single choices. Default · `true`
+- `date` (`boolean`) — Use Date Picker for single dates and date ranges. Default · `true`
 
 ### provideUiForms
 
@@ -357,6 +396,57 @@ export const providers = [
 - `haptics` (`"auto" | "off"`) — Allow feedback through a connected host that supports it. Default · `auto`
 - `contrast` (`"more" | "system"`) — Request extra contrast within the preference scope. Default · `system`
 
+### provideUiLazyComboboxEditor
+
+`provideUiLazyComboboxEditor(load: UiPickerLoader = loadComboboxEditor): Provider`
+
+Defer Combobox for searchable single choices until the user activates a row.
+A failed import leaves the native editor available while the user retries.
+
+`load` — Trusted adapter loader. By default the installed module is imported on demand.
+
+```ts
+import { provideUiLazyComboboxEditor } from '@ui/integrations/form-editors/combobox/lazy';
+
+export const providers = [
+    provideUiLazyComboboxEditor(),
+];
+```
+
+### provideUiLazyDateEditor
+
+`provideUiLazyDateEditor(load: UiPickerLoader = loadDateEditor): Provider`
+
+Defer Date Picker for both single dates and date ranges until the user activates a row.
+A failed import leaves the native editor available while the user retries.
+
+`load` — Trusted adapter loader. By default the installed module is imported on demand.
+
+```ts
+import { provideUiLazyDateEditor } from '@ui/integrations/form-editors/date/lazy';
+
+export const providers = [
+    provideUiLazyDateEditor(),
+];
+```
+
+### provideUiLazySelectEditor
+
+`provideUiLazySelectEditor(load: UiPickerLoader = loadSelectEditor): Provider`
+
+Defer Select for both single and multiple choices until the user activates a row.
+A failed import leaves the native editor available while the user retries.
+
+`load` — Trusted adapter loader. By default the installed module is imported on demand.
+
+```ts
+import { provideUiLazySelectEditor } from '@ui/integrations/form-editors/select/lazy';
+
+export const providers = [
+    provideUiLazySelectEditor(),
+];
+```
+
 ### provideUiLocale
 
 `provideUiLocale(options: UiLocaleOptions | Signal<UiLocaleOptions>): Provider`
@@ -378,6 +468,26 @@ export const providers = [
 - `currency` (`string`) — Default ISO code for currency formatting. Plain numbers remain plain. Default · `No default currency`
 - `firstDayOfWeek` (`0 | 1 | 2 | 3 | 4 | 5 | 6`) — First weekday, from Sunday (0) through Saturday (6). Default · `Calendar default`
 - `messages` (`Readonly<Record<string, Readonly<Record<string, string>>>>`) — Plain text dictionaries by language tag. Parameters use named braces such as {count}. Default · `English and Russian library labels`
+
+### provideUiPerformance
+
+`provideUiPerformance(options: UiPerformanceOptions = {}): Provider[]`
+
+Configure rendering independently of Drawer. Repeating the provider in a child injector
+overrides only supplied options. Components without an explicit profile keep their defaults.
+
+```ts
+import { provideUiPerformance } from '@ui/core/behavior';
+
+export const providers = [
+    provideUiPerformance({ mode: 'auto', preloading: false }),
+];
+```
+
+- `mode` (`"auto" | "balanced" | "performance" | "quality" | "reduced"`) — Choose a fixed policy or use browser hints after hydration. Default · `auto`
+- `animations` (`'adaptive' | boolean`) — Allow optional motion unless the system or the reduced profile disables it. Default · `adaptive`
+- `preloading` (`'adaptive' | 'auto' | boolean`) — Allow image preloading. Both auto and adaptive follow the selected mode. Default · `adaptive`
+- `virtualization` (`'auto' | boolean`) — Allow eligible tables to window large pages when virtualPolicy is auto. Default · `auto`
 
 ### provideUiPersistence
 
@@ -486,6 +596,21 @@ import { provideUiSdkTypeahead } from '@ui/integrations/ui-sdk';
 
 export const providers = [
     provideUiSdkTypeahead(),
+];
+```
+
+### provideUiSelectEditor
+
+`provideUiSelectEditor(): Provider`
+
+Install Select for single and multiple choices in the current injector.
+Other editor families retain their existing controls.
+
+```ts
+import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';
+
+export const providers = [
+    provideUiSelectEditor(),
 ];
 ```
 

@@ -30,7 +30,7 @@ Import from `@ui/components/avatar`.
 | srcSet | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Image candidates, applied before `src` to prevent a redundant request. |
 | sizes | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Expected display width used to choose a candidate from `srcSet`. |
 | alt | input | import("@angular/core").InputSignal&lt;string&gt; | Alternative text. An empty string marks the image as decorative. |
-| loading | input | import("@angular/core").InputSignal&lt;"lazy" \| "eager"&gt; | `lazy` loads the image in place and skips preloading. |
+| loading | input | import("@angular/core").InputSignal&lt;"lazy" \| "eager"&gt; | `lazy` loads the image in place and skips preloading. A binding takes precedence over the performance profile when the component is created. |
 | decoding | input | import("@angular/core").InputSignal&lt;"auto" \| "async" \| "sync"&gt; | Browser hint for image decoding. |
 | fetchPriority | input | import("@angular/core").InputSignal&lt;"auto" \| "high" \| "low"&gt; | Network priority for both preloaded and directly loaded images. |
 | crossOrigin | input | import("@angular/core").InputSignal&lt;"" \| "anonymous" \| "use-credentials" \| null&gt; | CORS mode. `null` leaves the attribute unset and preserves the browser default. |

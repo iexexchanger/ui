@@ -44,7 +44,7 @@
     "@angular/core"
   ],
   "registryDependencies": [
-    "behavior",
+    "behavior-changes",
     "drawer",
     "utils"
   ],

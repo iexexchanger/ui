@@ -187,7 +187,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 6,
-    "referenceAsset": "reference/avatar.bc25c05af49341c9.json",
+    "referenceAsset": "reference/avatar.e70673710c81c2bb.json",
     "sourceAsset": "examples/avatar-preview.e9c0769f5938ab21.txt"
   },
   {
@@ -667,7 +667,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 1,
-    "referenceAsset": "reference/data-table.5e9f334d1d3264a2.json",
+    "referenceAsset": "reference/data-table.068cedf291c443b2.json",
     "sourceAsset": "examples/data-table-preview.bb0e38d049fb56ec.txt"
   },
   {
@@ -1168,6 +1168,44 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "sourceAsset": "examples/label-preview.9b77eba35ee7690d.txt"
   },
   {
+    "name": "layout",
+    "title": "Layout",
+    "description": "Filter the review queue or resize the page to see the grid adapt to its available width.",
+    "selectors": [
+      "ui-stack",
+      "ui-grid",
+      "ui-split",
+      "ui-flex",
+      "ui-container",
+      "ui-section",
+      "ui-cluster",
+      "ui-surface",
+      "ng-template[uiSlot]",
+      "ui-page",
+      "ui-page-header",
+      "ui-page-content",
+      "ui-page-footer",
+      "ui-filter-bar"
+    ],
+    "aliases": [
+      "grid",
+      "stack",
+      "split",
+      "cluster",
+      "slots",
+      "page header",
+      "filter bar"
+    ],
+    "alternatives": [
+      "app-shell",
+      "page-panel"
+    ],
+    "section": "data-display",
+    "parts": 14,
+    "referenceAsset": "reference/layout.9cea8370c0f1163e.json",
+    "sourceAsset": "examples/layout-preview.2cdab886af5a12d2.txt"
+  },
+  {
     "name": "load-more",
     "title": "Load More",
     "description": "Click Show more to count requests. The loading button ignores extra clicks.",
@@ -1429,6 +1467,29 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "parts": 1,
     "referenceAsset": "reference/onboarding.7d05a5b39ccdf480.json",
     "sourceAsset": "examples/onboarding-examples.d2ff128d9fd0001c.txt"
+  },
+  {
+    "name": "page-panel",
+    "title": "Page Panel",
+    "description": "Filter documents, select a title and edit a note. Resize the page to move the same controls into a drawer or a side sheet.",
+    "selectors": [
+      "ui-page-panel"
+    ],
+    "aliases": [
+      "responsive filters",
+      "details",
+      "adaptive panel",
+      "fullscreen"
+    ],
+    "alternatives": [
+      "drawer",
+      "master-detail",
+      "layout"
+    ],
+    "section": "data-display",
+    "parts": 1,
+    "referenceAsset": "reference/page-panel.6e8961772acca6a9.json",
+    "sourceAsset": "examples/page-panel-preview.72899fffdfbd92a7.txt"
   },
   {
     "name": "pagination",
@@ -1766,6 +1827,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "ui-select-scroll-up-button",
       "ui-select-scroll-down-button",
       "ui-select-item",
+      "ng-template[uiSelectPanel]",
       "ui-select-content",
       "ui-select-label",
       "ui-select-group",
@@ -1781,8 +1843,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
       "radio-group"
     ],
     "section": "forms",
-    "parts": 10,
-    "referenceAsset": "reference/select.c867bfc58bf2cd02.json",
+    "parts": 11,
+    "referenceAsset": "reference/select.f37d48095860c329.json",
     "sourceAsset": "examples/select-preview.5e3d02f2b17b884e.txt"
   },
   {

@@ -1580,6 +1580,30 @@
       "models": []
     },
     {
+      "name": "layout",
+      "parts": [],
+      "variables": [],
+      "contexts": [
+        "UiSlotContext"
+      ],
+      "variants": {
+        "UiFlexComponent.align": [
+          "baseline",
+          "center",
+          "end",
+          "start",
+          "stretch"
+        ]
+      },
+      "projection": [
+        "*",
+        "ui-filter-bar",
+        "ui-page-footer",
+        "ui-page-header"
+      ],
+      "models": []
+    },
+    {
       "name": "load-more",
       "parts": [
         "load-more",
@@ -1880,6 +1904,26 @@
           "initial": "true",
           "type": "boolean",
           "behavior": "A host can reopen the introduction by setting this model to true."
+        }
+      ]
+    },
+    {
+      "name": "page-panel",
+      "parts": [],
+      "variables": [],
+      "contexts": [],
+      "variants": {},
+      "projection": [
+        "*"
+      ],
+      "models": [
+        {
+          "owner": "UiPagePanelComponent",
+          "binding": "open",
+          "change": "openChange",
+          "initial": "false",
+          "type": "boolean",
+          "behavior": "Controls the overlay, initially closed. The trigger and Drawer dismissal update this model.\nThe inline view stays visible and retains the choice for the next compact presentation."
         }
       ]
     },

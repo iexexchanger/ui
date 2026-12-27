@@ -1,3 +1,5 @@
+import { provideUiPerformance } from '../../core/behavior/performance';
+import type { UiPerformanceOptions } from '../../core/behavior/performance';
 import { provideUiProfile, type UiProfileOptions } from '../../core/behavior/profile';
 import { provideUiResources, type UiResourceDefaults } from '../../core/behavior/resource';
 import { provideUiErrors, type UiErrorOptions } from '../../core/behavior/errors';
@@ -26,6 +28,11 @@ import { provideUiAdaptiveControls } from './adaptive-controls';
  * The picker breakpoint is independent from the mobile and desktop shell thresholds.
  */
 export interface UiOptions {
+    /**
+     * Configure optional motion, image preloading and table virtualization in this scope.
+     * @defaultValue Inherited performance policy
+     */
+    readonly performance?: UiPerformanceOptions;
     /**
      * Scope personal UI preferences to an application and account.
      * @defaultValue No persistent settings
@@ -90,11 +97,13 @@ export interface UiOptions {
 
 /**
  * Provides application or route defaults. Pass adaptive false on a route to opt out of
- * inherited picker adaptation. A bare uiPreferences directive applies preferences to its subtree.
+ * inherited picker adaptation. A bare uiPreferences directive applies preferences and the motion
+ * policy to its subtree. Omit performance to retain the inherited rendering defaults.
  * @example provideUi({ layout: { tabs: 'auto' } })
  */
 export function provideUi(options: UiOptions = {}): Provider[] {
     return [
+        ...(options.performance ? provideUiPerformance(options.performance) : []),
         ...(options.profile ? [provideUiProfile(options.profile)] : []),
         ...(options.resources ? [provideUiResources(options.resources)] : []),
         ...(options.errors ? [provideUiErrors(options.errors)] : []),

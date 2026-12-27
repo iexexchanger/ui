@@ -1,0 +1,29 @@
+{
+  "name": "behavior-actions",
+  "type": "registry:lib",
+  "title": "Behavior Actions",
+  "description": "Register commands and map their shortcuts.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/actions.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/actions.ts"
+    },
+    {
+      "path": "packages/ui/core/behavior/shortcuts.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/shortcuts.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/shortcuts",
+    "layer": "core",
+    "contentHash": "f2ab0419c0187d9babd6f3d4cdfbb1c158c5726ebdf7816b6d8fa16dc31a1057"
+  }
+}

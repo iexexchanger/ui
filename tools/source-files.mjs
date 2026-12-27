@@ -61,3 +61,13 @@ export function isLocalWorkspaceInstruction(root, file) {
     });
     return result.status === 0 && result.stdout.startsWith('.git/info/exclude:');
 }
+
+/**
+ * Returns an editor entry point relative to the UI package. Public API checks and the
+ * provider guide use the same paths for eager and on-demand Angular providers.
+ * @param {string} path Package-relative module path with forward slashes.
+ * @returns {boolean} Whether a consumer can import this editor entry point directly.
+ */
+export function isFormEditorEntry(path) {
+    return /^integrations\/form-editors\/[^/]+\/(?:index|lazy)\.ts$/.test(path);
+}

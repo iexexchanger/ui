@@ -1,0 +1,63 @@
+@let editor = context();
+@if (loaded(); as component) {
+    <ng-container [ngComponentOutlet]="component" [ngComponentOutletInputs]="bindings()" />
+} @else {
+    @if (failed()) {
+        <ng-container [ngTemplateOutlet]="owner.native()" />
+        <span role="alert">
+            {{
+                text(
+                    'ui.dynamic.pickerFailed',
+                    'Could not load the picker.',
+                    'Could not load the picker.',
+                    'Не удалось загрузить редактор.'
+                )
+            }}
+        </span>
+    } @else {
+        @for (value of values(); track $index) {
+            <input
+                type="hidden"
+                [name]="editor.name"
+                [value]="value"
+                [disabled]="editor.disabled"
+            />
+        }
+        @if (missingRequiredValue()) {
+            <input
+                type="text"
+                class="sr-only pointer-events-none"
+                aria-hidden="true"
+                tabindex="-1"
+                required
+                [disabled]="editor.disabled"
+                (invalid)="focusInvalid($event)"
+            />
+        }
+    }
+    <button
+        #trigger
+        uiButton
+        type="button"
+        variant="outline"
+        class="w-full min-w-0 justify-start"
+        [id]="failed() ? editor.id + ':retry' : editor.id"
+        [disabled]="editor.disabled"
+        [attr.aria-invalid]="!!editor.errorId"
+        [attr.aria-describedby]="editor.errorId"
+        [attr.aria-busy]="pending()"
+        (click)="activate()"
+        (keydown.arrowdown)="activate($event)"
+        (keydown.escape)="cancel($event)"
+        (blur)="onBlur($event)"
+    >
+        <span class="truncate">
+            {{ failed() ? text('ui.dynamic.retry', 'Retry', 'Retry', 'Повторить') : caption() }}
+        </span>
+    </button>
+    @if (pending()) {
+        <span role="status">
+            {{ text('ui.dynamic.loading', 'Loading…', 'Loading…', 'Загрузка…') }}
+        </span>
+    }
+}

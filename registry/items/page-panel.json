@@ -1,0 +1,56 @@
+{
+  "name": "page-panel",
+  "type": "registry:ui",
+  "title": "Page Panel",
+  "description": "Move filters and details into a drawer or a sheet as their container narrows.",
+  "files": [
+    {
+      "path": "packages/ui/components/page-panel/README.md",
+      "type": "registry:ui",
+      "target": "components/page-panel/README.md"
+    },
+    {
+      "path": "packages/ui/components/page-panel/index.ts",
+      "type": "registry:ui",
+      "target": "components/page-panel/index.ts"
+    },
+    {
+      "path": "packages/ui/components/page-panel/page-panel.component.ts",
+      "type": "registry:ui",
+      "target": "components/page-panel/page-panel.component.ts"
+    },
+    {
+      "path": "packages/ui/components/page-panel/public-api.ts",
+      "type": "registry:ui",
+      "target": "components/page-panel/public-api.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "behavior-layout",
+    "button",
+    "drawer"
+  ],
+  "meta": {
+    "entrypoint": "@ui/components/page-panel",
+    "selectors": [
+      "ui-page-panel"
+    ],
+    "aliases": [
+      "responsive filters",
+      "details",
+      "adaptive panel",
+      "fullscreen"
+    ],
+    "alternatives": [
+      "drawer",
+      "master-detail",
+      "layout"
+    ],
+    "framework": "angular",
+    "contentHash": "56422e4bc1053e0d2993b3852e825ed886f72b62d95775347dceb585556ccddb"
+  }
+}

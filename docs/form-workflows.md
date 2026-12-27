@@ -91,11 +91,54 @@ remains a string, including zero, an empty draft and an incomplete date range.
 | `date`, `date-range`, `time`, `color` | `YYYY-MM-DD`, `YYYY-MM-DD/YYYY-MM-DD`, `HH:mm` or a six-digit hex color with a leading hash. |
 | `file` | Native FormData or `fileChange` only. No File or file path enters the submitted object. |
 
-Install `form-editors` and add `provideUiFormEditors()` from `@ui/integrations/form-editors`
-to a form's providers for Select, Combobox and Date Picker. Use [adaptive controls](adaptive-controls.md)
-for the default anchored and compact presentations. Without the integration the browser
-renders native controls, including a native select for combobox choices. Custom picker
-registrations use `UI_FORM_PICKERS` and `UiPickerContext` in trusted code.
+### Choose the picker bundle
+
+Dynamic Form works with native controls by default. A combobox field uses a native select
+until its adapter is registered. For all three families, install `form-editors` and add
+`provideUiFormEditors()` from `@ui/integrations/form-editors` to the form's providers.
+Use [adaptive controls](adaptive-controls.md) to configure anchored and compact panels.
+
+Each option defaults to `true`. For example, `provideUiFormEditors({ date: false })`
+keeps single dates and date ranges native. Options affect rendering. The aggregate
+entry point still imports all three families. To ship fewer components, install and
+import the individual adapters you use.
+
+| Registry item | Field types | Import from `@ui/integrations/form-editors/` | Eager provider | Deferred provider |
+| --- | --- | --- | --- | --- |
+| `form-select-editor` | `select`, `multi-select` | `select` | `provideUiSelectEditor()` | `provideUiLazySelectEditor()` |
+| `form-combobox-editor` | `combobox` | `combobox` | `provideUiComboboxEditor()` | `provideUiLazyComboboxEditor()` |
+| `form-date-editor` | `date`, `date-range` | `date` | `provideUiDateEditor()` | `provideUiLazyDateEditor()` |
+
+Append `/lazy` to the individual import path for deferred loading. For example, install
+`form-select-editor` and `form-date-editor` to render Select immediately, defer Date Picker
+and leave Combobox native in a subtree without inherited registrations.
+
+```ts
+import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';
+import { provideUiLazyDateEditor } from '@ui/integrations/form-editors/date/lazy';
+
+export const bookingProviders = [provideUiSelectEditor(), provideUiLazyDateEditor()];
+```
+
+Place `bookingProviders` in the component or route providers. Each family inherits its
+nearest registration. The last registration in one injector wins for that family.
+Avoid importing the same family eagerly elsewhere in the initial bundle when deferring it.
+
+A deferred row starts with a labelled button and retains the draft in native FormData.
+Native validation checks required selections before loading the editor. A required date range
+needs two valid dates in order. An incomplete draft stays available for editing.
+Click, Enter, Space or Arrow Down loads and opens the picker for that row. Escape, blur,
+disabling the field, leaving the step or removing the row cancels a pending activation.
+A failed import shows the native editor and a retry action. Edits survive a retry.
+
+An optional `UiPickerLoader` accepts an `AbortSignal` and returns a promise for an Angular
+component implementing `UiDeferredPicker`. The component receives a `context` input of
+type `UiPickerContext` and opens its panel in `activate()` after rendering. Forward the
+signal to cancellable requests. A JavaScript module download may finish after cancellation.
+Dynamic Form ignores the stale result. Keep loaders and direct `UI_FORM_PICKERS`
+registrations in trusted application code. Never construct import paths from schema data.
+
+### Load dependent choices
 
 ```ts
 readonly delivery: readonly UiDynamicField[] = [

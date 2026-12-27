@@ -2,8 +2,8 @@
 import type { InstallationSummary } from './demo/installation-summary';
 export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   "accordion": {
-    "files": 29,
-    "bytes": 101862,
+    "files": 30,
+    "bytes": 102221,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -17,8 +17,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "alert": {
-    "files": 32,
-    "bytes": 72167,
+    "files": 33,
+    "bytes": 72526,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -31,8 +31,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "alert-dialog": {
-    "files": 56,
-    "bytes": 217002,
+    "files": 59,
+    "bytes": 225442,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -49,23 +49,24 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "overlay",
       "utils"
     ],
-    "transitive": []
+    "transitive": [
+      "overlay-motion"
+    ]
   },
   "app-shell": {
-    "files": 99,
-    "bytes": 415308,
+    "files": 84,
+    "bytes": 312579,
     "packages": [
       "@angular/cdk",
       "@angular/common",
       "@angular/core",
-      "@angular/forms",
       "@lucide/icons",
       "clsx",
       "rxjs",
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-layout",
       "toolbar",
       "utils"
     ],
@@ -73,7 +74,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "button",
       "dropdown-menu",
       "overlay",
-      "utils-virtual-list"
+      "overlay-motion"
     ]
   },
   "aspect-ratio": {
@@ -86,8 +87,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "attachment": {
-    "files": 31,
-    "bytes": 87839,
+    "files": 32,
+    "bytes": 88198,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -101,8 +102,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "avatar": {
-    "files": 34,
-    "bytes": 94524,
+    "files": 35,
+    "bytes": 95301,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -115,8 +116,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "badge": {
-    "files": 28,
-    "bytes": 71225,
+    "files": 29,
+    "bytes": 71584,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -129,8 +130,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "breadcrumb": {
-    "files": 25,
-    "bytes": 68409,
+    "files": 26,
+    "bytes": 68768,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -144,8 +145,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "bubble": {
-    "files": 31,
-    "bytes": 73717,
+    "files": 32,
+    "bytes": 74076,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -158,8 +159,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "button": {
-    "files": 29,
-    "bytes": 87441,
+    "files": 30,
+    "bytes": 87800,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -172,8 +173,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "button-group": {
-    "files": 31,
-    "bytes": 76922,
+    "files": 32,
+    "bytes": 77281,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -186,8 +187,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "calendar": {
-    "files": 115,
-    "bytes": 674290,
+    "files": 104,
+    "bytes": 591723,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -208,15 +209,16 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
+      "behavior-persistence",
       "input-primitive",
       "overlay",
+      "overlay-motion",
       "utils-virtual-list"
     ]
   },
   "card": {
-    "files": 33,
-    "bytes": 74440,
+    "files": 34,
+    "bytes": 74799,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -229,8 +231,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "carousel": {
-    "files": 39,
-    "bytes": 129774,
+    "files": 40,
+    "bytes": 130133,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -246,8 +248,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "cascade-select": {
-    "files": 107,
-    "bytes": 564556,
+    "files": 105,
+    "bytes": 554153,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -267,14 +269,22 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "viewport"
     ],
     "transitive": [
-      "behavior",
+      "behavior-actions",
+      "behavior-changes",
+      "behavior-errors",
+      "behavior-host",
+      "behavior-layout",
+      "behavior-performance",
+      "behavior-persistence",
+      "behavior-profile",
+      "behavior-resources",
       "button",
-      "utils-virtual-list"
+      "overlay-motion"
     ]
   },
   "chart": {
-    "files": 42,
-    "bytes": 176737,
+    "files": 43,
+    "bytes": 177096,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -288,10 +298,9 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "checkbox": {
-    "files": 80,
-    "bytes": 394967,
+    "files": 53,
+    "bytes": 208109,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -306,14 +315,12 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence"
     ]
   },
   "clipboard": {
-    "files": 27,
-    "bytes": 72097,
+    "files": 28,
+    "bytes": 72456,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -330,8 +337,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "code-block": {
-    "files": 39,
-    "bytes": 113287,
+    "files": 40,
+    "bytes": 113646,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -349,8 +356,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "collapsible": {
-    "files": 40,
-    "bytes": 134321,
+    "files": 41,
+    "bytes": 134680,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -364,8 +371,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "color-picker": {
-    "files": 40,
-    "bytes": 147771,
+    "files": 41,
+    "bytes": 148226,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -383,8 +390,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "combobox": {
-    "files": 126,
-    "bytes": 611723,
+    "files": 114,
+    "bytes": 525898,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -408,12 +415,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-virtual-list"
     ],
     "transitive": [
-      "behavior"
+      "behavior-persistence",
+      "overlay-motion"
     ]
   },
   "command": {
-    "files": 41,
-    "bytes": 147631,
+    "files": 42,
+    "bytes": 149564,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -429,8 +437,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "connectivity": {
-    "files": 24,
-    "bytes": 63787,
+    "files": 25,
+    "bytes": 64146,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -443,8 +451,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "context-menu": {
-    "files": 69,
-    "bytes": 283036,
+    "files": 72,
+    "bytes": 291476,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -460,35 +468,34 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils"
     ],
     "transitive": [
-      "button"
+      "button",
+      "overlay-motion"
     ]
   },
   "data-table": {
-    "files": 79,
-    "bytes": 384070,
+    "files": 56,
+    "bytes": 230224,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
-      "@angular/forms",
       "@angular/localize",
       "clsx",
-      "rxjs",
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-layout",
+      "behavior-performance",
+      "behavior-profile",
       "table",
       "utils"
     ],
     "transitive": [
-      "overlay",
-      "utils-virtual-list"
+      "overlay-motion"
     ]
   },
   "date-picker": {
-    "files": 164,
-    "bytes": 900224,
+    "files": 153,
+    "bytes": 818119,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -516,16 +523,16 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
+      "behavior-persistence",
+      "overlay-motion",
       "select",
       "utils-virtual-list"
     ]
   },
   "decimal-field": {
-    "files": 86,
-    "bytes": 409548,
+    "files": 59,
+    "bytes": 222690,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -542,14 +549,12 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence"
     ]
   },
   "dialog": {
-    "files": 86,
-    "bytes": 410794,
+    "files": 74,
+    "bytes": 331502,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -560,19 +565,21 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-changes",
       "button",
       "overlay",
       "utils",
       "viewport"
     ],
     "transitive": [
-      "utils-virtual-list"
+      "behavior-errors",
+      "behavior-host",
+      "overlay-motion"
     ]
   },
   "drawer": {
-    "files": 91,
-    "bytes": 478967,
+    "files": 89,
+    "bytes": 468564,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -584,18 +591,26 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-actions",
+      "behavior-changes",
+      "behavior-errors",
+      "behavior-host",
+      "behavior-layout",
+      "behavior-performance",
+      "behavior-persistence",
+      "behavior-profile",
+      "behavior-resources",
       "button",
       "overlay",
       "utils"
     ],
     "transitive": [
-      "utils-virtual-list"
+      "overlay-motion"
     ]
   },
   "dropdown-menu": {
-    "files": 65,
-    "bytes": 260187,
+    "files": 68,
+    "bytes": 268627,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -610,11 +625,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "overlay",
       "utils"
     ],
-    "transitive": []
+    "transitive": [
+      "overlay-motion"
+    ]
   },
   "dynamic-form": {
-    "files": 105,
-    "bytes": 503877,
+    "files": 103,
+    "bytes": 487590,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -626,7 +643,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-changes",
+      "behavior-resources",
       "button",
       "decimal-field",
       "input-primitive",
@@ -634,15 +652,20 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils"
     ],
     "transitive": [
+      "behavior-errors",
+      "behavior-host",
+      "behavior-layout",
+      "behavior-persistence",
+      "behavior-profile",
       "form",
       "overlay",
-      "utils-native-forms",
-      "utils-virtual-list"
+      "overlay-motion",
+      "utils-native-forms"
     ]
   },
   "empty": {
-    "files": 32,
-    "bytes": 71643,
+    "files": 33,
+    "bytes": 72002,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -655,8 +678,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "field": {
-    "files": 36,
-    "bytes": 86176,
+    "files": 37,
+    "bytes": 86535,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -669,8 +692,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "file-picker": {
-    "files": 25,
-    "bytes": 70095,
+    "files": 26,
+    "bytes": 70454,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -683,10 +706,9 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "form": {
-    "files": 68,
-    "bytes": 342591,
+    "files": 41,
+    "bytes": 155637,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -696,17 +718,14 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-persistence",
       "utils"
     ],
-    "transitive": [
-      "overlay",
-      "utils-virtual-list"
-    ]
+    "transitive": []
   },
   "horizontal-scroll": {
-    "files": 39,
-    "bytes": 136012,
+    "files": 40,
+    "bytes": 136371,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -724,8 +743,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "hover-card": {
-    "files": 40,
-    "bytes": 161994,
+    "files": 43,
+    "bytes": 170434,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -738,11 +757,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "overlay",
       "utils"
     ],
-    "transitive": []
+    "transitive": [
+      "overlay-motion"
+    ]
   },
   "image-cropper": {
-    "files": 26,
-    "bytes": 87304,
+    "files": 27,
+    "bytes": 87663,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -756,10 +777,9 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "input": {
-    "files": 90,
-    "bytes": 441950,
+    "files": 63,
+    "bytes": 255554,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -776,14 +796,12 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence"
     ]
   },
   "input-group": {
-    "files": 45,
-    "bytes": 141748,
+    "files": 46,
+    "bytes": 142107,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -798,8 +816,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "input-otp": {
-    "files": 33,
-    "bytes": 119363,
+    "files": 34,
+    "bytes": 119818,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -816,8 +834,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "item": {
-    "files": 34,
-    "bytes": 74433,
+    "files": 35,
+    "bytes": 74792,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -830,8 +848,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "kbd": {
-    "files": 25,
-    "bytes": 61974,
+    "files": 26,
+    "bytes": 62333,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -844,8 +862,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "label": {
-    "files": 26,
-    "bytes": 66631,
+    "files": 27,
+    "bytes": 66990,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -857,34 +875,43 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ],
     "transitive": []
   },
-  "load-more": {
-    "files": 70,
-    "bytes": 307947,
+  "layout": {
+    "files": 8,
+    "bytes": 20602,
     "packages": [
-      "@angular/cdk",
+      "@angular/common",
+      "@angular/core"
+    ],
+    "direct": [],
+    "transitive": []
+  },
+  "load-more": {
+    "files": 50,
+    "bytes": 175540,
+    "packages": [
       "@angular/common",
       "@angular/core",
-      "@angular/forms",
       "@angular/localize",
       "@lucide/icons",
       "clsx",
-      "rxjs",
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-resources",
       "button",
       "spinner",
       "utils"
     ],
     "transitive": [
-      "overlay",
-      "utils-virtual-list"
+      "behavior-errors",
+      "behavior-layout",
+      "behavior-profile",
+      "overlay-motion"
     ]
   },
   "marker": {
-    "files": 31,
-    "bytes": 74148,
+    "files": 32,
+    "bytes": 74507,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -897,29 +924,28 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "master-detail": {
-    "files": 53,
-    "bytes": 253688,
+    "files": 38,
+    "bytes": 150959,
     "packages": [
       "@angular/cdk",
       "@angular/common",
       "@angular/core",
-      "@angular/forms",
       "clsx",
       "rxjs",
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-layout",
       "overlay",
       "utils"
     ],
     "transitive": [
-      "utils-virtual-list"
+      "overlay-motion"
     ]
   },
   "media-gallery": {
-    "files": 89,
-    "bytes": 418106,
+    "files": 77,
+    "bytes": 338814,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -934,16 +960,18 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils"
     ],
     "transitive": [
-      "behavior",
+      "behavior-changes",
+      "behavior-errors",
+      "behavior-host",
       "button",
       "overlay",
-      "utils-virtual-list",
+      "overlay-motion",
       "viewport"
     ]
   },
   "menubar": {
-    "files": 68,
-    "bytes": 275603,
+    "files": 71,
+    "bytes": 284043,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -959,12 +987,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils"
     ],
     "transitive": [
-      "button"
+      "button",
+      "overlay-motion"
     ]
   },
   "message": {
-    "files": 32,
-    "bytes": 75932,
+    "files": 33,
+    "bytes": 76291,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -977,8 +1006,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "message-scroller": {
-    "files": 44,
-    "bytes": 184912,
+    "files": 45,
+    "bytes": 185271,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -994,8 +1023,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "native-select": {
-    "files": 29,
-    "bytes": 77519,
+    "files": 30,
+    "bytes": 77878,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1009,8 +1038,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "navigation-menu": {
-    "files": 48,
-    "bytes": 248097,
+    "files": 51,
+    "bytes": 256537,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1027,13 +1056,14 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils",
       "viewport"
     ],
-    "transitive": []
+    "transitive": [
+      "overlay-motion"
+    ]
   },
   "number-field": {
-    "files": 106,
-    "bytes": 520416,
+    "files": 79,
+    "bytes": 333558,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -1050,15 +1080,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "button",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence",
+      "button"
     ]
   },
   "onboarding": {
-    "files": 24,
-    "bytes": 64272,
+    "files": 25,
+    "bytes": 64631,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1070,35 +1098,60 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ],
     "transitive": []
   },
-  "pagination": {
-    "files": 73,
-    "bytes": 318544,
+  "page-panel": {
+    "files": 93,
+    "bytes": 480110,
     "packages": [
       "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
-      "@angular/localize",
       "@lucide/icons",
       "clsx",
       "rxjs",
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-layout",
+      "button",
+      "drawer"
+    ],
+    "transitive": [
+      "behavior-actions",
+      "behavior-changes",
+      "behavior-errors",
+      "behavior-host",
+      "behavior-performance",
+      "behavior-persistence",
+      "behavior-profile",
+      "behavior-resources",
+      "overlay",
+      "overlay-motion",
+      "utils"
+    ]
+  },
+  "pagination": {
+    "files": 46,
+    "bytes": 134021,
+    "packages": [
+      "@angular/common",
+      "@angular/core",
+      "@angular/localize",
+      "@lucide/icons",
+      "clsx",
+      "tailwind-merge"
+    ],
+    "direct": [
+      "behavior-layout",
       "button",
       "utils"
     ],
-    "transitive": [
-      "overlay",
-      "utils-virtual-list"
-    ]
+    "transitive": []
   },
   "password-input": {
-    "files": 88,
-    "bytes": 433876,
+    "files": 61,
+    "bytes": 247018,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -1116,14 +1169,12 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence"
     ]
   },
   "popover": {
-    "files": 54,
-    "bytes": 242129,
+    "files": 57,
+    "bytes": 250569,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1137,11 +1188,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "overlay",
       "utils"
     ],
-    "transitive": []
+    "transitive": [
+      "overlay-motion"
+    ]
   },
   "progress": {
-    "files": 27,
-    "bytes": 81357,
+    "files": 28,
+    "bytes": 81716,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1155,8 +1208,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "pull-to-refresh": {
-    "files": 24,
-    "bytes": 65086,
+    "files": 25,
+    "bytes": 65445,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1169,10 +1222,9 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "questionnaire": {
-    "files": 111,
-    "bytes": 513439,
+    "files": 84,
+    "bytes": 327043,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -1190,17 +1242,14 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "form",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence",
+      "form"
     ]
   },
   "radio-group": {
-    "files": 81,
-    "bytes": 401496,
+    "files": 54,
+    "bytes": 214638,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -1215,14 +1264,12 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence"
     ]
   },
   "range-calendar": {
-    "files": 120,
-    "bytes": 692520,
+    "files": 109,
+    "bytes": 609953,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1242,19 +1289,19 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
+      "behavior-persistence",
       "button",
       "input-primitive",
       "overlay",
+      "overlay-motion",
       "select",
       "utils-virtual-list"
     ]
   },
   "rating": {
-    "files": 78,
-    "bytes": 395669,
+    "files": 51,
+    "bytes": 208811,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -1269,14 +1316,12 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence"
     ]
   },
   "resizable": {
-    "files": 25,
-    "bytes": 75593,
+    "files": 26,
+    "bytes": 75952,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1290,8 +1335,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "responsive-overlay": {
-    "files": 115,
-    "bytes": 593518,
+    "files": 113,
+    "bytes": 583115,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1309,15 +1354,23 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "viewport"
     ],
     "transitive": [
-      "behavior",
+      "behavior-actions",
+      "behavior-changes",
+      "behavior-errors",
+      "behavior-host",
+      "behavior-layout",
+      "behavior-performance",
+      "behavior-persistence",
+      "behavior-profile",
+      "behavior-resources",
       "button",
       "overlay",
-      "utils-virtual-list"
+      "overlay-motion"
     ]
   },
   "scroll-area": {
-    "files": 33,
-    "bytes": 122782,
+    "files": 34,
+    "bytes": 123141,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1330,8 +1383,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "search-bar": {
-    "files": 24,
-    "bytes": 64415,
+    "files": 25,
+    "bytes": 64774,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1344,8 +1397,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "segmented-control": {
-    "files": 33,
-    "bytes": 96916,
+    "files": 34,
+    "bytes": 97275,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1361,8 +1414,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "select": {
-    "files": 97,
-    "bytes": 558793,
+    "files": 86,
+    "bytes": 476226,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1383,12 +1436,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-virtual-list"
     ],
     "transitive": [
-      "behavior"
+      "behavior-persistence",
+      "overlay-motion"
     ]
   },
   "separator": {
-    "files": 27,
-    "bytes": 65607,
+    "files": 28,
+    "bytes": 65966,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1401,8 +1455,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "sheet": {
-    "files": 98,
-    "bytes": 493598,
+    "files": 96,
+    "bytes": 483195,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1414,19 +1468,27 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-changes",
       "drawer",
       "utils"
     ],
     "transitive": [
+      "behavior-actions",
+      "behavior-errors",
+      "behavior-host",
+      "behavior-layout",
+      "behavior-performance",
+      "behavior-persistence",
+      "behavior-profile",
+      "behavior-resources",
       "button",
       "overlay",
-      "utils-virtual-list"
+      "overlay-motion"
     ]
   },
   "sidebar": {
-    "files": 111,
-    "bytes": 551445,
+    "files": 109,
+    "bytes": 541042,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1444,16 +1506,24 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "viewport"
     ],
     "transitive": [
-      "behavior",
+      "behavior-actions",
+      "behavior-changes",
+      "behavior-errors",
+      "behavior-host",
+      "behavior-layout",
+      "behavior-performance",
+      "behavior-persistence",
+      "behavior-profile",
+      "behavior-resources",
       "button",
       "drawer",
       "overlay",
-      "utils-virtual-list"
+      "overlay-motion"
     ]
   },
   "skeleton": {
-    "files": 26,
-    "bytes": 65431,
+    "files": 27,
+    "bytes": 65790,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1466,8 +1536,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "slider": {
-    "files": 30,
-    "bytes": 78843,
+    "files": 31,
+    "bytes": 79202,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1481,8 +1551,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "sonner": {
-    "files": 45,
-    "bytes": 248639,
+    "files": 46,
+    "bytes": 248998,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1500,8 +1570,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "spinner": {
-    "files": 29,
-    "bytes": 84420,
+    "files": 30,
+    "bytes": 84779,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1516,52 +1586,39 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "stepper": {
-    "files": 60,
-    "bytes": 287563,
+    "files": 33,
+    "bytes": 103040,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
-      "@angular/forms",
       "clsx",
-      "rxjs",
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-layout",
       "utils"
     ],
-    "transitive": [
-      "overlay",
-      "utils-virtual-list"
-    ]
+    "transitive": []
   },
   "swipe-actions": {
-    "files": 53,
-    "bytes": 253510,
+    "files": 26,
+    "bytes": 68987,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
-      "@angular/forms",
       "clsx",
-      "rxjs",
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-layout",
       "utils"
     ],
-    "transitive": [
-      "overlay",
-      "utils-virtual-list"
-    ]
+    "transitive": []
   },
   "switch": {
-    "files": 78,
-    "bytes": 387462,
+    "files": 51,
+    "bytes": 200604,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -1576,14 +1633,12 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence"
     ]
   },
   "table": {
-    "files": 36,
-    "bytes": 90178,
+    "files": 37,
+    "bytes": 90537,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1596,29 +1651,24 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "tabs": {
-    "files": 62,
-    "bytes": 303791,
+    "files": 35,
+    "bytes": 119268,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
       "clsx",
-      "rxjs",
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-layout",
       "utils"
     ],
-    "transitive": [
-      "overlay",
-      "utils-virtual-list"
-    ]
+    "transitive": []
   },
   "textarea": {
-    "files": 24,
-    "bytes": 83217,
+    "files": 25,
+    "bytes": 83576,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1632,8 +1682,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "time-input": {
-    "files": 29,
-    "bytes": 77314,
+    "files": 30,
+    "bytes": 77673,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1647,8 +1697,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "toast": {
-    "files": 38,
-    "bytes": 228173,
+    "files": 39,
+    "bytes": 228532,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1665,10 +1715,9 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "toggle": {
-    "files": 75,
-    "bytes": 364144,
+    "files": 48,
+    "bytes": 177190,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -1682,16 +1731,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils"
     ],
     "transitive": [
-      "behavior",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence"
     ]
   },
   "toggle-group": {
-    "files": 82,
-    "bytes": 388536,
+    "files": 55,
+    "bytes": 201582,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -1705,17 +1751,14 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils"
     ],
     "transitive": [
-      "behavior",
-      "form",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence",
+      "form"
     ]
   },
   "token-input": {
-    "files": 82,
-    "bytes": 404479,
+    "files": 55,
+    "bytes": 217621,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
       "@angular/forms",
@@ -1731,14 +1774,12 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils-native-forms"
     ],
     "transitive": [
-      "behavior",
-      "overlay",
-      "utils-virtual-list"
+      "behavior-persistence"
     ]
   },
   "toolbar": {
-    "files": 77,
-    "bytes": 289784,
+    "files": 80,
+    "bytes": 298224,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1754,12 +1795,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ],
     "transitive": [
       "button",
-      "overlay"
+      "overlay",
+      "overlay-motion"
     ]
   },
   "tooltip": {
-    "files": 42,
-    "bytes": 181038,
+    "files": 45,
+    "bytes": 189597,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1772,11 +1814,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "overlay",
       "utils"
     ],
-    "transitive": []
+    "transitive": [
+      "overlay-motion"
+    ]
   },
   "trace": {
-    "files": 31,
-    "bytes": 82844,
+    "files": 32,
+    "bytes": 83203,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1790,8 +1834,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "tree": {
-    "files": 30,
-    "bytes": 95078,
+    "files": 31,
+    "bytes": 96804,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1815,24 +1859,18 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "wheel-picker": {
-    "files": 53,
-    "bytes": 255896,
+    "files": 26,
+    "bytes": 68840,
     "packages": [
-      "@angular/cdk",
       "@angular/common",
       "@angular/core",
-      "@angular/forms",
       "clsx",
-      "rxjs",
       "tailwind-merge"
     ],
     "direct": [
-      "behavior",
+      "behavior-host",
       "utils"
     ],
-    "transitive": [
-      "overlay",
-      "utils-virtual-list"
-    ]
+    "transitive": []
   }
 };

@@ -372,6 +372,11 @@
       ]
     },
     {
+      "name": "UiSelectPanelDirective",
+      "selector": "ng-template[uiSelectPanel]",
+      "members": []
+    },
+    {
       "name": "UiSelectContentComponent",
       "selector": "ui-select-content",
       "members": [

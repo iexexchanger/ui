@@ -19,9 +19,9 @@ import type { UiTooltipAlign, UiTooltipSide } from './tooltip.types';
 
 /**
  * Displays a high-contrast tooltip with compact text, a small arrow, and matching entrance and exit
- * transitions without blur. The shared CDK controller handles portal geometry and lifetime. Keep
- * the button's accessible name independent of the tooltip and show essential instructions directly
- * in the interface.
+ * transitions without blur. The shared CDK controller handles portal geometry, lifetime and
+ * reduced motion. Keep the button's accessible name independent of the tooltip and show essential
+ * instructions directly in the interface.
  */
 @Component({
     selector: 'ui-tooltip-content',
@@ -145,6 +145,9 @@ import type { UiTooltipAlign, UiTooltipSide } from './tooltip.types';
                     opacity: 0;
                     transform: scale(0.95);
                 }
+            }
+            .ui-tooltip-content[data-ui-no-animation] {
+                animation: none;
             }
             @media (prefers-reduced-motion: reduce) {
                 .ui-tooltip-content[data-state] {

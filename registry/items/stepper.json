@@ -59,7 +59,7 @@
     "@angular/core"
   ],
   "registryDependencies": [
-    "behavior",
+    "behavior-layout",
     "utils"
   ],
   "meta": {

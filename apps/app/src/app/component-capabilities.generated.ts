@@ -251,6 +251,15 @@ export const COMPONENT_CAPABILITIES: Readonly<Record<string, {
       "*"
     ]
   },
+  "layout": {
+    "forms": [],
+    "slots": [
+      "*",
+      "ui-filter-bar",
+      "ui-page-footer",
+      "ui-page-header"
+    ]
+  },
   "load-more": {
     "forms": [],
     "slots": [
@@ -301,6 +310,12 @@ export const COMPONENT_CAPABILITIES: Readonly<Record<string, {
       "CVA",
       "Signal Forms"
     ],
+    "slots": [
+      "*"
+    ]
+  },
+  "page-panel": {
+    "forms": [],
     "slots": [
       "*"
     ]

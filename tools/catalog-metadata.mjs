@@ -298,6 +298,16 @@ const components = {
         aliases: ['навигация', 'меню сайта', 'site navigation'],
         alternatives: ['dropdown-menu', 'tabs'],
     },
+    layout: {
+        description: 'Compose a page from stacks, responsive grids, surfaces and named slots.',
+        aliases: ['grid', 'stack', 'split', 'cluster', 'slots', 'page header', 'filter bar'],
+        alternatives: ['app-shell', 'page-panel'],
+    },
+    'page-panel': {
+        description: 'Move filters and details into a drawer or a sheet as their container narrows.',
+        aliases: ['responsive filters', 'details', 'adaptive panel', 'fullscreen'],
+        alternatives: ['drawer', 'master-detail', 'layout'],
+    },
     'dynamic-form': {
         description: 'Build a responsive form from typed fields, validate steps and protect unsaved edits.',
         aliases: ['schema', 'form builder', 'conditional fields', 'repeatable sections'],

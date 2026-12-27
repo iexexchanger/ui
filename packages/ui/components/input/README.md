@@ -70,6 +70,8 @@ Password Input, Textarea, Select, and Combobox share these tokens. Input Group a
 
 The wrapper supports `[(value)]` and Angular Signal Forms. For classic `FormControl` or `ngModel` bindings, numbers, dates, or files, use native `input[uiInput]`. The wrapper accepts only string input types (`text`, `email`, `password`, `search`, `tel`, and `url`). This prevents assigning a string model to `files`.
 
+On native reset, a standalone Text Input reads the value restored by the browser. With `[formField]`, it reads the final string from Signal Forms instead. The optional Angular `FORM_FIELD` token keeps the directive out of standalone bundles.
+
 ## Static styles
 
 For a native input with predefined sizing, import `nativeInputClasses` from `@ui/components/input`. The factory computes classes from `size` and `inheritSize`. This lets the bundler omit Tailwind conflict resolution. Your application manages native properties and accessibility.

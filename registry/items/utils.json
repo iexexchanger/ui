@@ -60,6 +60,11 @@
       "target": "utils/id-generator.ts"
     },
     {
+      "path": "packages/ui/utils/image-loading.ts",
+      "type": "registry:lib",
+      "target": "utils/image-loading.ts"
+    },
+    {
       "path": "packages/ui/utils/index.ts",
       "type": "registry:lib",
       "target": "utils/index.ts"
@@ -120,6 +125,6 @@
   "meta": {
     "rootAlias": "@ui/utils",
     "layer": "utils",
-    "contentHash": "367d371a6928ddc7961fd9ed0a88ca56fb1a6e88790dd2082afe7e311241f15a"
+    "contentHash": "ac46e5aee12f09390449421bbd356120930bc2ac786abe9018f6d960ab80646e"
   }
 }

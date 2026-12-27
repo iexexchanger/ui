@@ -74,6 +74,59 @@ describe('Consumer import budgets', () => {
         expect(importBudgetIssues('date-picker', result, 10)).toEqual([]);
     });
 
+    it('resolves root and file relative imports in nested output directories', () => {
+        const outputs = {
+            'browser/main.js': {
+                entryPoint: 'src/main.ts',
+                inputs: {},
+                imports: [{ path: 'browser/calendar.js', kind: 'dynamic-import' }],
+            },
+            'browser/calendar.js': {
+                entryPoint: 'src/calendar/calendar.component.ts',
+                inputs: {},
+                imports: [{ path: './grid.js', kind: 'import-statement' }],
+            },
+            'browser/grid.js': { inputs: {} },
+        };
+        expect(measureBrowserBuild({ outputs }, () => 10)).toMatchObject({
+            initialJs: 10,
+            lazyJs: 20,
+            calendarLoad: 20,
+        });
+    });
+
+    it('keeps orphaned locale chunks separate and follows nested imports once', () => {
+        const locale = 'node_modules/chrono-node/dist/esm/locales/en/index.js';
+        const outputs = {
+            ...stats.outputs,
+            'locale.js': {
+                entryPoint: locale,
+                inputs: { [locale]: { bytesInOutput: 5 } },
+                imports: [{ path: './common.js', kind: 'import-statement' }],
+            },
+            'common.js': { inputs: { [locale]: { bytesInOutput: 5 } } },
+        };
+        const orphan = measureBrowserBuild({ outputs }, () => 10);
+        expect(orphan).toMatchObject({ lazyJs: 20, orphanLocaleJs: 20 });
+        expect(
+            importBudgetIssues('filter-bar', { ...orphan, orphanLocaleJs: 31001 }, 0).join(' '),
+        ).toMatch(/locale/i);
+        expect(importBudgetIssues('filter-bar', { ...orphan, lazyJs: 60001 }, 0).join(' ')).toMatch(
+            /deferred/i,
+        );
+        const nested = structuredClone(outputs);
+        nested['calendar.js'].imports.push({ path: 'locale.js', kind: 'dynamic-import' });
+        expect(measureBrowserBuild({ outputs: nested }, () => 10)).toMatchObject({
+            lazyJs: 40,
+            orphanLocaleJs: 0,
+        });
+        const unrelated = {
+            ...outputs,
+            'unknown.js': { inputs: { 'src/custom.ts': { bytesInOutput: 1 } } },
+        };
+        expect(measureBrowserBuild({ outputs: unrelated }, () => 10).lazyJs).toBe(30);
+    });
+
     it('flags calendar code in the initial bundle even when the files are small', () => {
         const eager = structuredClone(stats);
         eager.outputs['main.js'].imports[2].kind = 'import-statement';
@@ -108,7 +161,17 @@ describe('Composed screen budgets', () => {
         },
     );
 
-    it.each(['filter-bar', 'settings-form', 'searchable-table', 'contact-form'])(
+    it('guards the first Select panel separately from the closed control', () => {
+        const result = measureBrowserBuild(stats, () => 10);
+        expect(importBudgetIssues('select', { ...result, initialJs: 64011 }, 10).join(' ')).toMatch(
+            /64001 > 64000/,
+        );
+        expect(importBudgetIssues('select', { ...result, lazyJs: 32001 }, 10).join(' ')).toMatch(
+            /deferred/,
+        );
+    });
+
+    it.each(['layout', 'filter-bar', 'settings-form', 'searchable-table', 'contact-form'])(
         'checks the initial and deferred screen cost for %s',
         (name) => {
             const normal = measureBrowserBuild(stats, () => 10);

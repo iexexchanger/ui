@@ -1,0 +1,35 @@
+{
+  "name": "page-panel",
+  "keys": [],
+  "example": "<ui-page class=\"w-full\" [empty]=\"!matches().length\">\n                <ng-template uiSlot=\"header\">\n                    <h3 class=\"text-lg font-medium\">Documents</h3>\n                </ng-template>\n                <ng-template uiSlot=\"filters\">\n                    <ui-page-panel kind=\"filters\" title=\"Filter documents\" [(open)]=\"filtersOpen\">\n                        <ui-stack gap=\"sm\">\n                            <label>\n                                Title\n                                <input\n                                    #search\n                                    uiInput\n                                    type=\"search\"\n                                    placeholder=\"Find a document\"\n                                    [value]=\"query()\"\n                                    (input)=\"query.set(search.value)\"\n                                />\n                            </label>\n                            <ui-cluster gap=\"sm\">\n                                <button\n                                    type=\"button\"\n                                    uiButton\n                                    variant=\"outline\"\n                                    (click)=\"query.set('')\"\n                                >\n                                    Clear\n                                </button>\n                                @if (filtersOpen()) {\n                                    <button type=\"button\" uiButton (click)=\"filtersOpen.set(false)\">\n                                        Show results\n                                    </button>\n                                }\n                                <output>{{ matches().length }} found</output>\n                            </ui-cluster>\n                        </ui-stack>\n                    </ui-page-panel>\n                </ng-template>\n                <ui-cluster gap=\"sm\">\n                    @for (item of matches(); track item.title) {\n                        <button\n                            type=\"button\"\n                            uiButton\n                            variant=\"outline\"\n                            [attr.aria-pressed]=\"item === active()\"\n                            (click)=\"selection.set(item); detailsOpen.set(true)\"\n                        >\n                            {{ item.title }}\n                        </button>\n                    }\n                </ui-cluster>\n                <ng-template uiSlot=\"empty\">\n                    <p>No matching documents.</p>\n                </ng-template>\n                <ng-template uiSlot=\"details\">\n                    @if (active(); as item) {\n                        <ui-page-panel title=\"Document details\" [(open)]=\"detailsOpen\">\n                            <ui-stack gap=\"sm\">\n                                <h4 class=\"font-medium\">{{ item.title }}</h4>\n                                <label>\n                                    Review note\n                                    <input\n                                        #note\n                                        uiInput\n                                        [value]=\"item.note()\"\n                                        (input)=\"updateNote(note.value)\"\n                                    />\n                                </label>\n                            </ui-stack>\n                        </ui-page-panel>\n                    }\n                </ng-template>\n            </ui-page>",
+  "preview": "<ui-page-panel title=\"Filter meetings\" kind=\"filters\">\n    <label class=\"grid gap-2 text-sm\">\n        Meeting name\n        <input #term type=\"search\" uiInput [value]=\"query()\" (input)=\"query.set(term.value)\" />\n    </label>\n</ui-page-panel>\n<ul class=\"grid gap-1 text-sm\" aria-label=\"Meetings\">\n    @for (meeting of results(); track meeting) {\n        <li>{{ meeting }}</li>\n    } @empty {\n        <li>No matching meetings</li>\n    }\n</ul>",
+  "parts": [
+    {
+      "name": "UiPagePanelComponent",
+      "selector": "ui-page-panel",
+      "members": [
+        {
+          "name": "title",
+          "binding": "title",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "Required"
+        },
+        {
+          "name": "kind",
+          "binding": "kind",
+          "kind": "input",
+          "valueType": "UiPagePanelKind",
+          "defaultValue": "\"details\""
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "model",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    }
+  ]
+}

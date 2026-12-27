@@ -9,6 +9,72 @@ import { UiComboboxComponent, UiComboboxContentComponent, UiComboboxInputCompone
  */
 describe('Built-in search index', () => {
     for (const family of ['command', 'combobox'] as const) {
+        it(
+            family + ' refines only surviving rows and restarts after deletion or replacement',
+            async () => {
+                const fixture =
+                    family === 'command'
+                        ? TestBed.createComponent(UiCommandComponent)
+                        : TestBed.createComponent(UiComboboxComponent);
+                fixture.componentRef.setInput('virtualScroll', true);
+                fixture.componentRef.setInput('items', ['Delta7', 'Delta8', 'Omega', 'Denmark']);
+                const root = fixture.componentInstance;
+                await fixture.whenStable();
+                root.setSearchValue('DELTA');
+                await fixture.whenStable();
+                expect(root.getVirtualItems().map((item) => item.value())).toEqual([
+                    'Delta7',
+                    'Delta8',
+                ]);
+                const comparisons = vi.spyOn(String.prototype, 'includes');
+                try {
+                    root.setSearchValue('  delta7 ');
+                    await fixture.whenStable();
+                    expect(root.getVirtualItems().map((item) => item.value())).toEqual(['Delta7']);
+                    const scans = comparisons.mock.calls.filter(([query]) => query === 'delta7');
+                    expect(scans.length).toBeLessThanOrEqual(family === 'command' ? 2 : 4);
+                } finally {
+                    comparisons.mockRestore();
+                }
+                root.setSearchValue('de');
+                await fixture.whenStable();
+                expect(root.getVirtualItems().map((item) => item.value())).toEqual([
+                    'Delta7',
+                    'Delta8',
+                    'Denmark',
+                ]);
+                fixture.componentRef.setInput('items', ['Detroit', 'Delta8', 'Delta7']);
+                root.setSearchValue('det');
+                await fixture.whenStable();
+                expect(root.getVirtualItems().map((item) => item.value())).toEqual(['Detroit']);
+            },
+        );
+
+        it(family + ' never narrows a custom filter to previous matches', async () => {
+            const fixture =
+                family === 'command'
+                    ? TestBed.createComponent(UiCommandComponent)
+                    : TestBed.createComponent(UiComboboxComponent);
+            fixture.componentRef.setInput('virtualScroll', true);
+            fixture.componentRef.setInput('items', ['Delta', 'Omega']);
+            const root = fixture.componentInstance;
+            await fixture.whenStable();
+            root.setSearchValue('del');
+            await fixture.whenStable();
+            expect(root.getVirtualItems().map((item) => item.value())).toEqual(['Delta']);
+            fixture.componentRef.setInput('filter', (value: string, query: string) => {
+                const raw = family === 'command' ? 'delta' : ' DELTA ';
+                const matches = value === (query === raw ? 'Omega' : 'Delta');
+                return family === 'command' ? Number(matches) : matches;
+            });
+            root.setSearchValue('delt');
+            await fixture.whenStable();
+            expect(root.getVirtualItems().map((item) => item.value())).toEqual(['Delta']);
+            root.setSearchValue(' DELTA ');
+            await fixture.whenStable();
+            expect(root.getVirtualItems().map((item) => item.value())).toEqual(['Omega']);
+        });
+
         it(family + ' reads keywords only once across queries', async () => {
             const fixture = family === 'command'
                 ? TestBed.createComponent(UiCommandComponent)

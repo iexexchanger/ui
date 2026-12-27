@@ -16,6 +16,7 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { stringify } from 'yaml';
+import { isFormEditorEntry } from './source-files.mjs';
 import { lockedPackageVersions } from './pnpm-lock.mjs';
 
 /** @typedef {import('../packages/schema/src/index.js').IexUiRegistry} Registry */
@@ -446,7 +447,7 @@ export function bootstrapSource(modules) {
 
 /**
  * Exercise public aliases as well as relative imports to check that the installed paths map
- * actually works.
+ * actually works. Include direct modules and deferred editor imports alongside public barrels.
  * @param {Registry} registry
  * @param {string[]} names
  * @returns {string[]}
@@ -459,8 +460,14 @@ export function publicRegistryEntrypoints(registry, names) {
             const rootAlias = item.meta?.['rootAlias'];
             if (typeof entrypoint === 'string') modules.add(entrypoint);
             else if (typeof rootAlias === 'string' && rootAlias.startsWith('@ui/')) {
-                const indexTarget = `${rootAlias.slice('@ui/'.length)}/index.ts`;
-                if (item.files.some((file) => file.target === indexTarget)) modules.add(rootAlias);
+                const path = rootAlias.slice('@ui/'.length);
+                for (const { target } of item.files) {
+                    if (target === path + '.ts' || target === path + '/index.ts') {
+                        modules.add(rootAlias);
+                    } else if (isFormEditorEntry(target) && target === path + '/lazy.ts') {
+                        modules.add(rootAlias + '/lazy');
+                    }
+                }
             }
         }
     }

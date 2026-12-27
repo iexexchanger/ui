@@ -1,4 +1,4 @@
-import { InjectionToken, type Type } from '@angular/core';
+import { InjectionToken, type InputSignal, type Type } from '@angular/core';
 import type { UiDynamicEditor, UiDynamicFieldContext, UiDynamicOption } from './dynamic-form.types';
 
 /**
@@ -10,6 +10,28 @@ export interface UiPickerContext extends UiDynamicFieldContext {
     readonly required: boolean;
     readonly options: readonly UiDynamicOption[];
 }
+
+/**
+ * Deferred pickers receive the same context input as eager pickers. After mounting,
+ * the row asks the control to continue the initiating pointer or keyboard action.
+ */
+export interface UiDeferredPicker {
+    /**
+     * The row supplies its current value, label target, rules and update callback.
+     */
+    readonly context: InputSignal<UiPickerContext>;
+
+    /**
+     * Move focus into the mounted control and open its panel once.
+     */
+    activate(): void;
+}
+
+/**
+ * An application-owned loader. Forward the signal to cancellable work. The form
+ * also ignores late module imports when the user leaves a pending row.
+ */
+export type UiPickerLoader = (signal: AbortSignal) => Promise<Type<UiDeferredPicker>>;
 
 /**
  * Application-owned picker implementations. A missing registration keeps the native control.

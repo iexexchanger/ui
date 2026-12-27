@@ -1,5 +1,6 @@
 import { inspectSetting } from '../../utils/inspection';
 import { UI_LOCALE, injectUiText, uiLabel } from '../../utils/locale';
+import { UI_PERFORMANCE } from '../../core/behavior/performance';
 import { UI_LAYOUT } from '../../core/behavior/layout';
 import type { TemplateRef } from '@angular/core';
 import type { UiDataTableSummaryContext } from './data-table.types';
@@ -62,7 +63,8 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
 
 /**
  * Renders a controlled table with native table elements. By default, filters, sorts, and paginates
- * a local array. Providing `total` delegates processing and page loading to the caller and emits
+ * a local array. Opt in to automatic windowing for plain pages with virtualPolicy.
+ * Providing `total` delegates processing and page loading to the caller and emits
  * only the query.
  * @typeParam T Source record type passed to every column accessor.
  * @uiPart data-table-toolbar data-table-search data-table-selection
@@ -336,7 +338,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                     </tr>
                 </thead>
                 <tbody uiTableBody [style.height.px]="bodyHeight()">
-                    @if (virtual()) {
+                    @if (useVirtualRows()) {
                         <tr aria-hidden="true">
                             <td [attr.colspan]="span()" [style.height.px]="visible().before"></td>
                         </tr>
@@ -356,7 +358,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                                     align="center"
                                     class="sticky start-0 z-10"
                                     data-pinned="start"
-                                    [style.padding-block.px]="virtual() ? 0 : null"
+                                    [style.padding-block.px]="useVirtualRows() ? 0 : null"
                                 >
                                     <label class="absolute inset-0 grid place-items-center">
                                         <input
@@ -378,15 +380,15 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                                     [class.z-10]="column.pin !== null"
                                     [style.inset-inline-start.px]="column.start"
                                     [style.inset-inline-end.px]="column.end"
-                                    [style.padding-block.px]="virtual() ? 0 : null"
+                                    [style.padding-block.px]="useVirtualRows() ? 0 : null"
                                     [align]="column.definition.align ?? 'start'"
                                     [attr.data-column]="column.id"
                                 >
                                     @let value = column.definition.value(row.row);
                                     <div
-                                        [class.truncate]="virtual()"
-                                        [class.break-words]="!virtual()"
-                                        [style.max-height.px]="virtual() ? pitch() - 1 : null"
+                                        [class.truncate]="useVirtualRows()"
+                                        [class.break-words]="!useVirtualRows()"
+                                        [style.max-height.px]="useVirtualRows() ? pitch() - 1 : null"
                                     >
                                         @if (column.definition.cell; as cell) {
                                             <ng-container
@@ -418,7 +420,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                             </td>
                         </tr>
                     }
-                    @if (virtual()) {
+                    @if (useVirtualRows()) {
                         <tr aria-hidden="true">
                             <td [attr.colspan]="span()" [style.height.px]="visible().after"></td>
                         </tr>
@@ -717,6 +719,14 @@ export class UiDataTableComponent<T> {
     readonly virtual = input(false, { transform: booleanAttribute });
 
     /**
+     * In auto mode, allow the performance profile to window pages with at least 100 plain rows.
+     * Compact cards and custom templates keep their natural height. Setting virtual to true
+     * always requests a fixed-height window, including for custom templates.
+     * @defaultValue manual
+     */
+    readonly virtualPolicy = input<'manual' | 'auto'>('manual');
+
+    /**
      * Maximum virtual viewport height in CSS pixels.
      */
     readonly viewportHeight = input<number>(360);
@@ -737,6 +747,7 @@ export class UiDataTableComponent<T> {
     private readonly locale = inject(LOCALE_ID);
     private readonly region = inject(UI_LOCALE);
     private readonly collator = computed(() => new Intl.Collator(this.region().locale ?? this.locale, { numeric: true }));
+    private readonly performance = inject(UI_PERFORMANCE, { optional: true });
     private readonly viewport = viewChild.required<
         UiTableContainerComponent,
         ElementRef<HTMLElement>
@@ -756,6 +767,18 @@ export class UiDataTableComponent<T> {
         return !!this.summary() || this.compactView() === 'cards'
             || this.columns().some(column => column.mobileRole !== undefined || column.priority !== undefined);
     });
+    /**
+     * Make the same layout decision for spacers, row styles, scrolling and accessible summaries.
+     * Count the current page after filtering so small result sets regain their natural height.
+     */
+    protected readonly useVirtualRows = computed(() => {
+        if (this.virtual()) return true;
+        if (this.virtualPolicy() !== 'auto' || this.performance?.().virtualization === false) {
+            return false;
+        }
+        if (this.currentRows().length < 100 || this.supportsCards() || this.summary()) return false;
+        return !this.columns().some((column) => column.cell || column.headerCell);
+    });
     protected readonly cardFields = computed(() => {
         const ordered = this.visibleColumns().map(item => item.definition)
             .sort((left,right) => (left.priority ?? Infinity) - (right.priority ?? Infinity));
@@ -766,7 +789,7 @@ export class UiDataTableComponent<T> {
     });
     protected readonly summaryAvailable = computed(() => {
         const width = this.viewportWidth();
-        return this.supportsCards() && !this.virtual() && width !== null && width < this.summaryBreakpoint();
+        return this.supportsCards() && !this.useVirtualRows() && width !== null && width < this.summaryBreakpoint();
     });
     protected readonly showSummary = signal(true);
     private readonly hasPinnedColumns = computed(() =>
@@ -951,10 +974,10 @@ export class UiDataTableComponent<T> {
      * page and excludes the header.
      */
     protected readonly bodyHeight = computed(() =>
-        this.virtual() ? this.currentRows().length * this.pitch() : null,
+        this.useVirtualRows() ? this.currentRows().length * this.pitch() : null,
     );
     protected readonly height = computed(() => {
-        if (!this.virtual()) {
+        if (!this.useVirtualRows()) {
             return null;
         }
         const height = this.viewportHeight();
@@ -971,7 +994,7 @@ export class UiDataTableComponent<T> {
         page: this.page(),
         pageSize: this.pageSize(),
         pitch: this.pitch(),
-        virtual: this.virtual(),
+        virtual: this.useVirtualRows(),
     }));
     private readonly windowData = computed(() => ({
         page: this.viewportPage(),
@@ -1035,7 +1058,7 @@ export class UiDataTableComponent<T> {
         // listener updates the view only when the whole-row index changes and runs only during
         // virtualization.
         afterRenderEffect((onCleanup) => {
-            if (!this.virtual()) {
+            if (!this.useVirtualRows()) {
                 return;
             }
             const element = this.viewport().nativeElement;

@@ -14,6 +14,10 @@ export const PREVIEW_LOADERS: PreviewLoaders = Object.freeze({
             (module) => module.ButtonGroupPreviewComponent,
         ),
     input: () => import('./input-preview.component').then((module) => module.InputPreviewComponent),
+    layout: () =>
+        import('./layout-preview.component').then((module) => module.LayoutPreviewComponent),
+    'page-panel': () =>
+        import('./page-panel-preview.component').then((module) => module.PagePanelPreviewComponent),
     'dynamic-form': () =>
         import('./dynamic-form-preview.component').then(
             (module) => module.DynamicFormPreviewComponent,

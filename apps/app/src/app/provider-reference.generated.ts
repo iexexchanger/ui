@@ -76,10 +76,16 @@ export const PROVIDERS = [
     },
     {
         "name": "provideUi",
-        "description": "Provides application or route defaults. Pass adaptive false on a route to opt out of\ninherited picker adaptation. A bare uiPreferences directive applies preferences to its subtree.",
+        "description": "Provides application or route defaults. Pass adaptive false on a route to opt out of\ninherited picker adaptation. A bare uiPreferences directive applies preferences and the motion\npolicy to its subtree. Omit performance to retain the inherited rendering defaults.",
         "signature": "provideUi(options: UiOptions = {}): Provider[]",
         "parameters": [],
         "options": [
+            {
+                "name": "performance",
+                "type": "UiPerformanceOptions",
+                "description": "Configure optional motion, image preloading and table virtualization in this scope.",
+                "fallback": "Inherited performance policy"
+            },
             {
                 "name": "profile",
                 "type": "UiProfileOptions",
@@ -296,6 +302,14 @@ export const PROVIDERS = [
         "code": "import { provideUiButtonDefaults } from '@ui/components/button';\n\nexport const providers = [\n    provideUiButtonDefaults({ size: 'sm', variant: 'outline' }),\n];"
     },
     {
+        "name": "provideUiComboboxEditor",
+        "description": "Install Combobox for searchable choices in the current injector.\nOther editor families retain their existing controls.",
+        "signature": "provideUiComboboxEditor(): Provider",
+        "parameters": [],
+        "options": [],
+        "code": "import { provideUiComboboxEditor } from '@ui/integrations/form-editors/combobox';\n\nexport const providers = [\n    provideUiComboboxEditor(),\n];"
+    },
+    {
         "name": "provideUiDataTableDefaults",
         "description": "Overrides only the specified settings for one injector. Register once per scope.\nExplicit component inputs take precedence and retain their original public types.",
         "signature": "provideUiDataTableDefaults(defaults: UiDataTableDefaults, origin?: string): Provider",
@@ -332,6 +346,14 @@ export const PROVIDERS = [
         "code": "import { provideUiDataTableDefaults } from '@ui/components/data-table';\n\nexport const providers = [\n    provideUiDataTableDefaults({ pageSize: 25, searchable: false }),\n];"
     },
     {
+        "name": "provideUiDateEditor",
+        "description": "Install Date Picker for single dates and ranges in the current injector.\nOther editor families retain their existing controls.",
+        "signature": "provideUiDateEditor(): Provider",
+        "parameters": [],
+        "options": [],
+        "code": "import { provideUiDateEditor } from '@ui/integrations/form-editors/date';\n\nexport const providers = [\n    provideUiDateEditor(),\n];"
+    },
+    {
         "name": "provideUiDevtools",
         "description": "Install at application bootstrap. Alt+Shift+I opens the inspector in development.\nOptimized builds return no providers. The inspector is fetched only on first activation.",
         "signature": "provideUiDevtools(): Provider[]",
@@ -362,11 +384,35 @@ export const PROVIDERS = [
     },
     {
         "name": "provideUiFormEditors",
-        "description": "Install only in a form subtree that needs iEX UI pickers. Configure the presentation\nindependently with provideUiAdaptiveControls. Native controls remain the default.",
-        "signature": "provideUiFormEditors(): Provider",
-        "parameters": [],
-        "options": [],
-        "code": "import { provideUiFormEditors } from '@ui/integrations/form-editors';\n\nexport const providers = [\n    provideUiFormEditors(),\n];"
+        "description": "Install adaptive pickers for a form subtree. Set a family to false to restore its\nnative controls, even under an inherited provider. Import a single family directly\nwhen other editor bundles should stay out of the application.",
+        "signature": "provideUiFormEditors(options: UiFormEditorOptions = {}): Provider",
+        "parameters": [
+            {
+                "name": "options",
+                "description": "Families to enable or restore to native controls. Omitted families are enabled."
+            }
+        ],
+        "options": [
+            {
+                "name": "select",
+                "type": "boolean",
+                "description": "Use Select for both single and multiple choices.",
+                "fallback": "true"
+            },
+            {
+                "name": "combobox",
+                "type": "boolean",
+                "description": "Use Combobox for searchable single choices.",
+                "fallback": "true"
+            },
+            {
+                "name": "date",
+                "type": "boolean",
+                "description": "Use Date Picker for single dates and date ranges.",
+                "fallback": "true"
+            }
+        ],
+        "code": "import { provideUiFormEditors } from '@ui/integrations/form-editors';\n\nexport const providers = [\n    provideUiFormEditors({ date: false }),\n];"
     },
     {
         "name": "provideUiForms",
@@ -502,6 +548,45 @@ export const PROVIDERS = [
         "code": "import { provideUiLayout } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiLayout({ table: 'table', swipeActions: false }),\n];"
     },
     {
+        "name": "provideUiLazyComboboxEditor",
+        "description": "Defer Combobox for searchable single choices until the user activates a row.\nA failed import leaves the native editor available while the user retries.",
+        "signature": "provideUiLazyComboboxEditor(load: UiPickerLoader = loadComboboxEditor): Provider",
+        "parameters": [
+            {
+                "name": "load",
+                "description": "Trusted adapter loader. By default the installed module is imported on demand."
+            }
+        ],
+        "options": [],
+        "code": "import { provideUiLazyComboboxEditor } from '@ui/integrations/form-editors/combobox/lazy';\n\nexport const providers = [\n    provideUiLazyComboboxEditor(),\n];"
+    },
+    {
+        "name": "provideUiLazyDateEditor",
+        "description": "Defer Date Picker for both single dates and date ranges until the user activates a row.\nA failed import leaves the native editor available while the user retries.",
+        "signature": "provideUiLazyDateEditor(load: UiPickerLoader = loadDateEditor): Provider",
+        "parameters": [
+            {
+                "name": "load",
+                "description": "Trusted adapter loader. By default the installed module is imported on demand."
+            }
+        ],
+        "options": [],
+        "code": "import { provideUiLazyDateEditor } from '@ui/integrations/form-editors/date/lazy';\n\nexport const providers = [\n    provideUiLazyDateEditor(),\n];"
+    },
+    {
+        "name": "provideUiLazySelectEditor",
+        "description": "Defer Select for both single and multiple choices until the user activates a row.\nA failed import leaves the native editor available while the user retries.",
+        "signature": "provideUiLazySelectEditor(load: UiPickerLoader = loadSelectEditor): Provider",
+        "parameters": [
+            {
+                "name": "load",
+                "description": "Trusted adapter loader. By default the installed module is imported on demand."
+            }
+        ],
+        "options": [],
+        "code": "import { provideUiLazySelectEditor } from '@ui/integrations/form-editors/select/lazy';\n\nexport const providers = [\n    provideUiLazySelectEditor(),\n];"
+    },
+    {
         "name": "provideUiLocale",
         "description": "Merge dictionary entries individually so a route can replace one label in a language.\nNo user language is stored outside the owning injector.",
         "signature": "provideUiLocale(options: UiLocaleOptions | Signal<UiLocaleOptions>): Provider",
@@ -545,6 +630,39 @@ export const PROVIDERS = [
             }
         ],
         "code": "import { provideUiLocale } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiLocale({ locale: 'ru-RU', timezone: 'Europe/Moscow', firstDayOfWeek: 1 }),\n];"
+    },
+    {
+        "name": "provideUiPerformance",
+        "description": "Configure rendering independently of Drawer. Repeating the provider in a child injector\noverrides only supplied options. Components without an explicit profile keep their defaults.",
+        "signature": "provideUiPerformance(options: UiPerformanceOptions = {}): Provider[]",
+        "parameters": [],
+        "options": [
+            {
+                "name": "mode",
+                "type": "\"auto\" | \"balanced\" | \"performance\" | \"quality\" | \"reduced\"",
+                "description": "Choose a fixed policy or use browser hints after hydration.",
+                "fallback": "auto"
+            },
+            {
+                "name": "animations",
+                "type": "'adaptive' | boolean",
+                "description": "Allow optional motion unless the system or the reduced profile disables it.",
+                "fallback": "adaptive"
+            },
+            {
+                "name": "preloading",
+                "type": "'adaptive' | 'auto' | boolean",
+                "description": "Allow image preloading. Both auto and adaptive follow the selected mode.",
+                "fallback": "adaptive"
+            },
+            {
+                "name": "virtualization",
+                "type": "'auto' | boolean",
+                "description": "Allow eligible tables to window large pages when virtualPolicy is auto.",
+                "fallback": "auto"
+            }
+        ],
+        "code": "import { provideUiPerformance } from '@ui/core/behavior';\n\nexport const providers = [\n    provideUiPerformance({ mode: 'auto', preloading: false }),\n];"
     },
     {
         "name": "provideUiPersistence",
@@ -711,6 +829,14 @@ export const PROVIDERS = [
         "parameters": [],
         "options": [],
         "code": "import { provideUiSdkTypeahead } from '@ui/integrations/ui-sdk';\n\nexport const providers = [\n    provideUiSdkTypeahead(),\n];"
+    },
+    {
+        "name": "provideUiSelectEditor",
+        "description": "Install Select for single and multiple choices in the current injector.\nOther editor families retain their existing controls.",
+        "signature": "provideUiSelectEditor(): Provider",
+        "parameters": [],
+        "options": [],
+        "code": "import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';\n\nexport const providers = [\n    provideUiSelectEditor(),\n];"
     },
     {
         "name": "provideUiShortcuts",

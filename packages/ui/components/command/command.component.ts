@@ -1,6 +1,7 @@
 import { revealListItem } from '../../utils/scroll-list-item';
 import {
     createVirtualEntries,
+    refineListSearch,
     UiListIndex,
     UiVirtualListEntry,
     UiVirtualNavigation,
@@ -187,6 +188,12 @@ export class UiCommandComponent {
             ...(item instanceof UiVirtualListEntry ? [item.label(), item.groupId] : []),
         ].map(normalizeCommandText).filter(Boolean).join(' '),
     })));
+    private readonly normalizedSearch = computed(() => normalizeCommandText(this.search()));
+    private readonly defaultMatches = refineListSearch(
+        this.searchIndex,
+        this.normalizedSearch,
+        ({ text }, query) => text.includes(query),
+    );
     private readonly navigationOrder = new UiProjectedListOrder<UiRegisteredCommandItem>();
 
     /**
@@ -196,15 +203,13 @@ export class UiCommandComponent {
     private readonly visibleItems = computed<readonly UiLogicalCommandItem[]>(() => {
         const items = this.logicalItems();
         if (!this.shouldFilter()) return items;
-        const search = normalizeCommandText(this.search());
+        const search = this.normalizedSearch();
         const filter = this.filter();
         if (filter) {
             return items.filter((item) => filter(item.value(), search, item.keywords()) > 0);
         }
         if (!search) return items;
-        return this.searchIndex()
-            .filter(({ text }) => text.includes(search))
-            .map(({ item }) => item);
+        return this.defaultMatches().map(({ item }) => item);
     });
 
     /**

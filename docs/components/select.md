@@ -12,6 +12,7 @@ Import from `@ui/components/select`.
 - `ui-select-scroll-up-button` → [`UiSelectScrollUpButtonComponent`](../../packages/ui/components/select/select-scroll-up-button.component.ts)
 - `ui-select-scroll-down-button` → [`UiSelectScrollDownButtonComponent`](../../packages/ui/components/select/select-scroll-down-button.component.ts)
 - `ui-select-item` → [`UiSelectItemComponent`](../../packages/ui/components/select/select-item.component.ts)
+- `ng-template[uiSelectPanel]` → [`UiSelectPanelDirective`](../../packages/ui/components/select/select-panel.directive.ts)
 - `ui-select-content` → [`UiSelectContentComponent`](../../packages/ui/components/select/select-content.component.ts)
 - `ui-select-label` → [`UiSelectLabelComponent`](../../packages/ui/components/select/select-label.component.ts)
 - `ui-select-group` → [`UiSelectGroupComponent`](../../packages/ui/components/select/select-group.component.ts)

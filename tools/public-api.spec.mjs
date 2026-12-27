@@ -85,6 +85,17 @@ function fixture() {
     return { root, source, baseline: join(root, 'tests/contracts/ui-public-api.json') };
 }
 
+it('tracks a lazy editor provider without exposing its internal view', () => {
+    const { root } = fixture();
+    const folder = join(root, 'packages/ui/integrations/form-editors/select');
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'lazy.ts'), 'export function provideUiLazySelectEditor(): void {}');
+    writeFileSync(join(folder, 'adapter.ts'), 'export class InternalView {}');
+    const snapshot = buildPublicApi(root);
+    expect(snapshot['@ui/integrations/form-editors/select/lazy']).toHaveLength(1);
+    expect(snapshot['@ui/integrations/form-editors/select/adapter']).toBeUndefined();
+});
+
 it('resolves re-exports, host directives, required and inherited signals, and two-way models', () => {
     const { root } = fixture();
     const snapshot = buildPublicApi(root);

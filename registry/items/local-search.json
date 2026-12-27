@@ -20,6 +20,6 @@
   "meta": {
     "layer": "utils",
     "entrypoint": "@ui/utils/local-search",
-    "contentHash": "b59fba72e146d802f867204c9696708cfe7819da9804b11d6f0cfe5dc3fdc084"
+    "contentHash": "eecac683dc79255b232544498e0bcb1c875e77040a8b2c7f79644ca617fed06d"
   }
 }

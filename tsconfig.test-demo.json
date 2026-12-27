@@ -25,6 +25,7 @@
         "apps/app/src/app/demo/component-preview.component.ts",
         "apps/app/src/app/demo/ui-sdk-page.component.ts",
         "apps/app/src/app/demo/examples/file-picker-examples.component.ts",
+        "apps/app/src/app/demo/examples/page-panel-examples.component.ts",
         "apps/app/src/app/demo/examples/responsive-overlay-examples.component.ts",
         "apps/app/src/app/demo/previews/preview-loading.ts"
     ]

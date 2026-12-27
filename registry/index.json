@@ -101,6 +101,11 @@
         "target": "utils/id-generator.ts"
       },
       {
+        "path": "packages/ui/utils/image-loading.ts",
+        "type": "registry:lib",
+        "target": "utils/image-loading.ts"
+      },
+      {
         "path": "packages/ui/utils/index.ts",
         "type": "registry:lib",
         "target": "utils/index.ts"
@@ -161,7 +166,7 @@
     "meta": {
       "rootAlias": "@ui/utils",
       "layer": "utils",
-      "contentHash": "367d371a6928ddc7961fd9ed0a88ca56fb1a6e88790dd2082afe7e311241f15a"
+      "contentHash": "ac46e5aee12f09390449421bbd356120930bc2ac786abe9018f6d960ab80646e"
     }
   },
   {
@@ -219,6 +224,11 @@
         "path": "packages/ui/core/overlay/portal-context.ts",
         "type": "registry:lib",
         "target": "core/overlay/portal-context.ts"
+      },
+      {
+        "path": "packages/ui/core/overlay/render-scheduler.ts",
+        "type": "registry:lib",
+        "target": "core/overlay/render-scheduler.ts"
       }
     ],
     "dependencies": [
@@ -227,78 +237,71 @@
       "@angular/core",
       "rxjs"
     ],
-    "registryDependencies": [],
+    "registryDependencies": [
+      "overlay-motion"
+    ],
     "meta": {
       "rootAlias": "@ui/core/overlay",
       "layer": "core",
-      "contentHash": "f38c8db03874f807007c1ec4b14b87c868dcfacd762449cbe2c4e7815d52ffaa"
+      "contentHash": "3d09ca70a0fd5ed12aed498ae64bdbcaa9b7fc7a8afd41367149b7b20ed9b0e4"
     }
   },
   {
-    "name": "behavior",
+    "name": "overlay-motion",
     "type": "registry:lib",
-    "title": "Behavior",
-    "description": "Headless selection, asynchronous options, commands and scoped preferences.",
+    "title": "Overlay Motion",
+    "description": "Share the motion policy without installing overlay positioning.",
     "files": [
       {
-        "path": "packages/ui/core/behavior/actions.ts",
+        "path": "packages/ui/core/overlay/animation.ts",
         "type": "registry:lib",
-        "target": "core/behavior/actions.ts"
-      },
-      {
-        "path": "packages/ui/core/behavior/async-options.ts",
-        "type": "registry:lib",
-        "target": "core/behavior/async-options.ts"
-      },
-      {
-        "path": "packages/ui/core/behavior/changes.ts",
-        "type": "registry:lib",
-        "target": "core/behavior/changes.ts"
-      },
+        "target": "core/overlay/animation.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [],
+    "meta": {
+      "rootAlias": "@ui/core/overlay/animation",
+      "layer": "core",
+      "contentHash": "57f796bc30b4d31f4fa30266f6bbbdfd518d99fff06fa66c876824de4b99d507"
+    }
+  },
+  {
+    "name": "behavior-errors",
+    "type": "registry:lib",
+    "title": "Behavior Errors",
+    "description": "Map errors to localized messages and recovery actions.",
+    "files": [
       {
         "path": "packages/ui/core/behavior/errors.ts",
         "type": "registry:lib",
         "target": "core/behavior/errors.ts"
-      },
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/errors",
+      "layer": "core",
+      "contentHash": "ee7c66cbd555f13e924ae77fb9d3df022f84eee8400e22197b8a64bc5721da8f"
+    }
+  },
+  {
+    "name": "behavior-resources",
+    "type": "registry:lib",
+    "title": "Behavior Resources",
+    "description": "Load data, share reads and discard stale responses.",
+    "files": [
       {
-        "path": "packages/ui/core/behavior/host.ts",
+        "path": "packages/ui/core/behavior/async-options.ts",
         "type": "registry:lib",
-        "target": "core/behavior/host.ts"
-      },
-      {
-        "path": "packages/ui/core/behavior/index.ts",
-        "type": "registry:lib",
-        "target": "core/behavior/index.ts"
-      },
-      {
-        "path": "packages/ui/core/behavior/layout.ts",
-        "type": "registry:lib",
-        "target": "core/behavior/layout.ts"
-      },
-      {
-        "path": "packages/ui/core/behavior/leave-prompt.ts",
-        "type": "registry:lib",
-        "target": "core/behavior/leave-prompt.ts"
-      },
-      {
-        "path": "packages/ui/core/behavior/listbox.ts",
-        "type": "registry:lib",
-        "target": "core/behavior/listbox.ts"
-      },
-      {
-        "path": "packages/ui/core/behavior/persistence.ts",
-        "type": "registry:lib",
-        "target": "core/behavior/persistence.ts"
-      },
-      {
-        "path": "packages/ui/core/behavior/preferences.ts",
-        "type": "registry:lib",
-        "target": "core/behavior/preferences.ts"
-      },
-      {
-        "path": "packages/ui/core/behavior/profile.ts",
-        "type": "registry:lib",
-        "target": "core/behavior/profile.ts"
+        "target": "core/behavior/async-options.ts"
       },
       {
         "path": "packages/ui/core/behavior/read-pool.ts",
@@ -309,16 +312,136 @@
         "path": "packages/ui/core/behavior/resource.ts",
         "type": "registry:lib",
         "target": "core/behavior/resource.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/common",
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "behavior-errors",
+      "behavior-profile",
+      "utils"
+    ],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/resource",
+      "layer": "core",
+      "contentHash": "34f1d2038a0fbb7c342f06fea398051b05c613b2be4bb776cd3683bc84403c7c"
+    }
+  },
+  {
+    "name": "behavior-profile",
+    "type": "registry:lib",
+    "title": "Behavior Profile",
+    "description": "Scope preferences and workspace state.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/preferences.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/preferences.ts"
       },
       {
-        "path": "packages/ui/core/behavior/shortcuts.directive.ts",
+        "path": "packages/ui/core/behavior/profile.ts",
         "type": "registry:lib",
-        "target": "core/behavior/shortcuts.directive.ts"
+        "target": "core/behavior/profile.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/common",
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "behavior-layout",
+      "overlay-motion",
+      "utils"
+    ],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/profile",
+      "layer": "core",
+      "contentHash": "dfbd88525ce3543afb9328023274a398e4a7b911e36232e4b4faaecfddf717d2"
+    }
+  },
+  {
+    "name": "behavior-layout",
+    "type": "registry:lib",
+    "title": "Behavior Layout",
+    "description": "Select layout rules for the available space.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/layout.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/layout.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/layout",
+      "layer": "core",
+      "contentHash": "f931012a1d0777811ac81d4c714bf449f2aa4dc3fb53db4b3a7e432b311b2ef7"
+    }
+  },
+  {
+    "name": "behavior-host",
+    "type": "registry:lib",
+    "title": "Behavior Host",
+    "description": "Integrate with the application host.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/host.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/host.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/host",
+      "layer": "core",
+      "contentHash": "bf8ea5791e6284de92f1cb02f1f5d8af3a0cd5a9183c6979a3a75aa936f6730d"
+    }
+  },
+  {
+    "name": "behavior-persistence",
+    "type": "registry:lib",
+    "title": "Behavior Persistence",
+    "description": "Configure storage and retention for drafts.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/persistence.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/persistence.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/persistence",
+      "layer": "core",
+      "contentHash": "062f76d4b042403122301a16e41b212d1d5bab23355a599ef7997539e95c10f9"
+    }
+  },
+  {
+    "name": "behavior-changes",
+    "type": "registry:lib",
+    "title": "Behavior Changes",
+    "description": "Protect pending edits when a view closes.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/changes.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/changes.ts"
       },
       {
-        "path": "packages/ui/core/behavior/shortcuts.ts",
+        "path": "packages/ui/core/behavior/leave-prompt.ts",
         "type": "registry:lib",
-        "target": "core/behavior/shortcuts.ts"
+        "target": "core/behavior/leave-prompt.ts"
       }
     ],
     "dependencies": [
@@ -327,14 +450,153 @@
       "@angular/forms"
     ],
     "registryDependencies": [
+      "behavior-errors",
+      "behavior-host",
       "overlay",
+      "utils"
+    ],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/changes",
+      "layer": "core",
+      "contentHash": "9123db146a9eda3b642de7f243c62e9ab318ce345968378ba6058ba57d108b35"
+    }
+  },
+  {
+    "name": "behavior-actions",
+    "type": "registry:lib",
+    "title": "Behavior Actions",
+    "description": "Register commands and map their shortcuts.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/actions.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/actions.ts"
+      },
+      {
+        "path": "packages/ui/core/behavior/shortcuts.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/shortcuts.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "utils"
+    ],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/shortcuts",
+      "layer": "core",
+      "contentHash": "f2ab0419c0187d9babd6f3d4cdfbb1c158c5726ebdf7816b6d8fa16dc31a1057"
+    }
+  },
+  {
+    "name": "behavior-shortcuts",
+    "type": "registry:lib",
+    "title": "Behavior Shortcuts",
+    "description": "Handle scoped shortcuts in nested overlays.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/shortcuts.directive.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/shortcuts.directive.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "behavior-actions",
+      "overlay"
+    ],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/shortcuts.directive",
+      "layer": "core",
+      "contentHash": "415ef980e1dc1f1ac38f5c47323011851d0555f3682732235bf82bd13948796f"
+    }
+  },
+  {
+    "name": "behavior-listbox",
+    "type": "registry:lib",
+    "title": "Behavior Listbox",
+    "description": "Control list selection and keyboard navigation.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/listbox.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/listbox.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
       "utils",
       "utils-virtual-list"
     ],
     "meta": {
+      "rootAlias": "@ui/core/behavior/listbox",
+      "layer": "core",
+      "contentHash": "a4cf750c8d00904041534bfbcf8d089dd60d9ffdf7819b20dc68dfef55799641"
+    }
+  },
+  {
+    "name": "behavior-performance",
+    "type": "registry:lib",
+    "title": "Behavior Performance",
+    "description": "Configure rendering and loading policies.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/performance.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/performance.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/common",
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "overlay-motion",
+      "utils"
+    ],
+    "meta": {
+      "rootAlias": "@ui/core/behavior/performance",
+      "layer": "core",
+      "contentHash": "014ea2d5efa3d90ba69a6b687c6310ffe6a67dbfba3701e359e2eddf1ae72736"
+    }
+  },
+  {
+    "name": "behavior",
+    "type": "registry:lib",
+    "title": "Behavior",
+    "description": "Headless selection, asynchronous options, commands and scoped preferences.",
+    "files": [
+      {
+        "path": "packages/ui/core/behavior/index.ts",
+        "type": "registry:lib",
+        "target": "core/behavior/index.ts"
+      }
+    ],
+    "dependencies": [],
+    "registryDependencies": [
+      "behavior-actions",
+      "behavior-changes",
+      "behavior-errors",
+      "behavior-host",
+      "behavior-layout",
+      "behavior-listbox",
+      "behavior-performance",
+      "behavior-persistence",
+      "behavior-profile",
+      "behavior-resources",
+      "behavior-shortcuts",
+      "utils"
+    ],
+    "meta": {
       "rootAlias": "@ui/core/behavior",
       "layer": "core",
-      "contentHash": "b11bdf5321779707dfd9ad074b6b321232818e0422124ca9cb7a1674a68285f8"
+      "contentHash": "7e633a6b0af5178dbac3ab94976d6d6809aa908dd4e28b21244c4251198e0c91"
     }
   },
   {
@@ -471,7 +733,7 @@
     "registryDependencies": [],
     "meta": {
       "layer": "utils",
-      "contentHash": "0d357ef4d652b824c08b44c0a600b5e562bac8850478d0be77cce600d64a1220"
+      "contentHash": "4903ea97b0edc94e2c576a61aa6939efc088129ce868fc8ba92d6124481e3d42"
     }
   },
   {
@@ -504,7 +766,7 @@
     ],
     "meta": {
       "layer": "utils",
-      "contentHash": "8481be2e2df908dc3dd7e5f61af8dc1f4519c4c5f0cf400b88e685aded09605e"
+      "contentHash": "2213de01cd0c578c61d681068444e42b67f2edc638ceba7804dc0ca4761a3d99"
     }
   },
   {
@@ -550,7 +812,7 @@
     "meta": {
       "layer": "utils",
       "entrypoint": "@ui/utils/local-search",
-      "contentHash": "b59fba72e146d802f867204c9696708cfe7819da9804b11d6f0cfe5dc3fdc084"
+      "contentHash": "eecac683dc79255b232544498e0bcb1c875e77040a8b2c7f79644ca617fed06d"
     }
   },
   {
@@ -586,6 +848,116 @@
     }
   },
   {
+    "name": "form-combobox-editor",
+    "type": "registry:lib",
+    "title": "Form Combobox Editor",
+    "description": "Optional form-combobox-editor integration for iEX UI.",
+    "files": [
+      {
+        "path": "packages/ui/integrations/form-editors/combobox/combobox-editor.component.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/combobox/combobox-editor.component.ts"
+      },
+      {
+        "path": "packages/ui/integrations/form-editors/combobox/index.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/combobox/index.ts"
+      },
+      {
+        "path": "packages/ui/integrations/form-editors/combobox/lazy.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/combobox/lazy.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "combobox",
+      "dynamic-form"
+    ],
+    "meta": {
+      "rootAlias": "@ui/integrations/form-editors/combobox",
+      "layer": "integration",
+      "framework": "angular",
+      "contentHash": "93c05f962775625d3fbf591a0d4a5592470cf718b3f7751e422d172fc4c50b5c"
+    }
+  },
+  {
+    "name": "form-date-editor",
+    "type": "registry:lib",
+    "title": "Form Date Editor",
+    "description": "Optional form-date-editor integration for iEX UI.",
+    "files": [
+      {
+        "path": "packages/ui/integrations/form-editors/date/date-editor.component.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/date/date-editor.component.ts"
+      },
+      {
+        "path": "packages/ui/integrations/form-editors/date/index.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/date/index.ts"
+      },
+      {
+        "path": "packages/ui/integrations/form-editors/date/lazy.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/date/lazy.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core",
+      "@internationalized/date"
+    ],
+    "registryDependencies": [
+      "calendar",
+      "date-picker",
+      "dynamic-form"
+    ],
+    "meta": {
+      "rootAlias": "@ui/integrations/form-editors/date",
+      "layer": "integration",
+      "framework": "angular",
+      "contentHash": "fe054626dea20237442d871165e07822d244b629c978a5a9adb085a9450bbfbd"
+    }
+  },
+  {
+    "name": "form-select-editor",
+    "type": "registry:lib",
+    "title": "Form Select Editor",
+    "description": "Optional form-select-editor integration for iEX UI.",
+    "files": [
+      {
+        "path": "packages/ui/integrations/form-editors/select/index.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/select/index.ts"
+      },
+      {
+        "path": "packages/ui/integrations/form-editors/select/lazy.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/select/lazy.ts"
+      },
+      {
+        "path": "packages/ui/integrations/form-editors/select/select-editor.component.ts",
+        "type": "registry:file",
+        "target": "integrations/form-editors/select/select-editor.component.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "dynamic-form",
+      "select"
+    ],
+    "meta": {
+      "rootAlias": "@ui/integrations/form-editors/select",
+      "layer": "integration",
+      "framework": "angular",
+      "contentHash": "9444e932ae4f47dc81ebc92207873baffa4dab715e475922fdc624ca25472430"
+    }
+  },
+  {
     "name": "form-editors",
     "type": "registry:lib",
     "title": "Form Editors",
@@ -598,21 +970,19 @@
       }
     ],
     "dependencies": [
-      "@angular/core",
-      "@internationalized/date"
+      "@angular/core"
     ],
     "registryDependencies": [
-      "calendar",
-      "combobox",
-      "date-picker",
       "dynamic-form",
-      "select"
+      "form-combobox-editor",
+      "form-date-editor",
+      "form-select-editor"
     ],
     "meta": {
       "rootAlias": "@ui/integrations/form-editors",
       "layer": "integration",
       "framework": "angular",
-      "contentHash": "a64ad642fb9835c289aa08cbed7ede1c6b3c393d4c268126bc0e29945fa081b8"
+      "contentHash": "80150bc43f0c1b3ee8cbcc67310cf72eb8f12246f9c6af14252c9e587000e5de"
     }
   },
   {
@@ -631,7 +1001,8 @@
       "@angular/core"
     ],
     "registryDependencies": [
-      "behavior"
+      "behavior-host",
+      "behavior-layout"
     ],
     "meta": {
       "rootAlias": "@ui/integrations/mobile-host",
@@ -1072,7 +1443,7 @@
       "@angular/core"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-layout",
       "toolbar",
       "utils"
     ],
@@ -1339,7 +1710,7 @@
         "badge"
       ],
       "framework": "angular",
-      "contentHash": "5d15e0d7e3945bf4d1839b97600284c750635cd6bdd0b1ab295569b26682b318"
+      "contentHash": "043fb5067b0be496fbe7246f90d4d1045e941a67defe002355190157ec0734c1"
     }
   },
   {
@@ -2793,7 +3164,7 @@
         "command"
       ],
       "framework": "angular",
-      "contentHash": "5af1019aaf23cd278eb32a4e54793876b30dd8f314bacb7302e5f80326f31b76"
+      "contentHash": "58f55743c11370c726daeb9fd5a485b6ee89db59ef0f88d3ecce711a3ff4cd9a"
     }
   },
   {
@@ -2901,7 +3272,7 @@
         "dropdown-menu"
       ],
       "framework": "angular",
-      "contentHash": "41c10c0a284e03f075ac0b1e262e71561cf9d0bb10003e3e1e823e8c8125222d"
+      "contentHash": "b2303ab5dc42b0ea013d101afb722ca7e35c87dd94ad9fac0fff099c694f218c"
     }
   },
   {
@@ -3085,7 +3456,9 @@
       "@angular/localize"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-layout",
+      "behavior-performance",
+      "behavior-profile",
       "table",
       "utils"
     ],
@@ -3104,7 +3477,7 @@
         "pagination"
       ],
       "framework": "angular",
-      "contentHash": "208fc4007dfc28e0c87f13a9d2d01ab6c83659214ca811d7f895496bf86a2d83"
+      "contentHash": "28fcc970728c41f1c449439ea7dbf6ee352d90cf939d9c57fb035ad069d48317"
     }
   },
   {
@@ -3413,7 +3786,7 @@
       "rxjs"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-changes",
       "button",
       "overlay",
       "utils",
@@ -3626,7 +3999,15 @@
       "@lucide/icons"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-actions",
+      "behavior-changes",
+      "behavior-errors",
+      "behavior-host",
+      "behavior-layout",
+      "behavior-performance",
+      "behavior-persistence",
+      "behavior-profile",
+      "behavior-resources",
       "button",
       "overlay",
       "utils"
@@ -3661,7 +4042,7 @@
         "responsive-overlay"
       ],
       "framework": "angular",
-      "contentHash": "b95743e822535588d42f5b91108b184962196a4c666da93d8fb5bc51b10df925"
+      "contentHash": "1ac1c8e23857139385f7ccda27dc4143f03ef0645c27f1733eda101b907b6ca8"
     }
   },
   {
@@ -3861,6 +4242,16 @@
         "target": "components/dynamic-form/choice.component.ts"
       },
       {
+        "path": "packages/ui/components/dynamic-form/deferred-picker.component.html",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/deferred-picker.component.html"
+      },
+      {
+        "path": "packages/ui/components/dynamic-form/deferred-picker.component.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/deferred-picker.component.ts"
+      },
+      {
         "path": "packages/ui/components/dynamic-form/dynamic-form.component.html",
         "type": "registry:ui",
         "target": "components/dynamic-form/dynamic-form.component.html"
@@ -3891,6 +4282,11 @@
         "target": "components/dynamic-form/index.ts"
       },
       {
+        "path": "packages/ui/components/dynamic-form/picker-registry.ts",
+        "type": "registry:ui",
+        "target": "components/dynamic-form/picker-registry.ts"
+      },
+      {
         "path": "packages/ui/components/dynamic-form/picker.ts",
         "type": "registry:ui",
         "target": "components/dynamic-form/picker.ts"
@@ -3912,7 +4308,8 @@
       "@angular/forms"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-changes",
+      "behavior-resources",
       "button",
       "decimal-field",
       "input-primitive",
@@ -3935,7 +4332,7 @@
         "questionnaire"
       ],
       "framework": "angular",
-      "contentHash": "2bb872d6d2c1a2860a646364e9d34ce06c47ab86dda2f7d01285cee81245d761"
+      "contentHash": "27ea053e2b6dd0c9544da892d8b6e3ec2d15f2c087b93ca2c9f43a87e8d16018"
     }
   },
   {
@@ -4301,7 +4698,7 @@
       "rxjs"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-persistence",
       "utils"
     ],
     "meta": {
@@ -4616,7 +5013,7 @@
         "textarea"
       ],
       "framework": "angular",
-      "contentHash": "1f4b265cacbff154bb3014c8a3deb28301030b3d705d39aeb4a347f247059378"
+      "contentHash": "9cacfc24883e11528c4152db13a92d58d99d3837dfa23207e0cfaddfa71d8303"
     }
   },
   {
@@ -5017,6 +5414,93 @@
     }
   },
   {
+    "name": "layout",
+    "type": "registry:ui",
+    "title": "Layout",
+    "description": "Compose a page from stacks, responsive grids, surfaces and named slots.",
+    "files": [
+      {
+        "path": "packages/ui/components/layout/README.md",
+        "type": "registry:ui",
+        "target": "components/layout/README.md"
+      },
+      {
+        "path": "packages/ui/components/layout/index.ts",
+        "type": "registry:ui",
+        "target": "components/layout/index.ts"
+      },
+      {
+        "path": "packages/ui/components/layout/layout-base.ts",
+        "type": "registry:ui",
+        "target": "components/layout/layout-base.ts"
+      },
+      {
+        "path": "packages/ui/components/layout/layout.component.ts",
+        "type": "registry:ui",
+        "target": "components/layout/layout.component.ts"
+      },
+      {
+        "path": "packages/ui/components/layout/layout.types.ts",
+        "type": "registry:ui",
+        "target": "components/layout/layout.types.ts"
+      },
+      {
+        "path": "packages/ui/components/layout/page.component.ts",
+        "type": "registry:ui",
+        "target": "components/layout/page.component.ts"
+      },
+      {
+        "path": "packages/ui/components/layout/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/layout/public-api.ts"
+      },
+      {
+        "path": "packages/ui/components/layout/slot.directive.ts",
+        "type": "registry:ui",
+        "target": "components/layout/slot.directive.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/common",
+      "@angular/core"
+    ],
+    "registryDependencies": [],
+    "meta": {
+      "entrypoint": "@ui/components/layout",
+      "selectors": [
+        "ng-template[uiSlot]",
+        "ui-cluster",
+        "ui-container",
+        "ui-filter-bar",
+        "ui-flex",
+        "ui-grid",
+        "ui-page",
+        "ui-page-content",
+        "ui-page-footer",
+        "ui-page-header",
+        "ui-section",
+        "ui-split",
+        "ui-stack",
+        "ui-surface"
+      ],
+      "aliases": [
+        "grid",
+        "stack",
+        "split",
+        "cluster",
+        "slots",
+        "page header",
+        "filter bar"
+      ],
+      "alternatives": [
+        "app-shell",
+        "page-panel"
+      ],
+      "framework": "angular",
+      "contentHash": "fa073dbecba06ea898bdb286c869b83a955541994ee5bee2c0dd4601373ddd3e"
+    }
+  },
+  {
     "name": "load-more",
     "type": "registry:ui",
     "title": "Load More",
@@ -5048,7 +5532,7 @@
       "@angular/localize"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-resources",
       "button",
       "spinner",
       "utils"
@@ -5182,7 +5666,7 @@
       "@angular/core"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-layout",
       "overlay",
       "utils"
     ],
@@ -5805,6 +6289,62 @@
     }
   },
   {
+    "name": "page-panel",
+    "type": "registry:ui",
+    "title": "Page Panel",
+    "description": "Move filters and details into a drawer or a sheet as their container narrows.",
+    "files": [
+      {
+        "path": "packages/ui/components/page-panel/README.md",
+        "type": "registry:ui",
+        "target": "components/page-panel/README.md"
+      },
+      {
+        "path": "packages/ui/components/page-panel/index.ts",
+        "type": "registry:ui",
+        "target": "components/page-panel/index.ts"
+      },
+      {
+        "path": "packages/ui/components/page-panel/page-panel.component.ts",
+        "type": "registry:ui",
+        "target": "components/page-panel/page-panel.component.ts"
+      },
+      {
+        "path": "packages/ui/components/page-panel/public-api.ts",
+        "type": "registry:ui",
+        "target": "components/page-panel/public-api.ts"
+      }
+    ],
+    "dependencies": [
+      "@angular/common",
+      "@angular/core"
+    ],
+    "registryDependencies": [
+      "behavior-layout",
+      "button",
+      "drawer"
+    ],
+    "meta": {
+      "entrypoint": "@ui/components/page-panel",
+      "selectors": [
+        "ui-page-panel"
+      ],
+      "aliases": [
+        "responsive filters",
+        "details",
+        "adaptive panel",
+        "fullscreen"
+      ],
+      "alternatives": [
+        "drawer",
+        "master-detail",
+        "layout"
+      ],
+      "framework": "angular",
+      "contentHash": "56422e4bc1053e0d2993b3852e825ed886f72b62d95775347dceb585556ccddb"
+    }
+  },
+  {
     "name": "pagination",
     "type": "registry:ui",
     "title": "Pagination",
@@ -5893,7 +6433,7 @@
       "@lucide/icons"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-layout",
       "button",
       "utils"
     ],
@@ -6925,6 +7465,11 @@
         "target": "components/select/select-label.component.ts"
       },
       {
+        "path": "packages/ui/components/select/select-panel.directive.ts",
+        "type": "registry:ui",
+        "target": "components/select/select-panel.directive.ts"
+      },
+      {
         "path": "packages/ui/components/select/select-position.ts",
         "type": "registry:ui",
         "target": "components/select/select-position.ts"
@@ -7004,6 +7549,7 @@
     "meta": {
       "entrypoint": "@ui/components/select",
       "selectors": [
+        "ng-template[uiSelectPanel]",
         "ui-select",
         "ui-select-content",
         "ui-select-group",
@@ -7025,7 +7571,7 @@
         "radio-group"
       ],
       "framework": "angular",
-      "contentHash": "50a24a79ba6aa9e8dde75c480113643080e306f11b4b8f7cb5714c2f3ccf9409"
+      "contentHash": "2b3a7835c14f76e7192135f7fdd874a6f5a3fd5752a03af9af6b3f1c1c996474"
     }
   },
   {
@@ -7135,7 +7681,7 @@
       "@angular/core"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-changes",
       "drawer",
       "utils"
     ],
@@ -7583,7 +8129,7 @@
       "@angular/core"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-layout",
       "utils"
     ],
     "meta": {
@@ -7636,7 +8182,7 @@
       "@angular/core"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-layout",
       "utils"
     ],
     "meta": {
@@ -7906,7 +8452,7 @@
       "@angular/forms"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-layout",
       "utils"
     ],
     "meta": {
@@ -8541,7 +9087,7 @@
         "popover"
       ],
       "framework": "angular",
-      "contentHash": "f832125f11bc52c77d62b357328e863ff32a2a40a9e920e2a00fccac89a3b127"
+      "contentHash": "b7e9aa39fe2604997efbe413ccb3d09715e31561c8f178c093e709268e0ab6f1"
     }
   },
   {
@@ -8804,7 +9350,7 @@
       "@angular/core"
     ],
     "registryDependencies": [
-      "behavior",
+      "behavior-host",
       "utils"
     ],
     "meta": {

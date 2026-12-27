@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { FilePickerDetailedExamplesComponent } from '@demo/examples/file-picker-examples.component';
+import { PagePanelDetailedExamplesComponent } from '@demo/examples/page-panel-examples.component';
 import { ResponsiveOverlayDetailedExamplesComponent } from '@demo/examples/responsive-overlay-examples.component';
 import { EXAMPLE_LOADERS } from './example-loaders';
 
@@ -48,6 +49,25 @@ describe('Interactive input and responsive overlay previews', () => {
         requiredElement<HTMLButtonElement>(root, 'button[aria-label="Remove notes.txt"]').click();
         await fixture.whenStable();
         expect(root.querySelector('li')).toBeNull();
+    });
+
+    it('keeps an immediate edit with the newly selected document before the next render', async () => {
+        const fixture = TestBed.createComponent(PagePanelDetailedExamplesComponent);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        const documents = root.querySelectorAll<HTMLButtonElement>('button[aria-pressed]');
+        const note = requiredElement<HTMLInputElement>(root, 'ui-page-panel h4 + label input');
+        expect(note.value).toBe('Check the illustrations');
+        // The existing input can receive a paste before Angular refreshes the projected view.
+        documents[1].click();
+        note.value = 'Review at noon';
+        note.dispatchEvent(new Event('input', { bubbles: true }));
+        await fixture.whenStable();
+        expect(root.querySelector('h4')?.textContent?.trim()).toBe('Launch plan');
+        expect(note.value).toBe('Review at noon');
+        documents[0].click();
+        await fixture.whenStable();
+        expect(note.value).toBe('Check the illustrations');
     });
 
     it('preserves an edited filter when the responsive panel closes and reopens', async () => {

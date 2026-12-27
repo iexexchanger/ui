@@ -32,6 +32,12 @@ On Trigger, `class` styles the wrapper and sets its width. `buttonClass` styles 
 
 List density and trigger size are independent. The arrow rotates on open. Reduced motion disables the transition. The examples cover all three densities.
 
+## First open
+
+Select loads the panel renderer and virtual viewport on first open. The trigger, selected label, form values, and projected options remain available before the download. To avoid creating thousands of projected components up front, pass the data through `[items]` and enable `virtualScroll`.
+
+During loading, Escape, an outside press, or moving focus to another field cancels the open request. The completed download cannot reopen a canceled panel. Subsequent opens reuse the loaded code. If the download fails, Select announces the error and asks the user to refresh the page. Override the messages with the `ui.selectContent.loading` and `ui.selectContent.loadError` keys in `provideUiLocale`.
+
 ## Placement and transitions
 
 By default, `alignItemWithTrigger=true` aligns the selected item's text with the trigger text. This mode opens without scaling. Touch input, an active search field, or limited space switches the list to standard placement.

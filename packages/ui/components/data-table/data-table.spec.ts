@@ -1,4 +1,5 @@
-import { Component, type TemplateRef, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, type TemplateRef, ViewChild } from '@angular/core';
+import { provideUi } from '@ui/components/drawer';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import {
@@ -119,7 +120,84 @@ async function createTable(query: UiDataTableQuery = { pageSize: 2 }) {
     return { fixture, root, find, visible, enter, click };
 }
 
+/**
+ * Exercise the public opt-in attribute using the same page as a manually configured table.
+ */
+@Component({
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [UiDataTableComponent],
+    template: `
+        <ui-data-table
+            virtualPolicy="auto"
+            [rows]="rows"
+            [columns]="columns"
+            [rowKey]="key"
+            [query]="{ pageSize: 0 }"
+        />
+    `,
+})
+class AutomaticTable {
+    readonly rows = createVirtualRows().slice(0, 200);
+    readonly columns = columns;
+
+    /**
+     * Keep virtual items stable across updates.
+     */
+    readonly key = (row: Item): number => row.id;
+}
+
 describe('Data Table', () => {
+    it('windows a large plain page when the profile and table both allow it', async () => {
+        TestBed.configureTestingModule({
+            providers: provideUi({ performance: { mode: 'performance' } }),
+        });
+        const fixture = TestBed.createComponent(AutomaticTable);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        const mounted = root.querySelectorAll('tbody [data-row-key]').length;
+        expect(mounted).toBeGreaterThan(0);
+        expect(mounted).toBe(13);
+    });
+
+    it('retains full pages for templates, compact cards and small result sets', async () => {
+        const header = TestBed.createComponent(HeaderExample);
+        await header.whenStable();
+        const template = header.componentInstance.header;
+        if (!template) throw new Error('Missing custom header.');
+        const { fixture, visible } = await createTable({ pageSize: 0 });
+        const data = createVirtualRows().slice(0, 100);
+        fixture.componentRef.setInput('rows', data);
+        await fixture.whenStable();
+        expect(visible()).toHaveLength(100);
+        fixture.componentRef.setInput('virtualPolicy', 'auto');
+        await fixture.whenStable();
+        expect(visible()).toHaveLength(13);
+        fixture.componentRef.setInput('columns', [{ ...columns[0], headerCell: template }]);
+        await fixture.whenStable();
+        expect(visible()).toHaveLength(100);
+        fixture.componentRef.setInput('columns', [{ ...columns[0], mobileRole: 'title' }]);
+        await fixture.whenStable();
+        expect(visible()).toHaveLength(100);
+        fixture.componentRef.setInput('columns', columns);
+        fixture.componentRef.setInput('query', { pageSize: 99 });
+        await fixture.whenStable();
+        expect(visible()).toHaveLength(99);
+    });
+
+    it('honors an explicit virtual window when the profile disables automatic windows', async () => {
+        TestBed.configureTestingModule({
+            providers: provideUi({ performance: { virtualization: false } }),
+        });
+        const { fixture, visible } = await createTable({ pageSize: 0 });
+        fixture.componentRef.setInput('rows', createVirtualRows().slice(0, 100));
+        fixture.componentRef.setInput('virtualPolicy', 'auto');
+        await fixture.whenStable();
+        expect(visible()).toHaveLength(100);
+        fixture.componentRef.setInput('virtual', true);
+        await fixture.whenStable();
+        expect(visible()).toHaveLength(13);
+    });
+
     it('preserves native semantics, numeric ordering, and the relative order of equal values', async () => {
         const { visible, find, click, fixture } = await createTable();
         expect(find('table').getAttribute('aria-label')).toBe('Каталог');

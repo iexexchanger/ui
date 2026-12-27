@@ -53,6 +53,11 @@
       "path": "packages/ui/core/overlay/portal-context.ts",
       "type": "registry:lib",
       "target": "core/overlay/portal-context.ts"
+    },
+    {
+      "path": "packages/ui/core/overlay/render-scheduler.ts",
+      "type": "registry:lib",
+      "target": "core/overlay/render-scheduler.ts"
     }
   ],
   "dependencies": [
@@ -61,10 +66,12 @@
     "@angular/core",
     "rxjs"
   ],
-  "registryDependencies": [],
+  "registryDependencies": [
+    "overlay-motion"
+  ],
   "meta": {
     "rootAlias": "@ui/core/overlay",
     "layer": "core",
-    "contentHash": "f38c8db03874f807007c1ec4b14b87c868dcfacd762449cbe2c4e7815d52ffaa"
+    "contentHash": "3d09ca70a0fd5ed12aed498ae64bdbcaa9b7fc7a8afd41367149b7b20ed9b0e4"
   }
 }

@@ -30,7 +30,7 @@
     "@angular/localize"
   ],
   "registryDependencies": [
-    "behavior",
+    "behavior-resources",
     "button",
     "spinner",
     "utils"

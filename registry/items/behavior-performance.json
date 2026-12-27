@@ -1,0 +1,26 @@
+{
+  "name": "behavior-performance",
+  "type": "registry:lib",
+  "title": "Behavior Performance",
+  "description": "Configure rendering and loading policies.",
+  "files": [
+    {
+      "path": "packages/ui/core/behavior/performance.ts",
+      "type": "registry:lib",
+      "target": "core/behavior/performance.ts"
+    }
+  ],
+  "dependencies": [
+    "@angular/common",
+    "@angular/core"
+  ],
+  "registryDependencies": [
+    "overlay-motion",
+    "utils"
+  ],
+  "meta": {
+    "rootAlias": "@ui/core/behavior/performance",
+    "layer": "core",
+    "contentHash": "014ea2d5efa3d90ba69a6b687c6310ffe6a67dbfba3701e359e2eddf1ae72736"
+  }
+}
