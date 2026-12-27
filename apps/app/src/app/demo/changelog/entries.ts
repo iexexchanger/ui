@@ -18,24 +18,6 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
-        id: 'adaptive-account-and-unit-pickers',
-        date: '2026-12-27',
-        status: 'unreleased',
-        category: 'fix',
-        title: 'Use the same Select for accounts and units',
-        description:
-            'The Dynamic Form and Decimal Field previews now use the themed Select. On a phone, choices open in a drawer.',
-        details: [
-            'Register provideUiSelectEditor() to enable both pickers. Without it, native unit selection stays available.',
-            'Choose Company to reveal its name field. In Decimal Field, change the unit while typing a number and check that the draft stays intact.',
-        ],
-        components: ['decimal-field', 'dynamic-form', 'select'],
-        links: [
-            { title: 'Decimal Field', path: '/components/decimal-field#examples' },
-            { title: 'Dynamic Form', path: '/components/dynamic-form#examples' },
-        ],
-    },
-    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',
@@ -51,6 +33,24 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         links: [
             { title: 'Button API', path: '/components/button#api-reference' },
             { title: 'Installation', path: '/docs/installation' },
+        ],
+    },
+    {
+        id: 'adaptive-account-and-unit-pickers',
+        date: '2026-12-27',
+        status: 'published',
+        category: 'fix',
+        title: 'Use the same Select for accounts and units',
+        description:
+            'The Dynamic Form and Decimal Field previews now use the themed Select. On a phone, choices open in a drawer.',
+        details: [
+            'Register provideUiSelectEditor() to enable both pickers. Without it, native unit selection stays available.',
+            'Choose Company to reveal its name field. In Decimal Field, change the unit while typing a number and check that the draft stays intact.',
+        ],
+        components: ['decimal-field', 'dynamic-form', 'select'],
+        links: [
+            { title: 'Decimal Field', path: '/components/decimal-field#examples' },
+            { title: 'Dynamic Form', path: '/components/dynamic-form#examples' },
         ],
     },
     {
