@@ -74,7 +74,7 @@ test('the footer shows the logo and an English credit with a developer link', as
 
 /**
  * The selected link and hovered heading highlight the full row. Column padding stays consistent
- * across label lengths, and selecting a link preserves its font weight.
+ * across label lengths. Check both gaps around Components in the Getting started group.
  */
 test('the sidebar highlights rows without bold text and preserves list padding', async ({
     page,
@@ -83,22 +83,26 @@ test('the sidebar highlights rows without bold text and preserves list padding',
     await page.goto('/components');
     const menu = page.getByRole('navigation', { name: 'Documentation and components' });
     const active = menu.getByRole('link', { name: 'Components', exact: true });
-    const next = menu.getByRole('link', { name: 'Installation', exact: true });
+    const previous = menu.getByRole('link', { name: 'Installation', exact: true });
+    const next = menu.getByRole('link', { name: 'All examples', exact: true });
     const group = menu.getByText('Foundations', { exact: true });
     await expect(active).toHaveAttribute('aria-current', 'page');
     await page.evaluate(() => document.fonts.ready);
     await group.hover();
-    const weight = await next.evaluate((link) => getComputedStyle(link).fontWeight);
+    const weight = await previous.evaluate((link) => getComputedStyle(link).fontWeight);
+    await expect(next).toHaveCSS('font-weight', weight);
     await expect(active).toHaveCSS('font-weight', weight);
+    const preceding = await previous.boundingBox();
     const current = await active.boundingBox();
     const following = await next.boundingBox();
     const category = await group.boundingBox();
     const column = await menu.boundingBox();
-    if (!current || !following || !category || !column) {
+    if (!preceding || !current || !following || !category || !column) {
         throw new Error('Menu items must be visible on wide screens.');
     }
+    expect(current.y - preceding.y - preceding.height).toBeCloseTo(4, 0);
     expect(following.y - current.y - current.height).toBeCloseTo(4, 0);
-    for (const row of [current, following, category]) {
+    for (const row of [preceding, current, following, category]) {
         expect(row.x - column.x).toBeCloseTo(16, 0);
         expect(column.x + column.width - row.x - row.width).toBeCloseTo(16, 0);
     }
