@@ -1,3 +1,21 @@
+<ng-template #localCli let-command>
+    <ui-tabs [(value)]="manager" compactLabel="Package manager" class="min-w-0 gap-3">
+        <ui-tabs-list aria-label="Package manager" activateOnFocus>
+            @for (name of managers; track name) {
+                <button uiTabsTrigger [value]="name">{{ name }}</button>
+            }
+        </ui-tabs-list>
+        @for (name of managers; track name) {
+            <ui-tabs-content [value]="name" keepMounted [tabIndex]="-1">
+                <ng-template>
+                    <h3 class="sr-only">{{ name }}</h3>
+                    <iex-code-block [code]="runners[name] + ' ' + command" language="terminal" />
+                </ng-template>
+            </ui-tabs-content>
+        }
+    </ui-tabs>
+</ng-template>
+
 @switch (guide()) {
     @case ('mcp') {
         <section id="local-server" class="docs-section">
@@ -8,7 +26,10 @@
                 (MCP) server runs on demand over standard input and output. It reads your project
                 settings and the bundled catalog. You can use it offline after installation.
             </p>
-            <iex-code-block code="pnpm exec iex-ui info --json" language="terminal" />
+            <ng-container
+                [ngTemplateOutlet]="localCli"
+                [ngTemplateOutletContext]="{ $implicit: 'info --json' }"
+            />
             <p>
                 Check the project, aliases and icon settings. A new project can browse the catalog
                 before initialization. Run initialization before asking for an installation preview.
@@ -105,6 +126,11 @@
                 <code>iex-ui://guides/skill</code>
                 for the complete skill. Other clients can use the tools directly.
             </p>
+            <p>
+                The guides work offline. To inspect a component’s implementation, follow its link in
+                the Anatomy section. The link opens the source on GitHub and requires an internet
+                connection.
+            </p>
         </section>
         <section id="check-tools" class="docs-section">
             <h2>Check the connection</h2>
@@ -165,18 +191,27 @@
             <p>
                 If you installed the
                 <a routerLink="/docs/installation" fragment="install-cli">local CLI</a>
-                in your application, you can link the bundled skill instead of installing it from
-                GitHub. Run this command in your project and review the proposed skills and clients.
-                It also scans your other dependencies.
+                in a project with a
+                <code>node_modules</code>
+                directory, you can link its bundled skill. Run this command from the project root.
+                Review the suggested skills and clients because the command also scans other
+                dependencies.
             </p>
             <iex-code-block code="npx skills sync" language="terminal" />
             <p>
-                Restart your assistant and check that it lists
+                Review changes to
+                <code>.gitignore</code>
+                and
+                <code>skills-lock.json</code>
+                before committing. Restart your assistant and check that it lists
                 <code>iex-ui</code>
                 once. For Yarn Plug’n’Play or a manual installation, print the instructions that
                 match your CLI version.
             </p>
-            <iex-code-block code="pnpm exec iex-ui skill" language="terminal" />
+            <ng-container
+                [ngTemplateOutlet]="localCli"
+                [ngTemplateOutletContext]="{ $implicit: 'skill' }"
+            />
             <p>
                 Save the Markdown as
                 <code>iex-ui/SKILL.md</code>
@@ -191,7 +226,10 @@
                 Check what your assistant can discover about the Angular application. Compare the
                 reported import prefix, icon settings and installed items with the proposed plan.
             </p>
-            <iex-code-block code="pnpm exec iex-ui info --json" language="terminal" />
+            <ng-container
+                [ngTemplateOutlet]="localCli"
+                [ngTemplateOutletContext]="{ $implicit: 'info --json' }"
+            />
             <p class="doc-notice">
                 Use the iEX UI skill to plan a settings form. Check our import prefix and icons,
                 reuse existing controls and show the files needed for a new Select.
@@ -224,6 +262,11 @@
                 The preview lists only the sources and dependencies needed for Button. The local
                 <a routerLink="/docs/mcp">MCP server</a>
                 uses this same catalog.
+            </p>
+            <p>
+                If your team hosts a smaller mirror, check its
+                <a routerLink="/docs/cli" fragment="registry">Angular version requirements</a>
+                before installing a snapshot.
             </p>
         </section>
         <section id="static-catalog" class="docs-section">

@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
     UiTabsComponent,
     UiTabsContentComponent,
     UiTabsListComponent,
     UiTabsTriggerComponent,
+    type UiTabsValue,
 } from '@ui/components/tabs';
+import { UI_CLI_RUNNER, UI_MANAGERS } from './cli-package';
 import { CodeBlockComponent } from './code-block.component';
 import type { AI_GUIDES } from './navigation';
 
@@ -24,14 +27,15 @@ const json = JSON.stringify(
 );
 
 /**
- * Shows project-level setup instructions with the selected client's file name
- * and syntax. Keep the other panels mounted so the server export also includes
- * instructions for clients that readers have not selected in the browser.
+ * Shows setup instructions for the selected client and keeps the workspace launcher
+ * consistent across steps. Keep inactive panels mounted so the Markdown export
+ * includes every client and package manager.
  */
 @Component({
     selector: 'iex-ai-guide',
     imports: [
         CodeBlockComponent,
+        NgTemplateOutlet,
         RouterLink,
         UiTabsComponent,
         UiTabsListComponent,
@@ -48,6 +52,10 @@ export class AiGuideComponent {
      * breadcrumb, section navigation and previous and next links.
      */
     readonly guide = input.required<keyof typeof AI_GUIDES>();
+
+    protected readonly managers = UI_MANAGERS;
+    protected readonly runners = UI_CLI_RUNNER;
+    protected readonly manager = signal<UiTabsValue>(UI_MANAGERS[0]);
 
     protected readonly clients = [
         { name: 'Codex', file: '.codex/config.toml', language: 'toml', code: codex },

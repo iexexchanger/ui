@@ -18,6 +18,26 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'cli-mirrors-and-assistant-guides',
+        date: '2027-01-01',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Use smaller registry mirrors and follow source links from MCP',
+        description:
+            'Projects pinned to an exact Angular version can add CDK components from mirrors that list only the dependencies used by their items.',
+        details: [
+            'Preview an installation with --dry-run. Missing Angular framework peers follow the project’s core version.',
+            'Open a component guide in your MCP client and follow an anatomy link to the source on GitHub.',
+            'Choose npm, pnpm, Yarn or Bun in the Skills guide. The next step keeps your choice.',
+        ],
+        components: [],
+        links: [
+            { title: 'Registry', path: '/docs/registry' },
+            { title: 'MCP', path: '/docs/mcp' },
+            { title: 'Skills', path: '/docs/skills#local-skill' },
+        ],
+    },
+    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',

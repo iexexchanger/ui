@@ -132,13 +132,15 @@ Both `status` and `diff` report `removed-upstream` when an item drops a file. Th
 
 ## Coding assistants
 
-With the CLI installed locally, run the following command from your application to link the bundled Angular skill to your assistant. Review the list first. The command also discovers skills from other dependencies.
+If your project installs the CLI in `node_modules`, run this command from the project root to link the bundled Angular skill. Review the suggested skills and clients. The command also scans other dependencies.
 
 ```sh
 npx skills sync
 ```
 
-Restart your assistant and check that it lists `iex-ui`. To inspect the instructions without installing them, run `npm exec -- iex-ui skill` or `pnpm exec iex-ui skill`.
+Review any changes to `.gitignore` and `skills-lock.json`. Restart your assistant and check that it lists `iex-ui` once.
+
+With Yarn Plug’n’Play, skip sync and run `yarn iex-ui skill` to print the bundled Markdown. You can also print it with `npm exec -- iex-ui skill`, `pnpm exec iex-ui skill` or `bun run iex-ui skill`.
 
 [Connect the MCP server](https://ui.iexexchanger.com/docs/mcp) to let an assistant search the catalog, read component APIs and preview installations without changing your project. If you use a one-off launcher, [install the skill from GitHub](https://ui.iexexchanger.com/docs/skills) instead.
 

@@ -13,9 +13,10 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
+import { componentGuide } from './assistant-guides';
 import { writeFilesAtomically } from './fs';
 import { runCli } from './index';
-import { loadConfig, registryContentHash } from './registry';
+import { loadConfig, loadRegistry, registryContentHash } from './registry';
 
 let workspace: string;
 let cwd: string;
@@ -401,6 +402,10 @@ it('stages a versioned CLI with only checked registry files and reusable templat
     expect(existsSync(join(cwd, 'other'))).toBe(false);
 });
 
+/**
+ * An example can itself display Markdown. Keep its source intact even when the
+ * example contains the same relative link as the generated introduction.
+ */
 it('keeps local component links and identifies gallery sources as checkout paths in packed guides', () => {
     preparePackage();
     const guide = 'docs/components/demo.md';
@@ -430,6 +435,11 @@ it('keeps local component links and identifies gallery sources as checkout paths
     expect(readFileSync(join(catalog, guide), 'utf8')).toBe(
         source.replace('the ' + link, '`' + example + '` in the iEX UI checkout'),
     );
+    const guideText = componentGuide(loadRegistry(catalog), 'demo');
+    expect(guideText).toContain(
+        '[UiDemo](https://github.com/iexexchanger/ui/blob/2.x/packages/ui/components/demo/demo.ts)',
+    );
+    expect(guideText).toContain(`<ui-demo>See the ${link}</ui-demo>`);
     expect(existsSync(join(catalog, 'apps'))).toBe(false);
     expect(readFileSync(join(root, guide), 'utf8')).toBe(source);
 });

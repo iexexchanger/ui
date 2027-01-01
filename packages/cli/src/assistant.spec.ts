@@ -96,6 +96,8 @@ const initialize = {
     },
 };
 const ready = { jsonrpc: '2.0', method: 'notifications/initialized' };
+const buttonSource =
+    '](https://github.com/iexexchanger/ui/blob/2.x/packages/ui/components/button/button.component.ts)';
 
 /**
  * Build a client request with an explicit correlation ID. Invalid arguments are intentional
@@ -201,7 +203,11 @@ describe('iEX UI assistant commands', () => {
         expect(content(replies[3])).toContain('button');
         expect(content(replies[4])).toContain('@company/ui/components/button');
         expect(content(replies[4])).toContain('UiButtonComponent');
+        expect(content(replies[4])).toContain(buttonSource);
         expect(content(replies[5])).toContain('button uiButton');
+        expect(content(replies[5])).toContain(
+            '](https://github.com/iexexchanger/ui/blob/2.x/apps/app/src/app/pages/button-examples.component.ts)',
+        );
         expect(content(replies[6])).not.toMatch(/chrono-node|@lucide\/icons/);
         expect(content(replies[6])).toContain('date-picker');
         expect(content(replies[7])).toContain(
@@ -303,6 +309,11 @@ describe('iEX UI assistant commands', () => {
         expect(replies[2]).toMatchObject({
             result: {
                 contents: [{ uri, text: expect.stringContaining('@company/ui/components/button') }],
+            },
+        });
+        expect(replies[2]).toMatchObject({
+            result: {
+                contents: [{ uri, text: expect.stringContaining(buttonSource) }],
             },
         });
         expect(replies[3]).toMatchObject({

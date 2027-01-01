@@ -93,6 +93,37 @@ test('public guides cover package managers, optional plugins and Plug’n’Play
     expect(mcp).toContain('cursor-agent mcp list-tools iex-ui');
     const skills = await (await request.get('/docs/skills.md')).text();
     expect(skills).toContain('npx skills add iexexchanger/ui --list');
+    for (const launcher of [
+        'pnpm exec iex-ui',
+        'npm exec -- iex-ui',
+        'yarn iex-ui',
+        'bun run iex-ui',
+    ]) {
+        expect(skills).toContain(launcher + ' skill\n');
+        expect(skills).toContain(launcher + ' info --json\n');
+        expect(mcp).toContain(launcher + ' info --json\n');
+    }
+});
+
+/**
+ * A Yarn workspace cannot run the pnpm launcher. The follow-up command must
+ * use the same manager selected to print the project's bundled instructions.
+ */
+test('the Skills guide keeps the selected launcher for project inspection', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/docs/skills');
+    const local = page.locator('#local-skill');
+    const inspect = page.locator('#try-skill');
+    await local.getByRole('tab', { name: 'yarn', exact: true }).click();
+    await expect(local.getByRole('tabpanel').locator('pre')).toHaveText('yarn iex-ui skill');
+    await expect(inspect.getByRole('tabpanel').locator('pre')).toHaveText(
+        'yarn iex-ui info --json',
+    );
+    await page.keyboard.press('ArrowRight');
+    await expect(local.getByRole('tabpanel').locator('pre')).toHaveText('bun run iex-ui skill');
+    await expect(inspect.getByRole('tabpanel').locator('pre')).toHaveText(
+        'bun run iex-ui info --json',
+    );
 });
 
 /**

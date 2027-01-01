@@ -94,6 +94,10 @@ The `cachedFiles` and `downloadedFiles` counts cover source files only. A repeat
 
 A full snapshot in this example lives under `.iex-ui/registries/team/1.2.3/<revision>/`. It contains the index, item descriptions, source files and a minimal `package.json` with `peerDependencies`. When the publisher declares Angular, TypeScript or RxJS development dependencies, the snapshot keeps their version ranges for offline compatibility checks. It omits scripts and unrelated development tools. The CLI never runs the downloaded code or installs packages.
 
+If you publish a smaller mirror, declare a peer range for every dependency listed by its items. You can omit Angular packages needed only as CDK peers. In an application with an exact `@angular/core` version, the CLI uses that version for missing `@angular/common`, `@angular/forms` and `@angular/platform-browser` peers. It preserves existing declarations in their original sections.
+
+Preview the installation with `--dry-run`. If the snapshot requires a framework version that excludes the application's core version, choose a compatible snapshot or align the project's Angular packages before retrying. The CLI checks compatibility before writing files.
+
 Fetching the same content again returns `changed: false`. If you edit the saved files, the CLI stops before overwriting them.
 
 A single fetch supports up to 1,024 items and 4,096 source files. The size limits are 4 MiB per response and 64 MiB across unique source files. The CLI makes up to four requests at a time, with a 20-second timeout per resource.

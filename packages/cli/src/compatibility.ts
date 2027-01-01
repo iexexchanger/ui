@@ -136,6 +136,18 @@ export function assertCompatibleDependency(name: string, declared: string, requi
 }
 
 /**
+ * An exact core version constrains every Angular framework package. Report where
+ * that pin comes from even if the app declares a range or omits the peer entirely.
+ */
+function assertFrameworkPin(name: string, angularVersion: string, required: string): void {
+    if (!shareVersion(angularVersion, required)) {
+        throw new Error(
+            `Incompatible dependency ${name}: registry requires ${required}, but the project pins @angular/core to ${angularVersion}.`,
+        );
+    }
+}
+
+/**
  * Match new framework dependencies to the app's exact Angular version, including localize
  * and its compiler peers. CDK and the build tools have independent release schedules.
  *
@@ -149,13 +161,14 @@ export function missingDependencyVersion(
     if (!angularVersion || !ANGULAR_FRAMEWORK_PACKAGES.has(name)) {
         return required;
     }
-    assertCompatibleDependency(name, angularVersion, required);
+    assertFrameworkPin(name, angularVersion, required);
     return angularVersion;
 }
 
 /**
  * Check each declared framework, build tool and TypeScript constraint before planning files.
- * Angular framework peers must also admit the exact core release selected by the app.
+ * Both the app and the publisher must allow the exact core release for each framework
+ * package. Two broad ranges can overlap only above the application's pinned version.
  *
  * @returns The app's exact core version, or undefined when the package manager may choose it.
  */
@@ -186,13 +199,13 @@ export function assertProjectCompatibility(
         if (required === undefined) {
             continue;
         }
+        const pinned = angularVersion && ANGULAR_FRAMEWORK_PACKAGES.has(name);
+        if (pinned) {
+            assertFrameworkPin(name, angularVersion, required);
+        }
         for (const version of versions) {
             assertCompatibleDependency(name, version, required);
-            if (
-                angularVersion &&
-                ANGULAR_FRAMEWORK_PACKAGES.has(name) &&
-                !shareVersion(version, angularVersion)
-            ) {
+            if (pinned && !shareVersion(version, angularVersion)) {
                 throw new Error(
                     `Incompatible dependency ${name}: ${version} does not allow the project's @angular/core version ${angularVersion}.`,
                 );

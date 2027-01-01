@@ -307,6 +307,73 @@ describe('named CLI registry sources', () => {
         expect(fetch).toHaveBeenCalledTimes(requests);
     });
 
+    /**
+     * Fetch a mirror with a single CDK component and bind the offline installation
+     * to the downloaded snapshot. Extra ranges describe the publisher's constraints.
+     */
+    async function fetchCdkButton(peers: Record<string, string> = {}): Promise<string[]> {
+        const items = registry.items.map((item): IexUiRegistryItem => ({
+            ...item,
+            dependencies: ['@angular/core', '@angular/cdk'],
+        }));
+        mockSource({ ...registry, items }, content, '^22.0.0', new Map(), {
+            '@angular/cdk': '^22.2.2',
+            ...peers,
+        });
+        await runRegistrySource(context, ['fetch', '@team'], options);
+        const report = requireJsonObject(JSON.parse(output), 'snapshot');
+        const directory = requireNonEmptyString(report['directory'], 'directory');
+        const pin = requireNonEmptyString(report['pin'], 'pin');
+        return ['add', 'button', '--cwd', context.cwd, '--snapshot', directory, '--pin', pin];
+    }
+
+    /**
+     * A small mirror may declare just the packages its items import. CDK also needs
+     * framework peers, which npm must resolve to the application's exact core version.
+     */
+    it('installs implicit CDK peers from a partial snapshot without moving existing declarations', async () => {
+        const path = join(context.cwd, 'package.json');
+        const original = {
+            dependencies: { '@angular/core': '22.2.6' },
+            devDependencies: { '@angular/common': '~22.2.6' },
+        };
+        writeFileSync(path, JSON.stringify(original));
+        const args = await fetchCdkButton();
+        expect(runCli([...args, '--dry-run'], root, context)).toBe(0);
+        expect(readFileSync(path, 'utf8')).toBe(JSON.stringify(original));
+        expect(runCli(args, root, context)).toBe(0);
+        const installed = readFileSync(path, 'utf8');
+        expect(JSON.parse(installed)).toEqual({
+            dependencies: {
+                ...original.dependencies,
+                '@angular/cdk': '^22.2.2',
+                '@angular/forms': '22.2.6',
+                '@angular/platform-browser': '22.2.6',
+            },
+            devDependencies: original.devDependencies,
+        });
+        expect(runCli(args, root, context)).toBe(0);
+        expect(readFileSync(path, 'utf8')).toBe(installed);
+    });
+
+    /**
+     * The app's range can overlap the mirror's range while its exact core pin falls
+     * outside that overlap. Installing Forms would then require two Angular versions.
+     */
+    it('rejects a mirror whose Forms requirement excludes the pinned core', async () => {
+        const path = join(context.cwd, 'package.json');
+        const original = JSON.stringify({
+            dependencies: { '@angular/core': '22.2.6', '@angular/forms': '^22.2.6' },
+        });
+        writeFileSync(path, original);
+        const args = await fetchCdkButton({ '@angular/forms': '^22.3.0' });
+        expect(() => runCli(args, root, context)).toThrow(
+            'Incompatible dependency @angular/forms: registry requires ^22.3.0, but the project pins @angular/core to 22.2.6.',
+        );
+        expect(readFileSync(path, 'utf8')).toBe(original);
+        expect(existsSync(join(context.cwd, 'src/ui/components/button/button.ts'))).toBe(false);
+    });
+
     it('fetches a file shared by two related items only once', async () => {
         const [button] = registry.items;
         mockSource({

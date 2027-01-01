@@ -326,7 +326,8 @@ export function resolveRegistryTargetPaths(
  * Plans one package.json update for all external dependencies. The registry generator uses the
  * same root peerDependencies. Preserve existing declarations in their original sections. Validate
  * the publisher's range before proposing a missing package. Match framework peers to a
- * pinned Angular core even when the app was initialized by an older CLI.
+ * pinned Angular core even when the app was initialized by an older CLI. A partial mirror
+ * must declare every direct dependency, but can omit peers needed only by CDK.
  * @param loaded Loaded registry.
  * @param cwd Application root.
  * @param itemNames Items to install.
@@ -363,19 +364,30 @@ export function createPackageJsonUpdate(
     );
     const declaredDependencies = readDeclaredDependencies(packageJson);
 
-    const requiredDependencies = new Set(items.flatMap((item) => item.dependencies));
-    const angularVersion = [...requiredDependencies].some((name) => name.startsWith('@angular/'))
+    const required = new Map<string, string | undefined>();
+    for (const item of items) {
+        for (const name of item.dependencies) {
+            required.set(name, peerDependencies[name]);
+        }
+    }
+    const angularVersion = [...required.keys()].some((name) => name.startsWith('@angular/'))
         ? assertProjectCompatibility(packageJson, repositoryPackageJson)
         : undefined;
-    if (angularVersion && requiredDependencies.has('@angular/cdk')) {
+    if (angularVersion && required.has('@angular/cdk')) {
+        const tools = requireStringRecord(
+            repositoryPackageJson['devDependencies'] ?? {},
+            'registry devDependencies',
+        );
         for (const peer of CDK_FRAMEWORK_PEERS) {
-            requiredDependencies.add(peer);
+            if (!required.has(peer)) {
+                required.set(peer, peerDependencies[peer] ?? tools[peer] ?? angularVersion);
+            }
         }
     }
     const additions: DependencyAddition[] = [];
 
-    for (const dependencyName of [...requiredDependencies].sort()) {
-        const version = peerDependencies[dependencyName];
+    for (const dependencyName of [...required.keys()].sort()) {
+        const version = required.get(dependencyName);
 
         if (!version) {
             throw new Error(

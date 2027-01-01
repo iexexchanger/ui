@@ -701,6 +701,17 @@
                         selector or task in English or Russian. Compare dependencies and inspect the
                         available blocks before installing.
                     </p>
+                    <p>
+                        These examples use
+                        <code>pnpm exec iex-ui</code>
+                        to run the local CLI. Use
+                        <code>npm exec -- iex-ui</code>
+                        for npm,
+                        <code>yarn iex-ui</code>
+                        for Yarn or
+                        <code>bun run iex-ui</code>
+                        for Bun. Run the final install step with the same package manager.
+                    </p>
                     <iex-code-block [code]="commands.discover" language="terminal" />
                 </section>
                 <section id="install" class="docs-section">
@@ -752,6 +763,19 @@
                         snapshot leaves your installed components and their update source unchanged.
                     </p>
                     <iex-code-block [code]="commands.registry" language="terminal" />
+                    <p>
+                        If your project pins
+                        <code>&#64;angular/core</code>
+                        to an exact version, the CLI uses it for missing Angular framework packages
+                        required by the CDK. If a mirror excludes that version, the CLI explains the
+                        conflict before writing files. Check the
+                        <a
+                            href="https://github.com/iexexchanger/ui/blob/2.x/docs/registry-sources.md#inspect-the-local-files"
+                        >
+                            snapshot requirements
+                        </a>
+                        before changing your project dependencies.
+                    </p>
                 </section>
                 <section id="project-recipes" class="docs-section">
                     <h2>Recipes and blocks</h2>

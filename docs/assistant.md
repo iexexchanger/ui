@@ -10,6 +10,8 @@ Install the CLI in the directory containing `angular.json` and `package.json`. I
 | --- | --- | --- |
 | npm | `npm install --save-dev @iexexchanger/ui-cli` | `npm exec -- iex-ui info --json` |
 | pnpm | `pnpm add -D @iexexchanger/ui-cli` | `pnpm exec iex-ui info --json` |
+| Yarn | `yarn add -D @iexexchanger/ui-cli` | `yarn iex-ui info --json` |
+| Bun | `bun add --dev @iexexchanger/ui-cli` | `bun run iex-ui info --json` |
 
 You can browse the catalog immediately. [Initialize iEX UI](installation-and-contracts.md#install-from-npm) before previewing installations.
 
@@ -82,6 +84,8 @@ Tools accept short names such as `button` and qualified names such as `@iex-ui/b
 
 Use `resources/list` to find Markdown guides. Attach `iex-ui://components/button` for the Button API and example, or `iex-ui://guides/skill` for the bundled skill. Both work offline.
 
+The Anatomy section links to the source on GitHub. Opening a link requires internet access and shows the current 2.x branch. The guide and example come from your installed CLI, so they remain available offline even if the branch has changed.
+
 | Prompt | Arguments | What it asks the assistant to do |
 | --- | --- | --- |
 | `plan_component` | `{"component":"button"}` | Inspect the API and preview files, dependencies and conflicts. Use a short component name. |
@@ -103,7 +107,7 @@ npx skills sync
 
 Review the proposed skills and target clients. This command scans other project dependencies too. It links the installed instructions so they follow package updates. Restart your assistant and verify that it lists `iex-ui`. If your package manager does not create a `node_modules` directory, use GitHub or [print the skill](#generate-an-optional-skill).
 
-If an older CLI has no discoverable skill, update the CLI or print the instructions manually. Sync skips an existing GitHub installation. Keep one source per project to avoid conflicting instructions. For CI, review and commit the generated `skills-lock.json` after a local sync.
+If an older CLI has no discoverable skill, update the CLI or print the instructions manually. Sync skips an existing GitHub installation. Keep one source per project to avoid conflicting instructions. Review any changes to `.gitignore`. For CI, review and commit the generated `skills-lock.json` after a local sync.
 
 ### From GitHub
 
@@ -120,7 +124,16 @@ Select `iex-ui`, choose your client and use project scope. Restart the assistant
 
 ### Generate an optional skill
 
-For instructions that match the installed CLI, run `npm exec -- iex-ui skill` or `pnpm exec iex-ui skill`. Save the printed Markdown as `iex-ui/SKILL.md` in your client's skills directory. Keep one copy per client and review existing edits before replacing it.
+Print the instructions from the CLI installed in your project. With Yarn Plug'n'Play, use the Yarn command directly.
+
+| Package manager | Print the skill |
+| --- | --- |
+| npm | `npm exec -- iex-ui skill` |
+| pnpm | `pnpm exec iex-ui skill` |
+| Yarn | `yarn iex-ui skill` |
+| Bun | `bun run iex-ui skill` |
+
+Save the printed Markdown as `iex-ui/SKILL.md` in your client's skills directory. Keep one copy per client and review existing edits before replacing it.
 
 ## Use the bundled registry
 

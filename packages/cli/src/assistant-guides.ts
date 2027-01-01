@@ -25,8 +25,10 @@ export const assistantPrompts = [
 ];
 
 /**
- * Share the same bundled reference between MCP tools and resources. Only the catalog
- * can supply a filename. Preserve the application's import prefix in the example too.
+ * Share the bundled Markdown between tools and resources. A client resolving checkout
+ * links against iex-ui://components/ would request nonexistent MCP resources. Point
+ * source links at the public repository while keeping application imports local.
+ * Generated links precede the first code fence. Leave link-like example text intact.
  */
 export function componentGuide(
     loaded: LoadedRegistry,
@@ -40,7 +42,14 @@ export function componentGuide(
         join(loaded.rootDir, 'docs/components', item.name + '.md'),
     );
     if (!existsSync(path)) throw new Error('Component reference unavailable in this catalog.');
-    return readTextFile(path).replaceAll('@ui/', () => prefix + '/');
+    const guide = readTextFile(path).replaceAll('@ui/', () => prefix + '/');
+    const fence = guide.indexOf('\n```');
+    const end = fence === -1 ? guide.length : fence;
+    const reference = guide.slice(0, end).replaceAll(
+        '](../../',
+        '](https://github.com/iexexchanger/ui/blob/2.x/',
+    );
+    return reference + guide.slice(end);
 }
 
 /**
