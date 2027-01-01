@@ -18,9 +18,27 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'server-rendered-documentation',
+        date: '2026-12-12',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Read component guides before JavaScript loads',
+        description:
+            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
+        details: [
+            'Each component page has its own title, description and permanent link.',
+            'Component pages use permanent links under /components/. Missing pages return a 404.',
+        ],
+        components: ['button'],
+        links: [
+            { title: 'Button API', path: '/components/button#api-reference' },
+            { title: 'Installation', path: '/docs/installation' },
+        ],
+    },
+    {
         id: 'ui-2-source-and-command-subclasses',
         date: '2027-01-01',
-        status: 'unreleased',
+        status: 'published',
         category: 'breaking',
         title: 'Update custom Command empty states for iEX UI 2.0',
         description:
@@ -40,7 +58,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'local-reading-direction',
         date: '2027-01-01',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Follow the reading direction of each control',
         description:
@@ -75,7 +93,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'early-form-keyboard-selection',
         date: '2027-01-01',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Keep the last keyboard choice when a server-rendered form starts',
         description:
@@ -95,7 +113,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'compact-multiple-picker',
         date: '2027-01-01',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Keep Done within reach above the mobile keyboard',
         description:
@@ -111,7 +129,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'media-gallery-keyboard-pan',
         date: '2027-01-01',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Pan a magnified image with the keyboard',
         description:
@@ -126,7 +144,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'packaged-example-paths',
         date: '2027-01-01',
-        status: 'unreleased',
+        status: 'published',
         category: 'fix',
         title: 'Find the Angular source for a packaged example',
         description:
@@ -143,8 +161,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'mobile-host-surface-colors',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep mobile headers and form actions readable in a dark WebView',
         description:
@@ -161,8 +179,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'escape-after-closing-a-popup',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Close nested panels with two quick presses of Escape',
         description:
@@ -191,8 +209,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'numeric-order-in-rtl',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep codes, counters and date ranges in order in right-to-left layouts',
         description:
@@ -221,8 +239,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'command-empty-content',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Show custom messages when a command search has no matches',
         description:
@@ -236,8 +254,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'brand-preview-and-gallery',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep the logo visible and the gallery controls together',
         description:
@@ -255,8 +273,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'compact-control-labels',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep short labels and page controls together as the layout changes',
         description:
@@ -279,8 +297,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'native-reset-progress',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep form progress accurate after a reset',
         description:
@@ -297,8 +315,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'keyboard-actions-during-hydration',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep keyboard actions while a server-rendered page loads',
         description:
@@ -334,8 +352,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'preserve-form-edits-during-hydration',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep edits made before the page becomes interactive',
         description:
@@ -374,8 +392,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'keep-picker-options-readable',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep options readable when you enlarge text',
         description:
@@ -393,8 +411,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'preserve-native-message-scrolling',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Let Home reach the first message as the conversation loads',
         description:
@@ -409,8 +427,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'retain-palette-keyboard-focus',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep Color Picker swatches focused when precision changes',
         description:
@@ -424,8 +442,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'reflow-editor-controls-with-large-text',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep gallery controls and editor actions usable with larger text',
         description:
@@ -447,8 +465,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'preserve-focus-during-keyboard-actions',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep keyboard focus on the current control',
         description:
@@ -470,8 +488,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'sheet-native-class-fields',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Build Sheet and Sidebar in a new Angular application',
         description:
@@ -488,8 +506,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'keep-input-group-actions-inline',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep the send button beside the message field',
         description:
@@ -507,8 +525,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'label-calendar-fields-and-overlay-panels',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Associate field hints and panel names with the right controls',
         description:
@@ -535,8 +553,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'stabilize-component-references',
-        date: '2026-12-31',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep the component reference in place while examples load',
         description:
@@ -561,8 +579,8 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     },
     {
         id: 'preserve-early-showcase-input',
-        date: '2026-12-28',
-        status: 'unreleased',
+        date: '2027-01-01',
+        status: 'published',
         category: 'fix',
         title: 'Keep edits made while the documentation loads',
         description:
@@ -577,24 +595,6 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             { title: 'Design showcase', path: '/design-showcase' },
             { title: 'Theme Builder', path: '/docs/theme-builder' },
             { title: 'Create', path: '/create' },
-        ],
-    },
-    {
-        id: 'server-rendered-documentation',
-        date: '2026-12-12',
-        status: 'unreleased',
-        category: 'improvement',
-        title: 'Read component guides before JavaScript loads',
-        description:
-            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
-        details: [
-            'Each component page has its own title, description and permanent link.',
-            'Component pages use permanent links under /components/. Missing pages return a 404.',
-        ],
-        components: ['button'],
-        links: [
-            { title: 'Button API', path: '/components/button#api-reference' },
-            { title: 'Installation', path: '/docs/installation' },
         ],
     },
     {
