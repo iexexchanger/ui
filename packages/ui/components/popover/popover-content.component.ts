@@ -70,7 +70,8 @@ import type {
  *   inside the panel still works.
  *
  * Nested popovers share their logical parent's lifetime. Independent windows keep their own focus
- * boundaries and remain open when this panel closes.
+ * boundaries and remain open when this panel closes. Only the rendered panel carries its
+ * accessible name, even when a static label is supplied before opening.
  */
 @Component({
     selector: 'ui-popover-content',
@@ -125,6 +126,7 @@ import type {
     styleUrl: './popover-content.component.scss',
     host: {
         'data-slot': 'popover-portal',
+        '[attr.aria-label]': 'null',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -603,6 +605,7 @@ export class UiPopoverContentComponent {
     }
 
     /**
+     * A closed child must let CDK route the next key to its parent before Angular rerenders.
      * Creates one `OverlayRef` for the lifetime of the content. The backdrop starts hidden and
      * toggles independently, preserving the portal, child layer order, and focus.
      */
@@ -626,6 +629,7 @@ export class UiPopoverContentComponent {
             direction: this.direction(),
             hasBackdrop: true,
             backdropClass: 'ui-popover-backdrop',
+            eventPredicate: (event) => event.type !== 'keydown' || this.popover.isOpen(),
             positionStrategy,
             scrollStrategy: this.resolveCdkScrollStrategy(),
         };
@@ -995,7 +999,11 @@ export class UiPopoverContentComponent {
         if (!panel || !trigger || !view) {
             return;
         }
-        this.releaseLayer ??= registerUiLayer(panel, () => this.popover.getTriggerElement());
+        this.releaseLayer ??= registerUiLayer(
+            panel,
+            () => this.popover.getTriggerElement(),
+            () => this.popover.isOpen(),
+        );
         const documentRef = panel.ownerDocument;
         const visual = view.visualViewport;
         const focus = (event: FocusEvent): void => {

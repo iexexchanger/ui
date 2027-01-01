@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
@@ -20,6 +21,7 @@ import { UiCommandComponent } from './command.component';
  */
 @Component({
     selector: 'ui-command-input',
+    imports: [UiDraftValueDirective],
     template: `
         <span
             class="flex size-4 shrink-0 items-center justify-center text-muted-foreground"
@@ -42,7 +44,7 @@ import { UiCommandComponent } from './command.component';
         <input
             #searchInput
             [attr.aria-label]="ariaLabel() ?? localizedPlaceholder()"
-            [value]="command.getSearchValue()"
+            [uiDraftValue]="command.getSearchValue()"
             [attr.placeholder]="localizedPlaceholder()"
             [disabled]="disabled()"
             [class]="inputClass()"

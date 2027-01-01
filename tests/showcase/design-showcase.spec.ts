@@ -186,7 +186,8 @@ test('the overflow menu filters records while the primary action stays reachable
 });
 
 /**
- * Resetting a local upload must restore the same iEX UI artwork in the workspace and favicon.
+ * Keep the original colors of local uploads in both slots. Resetting an upload must
+ * restore the iEX UI artwork in the workspace and favicon.
  */
 test('a wide local logo fits its slot and can be reset after a failed replacement', async ({
     page,
@@ -206,6 +207,8 @@ test('a wide local logo fits its slot and can be reset after a failed replacemen
     await expect(logo).toHaveAccessibleName('Company logo');
     await expect(workspace.locator('.identity')).toHaveText('');
     await expect(logo).toHaveCSS('width', '112px');
+    await expect(logo).toHaveCSS('filter', 'none');
+    await expect(favicon).toHaveCSS('filter', 'none');
     await file.setInputFiles({
         name: 'large.png',
         mimeType: 'image/png',

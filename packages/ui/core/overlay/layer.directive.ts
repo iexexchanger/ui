@@ -9,6 +9,8 @@ interface LayerStack {
     readonly panels: HTMLElement[];
     /** Only anchored panels can have a logical owner outside their own DOM. */
     readonly anchors: WeakMap<HTMLElement, () => HTMLElement | null>;
+    /** A closed panel can still be mounted until Angular runs its next render. */
+    readonly keyboard: WeakMap<HTMLElement, () => boolean>;
     /** Weak keys let the browser collect events once dispatch finishes. */
     readonly events: WeakMap<Event, HTMLElement | null>;
     /** Use one capture listener per document across all layers. */
@@ -17,6 +19,21 @@ interface LayerStack {
 
 const stacks = new WeakMap<Document, LayerStack>();
 const LAYER_EVENT_TYPES = ['pointerdown', 'mousedown', 'click', 'keydown', 'focusin', 'focusout'] as const;
+
+/**
+ * Read the live open state before dispatch. A second key can arrive after a child has
+ * restored focus but before its portal has started to exit. Pointer and focus events
+ * continue to use the mounted order.
+ */
+function currentLayer(stack: LayerStack, event: Event): HTMLElement | null {
+    for (let index = stack.panels.length - 1; index >= 0; index--) {
+        const panel = stack.panels[index];
+        if (event.type !== 'keydown' || stack.keyboard.get(panel)?.() !== false) {
+            return panel;
+        }
+    }
+    return null;
+}
 
 /**
  * Gets the stack for a single document, isolated from other windows and frames. Register listeners
@@ -30,13 +47,15 @@ function stackFor(documentRef: Document): LayerStack {
         return existing;
     }
 
-    const panels: HTMLElement[] = [];
     const events = new WeakMap<Event, HTMLElement | null>();
     const stack: LayerStack = {
-        panels,
+        panels: [],
         anchors: new WeakMap(),
+        keyboard: new WeakMap(),
         events,
-        capture: (event) => { events.set(event, panels.at(-1) ?? null); },
+        capture: (event) => {
+            events.set(event, currentLayer(stack, event));
+        },
     };
     stacks.set(documentRef, stack);
     return stack;
@@ -48,9 +67,15 @@ function stackFor(documentRef: Document): LayerStack {
  * entries.
  * @param panel Panel to register.
  * @param getAnchor Returns the current anchor for connected panels. Omit for independent windows.
+ * @param acceptsKeydown Reads the current open state when a new key is dispatched. By default
+ * the panel owns keys until it unregisters.
  * @returns Idempotent cleanup for the registration, anchor link, and shared listeners.
  */
-export function registerUiLayer(panel: HTMLElement, getAnchor?: () => HTMLElement | null): () => void {
+export function registerUiLayer(
+    panel: HTMLElement,
+    getAnchor?: () => HTMLElement | null,
+    acceptsKeydown?: () => boolean,
+): () => void {
     const documentRef = panel.ownerDocument;
     const stack = stackFor(documentRef);
     if (stack.panels.length === 0) {
@@ -62,6 +87,9 @@ export function registerUiLayer(panel: HTMLElement, getAnchor?: () => HTMLElemen
     if (getAnchor) {
         stack.anchors.set(panel, getAnchor);
     }
+    if (acceptsKeydown) {
+        stack.keyboard.set(panel, acceptsKeydown);
+    }
 
     let released = false;
     return () => {
@@ -71,6 +99,7 @@ export function registerUiLayer(panel: HTMLElement, getAnchor?: () => HTMLElemen
         released = true;
 
         stack.anchors.delete(panel);
+        stack.keyboard.delete(panel);
         const index = stack.panels.indexOf(panel);
         if (index !== -1) {
             stack.panels.splice(index, 1);
@@ -120,24 +149,40 @@ export function uiLayerContainsNode(panel: HTMLElement | null | undefined, node:
 }
 
 /**
+ * Preserve the original owner throughout dispatch, including a key that has just
+ * closed its panel. A direct call without a capture listener uses the current stack.
+ */
+function eventOwner(documentRef: Document, event: Event): HTMLElement | null {
+    const stack = stacks.get(documentRef);
+    if (!stack) {
+        return null;
+    }
+    if (stack.events.has(event)) {
+        return stack.events.get(event) ?? null;
+    }
+    return currentLayer(stack, event);
+}
+
+/**
  * Restrict shortcuts to the panel that owned the key at capture time. Closing a child
  * during the same event must not dispatch a second action on the parent.
  */
 export function uiShortcutOwner(event: KeyboardEvent, host: HTMLElement): boolean {
-    const stack = stacks.get(host.ownerDocument);
-    const owner = stack?.events.has(event) ? stack.events.get(event) : stack?.panels.at(-1);
+    const owner = eventOwner(host.ownerDocument, event);
     return !owner || owner.contains(host);
 }
 
-/** Only the layer that was on top when dispatch began can dismiss itself. */
+/**
+ * Only the layer that was on top when dispatch began can dismiss itself.
+ * A panel outside a registered stack can still handle its own events.
+ */
 export function uiLayerOwnsEvent(event: Event, panel: HTMLElement | null | undefined): boolean {
     if (!panel) {
         return false;
     }
 
-    const stack = stacks.get(panel.ownerDocument);
-    const owner = stack?.events.has(event) ? stack.events.get(event) : stack?.panels.at(-1);
-    return owner === null || owner === undefined || owner === panel;
+    const owner = eventOwner(panel.ownerDocument, event);
+    return owner === null || owner === panel;
 }
 
 /**

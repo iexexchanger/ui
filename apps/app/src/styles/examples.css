@@ -4,10 +4,12 @@
     }
 
     .example-page__header {
-        @apply grid gap-2;
+        @apply grid grid-cols-1 gap-2;
+        overflow-wrap: anywhere;
     }
 
     .example-page .example-page__header h1 {
+        hyphens: auto;
         font-size: clamp(2rem, 2.75vw, 2.5rem);
         font-weight: 650;
         line-height: 1.15;

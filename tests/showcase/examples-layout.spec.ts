@@ -123,3 +123,48 @@ test('Data Display preserves the anchor when the preceding carousel loads', asyn
     });
     await expect(page.locator('[data-example-pending="data-table"]')).toBeAttached();
 });
+
+/**
+ * Keep the web font pending until the neighboring examples have rendered. A late font
+ * can change line breaks above the fragment even when every placeholder is gone.
+ */
+test('the linked heading stays below the header when the web font arrives late', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 1280, height: 840 });
+    let releaseFont: (() => void) | undefined;
+    const font = new Promise<void>((resolve) => {
+        releaseFont = resolve;
+    });
+    await page.route('**/*.woff2', async (route) => {
+        await font;
+        await route.continue();
+    });
+    const target = page.locator('#scroll-area-examples');
+    try {
+        await page.goto('/data-display#scroll-area-examples', { waitUntil: 'domcontentloaded' });
+        await expect(target).toBeAttached();
+        await expect(page.locator('iex-carousel-detailed-examples')).toBeAttached();
+        await expect(
+            page.locator('iex-example-slot[name="bubble"] [data-example-pending]'),
+        ).toHaveCount(0);
+    } finally {
+        releaseFont?.();
+    }
+    await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+    });
+    await expect
+        .poll(() =>
+            target.evaluate((node) => {
+                const header = document.querySelector('.site-header');
+                if (!header) throw new Error('The site header is missing.');
+                return Math.abs(
+                    node.getBoundingClientRect().top - header.getBoundingClientRect().height - 24,
+                );
+            }),
+        )
+        .toBeLessThanOrEqual(2);
+});

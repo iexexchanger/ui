@@ -73,6 +73,16 @@ export const routes: Routes = [
             import('./select-shadow-forms.component').then((m) => m.SelectShadowFormsComponent),
     },
     {
+        path: 'early-navigation',
+        loadComponent: () =>
+            import('./early-navigation.component').then((module) => module.EarlyNavigationComponent),
+    },
+    {
+        path: 'early-input',
+        loadComponent: () =>
+            import('./early-input.component').then((module) => module.EarlyInputComponent),
+    },
+    {
         path: 'number-field',
         loadComponent: () =>
             import('./number-field-fixture.component').then((m) => m.NumberFieldFixtureComponent),

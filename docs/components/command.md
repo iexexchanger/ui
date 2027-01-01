@@ -71,8 +71,8 @@ Import from `@ui/components/command`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| text | input | import("@angular/core").InputSignal&lt;string&gt; | Default empty message. |
-| class | input | import("@angular/core").InputSignal&lt;string&gt; | Original classes supplied by the caller. |
+| text | input | import("@angular/core").InputSignal&lt;string&gt; | Message to show when no child content is supplied. Defaults to the localized empty search message and follows the surrounding locale. |
+| class | input | import("@angular/core").InputSignal&lt;string&gt; | Optional host classes that override the default spacing and typography. |
 
 ### UiCommandSeparatorComponent
 

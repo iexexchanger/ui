@@ -75,8 +75,11 @@ describe('Color picker panel', () => {
         expect(fixture.componentInstance.color()).toBe('#ff0000');
         expect(swatches[1].getAttribute('aria-pressed')).toBe('true');
         expect(new FormData(form).getAll('accent')).toEqual(['#ff0000']);
+        swatches[1].focus();
         fixture.componentInstance.alpha.set(true);
         await fixture.whenStable();
+        expect(document.activeElement).toBe(swatches[1]);
+        expect(swatches[1].getAttribute('aria-label')).toBe('#ff0000ff');
         expect(hex.value).toBe('#ff0000ff');
         part(root, 'palette').querySelectorAll('button')[2].click();
         await fixture.whenStable();
@@ -85,6 +88,36 @@ describe('Color picker panel', () => {
         fixture.componentInstance.color.set('#ABC');
         await fixture.whenStable();
         expect(hex.value).toBe('#aabbccff');
+    });
+
+    it('retains the first matching swatch when transparency changes the visible palette', async () => {
+        const fixture = TestBed.createComponent(UiColorPickerComponent);
+        fixture.componentRef.setInput('swatches', ['#0044ff80', '#0044ff40', '#f00', '#ff0000']);
+        await fixture.whenStable();
+        const palette = part(fixture.nativeElement, 'palette');
+        const blue = part<HTMLButtonElement>(palette, 'swatch');
+        expect(palette.querySelectorAll('button')).toHaveLength(2);
+        expect(blue.getAttribute('aria-label')).toBe('#0044ff');
+        blue.focus();
+
+        fixture.componentRef.setInput('alpha', true);
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(blue);
+        expect(blue.getAttribute('aria-label')).toBe('#0044ff80');
+        expect(palette.querySelectorAll('button')).toHaveLength(3);
+        blue.click();
+        await fixture.whenStable();
+        expect(fixture.componentInstance.value()).toBe('#0044ff80');
+
+        fixture.componentRef.setInput('swatches', ['#ff0000', '#0044FF80', '#0044ff40']);
+        await fixture.whenStable();
+        expect(palette.querySelectorAll('button')[1]).toBe(blue);
+        blue.focus();
+        fixture.componentRef.setInput('alpha', false);
+        await fixture.whenStable();
+        expect(palette.querySelectorAll('button')).toHaveLength(2);
+        expect(document.activeElement).toBe(blue);
+        expect(blue.getAttribute('aria-pressed')).toBe('true');
     });
 
     it('distinguishes drafts, Escape, Enter commits, and external changes', async () => {

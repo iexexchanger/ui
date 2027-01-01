@@ -54,7 +54,7 @@
         aria-label="Quick note"
         placeholder="Write a reminder…"
         [maxLength]="limit"
-        [value]="text()"
+        [defaultValue]="text()"
         (input)="text.set(target.value)"
     ></textarea>
     <footer>

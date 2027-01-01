@@ -174,7 +174,7 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
             [validate]="validateEmail"
             (submitted)="showResult($event)"
         >
-            <ui-questionnaire-progress>
+            <ui-questionnaire-progress dir="ltr">
                 {{ survey.current() }} / {{ survey.total() }} — project setup
             </ui-questionnaire-progress>
             <fieldset uiQuestionnaireItem name="role" required>

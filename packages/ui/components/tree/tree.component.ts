@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
@@ -32,7 +33,7 @@ import { treeClasses } from './tree.variants';
 /**
  * Tree with independent expansion and selection, with focus on the root. Render only visible nodes
  * and expose each level, position, and group size explicitly. `aria-activedescendant` points to the
- * active row.
+ * active row. Collapsed branches point toward the reading direction of the tree.
  */
 @Component({
     selector: 'ui-tree',
@@ -72,8 +73,7 @@ import { treeClasses } from './tree.variants';
                             height="14"
                             viewBox="0 0 16 16"
                             fill="none"
-                            [class.rotate-90]="row.expanded"
-                            [class.rtl:rotate-180]="!row.expanded"
+                            [class]="row.expanded ? 'rotate-90' : '[&:dir(rtl)]:rotate-180'"
                         >
                             <path
                                 d="m6 3 5 5-5 5"
@@ -219,7 +219,8 @@ export class UiTreeComponent {
 
     /**
      * Handles navigation, expansion, search, and selection while preserving system shortcuts, IME
-     * composition, and canceled events.
+     * composition, and canceled events. A queued navigation key may still expand a branch,
+     * but only a live key can suppress the browser action.
      *
      * @param event Key event from the tree root.
      */
@@ -241,7 +242,7 @@ export class UiTreeComponent {
                 event.key.toLowerCase() === 'a' &&
                 this.selectionMode() === 'multiple'
             ) {
-                event.preventDefault();
+                preventUiDefault(event);
                 this.toggleAll();
             }
             return;
@@ -249,7 +250,7 @@ export class UiTreeComponent {
         const { enabled, indices, labels } = this.snapshot();
         const index = indices.get(current.node.id) ?? 0;
         if (isUiTypeaheadKey(event) && (event.key !== ' ' || this.search.active())) {
-            event.preventDefault();
+            preventUiDefault(event);
             const next = enabled[this.search(event.key, labels, index)];
             if (next) {
                 this.active.set(next);
@@ -287,7 +288,7 @@ export class UiTreeComponent {
                 return;
         }
         this.search.reset();
-        event.preventDefault();
+        preventUiDefault(event);
     }
 
     /**

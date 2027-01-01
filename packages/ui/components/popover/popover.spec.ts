@@ -167,6 +167,16 @@ afterEach(() => {
 });
 
 describe('Popover native activation, focus, and portal', () => {
+    it('keeps static labels off the content hosts and names the open panel', async () => {
+        const fixture = TestBed.createComponent(DefaultPopoverHost);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+
+        expect(element('[role="dialog"]').getAttribute('aria-label')).toBe('Открыта');
+        expect(root.querySelectorAll('ui-popover-content')).toHaveLength(2);
+        expect(root.querySelector('ui-popover-content[aria-label]')).toBeNull();
+    });
+
     it('sets native type=button and associates the title with the accessible dialog', async () => {
         const { panel } = await openPopover();
         expect(element<HTMLButtonElement>('#popover-first').type).toBe('button');

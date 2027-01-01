@@ -262,6 +262,41 @@ Use `provideUiShortcuts({ 'mod+s': 'save' })` for a fixed map or pass a signal o
 to remap shortcuts. A null binding removes the inherited combination. Keep one binding
 per action and avoid overlapping `mod` and platform-specific shortcuts.
 
+## Preserve form edits during hydration
+
+In an SSR application, configure hydration in the providers shared by the server and
+the browser. If the Angular CLI already added `provideClientHydration()`, update that call
+and keep your existing features and other providers.
+
+```ts
+import type { ApplicationConfig } from '@angular/core';
+import {
+    provideClientHydration,
+    withEventReplay,
+    withI18nSupport,
+} from '@angular/platform-browser';
+
+export const appConfig: ApplicationConfig = {
+    providers: [
+        provideClientHydration(withEventReplay(), withI18nSupport()),
+    ],
+};
+```
+
+Angular can [recreate components that contain translated blocks](https://angular.dev/guide/hydration#i18n)
+when i18n hydration is off. This can replace a focused input before its handler runs, even
+when your application uses only one language. Enable `withI18nSupport()` to reuse the form
+controls. Event replay delivers the edits to the owning component.
+
+Keep the initial values, option order and locale consistent on both platforms. A binding
+that writes directly to an input's live `value` can erase a draft before replay. For a
+native text field whose value is read on submit, use `[defaultValue]` for the initial text.
+Keep later application writes and form resets separate from user input.
+
+To check your build, delay the main browser script and edit a field in the server HTML.
+Release the script, then check the selection, the model and the value received on submit.
+Repeat after clearing a nonempty field. The CLI leaves the application's providers intact.
+
 ## Open a panel during hydration
 
 Use Angular client hydration with event replay to accept clicks on server-rendered

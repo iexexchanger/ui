@@ -248,3 +248,27 @@ details[open] summary .demo-icon {
         padding: 1rem;
     }
 }
+
+@container example-index (width < 16rem) {
+    .illustration {
+        padding: 0.5rem;
+    }
+
+    .toolbar,
+    .menu > div {
+        flex-wrap: wrap;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .action:not(.favorite),
+    .email {
+        padding-inline: 0.375rem;
+    }
+
+    .email {
+        height: auto;
+        min-height: var(--control-height, 2rem);
+        overflow-wrap: anywhere;
+    }
+}

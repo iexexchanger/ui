@@ -1,24 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { COMPONENT_CATALOG } from '../../apps/app/src/app/component-catalog.generated';
-
-/**
- * Получает настоящий серверный HTML и удерживает клиентский код до действия пользователя.
- * @param page Вкладка текущего теста.
- * @param url Путь к странице, которая должна поддерживать ранние события.
- * @returns Функцию продолжения загрузки без таймеров и искусственных задержек.
- */
-async function openBeforeHydration(page: Page, url: string): Promise<() => void> {
-    let release: () => void = () => {};
-    const ready = new Promise<void>((resolve) => {
-        release = resolve;
-    });
-    await page.route('**/main-*.js', async (route) => {
-        await ready;
-        await route.continue();
-    });
-    await page.goto(url, { waitUntil: 'commit' });
-    return release;
-}
+import { openBeforeHydration } from './hydration';
 
 test.describe('Документация без клиентского JavaScript', () => {
     test.use({ javaScriptEnabled: false });
@@ -39,14 +21,19 @@ test.describe('Документация без клиентского JavaScript
         expect(html).toContain('focusableWhenDisabled');
         expect(html).toContain('https://ui.iexexchanger.com/components/button');
     });
-    test('Все компоненты доступны с описанием API до загрузки клиента', async ({ request }) => {
+    test('each server-rendered guide includes its complete API and valid inline style headers', async ({
+        request,
+    }) => {
         for (const item of COMPONENT_CATALOG) {
             const response = await request.get('/components/' + item.name);
             expect(response.status(), item.name).toBe(200);
             const html = await response.text();
             expect(html, item.name).toContain('API Reference');
-            // У Image Cropper текст ошибки является документированным значением input.
-            // Проверяем состояние загрузчика и полноту таблиц, включая части без входов.
+            // An inline style inherits the document encoding. A Sass @charset declaration
+            // causes the HTML exporter to discard rules from the component stylesheet.
+            expect(/<style\b[^>]*>\s*@charset\b/i.test(html), item.name).toBe(false);
+            // Image Cropper documents error text as an input. Check the loading notice
+            // and count every API part, including those without inputs.
             expect(html, item.name).not.toContain('class="doc-notice"');
             expect(html.match(/class="doc-component-part"/g)?.length, item.name).toBe(item.parts);
         }
@@ -201,6 +188,121 @@ test('Текст, введённый в поиск журнала до загр�
     release();
     await expect(page).toHaveURL(/q=keyboard/);
     await expect(search).toHaveValue('keyboard');
+});
+
+/**
+ * The catalog must filter on the last text entered before Angular starts, without moving
+ * focus or requiring another keystroke. Clearing the same field restores the full index.
+ */
+test('preserves a component search entered before hydration', async ({ page }) => {
+    const resume = await openBeforeHydration(page, '/components');
+    const catalog = page.locator('iex-catalog-page');
+    const search = catalog.getByRole('searchbox', { name: 'Filter components' });
+    try {
+        await search.fill('button[uiButton]');
+    } finally {
+        resume();
+    }
+    await expect(catalog.locator('.catalog-link').first()).toHaveText('Button');
+    await expect(search).toHaveValue('button[uiButton]');
+    await expect(search).toBeFocused();
+    await search.clear();
+    await expect(catalog.locator('#all-components')).toBeVisible();
+});
+
+/**
+ * The filters and form use Angular Forms. Check the applied values as well as the text
+ * visible in the fields, then exercise a programmatic reset after hydration.
+ */
+test('keeps early filters and profile edits in the design showcase', async ({ page }) => {
+    const resume = await openBeforeHydration(page, '/design-showcase');
+    const search = page.getByRole('searchbox', { name: 'Find a record' });
+    const reference = page.getByRole('textbox', { name: 'Reference', exact: true });
+    const name = page.getByRole('textbox', { name: 'Display name' });
+    const company = page.getByRole('textbox', { name: 'Company name' });
+    try {
+        await expect(name).toHaveValue('Taylor Morgan');
+        await search.fill('Blocked');
+        await reference.fill('1044');
+        await company.fill('Example Studio');
+        await name.fill('Alex Lee');
+    } finally {
+        resume();
+    }
+    const records = page.getByRole('list', { name: 'Matching records' });
+    await expect(records.getByRole('listitem')).toHaveCount(1);
+    await expect(records).toContainText('INV-1044');
+    await expect(search).toHaveValue('Blocked');
+    await expect(reference).toHaveValue('1044');
+    await expect(company).toHaveValue('Example Studio');
+    await expect(name).toHaveValue('Alex Lee');
+    await expect(name).toBeFocused();
+    const form = page.getByRole('form', { name: 'Customer details' });
+    await form.getByRole('button', { name: 'Save changes' }).click();
+    await expect(form.getByRole('status')).toContainText('Alex Lee');
+    await page.getByRole('button', { name: 'Clear', exact: true }).click();
+    await expect(search).toHaveValue('');
+    await expect(reference).toHaveValue('');
+    await expect(records.getByRole('listitem')).toHaveCount(4);
+});
+
+/**
+ * Early edits must update the exported theme. The editor must still accept an external
+ * change when the user switches palettes after editing a field.
+ */
+test('keeps early theme edits and pasted source when the builder starts', async ({ page }) => {
+    const resume = await openBeforeHydration(page, '/docs/theme-builder');
+    const preview = page.getByRole('region', { name: 'Live preview' });
+    const name = preview.getByLabel('Display name');
+    const color = page.getByLabel('Primary hex', { exact: true });
+    const height = page.getByRole('slider', { name: 'Input height' });
+    const paste = page.getByRole('textbox', { name: 'Paste theme' });
+    const source = page.getByRole('textbox', { name: 'Theme source' });
+    try {
+        await name.fill('Jamie');
+        await color.fill('#112233');
+        await height.fill('3.125');
+        await paste.fill('/* Draft */\n:root { --primary: #abcdef; }');
+    } finally {
+        resume();
+    }
+    await expect(source).toHaveValue(/--primary: #112233;/);
+    await expect(source).toHaveValue(/--input-control-height: 3.125rem;/);
+    await expect(name).toHaveValue('Jamie');
+    await expect(paste).toHaveValue('/* Draft */\n:root { --primary: #abcdef; }');
+    await expect(paste).toBeFocused();
+    await expect(page.getByRole('button', { name: 'Apply import' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Dark palette', exact: true }).click();
+    await expect(color).not.toHaveValue('#112233');
+    await page.getByRole('button', { name: 'Light palette', exact: true }).click();
+    await expect(color).toHaveValue('#112233');
+});
+
+/**
+ * Submit both drafts after hydration to verify that the samples received the input
+ * events and still clear their controls on a successful action.
+ */
+test('keeps early chat and note drafts in Create', async ({ page }) => {
+    const resume = await openBeforeHydration(page, '/create');
+    const chat = page.locator('iex-sample-chat');
+    const notes = page.locator('iex-sample-notes');
+    const message = chat.getByRole('textbox', { name: 'Chat message' });
+    const note = notes.getByRole('textbox', { name: 'Quick note' });
+    try {
+        await message.fill('Review the theme');
+        await note.fill('Check spacing\nCheck contrast');
+    } finally {
+        resume();
+    }
+    const save = notes.getByRole('button', { name: 'Save note' });
+    await expect(save).toBeEnabled();
+    await expect(note).toBeFocused();
+    await expect(note).toHaveValue('Check spacing\nCheck contrast');
+    await save.click();
+    await expect(notes.getByRole('listitem')).toContainText('Check spacing Check contrast');
+    await chat.getByRole('button', { name: 'Send message' }).click();
+    await expect(chat.getByRole('log')).toContainText('Review the theme');
+    await expect(message).toHaveValue('');
 });
 
 test('the server renders navigation and replays the first preview toggle exactly once', async ({

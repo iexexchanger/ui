@@ -138,10 +138,22 @@ export class UiSwipeActionsComponent {
         this.gesture = null;
     }
     /**
-     * Return focus to the visible trigger after the commands close.
+     * Close the commands and return focus to their trigger. A projected editor may
+     * still be composing text when its input method consumes Escape. Some browsers
+     * report only the legacy composition key code on the final keystroke.
+     *
+     * @param event Escape event forwarded by the host key binding.
      */
     protected escape(event: Event): void {
-        if (!this.open() || event.defaultPrevented) return;
+        if (
+            !this.open() ||
+            event.defaultPrevented ||
+            !(event instanceof KeyboardEvent) ||
+            event.isComposing ||
+            event.keyCode === 229
+        ) {
+            return;
+        }
         event.preventDefault();
         event.stopPropagation();
         this.open.set(false);

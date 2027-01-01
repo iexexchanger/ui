@@ -17,7 +17,8 @@ import type { UiSheetSide } from './sheet.types';
  *
  * Inherits `open`, `defaultOpen`, `disabled`, `modal`, and cancelable Drawer events. The content
  * side takes precedence over the root direction. Nested sheets and drawers preserve their parent
- * relationship, accessibility, and SSR state isolation.
+ * relationship, accessibility, and SSR state isolation. Clearing the content side
+ * restores the current root direction, including changes made while the panel was open.
  */
 @Component({
     selector: 'ui-sheet',
@@ -29,9 +30,6 @@ import type { UiSheetSide } from './sheet.types';
 })
 export class UiSheetComponent extends UiDrawerComponent {
     private readonly contentSide = signal<(() => UiSheetSide | null) | null>(null);
-    // Keep the base root calculation so the root swipe direction
-    // still applies when the content omits its own side.
-    private readonly drawerDirection: Signal<UiDrawerSwipeDirection> = this.resolvedSwipeDirection;
 
     /**
      * The sheet defaults to the right edge when the content omits its side.
@@ -42,13 +40,15 @@ export class UiSheetComponent extends UiDrawerComponent {
      */
     override readonly variant = input<UiDrawerVariant>('default');
     /**
-     * Coordinates the content's physical side with the shared layout controller.
+     * Maps the content's physical side to a swipe direction. Read the root input directly
+     * when no side is set. Capturing the overridden field during construction would read
+     * it before initialization under native ES2022 class field semantics.
      */
     override readonly resolvedSwipeDirection: Signal<UiDrawerSwipeDirection> =
         computed<UiDrawerSwipeDirection>(() => {
             const side = this.contentSide()?.();
             if (!side) {
-                return this.drawerDirection();
+                return this.swipeDirection();
             }
             if (side === 'top') {
                 return 'up';

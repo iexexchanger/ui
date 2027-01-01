@@ -18,7 +18,8 @@ import type { UiTypographyPreset } from '@ui/components/typography';
 /**
  * Shows one sample at a time in a column with a limited line length. Samples share density,
  * local theme, and added paragraphs. The column respects the available preview width, including
- * the 360 px desktop preview.
+ * the 360 px desktop preview. Density buttons reserve space for their own labels before
+ * sharing any extra width, so a longer label cannot break beside a shorter one.
  */
 @Component({
     selector: 'iex-typography-examples',
@@ -360,7 +361,7 @@ import type { UiTypographyPreset } from '@ui/components/typography';
             border-radius: var(--radius);
         }
         .reading-size button {
-            flex: 1;
+            flex: auto;
             padding-inline: clamp(0.375rem, 2cqi, 0.875rem);
             color: var(--muted-foreground);
         }

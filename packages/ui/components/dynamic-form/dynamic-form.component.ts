@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
@@ -59,6 +60,7 @@ import type {
     selector: 'ui-dynamic-form',
     exportAs: 'uiDynamicForm',
     imports: [
+        UiDraftValueDirective,
         NgTemplateOutlet,
         UiFieldComponent,
         UiFieldErrorComponent,

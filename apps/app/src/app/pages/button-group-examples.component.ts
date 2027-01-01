@@ -38,7 +38,9 @@ import {
 
 /**
  * Demonstrates Button Group with actions, inputs, nested groups, menus, Select, and Popover.
- * Currency and duration units have distinct accessible names within their groups.
+ * Currency and duration units have distinct accessible names within their groups. The nested
+ * message field uses the compact size to match the separate attachment button. The
+ * direction switch mirrors the arrows even when the page uses the opposite direction.
  */
 @Component({
     selector: 'iex-button-group-examples',
@@ -92,7 +94,7 @@ import {
                             aria-label="Back"
                             (click)="record('Back')"
                         >
-                            <ui-icon [icon]="arrowLeft" class="rtl:rotate-180" />
+                            <ui-icon [icon]="arrowLeft" class="[&:dir(rtl)]:rotate-180" />
                         </button>
                     </ui-button-group>
                     <ui-button-group aria-label="Actions">
@@ -277,8 +279,8 @@ import {
                             <ui-icon [icon]="plus" />
                         </button>
                     </ui-button-group>
-                    <ui-button-group aria-label="Message text" class="min-w-0 flex-1">
-                        <ui-input-group>
+                    <ui-button-group aria-label="Message text" class="min-w-0 flex-[1_1_8rem]">
+                        <ui-input-group size="sm">
                             <input
                                 #message
                                 uiInputGroupInput
@@ -297,7 +299,7 @@ import {
                             aria-label="Send message"
                             (click)="sendMessage(message.value)"
                         >
-                            <ui-icon [icon]="arrowRight" class="rtl:rotate-180" />
+                            <ui-icon [icon]="arrowRight" class="[&:dir(rtl)]:rotate-180" />
                         </button>
                     </ui-button-group>
                 </ui-button-group>
@@ -336,7 +338,7 @@ import {
                         aria-label="Confirm amount"
                         (click)="record('Amount confirmed')"
                     >
-                        <ui-icon [icon]="arrowRight" class="rtl:rotate-180" />
+                        <ui-icon [icon]="arrowRight" class="[&:dir(rtl)]:rotate-180" />
                     </button>
                 </ui-button-group>
                 <ui-button-group
@@ -440,7 +442,7 @@ import {
                         aria-label="Previous page"
                         (click)="changePage(-1)"
                     >
-                        <ui-icon [icon]="arrowLeft" class="rtl:rotate-180" />
+                        <ui-icon [icon]="arrowLeft" class="[&:dir(rtl)]:rotate-180" />
                     </button>
                     <ui-button-group-text aria-live="polite">
                         <span dir="ltr">{{ page() }} / 5</span>
@@ -453,7 +455,7 @@ import {
                         aria-label="Next page"
                         (click)="changePage(1)"
                     >
-                        <ui-icon [icon]="arrowRight" class="rtl:rotate-180" />
+                        <ui-icon [icon]="arrowRight" class="[&:dir(rtl)]:rotate-180" />
                     </button>
                 </ui-button-group>
             </section>

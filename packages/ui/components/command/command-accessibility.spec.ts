@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
     UiCommandComponent,
@@ -32,7 +32,45 @@ import {
 })
 class CommandAccessibilityHost {}
 
+/**
+ * A consumer supplies a rich message alongside a fallback for the same empty state.
+ * Keep the query in the consumer so a late update exercises projected bindings.
+ */
+@Component({
+    imports: [UiCommandComponent, UiCommandListComponent, UiCommandEmptyComponent],
+    template: `
+        <ui-command>
+            <ui-command-list>
+                <ui-command-empty text="Nothing found">
+                    No matches for
+                    <strong>{{ query() }}</strong>
+                </ui-command-empty>
+            </ui-command-list>
+        </ui-command>
+    `,
+})
+class ProjectedCommandMessageHost {
+    readonly query = signal('Calendar');
+}
+
 describe('Command empty results', () => {
+    it('keeps projected content live and gives it precedence over the fallback', async () => {
+        const fixture = TestBed.createComponent(ProjectedCommandMessageHost);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        const empty = root.querySelector('ui-command-empty');
+        if (!empty) throw new Error('Missing Command empty state.');
+
+        expect(empty.getAttribute('role')).toBe('status');
+        expect(empty.textContent?.trim()).toBe('No matches for Calendar');
+        const query = empty.querySelector('strong');
+        expect(query).not.toBeNull();
+        fixture.componentInstance.query.set('Messages');
+        await fixture.whenStable();
+        expect(empty.querySelector('strong')).toBe(query);
+        expect(empty.textContent?.trim()).toBe('No matches for Messages');
+    });
+
     it('collapses the empty listbox and restores its association when the search clears', async () => {
         const fixture = TestBed.createComponent(CommandAccessibilityHost);
         await fixture.whenStable();

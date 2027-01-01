@@ -1,6 +1,6 @@
 # iEX UI CLI
 
-The CLI copies Angular source files from the iEX UI registry into your project. You can edit the files and review upstream changes against the version you installed.
+The CLI copies Angular source files from the iEX UI registry into your project and compares upstream changes with the version you installed. Check the [repository terms](../../README.md#license) before using or modifying the code.
 
 ## Run the CLI
 

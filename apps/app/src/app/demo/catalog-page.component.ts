@@ -19,8 +19,9 @@ const newComponents = {
 };
 
 /**
- * Lists new components and an alphabetical index from the shared catalog. Search uses the
- * command palette's ranking. Filters narrow the results to new components or a single category.
+ * Lists components using the command palette's ranking and the section selected in the URL.
+ * The search field owns its text. Writing the initial empty query to the input would erase
+ * edits made before Angular replays the input event during hydration.
  */
 @Component({
     selector: 'iex-catalog-page',
@@ -45,7 +46,6 @@ const newComponents = {
                             type="search"
                             placeholder="Filter list"
                             aria-label="Filter components"
-                            [value]="query()"
                             (input)="query.set(search.value)"
                         />
                     </label>

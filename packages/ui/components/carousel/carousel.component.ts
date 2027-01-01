@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
@@ -315,7 +316,8 @@ export class UiCarouselComponent implements OnDestroy {
     /**
      * Handles arrow keys according to slide position. Horizontal arrows follow Embla's effective
      * direction, including `globalOptions` and breakpoints. Vertical carousels always use `ArrowUp`
-     * for previous and `ArrowDown` for next, even in RTL.
+     * for previous and `ArrowDown` for next, even in RTL. Replay uses the same direction and
+     * snap logic after the engine has measured the slides.
      *
      * @param event Keyboard event from the carousel.
      */
@@ -327,7 +329,7 @@ export class UiCarouselComponent implements OnDestroy {
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
                 return;
             }
-            event.preventDefault();
+            preventUiDefault(event);
             const rtl = this.emblaApi?.internalEngine().options.direction === 'rtl';
             const forward = (event.key === 'ArrowRight') !== rtl;
             if (forward) {
@@ -340,12 +342,12 @@ export class UiCarouselComponent implements OnDestroy {
         }
 
         if (event.key === 'ArrowUp') {
-            event.preventDefault();
+            preventUiDefault(event);
             this.scrollPrev();
         }
 
         if (event.key === 'ArrowDown') {
-            event.preventDefault();
+            preventUiDefault(event);
             this.scrollNext();
         }
     }

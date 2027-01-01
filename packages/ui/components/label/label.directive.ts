@@ -3,12 +3,13 @@ import { computed, Directive, input } from '@angular/core';
 import { cn } from '../../utils';
 
 /**
- * Styles labels with an 8 px gap and 14 px medium-weight text. A disabled preceding `peer` dims the
+ * Leaves room for a nested control by letting long words wrap in the remaining space.
+ * The default gap is 8 px and the text is 14 px. A disabled preceding `peer` dims the
  * label and changes its cursor. A `group` with `data-disabled="true"` also suppresses pointer
  * interaction. These styles leave responsibility for disabling the field with the form.
  */
 const LABEL_BASE_CLASS = cn(
-    'flex items-center gap-2 text-sm leading-none font-medium select-none',
+    'flex items-center gap-2 text-sm leading-none font-medium wrap-anywhere select-none',
     'group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50',
     'peer-disabled:cursor-not-allowed peer-disabled:opacity-50',
     'peer-data-[disabled=true]:cursor-not-allowed peer-data-[disabled=true]:opacity-50',
@@ -17,7 +18,8 @@ const LABEL_BASE_CLASS = cn(
 /**
  * Styles a native label while preserving its form association. Set `for` or `htmlFor` to the actual
  * field ID. The browser handles focus and checkbox activation without extra click handlers or DOM
- * queries. Wrapping a native input in the label also works. Inside `UiField`, use `uiFieldLabel`.
+ * queries. When the label wraps an input, long words can break next to it, even in a narrow
+ * column. Inside `UiField`, use `uiFieldLabel`.
  *
  * ```html
  * <label uiLabel for="email">Email address</label>

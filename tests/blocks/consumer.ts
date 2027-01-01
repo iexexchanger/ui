@@ -64,12 +64,27 @@ import { VerificationCodeComponent } from '../../templates/blocks/verification-c
             />
             <iex-date-range-filter (applied)="result.set($event?.start ?? 'cleared')" />
             <output id="result">{{ result() }}</output>
-            <iex-search-toolbar />
-            <iex-empty-state />
-            <iex-settings-panel />
+            <iex-search-toolbar
+                [(query)]="query"
+                (requested)="request($event)"
+                label="Search records"
+                resetLabel="Clear search"
+            />
+            <output id="query">{{ query() }}</output>
+            <output id="requests">{{ requests() }}</output>
+            <button type="button" (click)="query.set('Host filter')">Replace query</button>
+            <iex-empty-state actionLabel="Remove filter" (action)="result.set('removed')" />
+            <iex-settings-panel title="Initial title" (saved)="result.set($event)" />
             <iex-summary-card heading="Total" [value]="0" />
-            <iex-documents-table [rows]="[]" />
-            <iex-tree-explorer [nodes]="[]" />
+            <iex-documents-table
+                [rows]="[{ id: 'a', name: 'Field notes', pages: 2 }]"
+                (selectedChange)="result.set($event.join(','))"
+            />
+            <iex-tree-explorer
+                [nodes]="sections"
+                collapseLabel="Collapse tree"
+                (opened)="result.set($event.id)"
+            />
         </main>
     `,
 })
@@ -78,9 +93,22 @@ export class BlockConsumerComponent {
         { id: 'a', title: 'Paper', status: 'Pending', details: 'Prepare the draft' },
         { id: 'b', title: 'Report', status: 'Ready', details: 'Review the report' },
     ];
+    protected readonly sections = [
+        { id: 'root', label: 'Library', children: [{ id: 'notes', label: 'Notes' }] },
+    ];
+    protected readonly query = signal('Initial filter');
+    protected readonly requests = signal(0);
     protected readonly amount = signal<SubmittedAmount | null>(null);
     protected readonly name = signal('Robin');
     protected readonly result = signal('');
+
+    /**
+     * Count explicit submissions separately from typing so event replay cannot submit twice.
+     */
+    protected request(value: string): void {
+        this.requests.update((count: number): number => count + 1);
+        this.result.set(value);
+    }
 
     /**
      * Reject one name and hold pending saves until cancellation. A server refresh can replace

@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
     ChangeDetectionStrategy,
@@ -184,19 +185,19 @@ export class UiMenubarMenuComponent extends UiDropdownMenuComponent implements A
 
     /**
      * Uses vertical arrows to open at the first or last item. Enter and Space already produce a
-     * native button click.
+     * native button click. Queued arrows can move between triggers after registration.
      */
     protected handleTriggerKey(event: KeyboardEvent): void {
         if (!ownsContainerNavigation(event, this.trigger().nativeElement)) return;
         switch (event.key) {
             case 'ArrowDown':
             case 'ArrowUp':
-                event.preventDefault();
+                preventUiDefault(event);
                 this.openMenu({ focus: event.key === 'ArrowDown' ? 'first' : 'last' });
                 break;
             case 'Escape':
                 if (this.isOpen()) {
-                    event.preventDefault();
+                    preventUiDefault(event);
                     this.closeMenu();
                 }
                 break;
@@ -340,6 +341,7 @@ export class UiMenubarComponent {
     /**
      * Moves between adjacent buttons according to text direction and list boundaries. Inside a
      * panel, handles only horizontal arrows, preserving vertical navigation, submenus, and Escape.
+     * The same focus rules apply when a trigger key predates hydration.
      */
     navigate(section: UiMenubarMenuComponent, event: KeyboardEvent, fromPanel: boolean): void {
         const element = this.host.ownerDocument.defaultView?.HTMLElement;
@@ -365,7 +367,7 @@ export class UiMenubarComponent {
             return;
         }
 
-        event.preventDefault();
+        preventUiDefault(event);
         const next = sections[destination];
         if (!next || next === section) return;
         const reopen = section.isOpen();

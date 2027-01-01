@@ -216,6 +216,70 @@ async function checkOutputs(page) {
 }
 
 /**
+ * Exercise the remaining six blocks through public inputs, outputs and native controls.
+ * Reversing the tree's horizontal key in RTL also tests the consumer's document direction.
+ *
+ * @param {import('@playwright/test').Page} page Isolated page with CLI-installed blocks.
+ * @returns {Promise<void>}
+ */
+async function checkContentBlocks(page) {
+    const result = page.locator('#result');
+    const search = page.getByRole('searchbox', { name: 'Search records' });
+    await expect(search).toHaveValue('Initial filter');
+    await search.fill('  Draft notes  ');
+    await expect(page.locator('#requests')).toHaveText('0');
+    await search.press('Enter');
+    await expect(result).toHaveText('Draft notes');
+    await expect(page.locator('#requests')).toHaveText('1');
+    await page.getByRole('button', { name: 'Replace query' }).click();
+    await expect(search).toHaveValue('Host filter');
+    const clear = page.getByRole('button', { name: 'Clear search', exact: true });
+    await clear.click();
+    await expect(clear).toBeDisabled();
+    await expect(search).toHaveValue('');
+    await expect(page.locator('#requests')).toHaveText('2');
+    await page.getByRole('button', { name: 'Remove filter', exact: true }).click();
+    await expect(result).toHaveText('removed');
+
+    const settings = page.locator('iex-settings-panel');
+    const title = settings.getByRole('textbox');
+    const save = settings.locator('button[type=submit]');
+    await title.fill('');
+    await save.click();
+    await expect(result).toHaveText('removed');
+    await title.fill('Planning');
+    await save.click();
+    await expect(result).toHaveText('Planning');
+    await settings.locator('button[type=reset]').click();
+    await expect(title).toHaveValue('Initial title');
+    await expect(page.locator('iex-summary-card').getByText('0', { exact: true })).toBeVisible();
+
+    const documents = page.locator('iex-documents-table');
+    const checkbox = documents
+        .getByRole('row')
+        .filter({ hasText: 'Field notes' })
+        .getByRole('checkbox');
+    await checkbox.check();
+    await expect(result).toHaveText('a');
+    await expect(documents.locator('ui-badge')).toHaveText('1 / 1');
+    await checkbox.uncheck();
+    await expect(documents.locator('ui-badge')).toHaveText('0 / 1');
+
+    const tree = page.locator('iex-tree-explorer').getByRole('tree');
+    const collapse = page.getByRole('button', { name: 'Collapse tree' });
+    await expect(collapse).toBeDisabled();
+    const direction = await tree.evaluate((element) => getComputedStyle(element).direction);
+    await tree.press(direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
+    await expect(tree.getByRole('treeitem')).toHaveCount(2);
+    await tree.press('ArrowDown');
+    await tree.press('Enter');
+    await expect(result).toHaveText('notes');
+    await collapse.click();
+    await expect(tree.getByRole('treeitem')).toHaveCount(1);
+    await expect(collapse).toBeDisabled();
+}
+
+/**
  * Route only the generated local assets. Each viewport uses a new document to exercise startup
  * at the tested width and prevent shared state from hiding a missing initial value.
  * @param {string} directory Temporary installation root.
@@ -264,6 +328,7 @@ async function verify(directory) {
             await checkAmount(page);
             await checkSettings(page);
             await checkOutputs(page);
+            await checkContentBlocks(page);
             assert.deepEqual(errors, []);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width);
             await page.close();

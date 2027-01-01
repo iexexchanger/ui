@@ -13,6 +13,7 @@ import {
     toCalendarDate as intlToCalendarDate,
     toCalendar,
 } from '@internationalized/date';
+import { calendarWeekdays } from './calendar-weekdays';
 import type {
     UiCalendarFirstDayOfWeek,
     UiCalendarPreset,
@@ -255,27 +256,22 @@ export function canNavigateToMonth(
 }
 
 /**
- * Builds seven weekday headings in locale order. When a locale returns a full name for
- * `weekday: 'short'`, use the narrow form in compact cells. Keep the full name for assistive
- * technology and tooltips.
+ * Returns seven headings in locale order. Keep the original public shape even when the
+ * component needs extra label variants for different column widths.
+ *
+ * @param locale Locale for the visible and accessible names.
+ * @param firstDayOfWeek Optional override for the locale's first weekday.
+ * @returns Abbreviations of at most three characters and their full names.
  */
 export function buildWeekdayLabels(
     locale: string,
     firstDayOfWeek: UiCalendarFirstDayOfWeek | undefined,
 ): Array<{ key: string; label: string; fullLabel: string }> {
-    const base = startOfWeek(new CalendarDate(2024, 1, 1), locale, firstDayOfWeek);
-    const short = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
-    const narrow = new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' });
-    const full = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
-    return Array.from({ length: 7 }, (_, index) => {
-        const date = base.add({ days: index }).toDate('UTC');
-        const abbreviation = short.format(date);
-        return {
-            key: String(index),
-            label: Array.from(abbreviation).length > 3 ? narrow.format(date) : abbreviation,
-            fullLabel: full.format(date),
-        };
-    });
+    return calendarWeekdays(locale, firstDayOfWeek).map(({ key, label, fullLabel }) => ({
+        key,
+        label,
+        fullLabel,
+    }));
 }
 
 /**

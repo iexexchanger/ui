@@ -100,7 +100,7 @@ for (const item of COMPONENT_CATALOG) {
     const file = new URL('../../docs' + path + '.md', import.meta.url);
     const text = (await readFile(file, 'utf8')).replaceAll(
         '](../../',
-        '](https://github.com/iexexchanger/ui/blob/1.x/',
+        '](https://github.com/iexexchanger/ui/blob/2.x/',
     );
     await writeFile(join(output, path + '.md'), text);
     index.push('- [' + item.title + '](' + origin + path + '.md) — ' + item.description);

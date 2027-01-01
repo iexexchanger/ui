@@ -35,6 +35,7 @@ import { UiInputDirective } from '@ui/components/input/input.directive';
 import { UiSliderDirective } from '@ui/components/slider';
 import { ProfileToolsComponent } from './profile-tools.component';
 import { DesignSession } from './designer/design-session';
+import { DraftValueDirective } from './draft-value.directive';
 import { ThemeDraft, sameTheme, type ColorToken, type PaletteMode } from './theme-builder.model';
 
 /**
@@ -56,13 +57,14 @@ const LABELS: Readonly<Record<ColorToken, string>> = {
 };
 
 /**
- * Edits the CLI's legacy palettes and extended profile, including a separate editor recipe. Scope palette variables to one preview
- * without updating the page root, global theme service, or browser storage. Controls and
- * measurements keep the site's neutral theme.
+ * Edits the CLI palettes and extended profile, including changes made before hydration.
+ * Palette variables stay inside the preview so the controls and measurements keep the site's
+ * neutral theme.
  */
 @Component({
     selector: 'iex-theme-builder',
     imports: [
+        DraftValueDirective,
         UiIconComponent,
         UiButtonComponent,
         UiColorPickerDirective,

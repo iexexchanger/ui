@@ -116,7 +116,7 @@ label {
     }
 }
 
-@media (width < 48rem) {
+@container create-editor (width < 48rem) {
     :host {
         container-type: inline-size;
     }
@@ -126,5 +126,20 @@ label {
         --preset-height: 2.625rem;
         --row-gap: 0.5rem;
         --section-gap: 1rem;
+    }
+}
+
+@container (width < 14rem) {
+    .appearance {
+        grid-template-columns: minmax(0, 1fr) var(--lock-width);
+    }
+
+    .parameter {
+        row-gap: 0.25rem;
+    }
+
+    .parameter label,
+    .parameter ui-select:last-child {
+        grid-column: 1 / -1;
     }
 }

@@ -1,3 +1,5 @@
+import { preventUiDefault } from '../../utils/activation';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { UiNativeCheckedState } from '../../utils/native-checked-state';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
@@ -35,6 +37,7 @@ import type { UiSwitchAriaInvalid, UiSwitchSize } from './switch.types';
  * Signal Forms field name.
  */
 @Component({
+    imports: [UiDraftValueDirective],
     selector: 'ui-switch',
     template: `
         <input
@@ -49,7 +52,7 @@ import type { UiSwitchAriaInvalid, UiSwitchSize } from './switch.types';
             [attr.form]="form()"
             [value]="submissionValue()"
             [defaultChecked]="checkedState.initialChecked()"
-            [checked]="checked()"
+            [uiDraftValue]="checked()"
             [disabled]="isDisabled()"
             [required]="isRequired()"
             [attr.aria-checked]="checked()"
@@ -280,14 +283,15 @@ export class UiSwitchComponent
     });
 
     /**
-     * Moves the thumb between equal track insets. RTL reverses the offset. Rapid toggles continue
-     * the current CSS transition without timers or position resets.
+     * Moves the thumb between equal track insets. The local direction determines the offset, even
+     * inside a page with a different language. Rapid toggles continue the current CSS
+     * transition without timers or position resets.
      */
     protected readonly thumbClass = computed<string>(() => {
         return cn(
             'pointer-events-none inline-flex shrink-0 items-center justify-center rounded-full bg-background text-foreground ring-0',
             'transition-transform motion-reduce:transition-none',
-            'data-checked:translate-x-[calc(100%-2px)] rtl:data-checked:translate-x-[calc(-100%+2px)] data-unchecked:translate-x-0',
+            'data-checked:translate-x-[calc(100%-2px)] [&:dir(rtl)]:data-checked:translate-x-[calc(-100%+2px)] data-unchecked:translate-x-0',
             'dark:data-checked:bg-primary-foreground dark:data-unchecked:bg-foreground',
             '[&_ui-icon]:inline-flex [&_ui-icon]:items-center [&_ui-icon]:justify-center [&_svg]:block',
             this.size() === 'sm' ? 'size-3 [&_svg]:size-2!' : 'size-4 [&_svg]:size-2.5!',
@@ -323,12 +327,12 @@ export class UiSwitchComponent
     }
 
     /**
-     * Cancels read-only activation before native `change`. Calling `preventDefault` lets the
-     * browser restore `checked` after the click.
+     * Cancel live clicks on read-only or disabled controls. A click replayed after
+     * hydration can no longer be canceled, so the change handler restores the switch.
      */
     protected onNativeClick(event: MouseEvent): void {
         if (this.readonly() || this.isDisabled()) {
-            event.preventDefault();
+            preventUiDefault(event);
         }
     }
 

@@ -47,6 +47,7 @@ interface DeliveryTime {
  * Standard and nested drawers open from the right on desktop and the bottom on mobile. The
  * handle is opt-in. Other examples cover snap points, nonmodal behavior, and switching from
  * Drawer to Dialog at 768 px. The page retains form data across closing and portal changes.
+ * The English time ranges read from left to right even when the surrounding panel uses RTL.
  */
 @Component({
     selector: 'app-drawer-examples',
@@ -130,7 +131,7 @@ interface DeliveryTime {
                                             <span
                                                 class="flex flex-wrap items-center gap-2 font-medium"
                                             >
-                                                {{ time.label }}
+                                                <bdi dir="ltr">{{ time.label }}</bdi>
                                                 @if (time.badge) {
                                                     <span
                                                         class="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium"
@@ -140,7 +141,7 @@ interface DeliveryTime {
                                                 }
                                             </span>
                                             <span class="text-sm text-muted-foreground">
-                                                {{ time.description }}
+                                                <bdi dir="ltr">{{ time.description }}</bdi>
                                             </span>
                                         </span>
                                         <input

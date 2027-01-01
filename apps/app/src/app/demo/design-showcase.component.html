@@ -92,12 +92,14 @@
                     type="search"
                     placeholder="Find a record"
                     aria-label="Find a record"
+                    iexDraftModel
                     [(ngModel)]="query"
                 />
                 <input
                     uiInput
                     placeholder="Reference"
                     aria-label="Reference"
+                    iexDraftModel
                     [(ngModel)]="reference"
                 />
                 <ui-date-picker
@@ -165,6 +167,7 @@
                     name="displayName"
                     required
                     maxlength="80"
+                    iexDraftModel
                     [(ngModel)]="draft"
                     (ngModelChange)="message.set('')"
                     aria-describedby="preview-hint"
@@ -240,7 +243,7 @@
     <div class="brands">
         <div class="field">
             <label uiLabel for="preview-brand">Company name</label>
-            <input uiInput id="preview-brand" [(ngModel)]="company" maxlength="160" />
+            <input uiInput iexDraftModel id="preview-brand" [(ngModel)]="company" maxlength="160" />
         </div>
         <div class="field">
             <label uiLabel for="preview-logo">Company logo</label>

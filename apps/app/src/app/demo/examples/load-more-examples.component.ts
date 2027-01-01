@@ -15,18 +15,18 @@ import { ExampleCardComponent } from '../../example-card.component';
     template: `
         <iex-example-card
             title="Load More"
-            description="Click Show more to count requests. The loading button ignores extra clicks."
+            description="Click “Load more” to count requests. The loading button ignores extra clicks."
             packageName="@ui/components/load-more"
         >
             <div class="example-stack">
                 <ui-load-more
                     visible
-                    label="Show more"
+                    label="Load more"
                     loadingLabel="Loading"
                     (loadMore)="onExampleLoadMore()"
                 />
 
-                <ui-load-more visible loading label="Show more" loadingLabel="Loading" />
+                <ui-load-more visible loading label="Load more" loadingLabel="Loading" />
 
                 <div class="text-center text-sm text-muted-foreground">
                     Clicks emitted: {{ loadMoreClickCount() }}
@@ -38,7 +38,7 @@ import { ExampleCardComponent } from '../../example-card.component';
             description="The second page fails once. Retry to append results without losing the first page."
             packageName="@ui/components/load-more"
         >
-            <section aria-label="Resource pages" class="grid w-full max-w-sm gap-3">
+            <section aria-label="Resource pages" class="grid min-h-32 w-full max-w-sm gap-3">
                 <ui-resource-view [resource]="cities">
                     <ul class="mb-3 divide-y">
                         @for (city of cities.items(); track city) {

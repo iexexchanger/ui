@@ -16,6 +16,8 @@
 }
 
 .docs-page-header h1 {
+    hyphens: auto;
+    overflow-wrap: anywhere;
     font-size: 1.875rem;
     font-weight: 620;
     line-height: 2.25rem;
@@ -199,5 +201,16 @@
 @container catalog (width < 19rem) {
     .catalog-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Enlarged labels can outgrow even the widest of the three filter columns. */
+@container catalog (width < 17rem) {
+    .catalog-filters {
+        display: flex;
+    }
+
+    .catalog-filters button {
+        flex: 1 0 auto;
     }
 }

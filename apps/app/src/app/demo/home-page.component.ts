@@ -62,7 +62,7 @@ import { HomeExamplesComponent } from './home-examples.component';
 /**
  * Assembles independent home page examples. Settings and Profile share only the notifications
  * preference. The sign-in form runs locally. Button settings update both the preview and the
- * Angular code users can copy.
+ * corresponding Angular snippet.
  */
 @Component({
     selector: 'iex-home-page',

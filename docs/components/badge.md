@@ -94,7 +94,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                         [icon]="arrow"
                         data-icon="inline-end"
                         aria-hidden="true"
-                        class="rtl:-scale-x-100"
+                        class="[&:dir(rtl)]:-scale-x-100"
                     />
                 </a>
             }

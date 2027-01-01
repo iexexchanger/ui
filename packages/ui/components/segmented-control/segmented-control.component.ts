@@ -1,20 +1,19 @@
-import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
+    ElementRef,
     computed,
+    inject,
     input,
     model,
-    ElementRef,
-    inject,
 } from '@angular/core';
-
-import { UiIconComponent } from '../../utils/icon.component';
 import { Info } from '@lucide/icons';
 
-import {UiButtonComponent} from '@ui/components/button';
-import {ownsContainerNavigation} from '../../utils';
-
+import { UiButtonComponent } from '@ui/components/button';
+import { preventUiDefault } from '../../utils/activation';
+import { UiIconComponent } from '../../utils/icon.component';
+import { ownsContainerNavigation } from '../../utils/keyboard';
+import { uiLabel } from '../../utils/locale';
 import type {
     UiSegmentedControlOption,
     UiSegmentedControlValue,
@@ -26,8 +25,10 @@ import type {
  * Use this control for two or more choices, such as fixed or floating mode, active or archived
  * records, buying or selling, or selecting a plan.
  *
- * The indicator moves smoothly with equal padding on all sides. Each option supports a tooltip,
- * and `data-state` exposes the active selection. No Angular Material dependency is required.
+ * Each option exposes its selection through `data-state`. When space is limited, the optional
+ * help icon can wrap below its label. With reduced motion enabled, the indicator moves to the
+ * selected option immediately. The grid sizes its row to the wrapped content so that
+ * resizing the parent also updates the button height in WebKit.
  * Canceled events, system shortcuts, and IME input retain native behavior.
  */
 @Component({
@@ -38,14 +39,14 @@ import type {
     ],
     template: `
         <div
-            class="relative grid gap-1 overflow-hidden rounded-2xl border border-border bg-muted/50 p-1"
+            class="relative grid auto-rows-min gap-1 overflow-hidden rounded-2xl border border-border bg-muted/50 p-1"
             [style.grid-template-columns]="gridTemplateColumns()"
             role="radiogroup"
             [attr.aria-label]="localizedAriaLabel()"
         >
             @if (options().length > 0) {
                 <span
-                    class="pointer-events-none absolute bottom-1 start-1 top-1 z-0 rounded-xl bg-primary shadow-xs transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] [--ui-segment-direction:1] rtl:[--ui-segment-direction:-1]"
+                    class="pointer-events-none absolute bottom-1 start-1 top-1 z-0 rounded-xl bg-primary shadow-xs transition-[transform,opacity] duration-300 motion-reduce:duration-0 ease-[cubic-bezier(0.16,1,0.3,1)] [--ui-segment-direction:1] [&:dir(rtl)]:[--ui-segment-direction:-1]"
                     [style.width]="indicatorWidth()"
                     [style.transform]="indicatorTransform()"
                     [style.opacity]="selectedIndex() >= 0 ? 1 : 0">
@@ -57,7 +58,7 @@ import type {
                     uiButton
                     type="button"
                     variant="ghost"
-                    class="relative z-10 min-h-11 flex-1 cursor-pointer rounded-xl border border-transparent px-3 py-1.5 text-sm text-muted-foreground shadow-none transition-colors duration-200 hover:bg-transparent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=checked]:text-primary-foreground"
+                    class="relative z-10 min-h-11 flex-1 cursor-pointer rounded-xl border border-transparent px-[min(0.75rem,5%)] py-1.5 text-sm text-muted-foreground shadow-none transition-colors duration-200 hover:bg-transparent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 data-[state=checked]:text-primary-foreground"
                     [attr.data-state]="isSelected(option) ? 'checked' : 'unchecked'"
                     role="radio"
                     [attr.aria-checked]="isSelected(option)"
@@ -68,7 +69,7 @@ import type {
                     (keydown)="onKeydown($event, option)"
                     (click)="selectOption(option)"
                 >
-                    <span class="inline-flex items-center justify-center gap-1.5 font-medium leading-none">
+                    <span class="inline-flex max-w-full flex-wrap items-center justify-center gap-x-1.5 gap-y-1 font-medium leading-none">
                         <span>{{ option.label }}</span>
 
                         @if (option.tooltip) {
@@ -133,8 +134,8 @@ export class UiSegmentedControlComponent {
     });
 
     /**
-     * Offset from the logical start of the group. CSS controls direction, so changing `dir` on
-     * any ancestor reverses the grid and indicator together.
+     * Offset from the logical start of the group. Match the resolved direction of the
+     * indicator so a local language change overrides the surrounding page direction.
      */
     protected readonly indicatorTransform = computed(() => {
         const index = Math.max(this.selectedIndex(), 0);
@@ -165,7 +166,8 @@ export class UiSegmentedControlComponent {
      * Reads direction from the typed root element without casting `currentTarget` to
      * `HTMLButtonElement`. Horizontal arrows follow text direction. Vertical arrows retain
      * their usual order. Canceled events and modified shortcuts preserve both selection and
-     * focus.
+     * focus. Arrow navigation updates the selected segment even when Angular delivers the
+     * key after the browser has finished dispatching it.
      */
     protected onKeydown(
         event: KeyboardEvent,
@@ -211,7 +213,7 @@ export class UiSegmentedControlComponent {
             return;
         }
 
-        event.preventDefault();
+        preventUiDefault(event);
         this.selectOption(next);
         const buttons = this.hostElement.querySelectorAll<HTMLButtonElement>('button[role="radio"]');
         buttons[this.options().indexOf(next)]?.focus();

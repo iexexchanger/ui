@@ -61,7 +61,8 @@ function deferredExample(): {
 
 /**
  * Isolates example loading from HTTP and page layout. The test template keeps the real flow
- * from the route through switchMap and toSignal to the outlet.
+ * from the route through switchMap and toSignal to the outlet. Supply the page's actual
+ * CSS inline because this JIT fixture runs outside the Angular application builder.
  *
  * @param loaders Lazy entry points for the component families under test.
  * @returns The rendered view and a source for subsequent navigation events.
@@ -96,7 +97,14 @@ async function setupExamples(loaders: ExampleLoaders): Promise<{
         @if (exampleState().status === 'error') { <button (click)="retryExamples()">Retry</button> }
     `,
     );
-    TestBed.overrideComponent(ComponentPageComponent, { set: { imports: [NgComponentOutlet] } });
+    const styleUrl = './component-page.component.css';
+    TestBed.overrideComponent(ComponentPageComponent, { remove: { styleUrl } });
+    TestBed.overrideComponent(ComponentPageComponent, {
+        set: {
+            imports: [NgComponentOutlet],
+            styles: [readFileSync(resolve('apps/app/src/app/demo', styleUrl), 'utf8')],
+        },
+    });
     const fixture = TestBed.createComponent(ComponentPageComponent);
     await fixture.whenStable();
     return { fixture, parameters };

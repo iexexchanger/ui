@@ -5,8 +5,8 @@ import { cn } from '../../utils';
 import { SELECT_SCROLL_BUTTON_CLASSES, UI_SELECT_SCROLL_CONTROLLER } from './select-scroll';
 
 /**
- * Indicates that more options are available below. Hovering scrolls the list, while touch input
- * keeps native scrolling. The indicator adds no tab stop between options.
+ * Indicates that more options are available below. Move a pointer over the arrow to scroll.
+ * Touch keeps native scrolling and the indicator adds no tab stop between options.
  */
 @Component({
     selector: 'ui-select-scroll-down-button',
@@ -19,7 +19,7 @@ import { SELECT_SCROLL_BUTTON_CLASSES, UI_SELECT_SCROLL_CONTROLLER } from './sel
         'aria-hidden': 'true',
         '[class]': 'hostClass()',
         '[style.display]': 'scroll.canScrollDown() ? null : "none"',
-        '(pointerenter)': 'onPointerEnter($event)',
+        '(pointermove)': 'onPointerMove($event)',
         '(pointerleave)': 'scroll.stopScrolling()',
         '(pointerdown)': '$event.preventDefault()',
     },
@@ -38,9 +38,10 @@ export class UiSelectScrollDownButtonComponent {
     );
 
     /**
-     * Skips automatic scrolling for touch pointers.
+     * Start only when a mouse or pen moves over the arrow. Resizing the panel can move the
+     * arrow under a stationary pointer, which also produces a pointerenter event.
      */
-    protected onPointerEnter(event: PointerEvent): void {
+    protected onPointerMove(event: PointerEvent): void {
         if (event.pointerType !== 'touch') {
             this.scroll.startScrolling(1);
         }

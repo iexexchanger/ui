@@ -35,7 +35,7 @@ interface ExampleFolder {
 /**
  * Displays the file selected in Explorer and its declarations in Outline. Hiding a tab or
  * collapsing a parent folder preserves nested expansion state. Native buttons retain standard
- * Tab navigation.
+ * Tab navigation. An expanded folder points down regardless of the tree’s reading direction.
  */
 @Component({
     selector: 'iex-collapsible-file-tree',
@@ -94,7 +94,7 @@ interface ExampleFolder {
                                     <ui-icon
                                         [icon]="icons.right"
                                         aria-hidden="true"
-                                        class="transition-transform motion-reduce:transition-none rtl:rotate-180 group-data-panel-open/button:rotate-90 rtl:group-data-panel-open/button:rotate-90"
+                                        class="transition-transform motion-reduce:transition-none [&:where(:dir(rtl))]:rotate-180 group-data-panel-open/button:rotate-90"
                                     />
                                     <ui-icon [icon]="icons.folder" aria-hidden="true" />
                                     {{ entry.name }}

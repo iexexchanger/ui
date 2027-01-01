@@ -39,7 +39,7 @@ All six parts accept `class`. `cn` applies custom utilities last. Set native att
 | `block-start` | Separate row above the field |
 | `block-end` | Separate row below the field |
 
-Inline add-ons typically accompany an `input` and block add-ons accompany a `textarea`. Single-line inputs also support block add-ons. A block add-on stacks the group vertically and lets its height adjust to the content. Applying `border-b` to a top add-on or `border-t` to a bottom add-on adds matching inner padding. For a long action bar, set `class="flex-wrap"` on the add-on.
+Inline add-ons typically accompany an `input` and block add-ons accompany a `textarea`. When an inline label or action would leave too little space to type, the group grows to fit another line. The field stays first in the tab order. Allow the height to adapt when your labels are long or your users enlarge text. Single-line inputs also support block add-ons. A block add-on stacks the group vertically and lets its height adjust to the content. Applying `border-b` to a top add-on or `border-t` to a bottom add-on adds matching inner padding. For a long action bar, set `class="flex-wrap"` on the add-on.
 
 Clicking an empty part of an add-on focuses an available field in the nearest group. Buttons, links, labels, custom elements with `tabindex`, and editable regions keep their native actions. Call `preventDefault()` in the add-on handler to cancel the focus transfer. Nested groups manage focus independently.
 
@@ -55,7 +55,7 @@ Clicking an empty part of an add-on focuses an available field in the nearest gr
 
 Set `size` on the group. Heights are 28 px for xs, 32 px for sm, 40 px for default/md, 48 px for lg, and 56 px for xl. The standard size uses `--input-control-height` with a 40 px fallback. Explicit compact and large sizes keep their own scale. The field, add-on text, icons, and actions share the Input scale. On mobile, field text stays at 16 px for every size.
 
-The `default` and `icon` buttons scale with the group to 20/24/28/32/36 px. Their respective insets from the outer border are 4/4/6/8/10 px. Font Awesome glyphs measure 10/10/12/14/16 px. Explicit xs/sm buttons stay at 24/32 px. The group grows if necessary to leave at least 4 px between the button and border. These styles also work inside menu or tooltip wrappers without negative margins.
+The `default` and `icon` actions use a 20/24/28/32/36 px size scale. The Button minimum height applies where there is room, so a standard 40 px field keeps a 32 px action with 4 px of clearance above and below it. Compact 28 and 32 px rows use 20 and 24 px actions. Explicit xs/sm buttons require at least 24/32 px. The group grows to fit larger buttons or wrapped text. Font Awesome glyphs measure 10/10/12/14/16 px. The same sizes apply inside menus and tooltips.
 
 ```html
 <ui-input-group size="lg">

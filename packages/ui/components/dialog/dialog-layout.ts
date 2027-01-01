@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { UI_ADAPTIVE_CONTROLS } from '../../core/overlay/adaptive';
 import { UiViewportService } from '../../core/viewport';
 import type { UiDialogPresentation } from './dialog.types';
-import { cn } from '../../utils';
+import { cn } from '../../utils/cn';
 import { nativeButtonClasses } from '../button/button.variants';
 import { UI_DIALOG_SIZE_MAX_WIDTH } from './dialog.types';
 import type { UiDialogSize } from './dialog.types';

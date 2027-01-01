@@ -1,3 +1,5 @@
+import { isUiReplay, preventUiDefault } from '../../utils/activation';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     ChangeDetectionStrategy,
@@ -26,6 +28,7 @@ import type { UiRadioGroupAriaInvalid } from './radio-group.types';
  * or spring motion, including in reduced motion mode.
  */
 @Component({
+    imports: [UiDraftValueDirective],
     selector: 'ui-radio-group-item',
     templateUrl: './radio-group-item.component.html',
     providers: [
@@ -165,20 +168,23 @@ export class UiRadioGroupItemComponent implements OnInit, UiRadioGroupItemContex
 
     /**
      * Cancels native activation of a read-only option before `change`. The browser restores the
-     * previous selection on `preventDefault`.
+     * previous selection on `preventDefault`. Rejected changes delivered after hydration are
+     * restored by the group instead.
      */
     protected onNativeClick(event: MouseEvent): void {
         if (this.isDisabled() || this.isReadOnly()) {
-            event.preventDefault();
+            preventUiDefault(event);
         }
     }
 
     /**
      * Reports an actual change to the group and restores rejected selections. A late synthetic
-     * event cannot bypass a disabled parent fieldset.
+     * event cannot bypass a disabled parent fieldset. A queued change for a radio that
+     * was subsequently unchecked must leave the final native selection untouched.
      */
     protected onNativeChange(event: Event): void {
         const input = this.getInput();
+        if (isUiReplay(event) && input && !input.checked) return;
         if (
             !input?.checked ||
             this.isDisabled() ||

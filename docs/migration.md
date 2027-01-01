@@ -2,6 +2,14 @@
 
 Update the installed sources and their consumers together. Review the CLI dry run and keep local edits when resolving conflicts. Build with strict Angular templates and check static attributes as well. Angular can leave a removed attribute on the DOM without reporting a template error.
 
+## Moving from 1.x to 2.x
+
+Use the [2.x checkout](installation-and-contracts.md#install-your-first-components) for both the CLI and the registry. If you maintain a copy of the components, preview the update against your existing installation before replacing any files. Component imports and Angular bindings stay the same.
+
+`UiCommandEmptyComponent` now uses Angular content projection for its fallback. If you subclass it, remove calls to `super.ngAfterViewInit()` and `super.ngOnDestroy()` and drop `override` on those two hooks. The component no longer exposes `hasProjectedContent`. Project a custom message into `<ui-command-empty>` or leave the element empty and set its `text` input.
+
+The sections below also cover migrations from older snapshots. Apply only the changes that match your installed sources.
+
 ## Upgrading an existing CLI installation
 
 1. Preview the update with `pnpm run cli update --cwd ../my-app --dry-run` from the library checkout. Resolve conflicts with `pnpm run cli diff --cwd ../my-app` before applying the update.

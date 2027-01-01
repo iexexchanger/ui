@@ -1,5 +1,12 @@
 import { ViewportScroller } from '@angular/common';
-import { Directive, ElementRef, afterEveryRender, computed, inject } from '@angular/core';
+import {
+    DestroyRef,
+    Directive,
+    ElementRef,
+    afterEveryRender,
+    computed,
+    inject,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { findComponent } from './catalog';
@@ -12,14 +19,15 @@ import { ExamplePageContext } from './example-page-context';
 const PENDING_EXAMPLE = '[data-example-pending], iex-example-outlet:empty';
 
 /**
- * Tracks cards already loading above the initial anchor. The viewport and heading positions
- * distinguish layout shifts from manual scrolling after navigation.
+ * Tracks cards already loading above the initial anchor. The intended viewport offset
+ * stays fixed until the cards settle or the user takes control of navigation.
  */
 interface PendingAnchor {
     readonly target: HTMLElement;
     readonly slots: Set<Element>;
     readonly top: number;
-    scrollY: number;
+    readonly interactions: AbortController;
+    fontFrame: number | undefined;
 }
 
 /**
@@ -55,6 +63,7 @@ export class ExampleGridDirective {
     constructor() {
         const grid = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
         const scroller = inject(ViewportScroller);
+        inject(DestroyRef).onDestroy(() => this.releaseAnchor());
         afterEveryRender(() => {
             const fragment = this.fragment();
             if (this.completed === fragment) {
@@ -63,7 +72,7 @@ export class ExampleGridDirective {
                 }
                 return;
             }
-            this.pendingAnchor = null;
+            this.releaseAnchor();
             if (!fragment) {
                 this.completed = null;
                 return;
@@ -113,13 +122,27 @@ export class ExampleGridDirective {
                 slots.add(slot);
             }
         }
-        if (slots.size) {
-            this.pendingAnchor = {
+        const fonts = target.ownerDocument.fonts;
+        if (slots.size || fonts?.status === 'loading') {
+            // Native scroll anchoring can change scrollY by only part of the layout shift.
+            // Listen for user input instead of interpreting that change as a manual scroll.
+            const interactions = new AbortController();
+            const anchor: PendingAnchor = {
                 target,
                 slots,
                 top: target.getBoundingClientRect().top,
-                scrollY: view.scrollY,
+                interactions,
+                fontFrame: undefined,
             };
+            this.pendingAnchor = anchor;
+            for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+                view.addEventListener(event, () => this.releaseAnchor(), {
+                    capture: true,
+                    passive: true,
+                    signal: interactions.signal,
+                });
+            }
+            if (!slots.size) this.correctPosition(anchor);
         }
     }
 
@@ -136,23 +159,53 @@ export class ExampleGridDirective {
                 anchor.slots.delete(slot);
             }
         }
-        if (anchor.slots.size === count) return;
+        if (anchor.slots.size !== count) this.correctPosition(anchor);
+    }
+
+    /**
+     * Compare against the original header offset after either an example or the web font
+     * finishes loading. The browser may already have compensated for some or all of the shift.
+     */
+    private correctPosition(anchor: PendingAnchor): void {
         const view = anchor.target.ownerDocument.defaultView;
         if (!view || !anchor.target.isConnected) {
-            this.pendingAnchor = null;
+            this.releaseAnchor();
             return;
         }
         const delta = anchor.target.getBoundingClientRect().top - anchor.top;
         // Rounding to a physical pixel can leave a one-CSS-pixel difference even when the
         // browser keeps the anchor in place.
         if (Math.abs(delta) > 1) {
-            if (Math.abs(view.scrollY - anchor.scrollY) > 1) {
-                this.pendingAnchor = null;
-                return;
-            }
             view.scrollBy({ top: delta, behavior: 'instant' });
         }
-        anchor.scrollY = view.scrollY;
-        if (!anchor.slots.size) this.pendingAnchor = null;
+        if (anchor.slots.size) return;
+        const fonts = anchor.target.ownerDocument.fonts;
+        if (fonts?.status !== 'loading') {
+            this.releaseAnchor();
+            return;
+        }
+        // WebKit can finish a pending layout without dispatching loadingdone. Wait for
+        // the font set and let the browser apply its own scroll adjustment first.
+        void fonts.ready.then(() => {
+            if (this.pendingAnchor !== anchor) return;
+            anchor.fontFrame = view.requestAnimationFrame(() => {
+                anchor.fontFrame = undefined;
+                this.correctPosition(anchor);
+            });
+        });
+    }
+
+    /**
+     * Stop listening as soon as the user interacts, the fragment changes, all preceding
+     * cards finish loading, or the grid leaves the view.
+     */
+    private releaseAnchor(): void {
+        const anchor = this.pendingAnchor;
+        if (!anchor) return;
+        anchor.interactions.abort();
+        if (anchor.fontFrame !== undefined) {
+            anchor.target.ownerDocument.defaultView?.cancelAnimationFrame(anchor.fontFrame);
+        }
+        this.pendingAnchor = null;
     }
 }

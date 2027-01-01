@@ -88,6 +88,22 @@ describe('Nested overlay behavior', () => {
         expect(popover.isOpen()).toBe(false);
     });
 
+    it('lets the parent handle a new Escape before the closed Popover renders', async () => {
+        const { fixture, dialog, popover, childButton } = await openNestedOverlays();
+        childButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        expect(popover.isOpen()).toBe(false);
+        expect(dialog.isOpen()).toBe(true);
+        await Promise.resolve();
+        const trigger = popover.getTriggerElement();
+        if (!trigger) {
+            throw new Error('The closed Popover lost its trigger.');
+        }
+        expect(document.activeElement).toBe(trigger);
+        trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        await fixture.whenStable();
+        expect(dialog.isOpen()).toBe(false);
+    });
+
     it('closes the parent on a second Escape during the child Popover\'s exit animation', async () => {
         const { fixture, dialog, childButton, popover } = await openNestedOverlays();
         childButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));

@@ -38,7 +38,12 @@
         text-underline-offset: 0.25em;
     }
 
+    .docs-topline + .docs-article .docs-page-header {
+        flex-wrap: wrap;
+    }
+
     .docs-topline + .docs-article .docs-page-header h1 {
+        flex: 1 1 10rem;
         min-width: 0;
         overflow-wrap: anywhere;
         letter-spacing: -0.042em;

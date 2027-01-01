@@ -109,7 +109,7 @@
                     [attr.aria-valuetext]="point.label + ' — ' + activeValue()"
                     min="0"
                     [max]="positions().length - 1"
-                    [value]="selection()"
+                    [uiDraftValue]="selection()"
                     (focus)="focused.set(true); dismissed.set(false)"
                     (blur)="focused.set(false)"
                     (keydown.escape)="dismissed.set(true)"

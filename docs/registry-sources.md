@@ -2,7 +2,7 @@
 
 ## Use the local catalog
 
-New projects map `@iex-ui` to `./registry/items/{name}.json`. The CLI reads this catalog from its own checkout, even when `--cwd` points to a separate Angular project. Once you have the checkout and its dependencies, you can inspect and copy components without a network connection.
+New projects map `@iex-ui` to `./registry/items/{name}.json`. The CLI reads this catalog from its own checkout, even when `--cwd` points to a separate Angular project. Once the checkout and dependencies are in place, inspection and installation work offline.
 
 ```sh
 pnpm run cli registry list @iex-ui --json

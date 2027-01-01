@@ -1,6 +1,6 @@
 # iEX UI component source
 
-The registry and CLI use this package as the source for installations. The CLI copies the files you choose into your application, where you can edit them and track changes in Git. Your application runs the copied code directly.
+The registry and CLI use this package as the source for installations. The CLI copies the selected files into your application, which runs them directly. Review the [repository terms](../../README.md#license) before installing or modifying the code.
 
 | Directory | Contents |
 | --- | --- |

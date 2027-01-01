@@ -147,7 +147,8 @@ export class UiMessageScrollerController implements UiMessageScrollerApi {
      */
     private readerInterruptedLayout = false;
     private frame: number | null = null;
-    private programTimer: number | null = null;
+    private scrollEndTimer: number | null = null;
+    private pendingHome: { readonly event: KeyboardEvent; readonly startTop: number } | null = null;
     private programmatic = false;
     private programTarget: number | null = null;
     private visibilityConsumers = 0;
@@ -205,7 +206,7 @@ export class UiMessageScrollerController implements UiMessageScrollerApi {
         const cleanups: Array<() => void> = [];
         this.zone.runOutsideAngular(() => {
             this.listen(element, 'scroll', () => this.onScroll(), cleanups);
-            this.listen(element, 'scrollend', () => this.onScrollEnd(), cleanups);
+            this.listen(element, 'scrollend', () => this.onScrollEnd('scrollend'), cleanups);
             this.listen(element, 'wheel', () => this.releaseToReader(), cleanups);
             this.listen(element, 'touchmove', () => this.releaseToReader(), cleanups);
             this.listen(
@@ -222,16 +223,7 @@ export class UiMessageScrollerController implements UiMessageScrollerApi {
                 element,
                 'keydown',
                 (event) => {
-                    const key = (event as KeyboardEvent).key;
-                    if (
-                        ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(
-                            key,
-                        ) ||
-                        (((event as KeyboardEvent).ctrlKey || (event as KeyboardEvent).metaKey) &&
-                            key.toLowerCase() === 'f')
-                    ) {
-                        this.releaseToReader();
-                    }
+                    if (event instanceof KeyboardEvent) this.onViewportKey(event);
                 },
                 cleanups,
             );
@@ -502,6 +494,37 @@ export class UiMessageScrollerController implements UiMessageScrollerApi {
     }
 
     /**
+     * Leave navigation to the browser. A plain Home on the viewport can stop at
+     * the bottom when offscreen rows shrink. Remember the original offset only
+     * for this gesture so a link, text selection or shortcut keeps its behavior.
+     */
+    private onViewportKey(event: KeyboardEvent): void {
+        const { key, ctrlKey, metaKey } = event;
+        const findInPage = (ctrlKey || metaKey) && key.toLowerCase() === 'f';
+        const navigation = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
+        if (!findInPage && !navigation.includes(key)) {
+            return;
+        }
+        this.releaseToReader();
+        const viewport = this.viewport;
+        if (
+            key === 'Home' &&
+            viewport &&
+            event.target === viewport &&
+            viewport.ownerDocument.activeElement === viewport &&
+            !viewport.isContentEditable &&
+            !event.isComposing &&
+            !event.shiftKey &&
+            !event.altKey &&
+            !ctrlKey &&
+            !metaKey
+        ) {
+            this.pendingHome = { event, startTop: this.previousScrollTop };
+            this.armScrollEnd();
+        }
+    }
+
+    /**
      * Batches changes into the next frame. Frequent scroll events update only derived state while
      * layout remains valid.
      */
@@ -744,11 +767,24 @@ export class UiMessageScrollerController implements UiMessageScrollerApi {
     }
 
     /**
-     * Restores the anchor row's saved distance from the top. Skips adjustment if native scroll
-     * anchoring already preserved it.
+     * A parent can cancel Home after the passive listener runs. A change of focus
+     * also leaves the reader in control of the next position.
+     */
+    private hasActiveHome(viewport: HTMLElement): boolean {
+        return (
+            this.pendingHome !== null &&
+            !this.pendingHome.event.defaultPrevented &&
+            viewport.ownerDocument.activeElement === viewport
+        );
+    }
+
+    /**
+     * Restore a saved offset unless the browser has already preserved it or is
+     * handling Home. Applying an earlier row's height change a second time can
+     * leave the reader between the two edges.
      */
     private restoreReadingPosition(position: ReadingPosition | null): void {
-        if (!position || !this.viewport) {
+        if (!position || !this.viewport || this.hasActiveHome(this.viewport)) {
             return;
         }
         const row = this.layout.rows.find((item) => item.element === position.element);
@@ -817,24 +853,52 @@ export class UiMessageScrollerController implements UiMessageScrollerApi {
         );
         this.autoscrollingState.set(toEnd && resolvedBehavior === 'smooth');
         viewport.scrollTo({ top: Math.max(0, top), behavior: resolvedBehavior });
-        this.previousScrollTop = viewport.scrollTop;
-        this.armProgrammaticEnd();
+        this.recordScrollTop(viewport.scrollTop);
+        this.armScrollEnd();
         this.schedule(false);
+    }
+
+    /**
+     * Discard the previous row when a jump moves the viewport. The browser can
+     * deliver scrollend before the next frame records the new reading position.
+     * Restoring the old offset during that frame would undo the jump.
+     *
+     * @param top Actual offset in CSS pixels after a command or scroll event.
+     */
+    private recordScrollTop(top: number): void {
+        if (this.programmatic && top !== this.previousScrollTop) {
+            this.readingPosition = null;
+        }
+        this.previousScrollTop = top;
     }
 
     /**
      * Handles scrollbar dragging as well as wheel and touch gestures. After layout changes, the
      * browser may scroll to preserve an anchor. A backward clamp caused by a shorter range keeps
-     * following active even before ResizeObserver runs. Explicit gestures already switch the mode
-     * to `reading`.
+     * following active even before ResizeObserver runs. An ongoing gesture in reading mode
+     * takes priority over restoring a stale row offset, including during a resize.
      */
     private onScroll(): void {
         if (!this.viewport) {
             return;
         }
         const top = this.viewport.scrollTop;
+        const delta = top - this.previousScrollTop;
+        // Native scrolling can continue for several frames after a single Home or Page Up.
+        // A resize in the middle of that motion invalidates the old reading offset. Let
+        // publishState capture the visible row after measuring instead of scrolling back.
+        if (
+            this.layoutDirty &&
+            this.defaultApplied &&
+            this.mode === 'reading' &&
+            !this.programmatic &&
+            !this.activeJump &&
+            !this.edgeJump &&
+            Math.abs(delta) > 0.5
+        ) {
+            this.readerInterruptedLayout = true;
+        }
         if (!this.programmatic && !this.layoutDirty) {
-            const delta = top - this.previousScrollTop;
             if (this.isFollowingNativeClamp(delta)) {
                 // Cached rows still describe the old layout. Wait for the resize before recording a
                 // reading position or disabling following.
@@ -851,9 +915,9 @@ export class UiMessageScrollerController implements UiMessageScrollerApi {
                 this.captureReadingPosition();
             }
         }
-        this.previousScrollTop = top;
-        if (this.programmatic) {
-            this.armProgrammaticEnd();
+        this.recordScrollTop(top);
+        if (this.programmatic || this.pendingHome) {
+            this.armScrollEnd();
         }
         this.schedule(false);
     }
@@ -881,21 +945,38 @@ export class UiMessageScrollerController implements UiMessageScrollerApi {
     }
 
     /**
-     * Accepts `scrollend` only when the current target has been reached. A previous instant jump
-     * may finish after a new smooth scroll begins. Its late event must not expose the new animation
-     * to manual scroll handling.
+     * A late scrollend can belong to a previous jump. Wait for the current destination
+     * or a full interval without movement. If native scrolling stopped short of an
+     * explicit edge, finish it once. Reader gestures cancel the timer and the edge.
+     * A native Home needs recovery only after a shorter range traps it at the bottom.
+     *
+     * @param source A native completion event or the end of the quiet interval.
      */
-    private onScrollEnd(): void {
-        if (!this.programmatic || !this.viewport) {
+    private onScrollEnd(source: 'scrollend' | 'idle'): void {
+        if (!this.viewport) return;
+        if (this.pendingHome && source === 'idle') {
+            const { startTop } = this.pendingHome;
+            const viewport = this.viewport;
+            const active = this.hasActiveHome(viewport);
+            this.finishProgrammaticScroll();
+            if (!active || viewport.scrollTop < 1) return;
+            const end = viewport.scrollHeight - viewport.clientHeight;
+            if (startTop > end + 0.5 && Math.abs(viewport.scrollTop - end) <= 1) {
+                this.scrollTo(0, 'instant');
+            }
             return;
         }
-        if (
-            this.programTarget !== null &&
-            Math.abs(this.viewport.scrollTop - this.programTarget) > 1
-        ) {
+        if (!this.programmatic) return;
+        const target = this.programTarget;
+        const unfinished = target !== null && Math.abs(this.viewport.scrollTop - target) > 1;
+        if (unfinished && source === 'scrollend') {
             return;
         }
+        const settleEdge = unfinished && this.edgeJump?.behavior === 'smooth';
         this.finishProgrammaticScroll();
+        if (settleEdge) {
+            this.scrollTo(target, 'instant');
+        }
     }
 
     /**
@@ -958,28 +1039,29 @@ export class UiMessageScrollerController implements UiMessageScrollerApi {
     }
 
     /**
-     * `scrollend` completes a jump immediately. A fallback timer restarts on movement so browsers
-     * without this event do not end a long animation early.
+     * Restart the fallback while the viewport is moving. This lets a long native animation
+     * finish even when the browser omits its final scrollend event.
      */
-    private armProgrammaticEnd(): void {
+    private armScrollEnd(): void {
         const view = this.viewport?.ownerDocument.defaultView;
         if (!view) {
             return;
         }
-        if (this.programTimer !== null) {
-            view.clearTimeout(this.programTimer);
+        if (this.scrollEndTimer !== null) {
+            view.clearTimeout(this.scrollEndTimer);
         }
-        this.programTimer = view.setTimeout(() => this.finishProgrammaticScroll(), 180);
+        this.scrollEndTimer = view.setTimeout(() => this.onScrollEnd('idle'), 180);
     }
 
     /**
-     * Stops temporarily ignoring events without changing the selected reading mode.
+     * Release the current command or native Home gesture without changing the reading mode.
      */
     private finishProgrammaticScroll(keepEdgeTarget = false): void {
-        if (this.programTimer !== null) {
-            this.viewport?.ownerDocument.defaultView?.clearTimeout(this.programTimer);
-            this.programTimer = null;
+        if (this.scrollEndTimer !== null) {
+            this.viewport?.ownerDocument.defaultView?.clearTimeout(this.scrollEndTimer);
+            this.scrollEndTimer = null;
         }
+        this.pendingHome = null;
         this.programmatic = false;
         this.programTarget = null;
         this.autoscrollingState.set(false);

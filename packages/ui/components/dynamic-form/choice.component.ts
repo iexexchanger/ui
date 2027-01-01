@@ -1,3 +1,5 @@
+import { UiDraftOptionDirective } from '../../utils/draft-option.directive';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { NgComponentOutlet, NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
@@ -29,6 +31,8 @@ import type { FormRow } from './form-state';
     selector: 'ui-dynamic-choice',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
+        UiDraftValueDirective,
+        UiDraftOptionDirective,
         NgComponentOutlet,
         NgTemplateOutlet,
         UiNativeSelectDirective,

@@ -91,7 +91,8 @@ class DefaultRadioHost {
 
 /**
  * Exercise CVA and Signal Forms on native radio inputs. Distinct group names prevent the browser
- * from clearing another group's selection.
+ * from clearing another group's selection. A separate native form can reset its radio inputs
+ * without resetting the Signal Forms model.
  */
 @Component({
     imports: [ReactiveFormsModule, FormField, UiRadioGroupComponent, UiRadioGroupItemComponent],
@@ -102,10 +103,12 @@ class DefaultRadioHost {
                 <ui-radio-group-item value="b" aria-label="Классический B" />
             </ui-radio-group>
         </form>
-        <ui-radio-group [formField]="fields.plan" name="signals" aria-label="Сигнальная форма">
-            <ui-radio-group-item value="a" aria-label="Сигнальный A" />
-            <ui-radio-group-item value="b" aria-label="Сигнальный B" />
-        </ui-radio-group>
+        <form id="signals-form" (reset)="resetSignalForm()">
+            <ui-radio-group [formField]="fields.plan" name="signals" aria-label="Сигнальная форма">
+                <ui-radio-group-item value="a" aria-label="Сигнальный A" />
+                <ui-radio-group-item value="b" aria-label="Сигнальный B" />
+            </ui-radio-group>
+        </form>
         <button id="after-forms">Завершить</button>
     `,
 })
@@ -113,6 +116,17 @@ class RadioFormsHost {
     readonly control = new FormControl<string | null>('a', { updateOn: 'blur' });
     readonly data = signal<{ plan: string | null }>({ plan: null });
     readonly fields = form(this.data, (schema) => required(schema.plan));
+    readonly resetPlan = signal(false);
+
+    /**
+     * Opt into resetting the model with its native form. Angular removes the event
+     * binding when the host is destroyed, even if a test ends before the next reset.
+     */
+    protected resetSignalForm(): void {
+        if (this.resetPlan()) {
+            this.fields().reset({ plan: 'b' });
+        }
+    }
 }
 
 /**
@@ -375,6 +389,30 @@ describe('Radio Group selection, forms, keyboard, and cleanup', () => {
         await fixture.whenStable();
         expect(fixture.componentInstance.fields.plan().touched()).toBe(true);
         expect(fixture.componentInstance.fields.plan().valid()).toBe(true);
+    });
+
+    it('restores the final Signal Forms model after native and explicit resets', async () => {
+        const fixture = TestBed.createComponent(RadioFormsHost);
+        const host = fixture.componentInstance;
+        host.data.set({ plan: 'b' });
+        await fixture.whenStable();
+        const owner = element<HTMLFormElement>(fixture, '#signals-form');
+        const first = element<HTMLInputElement>(fixture, 'input[aria-label="Сигнальный A"]');
+        expect(new FormData(owner).getAll('signals')).toEqual(['b']);
+
+        first.click();
+        await fixture.whenStable();
+        expect(host.data().plan).toBe('a');
+        owner.reset();
+        await fixture.whenStable();
+        expect(host.data().plan).toBe('a');
+        expect(new FormData(owner).getAll('signals')).toEqual(['a']);
+
+        host.resetPlan.set(true);
+        owner.reset();
+        await fixture.whenStable();
+        expect(host.data().plan).toBe('b');
+        expect(new FormData(owner).getAll('signals')).toEqual(['b']);
     });
 
     it('applies form bridge constraints and descriptions to every item', async () => {

@@ -55,3 +55,16 @@ export function panelDecision(
         return { mode: 'fullscreen', reason: 'search keyboard' };
     return { mode: 'drawer', reason: narrow ? 'below breakpoint' : 'insufficient space' };
 }
+
+/**
+ * Retains the normal drawer stops whenever a result fits. Leave space between all three
+ * positions, even on a short screen where the header may need to scroll independently.
+ *
+ * @param minimum Fraction of the layout viewport needed for the header and one result.
+ * @returns Collapsed, initial and expanded heights as fractions of the viewport.
+ */
+export function pickerSnapPoints(minimum: number): readonly [number, number, number] {
+    const collapsed = Math.max(0.3, Math.min(minimum, 0.91));
+    const initial = Math.max(0.6, Math.min(collapsed + 0.12, (collapsed + 0.95) / 2));
+    return [collapsed, initial, 0.95];
+}

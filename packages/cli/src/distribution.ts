@@ -19,6 +19,17 @@ import { assertAcyclicRegistry } from './registry-graph.js';
 const require = createRequire(import.meta.url);
 
 /**
+ * The archive includes component sources but omits the gallery. Replace the generated
+ * introduction's gallery link with a checkout path, leaving local API links and code intact.
+ */
+function packagedGuide(markdown: string): string {
+    return markdown.replace(
+        /the \[Angular source\]\(\.\.\/\.\.\/(apps\/app\/src\/[^)\r\n]+\.ts)\)/u,
+        '`$1` in the iEX UI checkout',
+    );
+}
+
+/**
  * Stages a private npm package for an exact checkout revision. An explicit release version
  * applies to both the CLI and its catalog before the catalog digest is computed.
  * Build output is selected from
@@ -61,11 +72,15 @@ export function stageDistribution(
         writes.push({ targetPath: join(output, path), contents, mode });
     }
     /**
-     * Collect original bytes and reject any changed or missing source before staging the package.
+     * Read catalog files within the checkout. Only generated guides need their gallery
+     * reference adapted for the standalone package. Preserve the original bytes elsewhere.
      */
     function copy(path: string): void {
         const source = assertRealPathInsideDirectory(rootDir, join(rootDir, path));
-        stage('catalog/' + path, readFileSync(source));
+        const contents = path.startsWith('docs/components/')
+            ? packagedGuide(readFileSync(source, 'utf8'))
+            : readFileSync(source);
+        stage('catalog/' + path, contents);
     }
 
     for (const item of registry.items) {

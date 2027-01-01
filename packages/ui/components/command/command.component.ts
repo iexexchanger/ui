@@ -1,3 +1,4 @@
+import { isUiReplay } from '../../utils/activation';
 import { revealListItem } from '../../utils/scroll-list-item';
 import {
     createVirtualEntries,
@@ -410,11 +411,13 @@ export class UiCommandComponent {
 
     /**
      * Handles navigation keys in the input. Leaves editing shortcuts, system modifiers, and IME
-     * composition to the browser.
+     * composition to the browser. A replayed key predates the current results and must not
+     * activate a command from a later search.
      *
      * @param event Keyboard event from the input.
      */
     public onInputKeydown(event: KeyboardEvent): void {
+        if (isUiReplay(event)) return;
         if (this.virtualScroll() && !this.getAriaControls()) return;
         // Enter confirms IME composition before it can execute a command.
         if (event.defaultPrevented || event.isComposing || event.keyCode === 229

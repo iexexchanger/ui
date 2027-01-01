@@ -260,7 +260,9 @@ export function pnpmBuildPolicy(root, managerVersion) {
 /**
  * Exercise default paths, separate alias directories, and an app in a multi-project workspace with
  * inherited paths. Give production its own styles, polyfills, and child tsconfig mappings so base
- * options cannot hide missed overrides.
+ * options cannot hide missed overrides. Check native ES2022 field initialization in the single
+ * application, as in a new Angular workspace. Keep assignment semantics in both custom layouts
+ * to cover applications that explicitly opt out of native fields.
  * @param {string} directory
  * @param {Layout} layout
  * @param {Dependencies} dependencies
@@ -384,7 +386,7 @@ export function createConsumerWorkspace(directory, layout, dependencies) {
             experimentalDecorators: true,
             importHelpers: true,
             isolatedModules: true,
-            useDefineForClassFields: false,
+            useDefineForClassFields: layout === 'single',
             lib: ['ES2022', 'DOM'],
             ...(multi
                 ? {

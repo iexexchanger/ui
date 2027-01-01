@@ -62,7 +62,7 @@ Import from `@ui/components/date-picker`.
 | required | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | An input to receive the required status for the field. If implemented, the `Field` directive will automatically bind the required status from the bound field to this input. |
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | name | input | import("@angular/core").InputSignal&lt;string&gt; | An input to receive the name for the field. If implemented, the `Field` directive will automatically bind the name from the bound field to this input. |
-| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
+| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Names the editable input or the calendar button. The button includes the visible date or prompt once. Without an explicit name, it uses the form label when available. |
 | aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | contentClass | input | import("@angular/core").InputSignal&lt;string&gt; |  |

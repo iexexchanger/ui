@@ -217,7 +217,7 @@ iex-root.site-home {
         max-width: none;
         padding-inline: 0;
         min-height: calc(100dvh - var(--site-height) - 4.5rem);
-        container-type: inline-size;
+        container: home-shell / inline-size;
     }
 
     .site-body--home .site-main {

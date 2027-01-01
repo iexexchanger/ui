@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { inspectSetting } from '../../utils/inspection';
 import { UI_LOCALE, injectUiText, uiLabel } from '../../utils/locale';
 import { UI_PERFORMANCE } from '../../core/behavior/performance';
@@ -65,7 +66,8 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
  * Renders a controlled table with native table elements. By default, filters, sorts, and paginates
  * a local array. Opt in to automatic windowing for plain pages with virtualPolicy.
  * Providing `total` delegates processing and page loading to the caller and emits
- * only the query.
+ * only the query. Pagination arrows follow the local direction while page numbers
+ * keep their numeric order.
  * @typeParam T Source record type passed to every column accessor.
  * @uiPart data-table-toolbar data-table-search data-table-selection
  */
@@ -73,6 +75,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
     selector: 'ui-data-table',
     exportAs: 'uiDataTable',
     imports: [
+        UiDraftValueDirective,
         NgTemplateOutlet,
         UiTableContainerComponent,
         UiTableDirective,
@@ -106,7 +109,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                             data-slot="data-table-search"
                             [attr.aria-label]="text().search"
                             [placeholder]="text().search"
-                            [value]="query().search ?? ''"
+                            [uiDraftValue]="query().search ?? ''"
                             (input)="changeSearch(search.value)"
                         />
                     </label>
@@ -151,7 +154,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                             @if(columnFilters() && column.definition.filterable !== false){
                                 <label class="block">{{column.definition.header}}
                                     <input #filter type="search" class="min-h-11 w-full rounded-md border px-2"
-                                        [value]="filterValue(column.id)" (input)="changeFilter(column.id,filter.value)" />
+                                        [uiDraftValue]="filterValue(column.id)" (input)="changeFilter(column.id,filter.value)" />
                                 </label>
                             }
                         }
@@ -329,7 +332,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                                         [attr.aria-label]="
                                             text().filter + ' ' + column.definition.header
                                         "
-                                        [value]="filterValue(column.id)"
+                                        [uiDraftValue]="filterValue(column.id)"
                                         (input)="changeFilter(column.id, filter.value)"
                                     />
                                 }
@@ -470,7 +473,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                         >
                             <svg
                                 aria-hidden="true"
-                                class="size-4 rtl:rotate-180"
+                                class="size-4 [&:dir(rtl)]:rotate-180"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -496,7 +499,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                         } @else {
                             <svg
                                 aria-hidden="true"
-                                class="size-4 rtl:rotate-180"
+                                class="size-4 [&:dir(rtl)]:rotate-180"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -508,7 +511,12 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                             </svg>
                         }
                     </button>
-                    <span role="status" class="tabular-nums" [class.sr-only]="simplePagination()">
+                    <span
+                        role="status"
+                        dir="ltr"
+                        class="tabular-nums"
+                        [class.sr-only]="simplePagination()"
+                    >
                         {{ page() }} / {{ pages() }}
                     </span>
                     <button
@@ -525,7 +533,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                         } @else {
                             <svg
                                 aria-hidden="true"
-                                class="size-4 rtl:rotate-180"
+                                class="size-4 [&:dir(rtl)]:rotate-180"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -547,7 +555,7 @@ import { DATA_TABLE_PITCH, dataTableClasses } from './data-table.variants';
                         >
                             <svg
                                 aria-hidden="true"
-                                class="size-4 rtl:rotate-180"
+                                class="size-4 [&:dir(rtl)]:rotate-180"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"

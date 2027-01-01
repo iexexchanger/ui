@@ -13,7 +13,7 @@ import {
     signal,
 } from '@angular/core';
 
-import { UiIdGenerator } from '../../utils';
+import { UiIdGenerator } from '../../utils/id-generator';
 import { uiLayerContainsNode } from '../../core/overlay';
 
 import { UiDialogContext } from './dialog-context';

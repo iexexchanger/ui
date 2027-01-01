@@ -53,7 +53,7 @@ Tab and Space retain native behavior. Arrow keys wrap between enabled items. Hom
 
 ## Forms and reset
 
-The selected item's `name` and `value` produce a single FormData entry. Use `form="form-id"` to place the group outside its form. A native `reset` restores the initial selection. Canceling reset keeps the current selection. The group removes its reset listener when the form owner changes or the group is destroyed.
+The selected item's `name` and `value` produce a single FormData entry. Use `form="form-id"` to place the group outside its form. A native `reset` restores the initial selection of a standalone group. With an Angular form binding, the selected item follows the model after reset. For example, a standalone `[formField]` keeps its current choice unless the application also resets the field. Canceling reset keeps the current selection. The group removes its reset listener when the form owner changes or the group is destroyed.
 
 The group supports `[formControl]`, `formControlName`, `[(ngModel)]`, `updateOn: 'blur'`, and Angular Signal Forms' `[formField]`. `uiFormControl` passes descriptions, errors, required, and disabled through a typed adapter. Programmatic form writes skip the change callback. Choose one way to manage the model for each instance.
 

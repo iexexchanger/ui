@@ -41,7 +41,7 @@
             min="0"
             max="360"
             step="1"
-            [value]="hue()"
+            [uiDraftValue]="hue()"
             [attr.value]="hue()"
             [disabled]="isDisabled()"
             [attr.aria-label]="text().hue"
@@ -58,7 +58,7 @@
                 min="0"
                 max="100"
                 step="1"
-                [value]="opacity()"
+                [uiDraftValue]="opacity()"
                 [attr.value]="opacity()"
                 [disabled]="isDisabled()"
                 [style.--opaque]="opaque()"
@@ -106,13 +106,12 @@
         #formatMenu
         data-slot="color-picker-format"
         [attr.aria-label]="text().format"
-        [value]="format()"
         [disabled]="isDisabled()"
         (change)="setFormat(formatMenu.value)"
     >
-        <option value="hex">Hex</option>
-        <option value="rgb">RGB</option>
-        <option value="hsl">HSL</option>
+        <option value="hex" [uiDraftSelected]="format() === 'hex'">Hex</option>
+        <option value="rgb" [uiDraftSelected]="format() === 'rgb'">RGB</option>
+        <option value="hsl" [uiDraftSelected]="format() === 'hsl'">HSL</option>
     </select>
     @if (format() === 'hex') {
         <input
@@ -123,7 +122,7 @@
             [attr.aria-label]="text().hex"
             [attr.aria-invalid]="invalidHex() || null"
             [attr.aria-describedby]="invalidHex() ? errorId : null"
-            [value]="draft()?.text ?? hex()"
+            [uiDraftValue]="draft()?.text ?? hex()"
             [attr.value]="hex()"
             [readOnly]="readonly()"
             [disabled]="isDisabled()"
@@ -171,16 +170,16 @@
         role="group"
         [attr.aria-label]="text().palette"
     >
-        @for (sample of samples(); track sample) {
+        @for (sample of samples(); track sample.key) {
             <button
                 type="button"
                 data-slot="color-picker-swatch"
-                [attr.aria-pressed]="hex() === sample"
-                [attr.aria-label]="sample"
+                [attr.aria-pressed]="hex() === sample.value"
+                [attr.aria-label]="sample.value"
                 [disabled]="blocked()"
-                (click)="choose(sample)"
+                (click)="choose(sample.value)"
             >
-                <span [style.background-color]="sample"></span>
+                <span [style.background-color]="sample.value"></span>
             </button>
         }
     </div>

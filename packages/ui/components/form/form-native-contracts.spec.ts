@@ -1,9 +1,10 @@
-import { Component, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { UiCheckboxComponent } from '@ui/components/checkbox';
 import {
+    UiAdaptiveFormComponent,
     UiFormControlDirective,
     UiFormDescriptionComponent,
     UiFormFieldComponent,
@@ -389,4 +390,43 @@ describe('Form native constraints and accepted changes', () => {
         await fixture.whenStable();
         expect(input.getAttribute('aria-describedby')).toBe('password-form-help');
     });
+});
+
+/**
+ * Use a real form and plain inputs so the native validity state drives progress.
+ * A translated label can change direction independently of the page.
+ */
+@Component({
+    imports: [UiAdaptiveFormComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <form uiAdaptiveForm [remainingLabel]="label()">
+            <input name="city" required value="Oslo" />
+            <input name="street" required />
+        </form>
+    `,
+})
+class TranslatedProgressHost {
+    readonly label = signal('الحقول المطلوب إدخالها');
+}
+
+/**
+ * Protect the numeric run from a preceding right-to-left label. The English default
+ * should still yield the same plain text as before.
+ */
+it('isolates the fraction after a right-to-left label and updates it on edits', async () => {
+    const fixture = TestBed.createComponent(TranslatedProgressHost);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const output = root.querySelector('output');
+    expect(output?.textContent).toBe('الحقول المطلوب إدخالها \u20661 / 2\u2069');
+    const street = root.querySelector<HTMLInputElement>('[name=street]');
+    if (!street) throw new Error('The street field is missing.');
+    street.value = 'Elm';
+    street.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    expect(output?.textContent).toBe('الحقول المطلوب إدخالها \u20660 / 2\u2069');
+    fixture.componentInstance.label.set('Required fields left');
+    await fixture.whenStable();
+    expect(output?.textContent).toBe('Required fields left 0 / 2');
 });

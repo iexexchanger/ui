@@ -190,6 +190,34 @@ describe('Rating Angular Forms and readonly behavior', () => {
         expect(new FormData(form).has('rating')).toBe(false);
     });
 
+    it('clears a focused star on Space only when allowed and updates the form on blur', async () => {
+        const fixture = TestBed.createComponent(RatingHost);
+        await fixture.whenStable();
+        const host: unknown = fixture.nativeElement;
+        if (!(host instanceof HTMLElement)) throw new Error('Expected a rating host.');
+        const selected = radio(host, 1);
+        selected.focus();
+        const key = { key: ' ', bubbles: true, cancelable: true };
+        expect(selected.dispatchEvent(new KeyboardEvent('keydown', key))).toBe(true);
+        fixture.componentInstance.allowClear.set(true);
+        await fixture.whenStable();
+        const canceled = new KeyboardEvent('keydown', key);
+        canceled.preventDefault();
+        selected.dispatchEvent(canceled);
+        selected.dispatchEvent(new KeyboardEvent('keydown', { ...key, repeat: true }));
+        selected.dispatchEvent(new KeyboardEvent('keydown', { ...key, isComposing: true }));
+        await fixture.whenStable();
+        expect(selected.checked).toBe(true);
+        expect(selected.dispatchEvent(new KeyboardEvent('keydown', key))).toBe(false);
+        await fixture.whenStable();
+        expect(document.activeElement).toBe(selected);
+        expect(selected.checked).toBe(false);
+        expect(fixture.componentInstance.control.value).toBe(1);
+        outside(host).focus();
+        await fixture.whenStable();
+        expect(fixture.componentInstance.control.value).toBe(0);
+    });
+
     it('keeps allowClear updates pending until blur', async () => {
         const fixture = TestBed.createComponent(RatingHost);
         fixture.componentInstance.allowClear.set(true);

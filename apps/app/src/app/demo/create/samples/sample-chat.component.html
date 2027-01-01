@@ -41,7 +41,7 @@
         dir="auto"
         maxlength="240"
         placeholder="Message…"
-        [value]="draft()"
+        [iexDraftValue]="draft()"
         (input)="draft.set(field.value)"
     />
     <button

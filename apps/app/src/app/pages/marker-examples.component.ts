@@ -23,7 +23,7 @@ import { UiSpinnerComponent } from '@ui/components/spinner';
  * Shows system entries in a feed with variants, statuses, actions, and a shimmer effect.
  *
  * Lucide icons share a compact area. Theme and direction controls update the same elements
- * without duplicating the markup.
+ * without duplicating the markup. The icon-only marker exposes its meaning as a named image.
  */
 @Component({
     selector: 'iex-marker-examples',
@@ -166,7 +166,7 @@ import { UiSpinnerComponent } from '@ui/components/spinner';
                     <ui-marker-icon><ui-icon [icon]="icons.check" /></ui-marker-icon>
                     <ui-marker-content>Compact record</ui-marker-content>
                 </ui-marker>
-                <ui-marker class="w-auto" aria-label="Changes saved">
+                <ui-marker class="w-auto" role="img" aria-label="Changes saved">
                     <ui-marker-icon><ui-icon [icon]="icons.check" /></ui-marker-icon>
                 </ui-marker>
             </section>

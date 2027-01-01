@@ -46,12 +46,12 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
 <div class="example-stack">
     <ui-load-more
         visible
-        label="Show more"
+        label="Load more"
         loadingLabel="Loading"
         (loadMore)="onExampleLoadMore()"
     />
 
-    <ui-load-more visible loading label="Show more" loadingLabel="Loading" />
+    <ui-load-more visible loading label="Load more" loadingLabel="Loading" />
 
     <div class="text-center text-sm text-muted-foreground">
         Clicks emitted: {{ loadMoreClickCount() }}

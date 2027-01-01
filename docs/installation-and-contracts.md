@@ -1,6 +1,6 @@
 # Install and update iEX UI
 
-The CLI copies Angular component source files into your application. You can edit the files, track them in Git, and compare your changes with later versions of the library.
+The CLI copies Angular component source files into your application and compares local changes with later versions of the library. Before installing, check that you have permission to use and modify the code in your project. See the [repository terms](../README.md#license) and [third-party notices](../THIRD_PARTY_NOTICES.md).
 
 See [Providers & Configuration](providers.md) for provider imports, defaults and example profiles.
 
@@ -35,7 +35,7 @@ On an existing checkout, a local lockfile created before a change to the CLI req
 Replace `../my-app` with the directory containing your application’s `angular.json` and `package.json`. Run all `pnpm run cli` commands from the root of the iEX UI repository. Use `--dry-run` to review the proposed changes before writing files.
 
 ```sh
-git clone --branch 1.x https://github.com/iexexchanger/ui.git
+git clone --branch 2.x https://github.com/iexexchanger/ui.git
 cd ui
 pnpm install --lockfile-only --ignore-scripts
 pnpm install --frozen-lockfile
@@ -46,6 +46,8 @@ pnpm run cli add button dialog select --cwd ../my-app
 ```
 
 The CLI adds missing dependencies to `package.json`. In your application directory, run your usual install command (`npm install`, `pnpm install`, `yarn install`, or `bun install`) to install the packages and update your lockfile.
+
+If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, run `pnpm ignored-builds` in the application workspace. Review the listed packages, use [`pnpm approve-builds`](https://pnpm.io/cli/approve-builds) for the build scripts you trust, then run `pnpm install --frozen-lockfile` with the updated lockfile. The CLI leaves these permissions to the application.
 
 Import each component from its own entry point. To make a [Button](components/button.md) submit its parent form, set `type="submit"`.
 
@@ -64,6 +66,10 @@ import { UiButtonComponent } from '@ui/components/button';
 })
 export class SaveComponent {}
 ```
+
+For SSR, [configure event replay and i18n hydration](angular-configuration.md#preserve-form-edits-during-hydration) in the application’s shared providers. This keeps edits made before Angular starts, including in blocks with translated text. The CLI does not edit your bootstrap configuration.
+
+Build your application in production mode and try a direct page load. If the built Angular Node SSR server rejects the local hostname, set `NG_ALLOWED_HOSTS=127.0.0.1,localhost` for that local process. Use the [hostnames configured for your deployment](https://angular.dev/best-practices/security) in production.
 
 For automatic compact layouts, install Drawer and register [`provideUi()`](adaptive-controls.md#install-and-enable) once in the application or a route. Existing form bindings work in both anchored and modal presentations. Add the component families that your templates actually use.
 

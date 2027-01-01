@@ -21,7 +21,7 @@
                             [name]="editor.name"
                             [id]="$first ? editor.id : editor.id + ':' + $index"
                             [value]="option.value"
-                            [checked]="row().value === option.value"
+                            [uiDraftValue]="row().value === option.value"
                             [disabled]="editor.disabled"
                             [required]="editor.required"
                             [attr.aria-invalid]="!!editor.errorId"
@@ -39,7 +39,7 @@
                 #day
                 [id]="editor.id"
                 [name]="editor.name"
-                [value]="row().value"
+                [uiDraftValue]="row().value"
                 [disabled]="editor.disabled"
                 [required]="editor.required"
                 [invalid]="!!editor.errorId"
@@ -54,7 +54,7 @@
                     type="date"
                     #start
                     [id]="editor.id"
-                    [value]="dates()[0] || ''"
+                    [uiDraftValue]="dates()[0] || ''"
                     [disabled]="editor.disabled"
                     [required]="editor.required"
                     [invalid]="!!editor.errorId"
@@ -68,7 +68,7 @@
                     uiInput
                     type="date"
                     #end
-                    [value]="dates()[1] || ''"
+                    [uiDraftValue]="dates()[1] || ''"
                     [disabled]="editor.disabled"
                     [required]="editor.required"
                     [invalid]="!!editor.errorId"
@@ -98,14 +98,14 @@
                 (change)="select(list)"
             >
                 @if (field.type !== 'multi-select') {
-                    <option value="" [selected]="!row().value">
+                    <option value="" [uiDraftSelected]="!row().value">
                         {{ text('uiSelect.placeholder', 'Select', 'Select', 'Выберите') }}
                     </option>
                 }
                 @for (option of options(); track option.value) {
                     <option
                         [value]="option.value"
-                        [selected]="
+                        [uiDraftSelected]="
                             field.type === 'multi-select'
                                 ? chosen().has(option.value)
                                 : row().value === option.value

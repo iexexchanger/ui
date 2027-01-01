@@ -95,4 +95,11 @@ test('Token Input serializes confirmed tags and restores selection', async ({ pa
     await preview.evaluate((element) => element.setAttribute('dir', 'rtl'));
     await expect(preview.locator('output')).toHaveText('2 / 5');
     await expect(preview.locator('output')).toHaveCSS('direction', 'ltr');
+    await input.fill('Testing');
+    await input.press('Enter');
+    await expect(preview.locator('output')).toHaveText('3 / 5');
+    await preview.getByRole('button', { name: 'Reset topics' }).click();
+    await expect(preview.locator('output')).toHaveText('2 / 5');
+    await preview.getByRole('button', { name: 'Remove Angular' }).click();
+    await expect(preview.locator('output')).toHaveText('1 / 5');
 });

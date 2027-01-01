@@ -1,5 +1,5 @@
 import type { PanelSpace } from './adaptive-layout';
-import { resolvePanelLayout } from './adaptive-layout';
+import { pickerSnapPoints, resolvePanelLayout } from './adaptive-layout';
 
 const space: PanelSpace = {
     task: 'select',
@@ -10,6 +10,22 @@ const space: PanelSpace = {
 };
 
 describe('Adaptive control layout', () => {
+    it('keeps the default stops when a complete row fits under the header', () => {
+        expect(pickerSnapPoints(0)).toEqual([0.3, 0.6, 0.95]);
+        expect(pickerSnapPoints(0.3)).toEqual([0.3, 0.6, 0.95]);
+    });
+
+    it('raises the lower stops for large text without merging the three positions', () => {
+        for (const minimum of [0.42, 0.55, 0.68, 0.8, 0.91, 1.2]) {
+            const [collapsed, initial, expanded] = pickerSnapPoints(minimum);
+            expect(collapsed).toBeGreaterThanOrEqual(Math.min(minimum, 0.91));
+            expect(initial).toBeGreaterThan(collapsed);
+            expect(initial).toBeGreaterThanOrEqual(0.6);
+            expect(expanded).toBeGreaterThan(initial);
+            expect(expanded).toBe(0.95);
+        }
+    });
+
     it('keeps a connected panel at both inclusive boundaries', () => {
         expect(resolvePanelLayout(space, {})).toBe('anchored');
         expect(resolvePanelLayout({ ...space, width: 767 }, {})).toBe('drawer');

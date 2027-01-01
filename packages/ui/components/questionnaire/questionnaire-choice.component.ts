@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -25,7 +26,7 @@ import { cn } from '../../utils';
 @Component({
     selector: 'ui-questionnaire-choice',
     providers: [{ provide: UI_QUESTIONNAIRE_CHOICE_ELEMENT, useExisting: ElementRef }],
-    imports: [UiIconComponent],
+    imports: [UiDraftValueDirective, UiIconComponent],
     template: `
         <label
             [class]="choiceClass()"
@@ -43,7 +44,7 @@ import { cn } from '../../utils';
                 [type]="item.multiple() ? 'checkbox' : 'radio'"
                 [name]="item.name()"
                 [value]="value()"
-                [checked]="isChecked()"
+                [uiDraftValue]="isChecked()"
                 [disabled]="isDisabled()"
                 [attr.aria-invalid]="item.isInvalid() ? 'true' : null"
                 [attr.aria-keyshortcuts]="item.shortcut(value())"

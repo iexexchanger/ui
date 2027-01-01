@@ -134,6 +134,32 @@ describe('Button Group edges in compiled SCSS', () => {
         expect(getComputedStyle(getControl(group, 1)).display).toBe('none');
     });
 
+    it('recomputes seams across hidden siblings when a direct Select trigger moves', () => {
+        const group = createGroup(`
+            <div data-slot="select-content"></div>
+            <span data-slot="select-trigger">
+                <button class="spec-control">Currency</button>
+            </span>
+            <button data-slot="button" hidden>Unavailable</button>
+            <input type="hidden" />
+            ${control}
+            <div data-slot="popover-portal"></div>
+        `);
+        const trigger = getControl(group, 0);
+        const action = getControl(group, 1);
+        expect(radii(trigger)).toEqual(['12px', '0px', '0px', '12px']);
+        expect(radii(action)).toEqual(['0px', '12px', '12px', '0px']);
+
+        group.prepend(action);
+        expect(radii(trigger)).toEqual(['0px', '12px', '12px', '0px']);
+        expect(radii(action)).toEqual(['12px', '0px', '0px', '12px']);
+        expect(getComputedStyle(trigger).borderLeftWidth).toBe('0px');
+
+        action.hidden = true;
+        expect(radii(trigger)).toEqual(['12px', '12px', '12px', '12px']);
+        expect(getComputedStyle(trigger).borderLeftWidth).toBe('1px');
+    });
+
     it.each(['dropdown-menu', 'popover'] as const)(
         'joins the actual trigger inside the %s wrapper',
         (slot) => {

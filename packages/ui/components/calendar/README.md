@@ -18,6 +18,8 @@ readonly date = signal<UiCalendarSelection>(new CalendarDate(2026, 9, 9));
 
 Use `[(value)]`, `defaultValue`, CVA, Reactive Forms, `ngModel`, Signal Forms `[formField]`, or `uiFormControl`. External values override defaults. CVA writes do not echo changes. Form state includes `disabled`, `readonly`, `invalid`, `required`, and `touched`. Set `name` to submit each selected ISO date in FormData. Standalone calendars support native reset. Reset Angular forms through their own API.
 
+Set `aria-label` and `aria-describedby` on Calendar to name the group and reference any instructions. A required calendar adds a localized hint to those descriptions. A read-only calendar exposes that state on every month grid and still allows date navigation.
+
 Import `UiRangeCalendarComponent` from `@ui/components/range-calendar` for a `UiRangeCalendarRange | null` value. Use `captionLayout`, `defaultMonth`, and `showWeekNumbers` to configure the grid.
 
 With `[formField]`, Signal Forms supplies the native name from the field path. Angular disallows `name`, `[name]`, and `[attr.name]` alongside the directive. Native and CVA bindings preserve explicit names, including an empty string.
@@ -39,6 +41,8 @@ With `[formField]`, Signal Forms supplies the native name from the field path. A
 
 For `size`, choose `sm` for 28 px cells, `default` or `md` for 36 px, or `lg` for 44 px. The larger default makes dates easier to select. Opt into compact sizing explicitly. Outer padding is 12 px. Override `--cell-size` for custom dimensions. Months wrap within the container on narrow screens.
 
+When a month is narrower than 12 rem, the title has its own row and weekday headings use the locale’s narrow forms. The full names remain available through ARIA and tooltips. If the dates no longer fit side by side, scroll the grid horizontally. Keyboard navigation brings the focused day into view. The month title and navigation buttons stay in place.
+
 ```html
 <ui-calendar size="lg">
     <ng-template uiCalendarDay let-date let-cell="cell">
@@ -50,6 +54,6 @@ For `size`, choose `sm` for 28 px cells, `default` or `md` for 36 px, or `lg` fo
 
 A day template changes the contents while preserving the button, roles, state, and keyboard controls. Use `showPresets` with `presets` for quick date choices and `[uiCalendarFooter]` for extra content. `(dateSelect)` emits the confirmed date.
 
-All grids share one tab stop. Arrow keys move between available days. Home and End go to the edges of the week. Page Up and Page Down move by month, or by year with Shift. RTL reverses the horizontal arrows. Navigation buttons have accessible names, and the calendar respects reduced motion. Long weekday names use localized narrow forms with full names available through ARIA and tooltips.
+All grids share one tab stop. Arrow keys move between available days. Home and End go to the edges of the week. Page Up and Page Down move by month, or by year with Shift. RTL reverses the horizontal arrows. Navigation buttons have accessible names, and the calendar respects reduced motion. In wider grids, locales with long weekday abbreviations also use the narrow forms.
 
 See `/forms#calendar-examples` for examples. The Angular API does not forward arbitrary React DayPicker props.

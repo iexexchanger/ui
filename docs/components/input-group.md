@@ -55,7 +55,7 @@ Import from `@ui/components/input-group`.
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Caller classes can override the compact dimensions. Color states come from the shared Button style factory. |
 | type | input | import("@angular/core").InputSignal&lt;"button" \| "submit" \| "reset"&gt; | Native button type. Form submission requires an explicit `type="submit"`. Links omit the `type` attribute. |
 | variant | input | import("@angular/core").InputSignal&lt;UiButtonVariant&gt; | One of the six shared Button color variants. Defaults to `ghost`. The variant leaves size and focus order unchanged. |
-| size | input | import("@angular/core").InputSignal&lt;UiInputGroupButtonSize&gt; | `default` and `icon` inherit the group size. `xs` and `sm` fix the height at 24 and 32 px. Give square buttons an accessible name with `aria-label` or visually hidden text. |
+| size | input | import("@angular/core").InputSignal&lt;UiInputGroupButtonSize&gt; | `default` and `icon` inherit the group size. `xs` and `sm` set minimum heights of 24 and 32 px. A larger Button density token takes precedence. Text actions grow to fit wrapped labels. Give square buttons an accessible name with `aria-label` or visually hidden text. |
 | disabled | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Blocks activation and removes the element from the tab order. A native button also respects a disabled parent fieldset. |
 | tabIndex | input | import("@angular/core").InputSignalWithTransform&lt;number \| null \| undefined, unknown&gt; | Optional tab order restored when the button is enabled again. Omitting the binding preserves the static `tabindex` from the template. |
 
@@ -129,15 +129,25 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
                 </ui-input-group-addon>
             </ui-input-group>
             <ui-input-group [size]="selectedSize()">
-                <input uiInputGroupInput placeholder="example.com" aria-label="Website address" />
+                <input
+                    uiInputGroupInput
+                    placeholder="example.com"
+                    dir="ltr"
+                    aria-label="Website address"
+                />
                 <ui-input-group-addon>
-                    <ui-input-group-text>https://</ui-input-group-text>
+                    <ui-input-group-text dir="ltr">https://</ui-input-group-text>
                 </ui-input-group-addon>
             </ui-input-group>
             <ui-input-group [size]="selectedSize()">
-                <input uiInputGroupInput placeholder="Name" aria-label="Domain username" />
+                <input
+                    uiInputGroupInput
+                    dir="auto"
+                    placeholder="Name"
+                    aria-label="Domain username"
+                />
                 <ui-input-group-addon align="inline-end">
-                    <ui-input-group-text>&#64;company.com</ui-input-group-text>
+                    <ui-input-group-text dir="ltr">&#64;company.com</ui-input-group-text>
                 </ui-input-group-addon>
             </ui-input-group>
         </section>

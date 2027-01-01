@@ -58,16 +58,17 @@ function normalizeBooleanOverride(value: unknown): boolean | null {
  * Connects a control to `ui-form-item`. Supports native input, textarea, and select elements and
  * controls with a host ControlValueAccessor. Complex controls use `UI_FORM_CONTROL_BRIDGE`. Native
  * fields receive required and disabled attributes directly. An ARIA group keeps its ID and
- * references the registered form label.
+ * references the registered form label. Bridged wrappers pass descriptions and required state
+ * to the inner control while retaining the data attributes used for styling.
  */
 @Directive({
     selector: '[uiFormControl]',
     host: {
         'data-slot': 'form-control-input',
         '[attr.id]': 'nativeHost || groupHost ? resolvedId() : null',
-        '[attr.aria-describedby]': 'ariaDescribedBy()',
+        '[attr.aria-describedby]': 'ownsFieldSemantics ? ariaDescribedBy() : null',
         '[attr.aria-invalid]': 'formItem.shouldShowErrorState() ? "true" : null',
-        '[attr.aria-required]': 'formItem.isRequired() ? "true" : null',
+        '[attr.aria-required]': 'ownsFieldSemantics && formItem.isRequired() ? "true" : null',
         '[attr.disabled]': 'nativeHost && nativeDisabled() ? "" : null',
         '[attr.required]': 'nativeHost && formItem.isRequired() ? "" : null',
         '[attr.data-invalid]': 'formItem.shouldShowErrorState() ? "true" : null',
@@ -138,6 +139,13 @@ export class UiFormControlDirective implements OnInit, DoCheck, OnDestroy {
      * directive is created.
      */
     protected readonly groupHost = this.bridge !== null && this.hostElement.getAttribute('role') === 'radiogroup';
+
+    /**
+     * Native controls and radio groups are interactive hosts. A bridge on a generic
+     * wrapper already forwards these attributes to the interactive child. Preserve the
+     * host bindings of third-party controls that have no bridge.
+     */
+    protected readonly ownsFieldSemantics = this.nativeHost || this.groupHost || !this.bridge;
 
     /**
      * Original element ID.

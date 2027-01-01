@@ -105,7 +105,7 @@
                             <input
                                 #nameField
                                 uiInput
-                                [value]="displayName()"
+                                [defaultValue]="displayName()"
                                 maxlength="40"
                                 (input)="displayName.set(nameField.value)"
                             />
@@ -142,7 +142,7 @@
                             type="color"
                             uiSize="sm"
                             class="swatch"
-                            [value]="draft.colors()[field.token]"
+                            [iexDraftValue]="draft.colors()[field.token]"
                             [attr.aria-label]="field.label + ' picker'"
                             (input)="updateColor(field.token, picker.value)"
                             (change)="draft.finishGesture()"
@@ -163,7 +163,9 @@
                             [attr.aria-label]="field.label + ' hex'"
                             [attr.aria-describedby]="invalid ? 'color-error' : null"
                             [invalid]="invalid"
-                            [value]="invalid ? invalidHex()?.text : draft.colors()[field.token]"
+                            [iexDraftValue]="
+                                invalid ? invalidHex()?.text : draft.colors()[field.token]
+                            "
                             (input)="updateColor(field.token, hex.value)"
                             (blur)="draft.finishGesture()"
                         />
@@ -235,7 +237,7 @@
             <div class="panel-body grid gap-3 py-4">
                 @for (field of dimensions; track field.token) {
                     <div class="grid gap-1">
-                        <div class="flex items-center justify-between gap-2 text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
                             <label [for]="'slider' + field.token">{{ field.label }}</label>
                             <output class="detail font-mono" [attr.for]="'slider' + field.token">
                                 {{ draft.colors()[field.token] }}
@@ -250,7 +252,7 @@
                             [id]="'slider' + field.token"
                             [min]="field.min"
                             [max]="field.max"
-                            [value]="draft.colors()[field.token].slice(0, -3)"
+                            [iexDraftValue]="draft.colors()[field.token].slice(0, -3)"
                             [attr.aria-valuetext]="draft.colors()[field.token]"
                             (input)="draft.setToken(field.token, size.value + 'rem', true)"
                             (change)="draft.finishGesture()"
@@ -356,7 +358,7 @@
                     spellcheck="false"
                     rows="4"
                     maxlength="65536"
-                    [value]="incoming()"
+                    [iexDraftValue]="incoming()"
                     (input)="editImport(paste.value)"
                 ></textarea>
                 <div class="flex flex-wrap items-center gap-2">

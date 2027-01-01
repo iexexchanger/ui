@@ -46,6 +46,7 @@ Input defaults to `showTrigger=true` and `showClear=false`. When enabled, the cl
 - For a separate button, place `ui-combobox-trigger` before Content and `ui-combobox-input` inside it. The button anchors the panel. Focus enters search and returns to the button on selection or Escape.
 - Organize groups with `ui-combobox-group`, `ui-combobox-label`, and `ui-combobox-separator`.
 - Customize options and Input Group add-ons with avatars, supporting text, and Lucide icons.
+- Projected options wrap names, addresses and other long labels. Give a text column next to an avatar `min-w-0` so that it can shrink. Use short labels for fixed-height virtual rows.
 - Render collections with Angular `@for`. No React Collection component is required.
 
 ## Interaction

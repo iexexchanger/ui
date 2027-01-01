@@ -118,7 +118,7 @@ interface DeliveryTime {
                                             <span
                                                 class="flex flex-wrap items-center gap-2 font-medium"
                                             >
-                                                {{ time.label }}
+                                                <bdi dir="ltr">{{ time.label }}</bdi>
                                                 @if (time.badge) {
                                                     <span
                                                         class="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium"
@@ -128,7 +128,7 @@ interface DeliveryTime {
                                                 }
                                             </span>
                                             <span class="text-sm text-muted-foreground">
-                                                {{ time.description }}
+                                                <bdi dir="ltr">{{ time.description }}</bdi>
                                             </span>
                                         </span>
                                         <input

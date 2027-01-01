@@ -73,6 +73,27 @@ test('resets unchanged notes and a local file without losing the file on a model
 });
 
 /**
+ * The English guide and copyable example must name the same action as the live
+ * button, including when a translated default and a runtime locale are both active.
+ */
+test('the Load More guide and template name the button that counts requests', async ({ page }) => {
+    await page.goto('/components/load-more');
+    const preview = page.getByRole('region', { name: 'Interactive preview' });
+    const counter = preview.locator('.example-stack');
+    const label = 'Load more';
+    const action = counter.getByRole('button', { name: label, exact: true });
+    await expect(action).toHaveText(label);
+    await expect(counter.getByRole('button', { name: 'Loading' })).toBeDisabled();
+    await expect(counter).toContainText('Clicks emitted: 0');
+    await action.click();
+    await expect(counter).toContainText('Clicks emitted: 1');
+    await preview.getByRole('button', { name: 'View Code' }).click();
+    const template = preview.getByLabel('Preview template').locator('code');
+    await expect(page.locator('.docs-lead')).toContainText(label);
+    await expect(template).toContainText(`label="${label}"`);
+});
+
+/**
  * Failed continuations leave the previous entries visible and retry the same page.
  */
 test('keeps successful rows on a failed continuation and retries once', async ({ page }) => {
@@ -85,4 +106,19 @@ test('keeps successful rows on a failed continuation and retries once', async ({
     await list.getByRole('button', { name: 'Retry' }).click();
     await expect(list.getByText('Stockholm')).toHaveCount(1);
     await expect(list.getByRole('alert')).toHaveCount(0);
+});
+
+/**
+ * Activate the continuation from the keyboard. Its replacement must be ready to accept Space
+ * without a backwards search for the recovery action.
+ */
+test('keeps keyboard focus in the results through a failed page and retry', async ({ page }) => {
+    await page.goto('/components/load-more#examples');
+    const list = page.getByRole('region', { name: 'Resource pages' });
+    await list.getByRole('button', { name: 'Load more' }).press('Enter');
+    await expect(list.getByRole('alert')).toContainText('Unable to load data');
+    await expect(list.getByRole('button', { name: 'Retry' })).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(list.getByText('Stockholm')).toHaveCount(1);
+    await expect(list.locator(':focus')).toHaveCount(1);
 });

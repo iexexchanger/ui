@@ -27,7 +27,7 @@ interface BadgeColorExample {
  * Demonstrates badge variants, native links, icons, and loading states.
  *
  * Uses only public components. Toggle direction and theme to compare logical spacing and colors
- * without reloading the page.
+ * without reloading the page. Link arrows follow the direction of the example.
  */
 @Component({
     selector: 'iex-badge-examples',
@@ -107,7 +107,7 @@ interface BadgeColorExample {
                                 [icon]="arrow"
                                 data-icon="inline-end"
                                 aria-hidden="true"
-                                class="rtl:-scale-x-100"
+                                class="[&:dir(rtl)]:-scale-x-100"
                             />
                         </a>
                     }

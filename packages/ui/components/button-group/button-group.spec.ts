@@ -46,6 +46,62 @@ class GroupHost {
 describe('Button Group composition and semantics', () => {
     afterEach(() => TestBed.resetTestingModule());
 
+    it('releases row observations on an orientation change and when the group leaves the DOM', async () => {
+        const observed = new Set<Element>();
+        /**
+         * Track live observation targets rather than reaching into the group's state.
+         */
+        class RowObserver {
+            private readonly targets = new Set<Element>();
+
+            /**
+             * Associate a slot with its current observer until the next disconnection.
+             */
+            observe(target: Element): void {
+                this.targets.add(target);
+                observed.add(target);
+            }
+
+            /**
+             * Remove only this instance's subscriptions to keep the second group independent.
+             */
+            disconnect(): void {
+                for (const target of this.targets) observed.delete(target);
+                this.targets.clear();
+            }
+        }
+
+        vi.stubGlobal('ResizeObserver', RowObserver);
+        try {
+            const fixture = TestBed.createComponent(GroupHost);
+            await fixture.whenStable();
+            const root: HTMLElement = fixture.nativeElement;
+            const [first, second] = root.querySelectorAll('[data-slot="button-group"]');
+            if (!first || !second) throw new Error('Expected two independent groups.');
+            expect(observed.has(first)).toBe(true);
+            expect(observed.has(second)).toBe(true);
+            const last = first.querySelector('button:last-child');
+            if (!last) throw new Error('Expected a removable control.');
+            expect(observed.has(last)).toBe(true);
+
+            fixture.componentInstance.showLast.set(false);
+            await fixture.whenStable();
+            expect(observed.has(last)).toBe(false);
+            fixture.componentInstance.orientation.set('vertical');
+            await fixture.whenStable();
+            expect(observed.has(first)).toBe(false);
+            expect(observed.has(second)).toBe(true);
+
+            fixture.componentInstance.orientation.set('horizontal');
+            await fixture.whenStable();
+            expect(observed.has(first)).toBe(true);
+            fixture.destroy();
+            expect(observed.size).toBe(0);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it('updates the shared button edges when the group orientation changes', async () => {
         const fixture = TestBed.createComponent(GroupHost);
         await fixture.whenStable();

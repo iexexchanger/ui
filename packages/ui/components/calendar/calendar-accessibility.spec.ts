@@ -24,7 +24,9 @@ import {
         <span id="date-help">Формат даты</span>
         <ui-form-item>
             @switch (kind()) {
-                @case ('calendar') { <ui-calendar uiFormControl aria-describedby="date-help" /> }
+                @case ('calendar') {
+                    <ui-calendar uiFormControl aria-label="Дата" aria-describedby="date-help" />
+                }
                 @case ('range') { <ui-range-calendar uiFormControl aria-describedby="date-help" /> }
                 @case ('picker') { <ui-date-picker uiFormControl aria-describedby="date-help" /> }
             }
@@ -67,6 +69,43 @@ class PricedCalendarAccessibilityHost {
 }
 
 describe('Calendar grid header accessibility', () => {
+    it('places the static name and description on the calendar group only', async () => {
+        const fixture = TestBed.createComponent(CalendarDescriptionsHost);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+
+        expect(root.querySelector('[role="group"]')?.getAttribute('aria-label')).toBe('Дата');
+        expect(root.querySelector('ui-calendar')?.hasAttribute('aria-label')).toBe(false);
+        expect(root.querySelector('ui-calendar')?.hasAttribute('aria-describedby')).toBe(false);
+    });
+
+    it('describes a required calendar and exposes read-only state on each month grid', async () => {
+        const fixture = TestBed.createComponent(UiCalendarComponent);
+        fixture.componentRef.setInput('id', 'booking');
+        fixture.componentRef.setInput('aria-describedby', 'booking-help');
+        fixture.componentRef.setInput('required', true);
+        fixture.componentRef.setInput('readonly', true);
+        fixture.componentRef.setInput('numberOfMonths', 2);
+        await fixture.whenStable();
+
+        const root: HTMLElement = fixture.nativeElement;
+        const group = root.querySelector('[role="group"]');
+        expect(group?.hasAttribute('aria-required')).toBe(false);
+        expect(group?.hasAttribute('aria-readonly')).toBe(false);
+        expect(group?.getAttribute('aria-describedby')).toBe('booking-help booking-required');
+        expect(root.querySelector('#booking-required')?.textContent?.trim()).toBe(
+            'Обязательное поле',
+        );
+        expect(root.querySelectorAll('[role="grid"][aria-readonly="true"]')).toHaveLength(2);
+
+        fixture.componentRef.setInput('readonly', false);
+        fixture.componentRef.setInput('required', false);
+        await fixture.whenStable();
+        expect(group?.getAttribute('aria-describedby')).toBe('booking-help');
+        expect(root.querySelector('#booking-required')).toBeNull();
+        expect(root.querySelector('[aria-readonly]')).toBeNull();
+    });
+
     it.each(['calendar', 'range', 'picker'] as const)(
         'combines the %s hint with the current form description',
         async (kind) => {

@@ -179,7 +179,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                                 {{ item.value }}
                             </ui-pagination-link>
                         } @else {
-                            <ui-pagination-ellipsis />
+                            <ui-pagination-ellipsis class="@max-[16rem]/ui-pagination:w-5" />
                         }
                     </ui-pagination-item>
                 }

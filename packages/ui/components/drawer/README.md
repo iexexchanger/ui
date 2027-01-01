@@ -71,11 +71,13 @@ When a soft keyboard reduces the visual viewport, a vertical Drawer also caps `p
 
 For long content, use `ui-drawer-scrollable` or a regular block with `min-h-0 flex-1 overflow-y-auto p-4`. Place the header and footer alongside the scrollable region. An auto-height drawer needs no `h-full`. Set `scrollable` to scroll the entire content region.
 
-Apply `ui-drawer-scroll-fade` to the scrollable region to fade its edges as in the [shadcn/ui scroll fade example](https://ui.shadcn.com/docs/scroll-fade). CSS tracks the scroll position without JavaScript listeners. The top edge fades as scrolling begins, and the bottom edge clears near the end. The mask stays hidden if the content fits. Browsers without `animation-timeline` use a static fade on both edges. Set `--ui-drawer-scroll-fade-size` to control fade depth (default `min(12%, 2.5rem)`) and `--ui-drawer-scroll-fade-reveal` to control how far to scroll before the fade fully appears (default `6rem`). The delivery example applies this optional class only to the list so the heading and buttons stay sharp.
+Apply `ui-drawer-scroll-fade` to the scrollable region to fade its edges as in the [shadcn/ui scroll fade example](https://ui.shadcn.com/docs/utils/scroll-fade). CSS tracks the scroll position without JavaScript listeners. The top edge fades as scrolling begins, and the bottom edge clears near the end. The mask stays hidden if the content fits. Browsers without `animation-timeline` use a static fade on both edges. Set `--ui-drawer-scroll-fade-size` to control fade depth (default `min(12%, 2.5rem)`) and `--ui-drawer-scroll-fade-reveal` to control how far to scroll before the fade fully appears (default `6rem`). The delivery example applies this optional class only to the list so the heading and buttons stay sharp.
 
 You can still set dimensions with `panelHeight`, `panelWidth`, and `panelMaxHeight`. `stickyHeader` and `stickyFooter` apply to the corresponding parts inside `ui-drawer-scrollable`.
 
 ## Snap points
+
+An adaptive picker sets its own snap points to leave room for results when users enlarge text. A standalone Drawer uses the points you supply.
 
 ```ts
 readonly snapPoints: readonly UiDrawerSnapPoint[] = ['31rem', 1];

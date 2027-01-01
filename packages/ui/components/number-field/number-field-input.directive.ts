@@ -1,3 +1,4 @@
+import { bindUiDraftText } from '../../utils/draft-value.directive';
 import { Directive, ElementRef, afterRenderEffect, inject } from '@angular/core';
 import type { OnDestroy, OnInit } from '@angular/core';
 import { UiInputGroupInputDirective } from '../input-group/input-group-input.directive';
@@ -50,12 +51,12 @@ export class UiNumberFieldInputDirective implements OnInit, OnDestroy {
     private releaseInput: (() => void) | null = null;
 
     /**
-     * Synchronizes native validity after rendering. SSR emits only a stable `value` attribute.
+     * Synchronizes native validity after rendering. Let replay deliver any unformatted
+     * server edit before the formatter takes ownership of subsequent model writes.
      */
     constructor() {
+        bindUiDraftText(this.element, this.field.displayValue);
         afterRenderEffect(() => {
-            const value = this.field.displayValue();
-            if (this.element.value !== value) this.element.value = value;
             this.element.setCustomValidity(this.field.validationMessage());
         });
     }

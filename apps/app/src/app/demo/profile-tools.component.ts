@@ -12,6 +12,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiInputDirective } from '@ui/components/input/input.directive';
+import { UiDraftValueDirective } from '@ui/utils/draft-value.directive';
 import { DesignSession } from './designer/design-session';
 import type { ThemeDraft } from './theme-builder.model';
 
@@ -22,7 +23,7 @@ import type { ThemeDraft } from './theme-builder.model';
 @Component({
     selector: 'iex-profile-tools',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RouterLink, UiButtonComponent, UiInputDirective],
+    imports: [UiDraftValueDirective, RouterLink, UiButtonComponent, UiInputDirective],
     templateUrl: './profile-tools.component.html',
     styleUrl: './profile-tools.component.css',
 })

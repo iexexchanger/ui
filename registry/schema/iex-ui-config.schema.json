@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/iexexchanger/ui/1.x/registry/schema/iex-ui-config.schema.json",
+  "$id": "https://raw.githubusercontent.com/iexexchanger/ui/2.x/registry/schema/iex-ui-config.schema.json",
   "title": "iEX UI Project Config",
   "type": "object",
   "additionalProperties": false,

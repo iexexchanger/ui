@@ -35,6 +35,11 @@
       "target": "components/button-group/button-group.component.ts"
     },
     {
+      "path": "packages/ui/components/button-group/button-group.layout.ts",
+      "type": "registry:ui",
+      "target": "components/button-group/button-group.layout.ts"
+    },
+    {
       "path": "packages/ui/components/button-group/button-group.types.ts",
       "type": "registry:ui",
       "target": "components/button-group/button-group.types.ts"
@@ -79,6 +84,6 @@
       "toggle-group"
     ],
     "framework": "angular",
-    "contentHash": "cc86205c7a5ba831846c32d092bb807772f45516039580d918df0006e6391490"
+    "contentHash": "f6dafa4c97b22f69e747ffe06d4d60bef0593b91f0b66f4fdd6b3a97412a4b76"
   }
 }

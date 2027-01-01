@@ -204,3 +204,9 @@ h3 {
         padding-inline: 0.5rem;
     }
 }
+
+@container (width < 16rem) {
+    .filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

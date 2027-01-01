@@ -103,6 +103,20 @@ class AlertTriggerHost {
 }
 
 describe('Public component accessibility and lifecycle', () => {
+    it('assigns required state and form hints to the inner field of a bridged control', async () => {
+        const fixture = TestBed.createComponent(FormHost);
+        await fixture.whenStable();
+        const root: HTMLElement = fixture.nativeElement;
+        const wrapper = element(root, 'ui-text-input');
+        const input = element(root, 'input');
+
+        expect(input.getAttribute('aria-required')).toBe('true');
+        expect(input.getAttribute('aria-describedby')).toBeTruthy();
+        expect(wrapper.hasAttribute('data-required')).toBe(true);
+        expect(wrapper.hasAttribute('aria-required')).toBe(false);
+        expect(wrapper.hasAttribute('aria-describedby')).toBe(false);
+    });
+
     it('keeps a single AlertDialog button and restores focus to it', async () => {
         const fixture = TestBed.createComponent(AlertTriggerHost);
         await fixture.whenStable();

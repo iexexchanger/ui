@@ -3,10 +3,8 @@
     role="group"
     [attr.aria-label]="ariaLabel()"
     [attr.aria-invalid]="isInvalid() ? 'true' : null"
-    [attr.aria-readonly]="readonly() ? 'true' : null"
     [attr.id]="controlId()"
     [attr.aria-describedby]="describedBy()"
-    [attr.aria-required]="isRequired() ? 'true' : null"
     (pointerleave)="clearPreview()"
 >
     <div class="ui-calendar-months">
@@ -118,6 +116,7 @@
                 <div
                     role="grid"
                     [attr.aria-label]="month.label"
+                    [attr.aria-readonly]="readonly() ? 'true' : null"
                     [attr.aria-multiselectable]="mode() !== 'single' ? 'true' : null"
                 >
                     <div class="ui-calendar-weekdays" role="row">
@@ -132,7 +131,12 @@
                                 [attr.aria-label]="day.fullLabel"
                                 [attr.title]="day.fullLabel"
                             >
-                                <span aria-hidden="true">{{ day.label }}</span>
+                                <span aria-hidden="true" class="ui-calendar-short">
+                                    {{ day.label }}
+                                </span>
+                                <span aria-hidden="true" class="ui-calendar-narrow">
+                                    {{ day.narrowLabel }}
+                                </span>
                                 <span class="sr-only">{{ day.fullLabel }}</span>
                             </div>
                         }
@@ -232,7 +236,8 @@
         </div>
     }
     <ng-content select="[uiCalendarFooter]" />
-    @if (isRequired()) {
+    @if (requiredHintId(); as hintId) {
+        <span class="sr-only" [id]="hintId">{{ requiredText() }}</span>
         <input
             class="sr-only"
             type="text"

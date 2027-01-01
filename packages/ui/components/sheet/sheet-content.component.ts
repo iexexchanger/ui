@@ -18,7 +18,7 @@ import type { UiSheetSide } from './sheet.types';
  *
  * Drawer owns the portal, focus trapping and restoration, Escape, outside presses, theming, and
  * cleanup. Sheet reuses that overlay controller. Provide one content component per root. Projected
- * parts share its injection context.
+ * parts share its injection context. The accessible name belongs to the Drawer dialog.
  */
 @Component({
     selector: 'ui-sheet-content',
@@ -45,7 +45,11 @@ import type { UiSheetSide } from './sheet.types';
             <ng-content />
         </ui-drawer-content>
     `,
-    host: { 'data-slot': 'sheet-content-host', style: 'display: contents' },
+    host: {
+        'data-slot': 'sheet-content-host',
+        style: 'display: contents',
+        '[attr.aria-label]': 'null',
+    },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiSheetContentComponent {
@@ -57,6 +61,9 @@ export class UiSheetContentComponent {
     readonly side = input<UiSheetSide | null>(null);
     readonly className = input<string>('', { alias: 'class' });
     readonly overlayClass = input('');
+    /**
+     * Names the panel when no Sheet title is present. Omitted by default.
+     */
     readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
     readonly showCloseButton = input(true, { transform: booleanAttribute });
     readonly closeOnOutsideClick = input(true, { transform: booleanAttribute });

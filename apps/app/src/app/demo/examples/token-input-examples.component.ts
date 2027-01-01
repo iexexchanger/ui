@@ -4,7 +4,7 @@ import { ExampleCardComponent } from '../../example-card.component';
 
 /**
  * Adds multiple tags by keyboard or paste. Native form submission sends the list as repeated
- * parameters.
+ * parameters. Bind the count to the output element so a native reset can replace its text node.
  */
 @Component({
     selector: 'iex-token-input-detailed-examples',
@@ -19,9 +19,11 @@ import { ExampleCardComponent } from '../../example-card.component';
             <form class="grid w-full min-w-0 gap-3 text-sm">
                 <div class="flex items-center justify-between gap-2">
                     <label for="token-input-topics" class="font-medium">Topics</label>
-                    <output dir="ltr" class="text-muted-foreground tabular-nums">
-                        {{ topics().length }} / 5
-                    </output>
+                    <output
+                        dir="ltr"
+                        class="text-muted-foreground tabular-nums"
+                        [textContent]="topics().length + ' / 5'"
+                    ></output>
                 </div>
                 <ui-token-input
                     id="token-input-topics"

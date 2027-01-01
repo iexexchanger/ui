@@ -67,3 +67,16 @@ a:focus-visible,
         display: none;
     }
 }
+
+/* Keep category names on one line and move whole links to the next row. */
+@container example-navigation (width < 17rem) {
+    nav {
+        flex-wrap: wrap;
+        column-gap: 0.5rem;
+    }
+
+    a {
+        flex: 1 0 auto;
+        padding-block: 0.5rem;
+    }
+}

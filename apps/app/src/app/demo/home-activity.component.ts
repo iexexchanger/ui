@@ -3,6 +3,7 @@ import { RouterLink } from '@angular/router';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiCardComponent } from '@ui/components/card';
 import { UiSliderDirective } from '@ui/components/slider';
+import { UiDraftValueDirective } from '@ui/utils/draft-value.directive';
 import { UiIdGenerator } from '@ui/utils';
 
 /**
@@ -77,7 +78,13 @@ function activityCurve(): string {
  */
 @Component({
     selector: 'iex-home-activity',
-    imports: [RouterLink, UiCardComponent, UiButtonComponent, UiSliderDirective],
+    imports: [
+        UiDraftValueDirective,
+        RouterLink,
+        UiCardComponent,
+        UiButtonComponent,
+        UiSliderDirective,
+    ],
     templateUrl: './home-activity.component.html',
     styleUrl: './home-activity.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,

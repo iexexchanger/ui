@@ -62,7 +62,8 @@ interface ViewportGeometry {
  * Renders a bounded window of a data-backed select. Rows have a fixed height, and the row stride
  * includes the gap for the current density. Only the CDK viewport scrolls. The portal's flex
  * container limits its height. Focus stays on the listbox when rows are recycled. The parent select
- * owns search, form value, and the logical highlight.
+ * owns search, form value, and the logical highlight. A modal can resize while its header
+ * has focus, so retain the visible highlight without focusing the list again.
  *
  * @internal Created by Select Content and omitted from the public entry point.
  */
@@ -149,6 +150,8 @@ interface ViewportGeometry {
             display: none;
         }
         .ui-select-virtual-row {
+            /* A long label must not widen the absolutely positioned CDK content wrapper. */
+            contain: inline-size;
             box-sizing: border-box;
             padding-bottom: var(--ui-list-gap, 0.125rem);
             overflow: clip;
@@ -402,8 +405,8 @@ export class UiSelectVirtualViewportComponent implements UiSelectVirtualControll
     }
 
     /**
-     * Keeps the active row visible across resize or density changes only while the viewport owns
-     * focus. Use a single snapshot of the previous viewport because a larger rem size may already
+     * Keeps a visible highlight in view when the user resizes a modal using its header, or when
+     * the anchored viewport or its search field owns focus. A larger rem size may already
      * have clamped the offset. Manual scrolling updates the snapshot first, so an offscreen
      * highlight stays offscreen.
      *
@@ -421,7 +424,7 @@ export class UiSelectVirtualViewportComponent implements UiSelectVirtualControll
         const ownSearch =
             this.select.isSearchable() &&
             panel?.querySelector('[data-ui-select-search-input]') === active;
-        if (!element.contains(active) && !ownSearch) return null;
+        if (!element.contains(active) && !ownSearch && !this.select.modalList()) return null;
         const id = this.select.getHighlightedItemId();
         const index = previous.options.findIndex((option) => option.id === id);
         if (id === null || index === -1) return null;

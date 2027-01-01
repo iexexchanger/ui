@@ -12,7 +12,7 @@ import { ChangeDetectionStrategy, Component, computed, input, model, output } fr
         @if (current(); as item) {
             <section [attr.aria-label]="item.title">
                 <div aria-live="polite">
-                    <small>{{ position() + 1 }} / {{ steps().length }}</small>
+                    <small dir="ltr">{{ position() + 1 }} / {{ steps().length }}</small>
                     <h3>{{ item.title }}</h3>
                     <p>{{ item.description }}</p>
                 </div>

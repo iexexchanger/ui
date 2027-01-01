@@ -183,3 +183,31 @@
         font-size: 0.875rem;
     }
 }
+
+@container (width < 17rem) {
+    .team-header {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 0.375rem;
+    }
+
+    .invite-button {
+        grid-area: auto;
+        justify-self: start;
+    }
+
+    .team-list li {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding-block: 0.625rem;
+    }
+
+    .member-role {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .copy-button {
+        height: auto;
+        min-height: 2.25rem;
+        padding-block: 0.375rem;
+    }
+}

@@ -32,7 +32,7 @@ import {
     registerUiLayer,
     uiLayerOwnsEvent,
 } from '../../core/overlay';
-import { isDomNode } from '../../utils';
+import { isDomNode } from '../../utils/dom';
 import { UiDialogComponent } from './dialog.component';
 import { UiDialogContext } from './dialog-context';
 import { focusDialogOnOpen } from './dialog-focus';

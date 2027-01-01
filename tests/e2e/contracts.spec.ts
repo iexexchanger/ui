@@ -19,7 +19,9 @@ async function expectPopupTarget(page: Page, trigger: Locator): Promise<void> {
 
 test.beforeEach(async ({ page }) => openContracts(page));
 
-test('Signal Forms mark fields as touched on blur and clear their state on reset', async ({ page }) => {
+test('Signal Forms mark fields as touched on blur and clear their state on reset', async ({
+    page,
+}) => {
     const input = page.getByRole('textbox', { name: 'Имя клиента' });
     await expect(page.getByRole('status', { name: 'Signal touched' })).toHaveText('false');
     await input.focus();
@@ -90,7 +92,9 @@ test('native FormData contains the expected values and form reset synchronizes C
     ).toEqual([]);
 });
 
-test('invalid DatePicker text prevents submission of the previously confirmed date', async ({ page }) => {
+test('invalid DatePicker text prevents submission of the previously confirmed date', async ({
+    page,
+}) => {
     const input = page.getByRole('textbox', { name: 'Дата бронирования', exact: true });
     await input.fill('2026-12-25');
     await input.press('Tab');
@@ -183,9 +187,7 @@ test('the native date input rejects invalid dates and excludes invalid text from
     );
 });
 
-test('popup IDs are unique and aria-controls points to the mounted listbox', async ({
-    page,
-}) => {
+test('popup IDs are unique and aria-controls points to the mounted listbox', async ({ page }) => {
     for (const name of ['Валюта', 'Страна']) {
         const trigger = page.getByRole('combobox', {
             name,
@@ -230,6 +232,48 @@ test('the RTL scrollbar moves the viewport on wheel input and thumb drag', async
     await expect.poll(() => viewport.evaluate((node) => node.scrollLeft)).not.toBe(beforeDrag);
 });
 
+/**
+ * A resize can remove the focused option before the first adaptive drawer finishes loading.
+ * Hold the deferred code until the keyboard action has closed the pending presentation.
+ */
+test('Escape cancels a picker while its first drawer is loading', async ({ page }) => {
+    await page.setViewportSize({ width: 800, height: 700 });
+    const trigger = page.getByRole('combobox', { name: 'Валюта', exact: true });
+    await trigger.click();
+    await expect(page.getByRole('option', { name: 'Доллар' })).toBeFocused();
+
+    let release: () => void = () => {};
+    const ready = new Promise<void>((resolve) => {
+        release = resolve;
+    });
+    await page.route('**/*.js*', async (route) => {
+        await ready;
+        await route.continue();
+    });
+    try {
+        await page.setViewportSize({ width: 375, height: 600 });
+        await expect(trigger).toHaveAttribute('aria-haspopup', 'dialog');
+        await expect(page.getByRole('dialog')).toHaveCount(0);
+        await page.locator('body').dispatchEvent('keydown', { key: 'Escape', isComposing: true });
+        await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+        await page.keyboard.press('Escape');
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+        await expect(trigger).toBeFocused();
+    } finally {
+        release();
+    }
+
+    await trigger.press('Enter');
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+});
+
+/**
+ * Measure the new presentation after rotation. The old connected node can briefly have an
+ * empty rectangle while the modal takes ownership of the same options.
+ */
 test('the open popup stays inside the window after a viewport resize', async ({ page }) => {
     for (const [name, role, slot] of [
         ['Валюта', 'combobox', 'select-content'],
@@ -241,11 +285,14 @@ test('the open popup stays inside the window after a viewport resize', async ({ 
         const panel = page.locator(`div[data-slot="${slot}"]`);
         await expect(panel).toBeVisible();
         await page.setViewportSize({ width: 375, height: 600 });
+        await expect(page.getByRole('dialog').locator(panel)).toBeVisible();
         await expect
             .poll(() =>
                 panel.evaluate((node) => {
                     const rectangle = node.getBoundingClientRect();
                     return (
+                        rectangle.width > 0 &&
+                        rectangle.height > 0 &&
                         rectangle.left >= 0 &&
                         rectangle.right <= document.documentElement.clientWidth + 1 &&
                         rectangle.top >= 0 &&
@@ -255,12 +302,12 @@ test('the open popup stays inside the window after a viewport resize', async ({ 
             )
             .toBe(true);
         await page.keyboard.press('Escape');
+        await expect(panel).toBeHidden();
+        await expect(trigger).toHaveAttribute('aria-expanded', 'false');
     }
 });
 
-test('OTP supports paste, selection, editing, and autofill events', async ({
-    page,
-}) => {
+test('OTP supports paste, selection, editing, and autofill events', async ({ page }) => {
     const otp = page.getByRole('textbox', { name: 'Код подтверждения' });
     await page.locator('ui-input-otp-slot').first().click();
     await expect(otp).toBeFocused();
@@ -313,6 +360,30 @@ test('Clipboard writes the test text through the browser API', async ({
     }
 });
 
+/**
+ * A Combobox action shares the field's density. Plain buttons in the fixture have
+ * different padding, which would crowd the icon or stretch the entire field.
+ */
+test('Combobox actions keep their inset at every theme density', async ({ page }) => {
+    for (const density of ['default', 'compact', 'comfortable']) {
+        const group = page.locator(`[data-ui-density="${density}"] ui-combobox ui-input-group`);
+        const action = group.locator('[data-input-group-button]');
+        const fieldBox = await group.boundingBox();
+        const actionBox = await action.boundingBox();
+        if (!fieldBox || !actionBox) {
+            throw new Error(`The ${density} Combobox must show its trigger.`);
+        }
+        expect(actionBox.y - fieldBox.y).toBeCloseTo(4, 1);
+        expect(fieldBox.y + fieldBox.height - actionBox.y - actionBox.height).toBeCloseTo(4, 1);
+        await expect(action).toHaveCSS('padding-inline-start', '0px');
+        await expect(action).toHaveCSS('padding-inline-end', '0px');
+    }
+});
+
+/**
+ * Check all the native controls before inspecting overrides so a theme change cannot
+ * silently alter a neighboring field's size or success color.
+ */
 test('density changes layout and both the height override and success state honor the theme', async ({
     page,
 }) => {

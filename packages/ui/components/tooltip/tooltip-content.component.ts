@@ -197,6 +197,7 @@ export class UiTooltipContentComponent implements AfterViewInit {
             }
             this.floating.synchronize({
                 open: this.tooltip.isOpen(),
+                acceptsKeydown: this.tooltip.isOpen,
                 anchor: this.tooltip.getTriggerElement(),
                 template: this.template(),
                 side: this.side(),

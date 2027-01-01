@@ -47,9 +47,11 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
 <form class="grid w-full min-w-0 gap-3 text-sm">
     <div class="flex items-center justify-between gap-2">
         <label for="token-input-topics" class="font-medium">Topics</label>
-        <output dir="ltr" class="text-muted-foreground tabular-nums">
-            {{ topics().length }} / 5
-        </output>
+        <output
+            dir="ltr"
+            class="text-muted-foreground tabular-nums"
+            [textContent]="topics().length + ' / 5'"
+        ></output>
     </div>
     <ui-token-input
         id="token-input-topics"

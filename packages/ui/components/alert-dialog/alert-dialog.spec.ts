@@ -149,6 +149,15 @@ describe('Alert Dialog confirmation and motion', () => {
     });
     afterEach(() => vi.restoreAllMocks());
 
+    it('keeps the static fallback name on the alertdialog alone', async () => {
+        const fixture = TestBed.createComponent(AlertDialogHost);
+        fixture.componentInstance.open.set(true);
+        await fixture.whenStable();
+
+        expect(node('[role="alertdialog"]').getAttribute('aria-label')).toBe('Подтверждение');
+        expect(node('ui-alert-dialog-content').hasAttribute('aria-label')).toBe(false);
+    });
+
     it('labels the alertdialog and initially focuses the safer cancel action', async () => {
         const fixture = TestBed.createComponent(AlertDialogHost);
         await fixture.whenStable();

@@ -254,3 +254,32 @@ test('Carousel supports vertical navigation and RTL in the Data Display gallery'
     await horizontal.locator('ui-carousel-next button').click();
     await expect.poll(async () => (await geometry(horizontal)).visible[0]).toBe(1);
 });
+
+/**
+ * Focus stays on the active arrow at either end, even while activation is blocked.
+ * Repeating the key must not move the carousel or the user to a different control.
+ */
+test('Carousel keeps focus on the arrow that reaches a boundary', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/components/carousel');
+    const carousel = page.getByRole('region', { name: 'Vertical slides' });
+    const previous = carousel.locator('ui-carousel-previous button');
+    const next = carousel.locator('ui-carousel-next button');
+    await expect(next).toBeEnabled();
+    await expect(previous).toHaveJSProperty('disabled', true);
+    for (const [control, visible] of [
+        [next, [3, 4]],
+        [previous, [0, 1]],
+    ] as const) {
+        await control.focus();
+        for (let step = 0; step < 3; step++) {
+            await page.keyboard.press('Enter');
+        }
+        await expect(control).toBeDisabled();
+        await expect(control).toBeFocused();
+        await page.keyboard.press('Space');
+        await expect.poll(async () => (await geometry(carousel)).visible).toEqual(visible);
+        await carousel.focus();
+        await expect(control).toHaveJSProperty('disabled', true);
+    }
+});

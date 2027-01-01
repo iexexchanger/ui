@@ -380,6 +380,39 @@ it('stages a versioned CLI with only checked registry files and reusable templat
     expect(existsSync(join(cwd, 'other'))).toBe(false);
 });
 
+it('keeps local component links and identifies gallery sources as checkout paths in packed guides', () => {
+    preparePackage();
+    const guide = 'docs/components/demo.md';
+    const example = 'apps/app/src/app/demo/examples/demo-examples.component.ts';
+    const intro = 'Open `/forms` in the gallery to try this example.';
+    const link = `[Angular source](../../${example})`;
+    const source = [
+        '# Demo',
+        '',
+        '[UiDemo](../../packages/ui/components/demo/demo.ts)',
+        '',
+        '## Example',
+        '',
+        `${intro} See the ${link} for imports, state, and event handlers.`,
+        '',
+        '```html',
+        `<ui-demo>See the ${link}</ui-demo>`,
+        '```',
+        '',
+    ].join('\n');
+    write(join(root, guide), source);
+    write(join(root, example), 'export {};');
+
+    const result = cli('pack', 'private-cli');
+    expect(result.code, result.output).toBe(0);
+    const catalog = join(cwd, 'private-cli/catalog');
+    expect(readFileSync(join(catalog, guide), 'utf8')).toBe(
+        source.replace('the ' + link, '`' + example + '` in the iEX UI checkout'),
+    );
+    expect(existsSync(join(catalog, 'apps'))).toBe(false);
+    expect(readFileSync(join(root, guide), 'utf8')).toBe(source);
+});
+
 it('binds an explicit release version to the archive and its catalog without changing source', () => {
     preparePackage();
     write(join(root, 'docs/components/demo.md'), '# Demo\n');

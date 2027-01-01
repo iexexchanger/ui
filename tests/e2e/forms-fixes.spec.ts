@@ -59,6 +59,33 @@ test('Signal Forms submit nine control types under their field names', async ({ 
     );
 });
 
+test('a preselected Signal Forms radio submits the field value after native reset', async ({ page }) => {
+    await page.goto('/forms-fixes');
+    await assertFixtureBuild(page);
+    const form = page.locator('[data-signal-native-form]');
+    const first = form.locator('input[name="native.radio"][value="a"]');
+    const second = form.locator('input[name="native.radio"][value="b"]');
+    await expect(second).toBeChecked();
+    await expect(first).not.toBeChecked();
+    await second.focus();
+    await second.press('ArrowLeft');
+    await expect(first).toBeFocused();
+    await expect(first).toBeChecked();
+    await expect(second).not.toBeChecked();
+    // Native reset applies the original default synchronously. Without a form reset
+    // handler the Signal Forms model keeps the user's choice and restores it on render.
+    const nativeDefault = await form.evaluate((element) => {
+        if (!(element instanceof HTMLFormElement)) throw new Error('Expected a form.');
+        element.reset();
+        return new FormData(element).get('native.radio');
+    });
+    expect(nativeDefault).toBe('b');
+    await expect(first).toBeChecked();
+    await expect(second).not.toBeChecked();
+    await form.getByRole('button', { name: 'Сериализовать поля' }).click();
+    await expect(form.locator('[data-native-entries]')).toContainText('["native.radio","a"]');
+});
+
 for (const { name, role, accessibleName } of [
     { name: 'Портал выбора', role: 'button', accessibleName: 'Портал выбора Первый' },
     { name: 'Портал даты', role: 'button', accessibleName: 'Портал даты 12 окт. 2026 г.' },

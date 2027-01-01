@@ -45,6 +45,7 @@ import {
     UiSelectValueComponent,
     type UiSelectValue,
 } from '@ui/components/select';
+import { preventUiDefault } from '@ui/utils/activation';
 import { UiControlGlyphComponent } from '@ui/utils/control-glyph.component';
 import {
     designProfile,
@@ -263,7 +264,8 @@ export class CreatePageComponent implements OnDestroy {
     /**
      * Handles builder shortcuts while preserving text entry and Select typeahead. Selection
      * buttons retain history shortcuts after the list closes. Dialogs handle their own keys and
-     * use native buttons for focus restoration.
+     * use native buttons for focus restoration. Shortcuts queued before hydration can still
+     * change the preview after the original browser action has finished.
      *
      * @param event Key event that a child control has yet to handle.
      */
@@ -308,6 +310,6 @@ export class CreatePageComponent implements OnDestroy {
         } else {
             return;
         }
-        event.preventDefault();
+        preventUiDefault(event);
     }
 }

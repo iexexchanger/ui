@@ -49,7 +49,7 @@ Import from `@ui/components/sheet`.
 | side | input | import("@angular/core").InputSignal&lt;UiSheetSide \| null&gt; | Physical edge of the screen. Omit to inherit the side from the root. |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; |  |
 | overlayClass | input | import("@angular/core").InputSignal&lt;string&gt; |  |
-| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
+| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Names the panel when no Sheet title is present. Omitted by default. |
 | showCloseButton | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | closeOnOutsideClick | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | closeOnEscape | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |

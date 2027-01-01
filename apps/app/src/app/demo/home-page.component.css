@@ -23,6 +23,9 @@
 }
 
 .home-hero h1 {
+    max-inline-size: 100%;
+    hyphens: auto;
+    overflow-wrap: anywhere;
     margin-block-start: 1.25rem;
     font-size: clamp(2rem, 3.25vw, 2.875rem);
     line-height: 1.1;
@@ -39,7 +42,7 @@
     letter-spacing: -0.015em;
 }
 
-@media (width >= 44rem) {
+@container home-shell (width >= 44rem) {
     .home-hero p span {
         display: block;
     }
@@ -135,6 +138,7 @@ iex-home-team {
 
 .calendar-body {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     place-items: center;
     /* Reserve space for the header and up to six weeks. Mounting the calendar or switching
        months must leave the adjacent chart and form in place. */
@@ -189,7 +193,8 @@ iex-home-examples {
 .shortcuts {
     grid-area: shortcuts;
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+    overflow-wrap: anywhere;
     gap: min(1vw, 1rem);
 }
 
@@ -229,6 +234,7 @@ iex-home-examples {
 }
 
 .home-docs {
+    container: playground / inline-size;
     scroll-margin-block-start: calc(var(--site-height, 4rem) + 1rem);
 }
 
@@ -261,6 +267,7 @@ iex-home-examples {
 /* Reserve the code panel's height between removing one panel and creating the next so
    language changes keep the tabs in place. */
 .playground ui-tabs {
+    grid-template-columns: minmax(0, 1fr);
     --playground-code-height: 13.5rem;
     grid-template-rows: auto minmax(var(--playground-code-height), 1fr);
 }
@@ -280,7 +287,7 @@ iex-home-examples {
     padding: var(--gallery-padding);
 }
 
-@media (width < 64rem) {
+@container home-shell (width < 64rem) {
     .gallery-columns {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-areas:
@@ -297,7 +304,7 @@ iex-home-examples {
     }
 }
 
-@media (44rem <= width < 64rem) {
+@container home-shell (44rem <= width < 64rem) {
     .more-reserve {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         grid-template-rows: minmax(18rem, auto) minmax(24rem, auto);
@@ -318,7 +325,7 @@ iex-home-examples {
     }
 }
 
-@media (width < 44rem) {
+@container home-shell (width < 44rem) {
     .home-hero {
         padding-block: 2.25rem 2.625rem;
     }
@@ -373,5 +380,46 @@ iex-home-examples {
     .playground-preview {
         border-inline-end: none;
         border-block-end: 1px solid var(--border);
+    }
+}
+
+/* Shrink the margins before wrapping controls. Let long actions grow in height so
+   their second line remains part of the button. */
+@container home-shell (width < 18rem) {
+    .home-showcase {
+        --gallery-padding: 0.5rem;
+    }
+
+    .calendar-body {
+        margin-inline: -0.25rem;
+    }
+
+    .home-hero a,
+    .progress-card a {
+        height: auto;
+        max-width: 100%;
+        padding-block: 0.375rem;
+        text-align: center;
+    }
+}
+
+@container playground (width < 17rem) {
+    .section-heading a {
+        padding-inline: 0.375rem;
+    }
+
+    .playground-options {
+        grid-template-columns: minmax(0, 1fr);
+        padding-inline: 0.5rem;
+    }
+
+    .playground-tools {
+        flex-wrap: wrap;
+        gap: 0.375rem;
+        padding-inline: 0.25rem;
+    }
+
+    .playground-tools ui-tabs-list button {
+        padding-inline: 0.25rem;
     }
 }

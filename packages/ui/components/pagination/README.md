@@ -46,7 +46,7 @@ iEX UI adds page generation. A `computed` calculates the page count, and a `link
 
 PaginationLink uses the shared Button factory. The active page uses `outline` and the others use `ghost`. The `size` input accepts every Button size. Page numbers default to `icon` (32 px) and arrows to `default`. Other options include `icon-xs`, `icon-sm`, `icon-lg`, and the text sizes.
 
-Controls accept `text`, `ariaLabel`, `href`, `size`, `disabled`, and `class`. Set the text to an empty string and use `size="icon"` for an icon-only control. On narrow screens, Next and Previous hide their visible labels and keep their accessible names. First and Last are iEX UI extensions.
+Controls accept `text`, `ariaLabel`, `href`, `size`, `disabled`, and `class`. Set the text to an empty string and use `size="icon"` for an icon-only control. First, Previous, Next and Last keep their accessible names when the labels are hidden. This happens below the Tailwind `sm` screen breakpoint or when the navigation region is narrower than the `@sm` container breakpoint (24 rem by default). First and Last are iEX UI extensions.
 
 Lucide icons use the same compact sizing and symmetrical padding as Button. Icons mirror in RTL. The list wraps with a 2 px gap and a 32 px decorative ellipsis. Navigation, list semantics, and `aria-current="page"` are preserved.
 

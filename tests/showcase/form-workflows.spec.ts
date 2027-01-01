@@ -99,3 +99,32 @@ test('confirms only the reviewed occurrence of a repeated local time', async ({ 
         '06:30:00.000Z',
     );
 });
+
+/**
+ * Holding Enter must not accept a range before the reader can inspect it.
+ * Use the current focus for the second activation, without refocusing a locator.
+ */
+test('keeps the range action focused and waits for a separate confirmation', async ({ page }) => {
+    await page.goto('/components/date-picker#examples');
+    const range = page.locator('ui-date-time-range');
+    const review = range.getByRole('button', { name: 'Review range' });
+    const confirm = range.getByRole('button', { name: 'Confirm range' });
+    await range.getByRole('button', { name: '2026-11-01T06:30:00.000Z' }).click();
+    await review.focus();
+    await page.keyboard.down('Enter');
+    try {
+        await expect(confirm).toBeFocused();
+        await page.keyboard.down('Enter');
+        await expect(confirm).toBeFocused();
+        await expect(range.getByRole('status')).toContainText('2026-11-01T06:30:00.000Z');
+        await expect(page.getByText('Confirmed range:', { exact: false })).toHaveCount(0);
+    } finally {
+        await page.keyboard.up('Enter');
+    }
+
+    await page.keyboard.press('Space');
+    await expect(review).toBeFocused();
+    await expect(page.getByText('Confirmed range:', { exact: false })).toContainText(
+        '06:30:00.000Z',
+    );
+});

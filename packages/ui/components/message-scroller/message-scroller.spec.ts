@@ -414,6 +414,184 @@ describe('Message Scroller position, commands, and lifecycle', () => {
         expect(scene.spacer.hidden).toBe(false);
     });
 
+    /**
+     * Firefox may shrink the scroll range before the first frame of native Home.
+     * It clamps the viewport to the new bottom and emits scrollend there. Only an
+     * unmodified, uncanceled Home on the reading area should recover from that stop.
+     */
+    it.each([
+        'viewport',
+        'earlier row',
+        'nested link',
+        'selection',
+        'modifier',
+        'prevented',
+        'wheel',
+        'next key',
+        'blur',
+        'unmounted',
+    ])('handles a shorter range during native Home with %s', async (action) => {
+        const scene = await createScene((host) => host.follow.set(true));
+        const viewport = scene.viewport;
+        const recover = action === 'viewport' || action === 'earlier row';
+        viewport.dispatchEvent(new Event('scrollend'));
+        const target = action === 'nested link' ? element(scene.content, 'a') : viewport;
+        target.focus();
+        const key = new KeyboardEvent('keydown', {
+            key: 'Home',
+            cancelable: true,
+            bubbles: true,
+            shiftKey: action === 'selection',
+            ctrlKey: action === 'modifier',
+        });
+        const scroll = vi.mocked(viewport.scrollTo).mockClear();
+
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+            target.dispatchEvent(key);
+            expect(key.defaultPrevented).toBe(false);
+            if (action === 'prevented') key.preventDefault();
+            expect(scroll).not.toHaveBeenCalled();
+
+            vi.advanceTimersByTime(110);
+            scene.fixture.componentInstance.rows.update((rows) =>
+                rows.map((row) => {
+                    const changed = action === 'earlier row' ? 'a' : 'd';
+                    return row.id === changed ? { ...row, height: row.height - 60 } : row;
+                }),
+            );
+            viewport.scrollTop = scene.end();
+            viewport.dispatchEvent(new Event('scroll'));
+            viewport.dispatchEvent(new Event('scrollend'));
+            await vi.advanceTimersByTimeAsync(1);
+            await scene.resize();
+
+            if (action === 'wheel') viewport.dispatchEvent(new WheelEvent('wheel', { deltaY: -20 }));
+            if (action === 'next key') {
+                viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp' }));
+            }
+            if (action === 'blur') viewport.blur();
+            if (action === 'unmounted') {
+                scene.fixture.componentInstance.mounted.set(false);
+                await vi.advanceTimersByTimeAsync(1);
+                await scene.render();
+            }
+            vi.advanceTimersByTime(110);
+            expect(viewport.scrollTop).toBe(scene.end());
+            vi.advanceTimersByTime(400);
+            flushFrames();
+        } finally {
+            vi.useRealTimers();
+        }
+
+        await scene.fixture.whenStable();
+        expect(viewport.scrollTop).toBe(recover ? 0 : scene.end());
+        expect(scroll).toHaveBeenCalledTimes(recover ? 1 : 0);
+        if (recover) {
+            expect(document.activeElement).toBe(viewport);
+            expect(scene.controller.scrollable()).toEqual({ start: false, end: true });
+        }
+    });
+
+    /**
+     * A busy event loop can deliver the quiet timer before the first resize frame.
+     * Firefox then reports the recovered offset and scrollend together. A pending
+     * measurement must not bring the reader back to the row visible before Home.
+     */
+    it('keeps the start reached by Home when the resize frame arrives late', async () => {
+        const scene = await createScene((host) => host.follow.set(true));
+        const { viewport, fixture } = scene;
+        viewport.dispatchEvent(new Event('scrollend'));
+        viewport.focus();
+        const scroll = vi.mocked(viewport.scrollTo).mockClear();
+
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+            viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+            fixture.componentInstance.rows.update((rows) =>
+                rows.map((row) => (row.id === 'd' ? { ...row, height: row.height - 60 } : row)),
+            );
+            viewport.scrollTop = scene.end();
+            vi.advanceTimersByTime(200);
+            expect(viewport.scrollTop).toBe(0);
+            viewport.dispatchEvent(new Event('scroll'));
+            viewport.dispatchEvent(new Event('scrollend'));
+        } finally {
+            vi.useRealTimers();
+        }
+
+        await scene.resize();
+        expect(viewport.scrollTop).toBe(0);
+        expect(scroll).toHaveBeenCalledTimes(1);
+        expect(scene.controller.scrollable()).toEqual({ start: false, end: true });
+        expect(document.activeElement).toBe(viewport);
+    });
+
+    /**
+     * A jump can finish before a queued measurement. With following
+     * disabled, both edges must replace the previously visible reading position.
+     */
+    it.each([
+        ['start', 'instant'],
+        ['end', 'instant'],
+        ['start', 'smooth'],
+        ['end', 'smooth'],
+    ] as const)(
+        'keeps the %s visible when a resize coincides with the last step of a %s jump',
+        async (edge, behavior) => {
+            const scene = await createScene();
+            const { viewport, controller } = scene;
+            await scene.userScroll(200);
+            const scroll = vi.mocked(viewport.scrollTo).mockClear();
+            const target = edge === 'start' ? 0 : scene.end();
+
+            if (behavior === 'smooth') scroll.mockImplementationOnce(() => undefined);
+            if (edge === 'start') {
+                controller.scrollToStart({ behavior });
+            } else {
+                controller.scrollToEnd({ behavior });
+            }
+            if (behavior === 'smooth') {
+                viewport.scrollTop = (200 + target) / 2;
+                viewport.dispatchEvent(new Event('scroll'));
+                await scene.render();
+                viewport.scrollTop = target;
+            }
+            expect(viewport.scrollTop).toBe(target);
+            viewport.dispatchEvent(new Event('scroll'));
+            viewport.dispatchEvent(new Event('scrollend'));
+            await scene.resize();
+
+            expect(viewport.scrollTop).toBe(target);
+            expect(scroll).toHaveBeenCalledTimes(1);
+            expect(controller.scrollable()).toEqual({ start: edge === 'end', end: edge === 'start' });
+        },
+    );
+
+    it('lets a native Home animation continue across an intervening row resize', async () => {
+        const scene = await createScene((host) => host.follow.set(true));
+        scene.viewport.dispatchEvent(new Event('scrollend'));
+        scene.viewport.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home' }));
+        scene.viewport.scrollTop = 200;
+        scene.viewport.dispatchEvent(new Event('scroll'));
+        await scene.render();
+
+        // WebKit can deliver the next scroll step after a row changes size but before
+        // the controller has measured that change. Restoring 200 here cancels Home.
+        for (const observer of TestResizeObserver.instances) observer.notify();
+        scene.viewport.scrollTop = 110;
+        scene.viewport.dispatchEvent(new Event('scroll'));
+        await scene.render();
+        expect(scene.viewport.scrollTop).toBe(110);
+
+        scene.viewport.scrollTop = 0;
+        scene.viewport.dispatchEvent(new Event('scroll'));
+        scene.viewport.dispatchEvent(new Event('scrollend'));
+        await scene.resize();
+        expect(scene.viewport.scrollTop).toBe(0);
+        expect(scene.controller.scrollable().end).toBe(true);
+    });
+
     it.each(['Home', 'wheel'])(
         'respects manual navigation via %s before a pending question pin',
         async (gesture) => {
@@ -991,6 +1169,72 @@ describe('Message Scroller position, commands, and lifecycle', () => {
         scene.viewport.dispatchEvent(new Event('scrollend'));
         flushFrames();
         expect(scene.controller.scrollable().start).toBe(false);
+    });
+
+    /**
+     * A native Home animation can stop the button's smooth scroll before the destination.
+     * Model its last offset and its early scrollend without waiting on wall-clock time.
+     */
+    it.each(['start', 'end'] as const)(
+        'finishes an interrupted jump to the %s once movement stops',
+        async (edge) => {
+            const scene = await createScene();
+            await scene.userScroll(200);
+            const scroll = vi.mocked(scene.viewport.scrollTo).mockClear();
+            scroll.mockImplementationOnce(() => undefined);
+            const target = edge === 'end' ? scene.end() : 0;
+            const stopped = edge === 'end' ? target - 90 : 90;
+
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+            try {
+                if (edge === 'end') {
+                    scene.controller.scrollToEnd();
+                } else {
+                    scene.controller.scrollToStart();
+                }
+
+                vi.advanceTimersByTime(120);
+                scene.viewport.scrollTop = stopped;
+                scene.viewport.dispatchEvent(new Event('scroll'));
+                scene.viewport.dispatchEvent(new Event('scrollend'));
+                vi.advanceTimersByTime(120);
+                expect(scene.viewport.scrollTop).toBe(stopped);
+                vi.advanceTimersByTime(500);
+                flushFrames();
+            } finally {
+                vi.useRealTimers();
+            }
+            await scene.fixture.whenStable();
+            expect(scene.viewport.scrollTop).toBe(target);
+            expect(scroll).toHaveBeenCalledTimes(2);
+            expect(scene.controller.autoscrolling()).toBe(false);
+        },
+    );
+
+    /**
+     * A user gesture wins over the quiet-period fallback even if the browser sends a
+     * scrollend for the earlier animation after the viewport has changed hands.
+     */
+    it('leaves an interrupted jump where the reader moves it', async () => {
+        const scene = await createScene((host) => host.initial.set('start'));
+        vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+        try {
+            vi.mocked(scene.viewport.scrollTo).mockImplementationOnce(() => undefined);
+            scene.controller.scrollToEnd();
+            scene.viewport.scrollTop = 140;
+            scene.viewport.dispatchEvent(new Event('scroll'));
+            scene.viewport.dispatchEvent(new WheelEvent('wheel', { deltaY: -60 }));
+            scene.viewport.scrollTop = 80;
+            scene.viewport.dispatchEvent(new Event('scroll'));
+            scene.viewport.dispatchEvent(new Event('scrollend'));
+            vi.advanceTimersByTime(500);
+            flushFrames();
+        } finally {
+            vi.useRealTimers();
+        }
+        await scene.fixture.whenStable();
+        expect(scene.viewport.scrollTop).toBe(80);
+        expect(scene.controller.autoscrolling()).toBe(false);
     });
 
     it('refines the end target during smooth scrolling without jumping to restore position', async () => {

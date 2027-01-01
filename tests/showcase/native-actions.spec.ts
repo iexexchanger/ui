@@ -57,6 +57,9 @@ test('Message Scroller jumps to the latest message and restores focus', async ({
     await page.getByRole('button', { name: 'Load history', exact: true }).click();
     await expect(viewport).toHaveAttribute('data-scrollable', /start/);
     await viewport.press('Home');
+    // A floating action can appear halfway through an interrupted native scroll.
+    // Home must finish even as offscreen message heights become known.
+    await expect.poll(() => viewport.evaluate((node) => node.scrollTop)).toBeLessThan(1);
     await expect(button).toHaveAttribute('data-active', 'true');
     await button.press('Enter');
     await expect(viewport).toBeFocused();

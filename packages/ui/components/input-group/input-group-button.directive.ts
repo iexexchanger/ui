@@ -65,7 +65,8 @@ export class UiInputGroupButtonDirective {
     readonly variant = input<UiButtonVariant>('ghost');
 
     /**
-     * `default` and `icon` inherit the group size. `xs` and `sm` fix the height at 24 and 32 px.
+     * `default` and `icon` inherit the group size. `xs` and `sm` set minimum heights of 24 and 32 px.
+     * A larger Button density token takes precedence. Text actions grow to fit wrapped labels.
      * Give square buttons an accessible name with `aria-label` or visually hidden text.
      */
     readonly size = input<UiInputGroupButtonSize>('default');

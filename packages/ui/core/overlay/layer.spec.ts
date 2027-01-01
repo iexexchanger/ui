@@ -56,6 +56,42 @@ describe('Overlay layer focus event ownership', () => {
         },
     );
 
+    it('keeps each key with its captured owner across close, reopen and final release', () => {
+        const doc = document.implementation.createHTMLDocument('Keyboard ownership');
+        const parent = doc.createElement('section');
+        const child = doc.createElement('section');
+        doc.body.append(parent, child);
+        let open = true;
+        const releaseParent = registerUiLayer(parent);
+        const releaseChild = registerUiLayer(child, undefined, () => open);
+        const first = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+        const second = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true });
+
+        try {
+            child.addEventListener('keydown', () => {
+                open = false;
+            }, { once: true });
+            child.dispatchEvent(first);
+            expect(uiLayerOwnsEvent(first, child)).toBe(true);
+            expect(uiLayerOwnsEvent(first, parent)).toBe(false);
+
+            parent.dispatchEvent(second);
+            expect(uiLayerOwnsEvent(second, parent)).toBe(true);
+            expect(uiLayerOwnsEvent(second, child)).toBe(false);
+            expect(uiLayerOwnsEvent(new PointerEvent('pointerdown'), child)).toBe(true);
+
+            open = true;
+            expect(uiLayerOwnsEvent(new KeyboardEvent('keydown'), child)).toBe(true);
+            expect(uiLayerOwnsEvent(second, parent)).toBe(true);
+            releaseChild();
+            expect(uiLayerOwnsEvent(first, child)).toBe(true);
+            expect(uiLayerOwnsEvent(new KeyboardEvent('keydown'), parent)).toBe(true);
+        } finally {
+            releaseChild();
+            releaseParent();
+        }
+    });
+
     it('removes the last document capture listeners exactly once and reinstalls them on reopen', () => {
         const documentRef = document.implementation.createHTMLDocument('Layer cleanup');
         const parent = documentRef.createElement('section');

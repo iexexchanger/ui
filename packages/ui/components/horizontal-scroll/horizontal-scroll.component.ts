@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
@@ -388,7 +389,8 @@ export class UiHorizontalScrollComponent {
     }
 
     /**
-     * Handles keyboard navigation. Accepts a general Event for strict Angular template checking.
+     * Accepts a general event for strict template checking. Move focus for both live and replayed
+     * arrows, leaving nested editors in charge of their own selection.
      */
     protected navigateByKeyboard(event: Event): void {
         if (!this.isKeyboardEvent(event)) {
@@ -406,7 +408,7 @@ export class UiHorizontalScrollComponent {
             return;
         }
 
-        event.preventDefault();
+        preventUiDefault(event);
         this.focusItem(direction, event.target);
     }
 

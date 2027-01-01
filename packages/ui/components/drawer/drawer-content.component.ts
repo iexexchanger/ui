@@ -42,7 +42,7 @@ import type { UiDrawerFocusTarget } from './drawer.types';
  * Content stays mounted through the exit transition. High-frequency gesture events run outside
  * signals so Angular updates only the public state and template. `afterRenderEffect` creates no
  * portal on the server. While open, the portal follows changes to the local theme, tokens,
- * font, direction, and language.
+ * font, direction, and language. The dialog inside the portal owns the accessible name.
  */
 @Component({
     selector: 'ui-drawer-content',
@@ -122,7 +122,10 @@ import type { UiDrawerFocusTarget } from './drawer.types';
     `,
     styleUrls: ['./drawer.component.scss', './drawer-scroll-fade.scss'],
     encapsulation: ViewEncapsulation.None,
-    host: { style: 'display: contents' },
+    host: {
+        style: 'display: contents',
+        '[attr.aria-label]': 'null',
+    },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiDrawerContentComponent {
@@ -156,6 +159,9 @@ export class UiDrawerContentComponent {
      */
     readonly className = input<string>('', { alias: 'class' });
     readonly overlayClass = input<string>('');
+    /**
+     * Names the dialog when no Drawer title is registered. Omitted by default.
+     */
     readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
     readonly showCloseButton = input(false, { transform: booleanAttribute });
     readonly showHandle = input<boolean | null, unknown>(null, {

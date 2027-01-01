@@ -85,6 +85,7 @@ export class UiHoverCardContentComponent implements AfterViewInit {
             }
             this.floating.synchronize({
                 open: this.card.isOpen(),
+                acceptsKeydown: this.card.isOpen,
                 anchor: this.card.getTriggerElement(),
                 template: this.template(),
                 side: this.side(),

@@ -29,6 +29,7 @@ import {
 /**
  * Compiles Signal Forms and exercises native submission and field portals. Measures Date Picker
  * layout in a narrow container with production CSS, using only public UI APIs and native forms.
+ * Write to the output element directly because native reset can replace its text node.
  */
 @Component({
     imports: [
@@ -124,7 +125,7 @@ import {
                 <ui-calendar [formField]="fields.calendar" aria-label="Signal Calendar" />
                 <ui-range-calendar [formField]="fields.range" aria-label="Signal Range" />
                 <button type="submit">Сериализовать поля</button>
-                <output data-native-entries>{{ serialized() }}</output>
+                <output data-native-entries [textContent]="serialized()"></output>
             </form>
         </main>
     `,

@@ -359,3 +359,63 @@ h2 {
         padding-inline: 0.5rem;
     }
 }
+
+/* When text is enlarged, let the field names occupy a row of their own.
+   Keep color pickers, values and contrast actions at their original size. */
+@container (width < 17rem) {
+    .theme-studio {
+        --panel-padding: 4cqi;
+        overflow-wrap: anywhere;
+    }
+
+    .preset-list,
+    .tool-actions,
+    .option-group {
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .preset-list button {
+        flex: 1 0 auto;
+    }
+
+    .preview-stage,
+    .sample-intro,
+    .sample-card {
+        padding: 0.5rem;
+    }
+
+    .preview-stage,
+    .color-list,
+    .contrast-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .color-row {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .color-row label {
+        grid-row: 1;
+        grid-column: 1 / -1;
+    }
+
+    .contrast-list li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .contrast-list .sample-pair + span {
+        flex: 1 0 calc(100% - 2.375rem);
+    }
+
+    .contrast-list .detail {
+        white-space: nowrap;
+    }
+
+    .pass {
+        padding-inline: 0.375rem;
+    }
+}

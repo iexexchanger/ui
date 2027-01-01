@@ -1,5 +1,6 @@
 import { preventUiDefault } from '../../utils/activation';
 import { uiLabel } from '../../utils/locale';
+import { UiNativeResetScheduler } from '../../utils/native-reset';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -69,7 +70,8 @@ function isEditor(node: Element): node is Editor {
 /**
  * Adds a responsive grid, keyboard navigation and optional review steps to a native form.
  * Keep submit buttons in the actions slot. The browser owns validity and FormData, including
- * when validation needs to reveal a previous step.
+ * when validation needs to reveal a previous step. A native reset returns to the first step
+ * and refreshes the required count unless the application cancels the event.
  */
 @Component({
     selector: 'form[uiAdaptiveForm]',
@@ -88,7 +90,8 @@ function isEditor(node: Element): node is Editor {
         </div>
         <footer>
             @if (requiredCount()) {
-                <output>{{ localizedRemainingLabel() }} {{ remaining() }} / {{ requiredCount() }}</output>
+                <!-- A native reset can replace the text node inside an output. Bind its owner. -->
+                <output [textContent]="remainingSummary()"></output>
             }
             @if (cursor() >= 0) {
                 <button type="button" [disabled]="cursor() === 0" (click)="move(-1)">
@@ -103,7 +106,7 @@ function isEditor(node: Element): node is Editor {
                 </button>
             }
             @if (steps().length > 1) {
-                <span>{{ current() + 1 }} / {{ steps().length }}</span>
+                <span dir="ltr">{{ current() + 1 }} / {{ steps().length }}</span>
                 <button type="button" [disabled]="!current()" (click)="go(current() - 1)">
                     {{ localizedBackLabel() }}
                 </button>
@@ -184,6 +187,7 @@ export class UiAdaptiveFormComponent {
         this.remainingLabel, 'ui.adaptiveForm.remainingLabel', 'Required fields left', 'Осталось обязательных полей',
     );
     private readonly form = inject<ElementRef<HTMLFormElement>>(ElementRef).nativeElement;
+    private readonly nativeReset = new UiNativeResetScheduler();
 
     protected readonly steps = contentChildren(UiFormStepComponent);
     protected readonly current = signal(0);
@@ -192,6 +196,18 @@ export class UiAdaptiveFormComponent {
     protected readonly cursor = signal(-1);
     protected readonly requiredCount = signal(0);
     protected readonly remaining = signal(0);
+
+    /**
+     * Keep the native output as plain text because a form reset replaces its children.
+     * The built-in English and Russian labels end in a strong left-to-right letter.
+     * Otherwise isolate the fraction so the total cannot move ahead of the remainder.
+     */
+    protected readonly remainingSummary = computed<string>(() => {
+        const label = this.localizedRemainingLabel();
+        const count = `${this.remaining()} / ${this.requiredCount()}`;
+        const endsInLtrLetter = /[\p{Script=Latin}\p{Script=Cyrillic}]$/u.test(label);
+        return endsInLtrLetter ? `${label} ${count}` : `${label} \u2066${count}\u2069`;
+    });
 
     /**
      * Restrict all measurements to this form. Release native listeners and observers when
@@ -269,11 +285,14 @@ export class UiAdaptiveFormComponent {
     }
 
     /**
-     * Return to the initial group once the native reset has restored the field values.
+     * Wait for ancestor listeners and the browser's default action. A microtask can run
+     * between listeners when a user clicks a reset button, before either has finished.
+     *
+     * @param event Native reset whose cancellation leaves the current step intact.
      */
     private readonly reset = (event: Event): void => {
-        queueMicrotask(() => {
-            if (!event.defaultPrevented && this.form.isConnected) this.go(0, false);
+        this.nativeReset.schedule(event, () => {
+            if (this.form.isConnected) this.go(0, false);
         });
     };
 

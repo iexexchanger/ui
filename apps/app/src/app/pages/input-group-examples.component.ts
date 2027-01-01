@@ -150,16 +150,22 @@ import {
                         <input
                             uiInputGroupInput
                             placeholder="example.com"
+                            dir="ltr"
                             aria-label="Website address"
                         />
                         <ui-input-group-addon>
-                            <ui-input-group-text>https://</ui-input-group-text>
+                            <ui-input-group-text dir="ltr">https://</ui-input-group-text>
                         </ui-input-group-addon>
                     </ui-input-group>
                     <ui-input-group [size]="selectedSize()">
-                        <input uiInputGroupInput placeholder="Name" aria-label="Domain username" />
+                        <input
+                            uiInputGroupInput
+                            dir="auto"
+                            placeholder="Name"
+                            aria-label="Domain username"
+                        />
                         <ui-input-group-addon align="inline-end">
-                            <ui-input-group-text>&#64;company.com</ui-input-group-text>
+                            <ui-input-group-text dir="ltr">&#64;company.com</ui-input-group-text>
                         </ui-input-group-addon>
                     </ui-input-group>
                 </section>

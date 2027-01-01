@@ -27,6 +27,7 @@ import { UiDatePickerComponent } from '@ui/components/date-picker';
 import { UiInputDirective } from '@ui/components/input';
 import { UiLabelDirective } from '@ui/components/label';
 import { UiToolbarOverflowComponent, type UiToolbarAction } from '@ui/components/toolbar';
+import { DraftModelDirective } from './draft-model.directive';
 
 /**
  * A fixed set of signed, preformatted amounts keeps light, dark and RTL snapshots comparable.
@@ -48,13 +49,15 @@ const records: readonly PreviewRecord[] = [
 
 /**
  * Keeps one set of controls mounted while readers change task density and brand independently.
- * Form drafts, record selection and local logo previews belong to this route only.
+ * The text fields retain edits made before Angular Forms starts. Drafts, record selection and
+ * local logo previews belong to this route only.
  * Both custom previews share the same name and fall back to the iEX UI mark on reset.
  */
 @Component({
     selector: 'iex-design-showcase',
     imports: [
         FormsModule,
+        DraftModelDirective,
         UiButtonComponent,
         UiInputDirective,
         UiLabelDirective,

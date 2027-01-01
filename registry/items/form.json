@@ -104,7 +104,8 @@
   ],
   "registryDependencies": [
     "behavior-persistence",
-    "utils"
+    "utils",
+    "utils-native-forms"
   ],
   "meta": {
     "entrypoint": "@ui/components/form",
@@ -133,6 +134,6 @@
       "field"
     ],
     "framework": "angular",
-    "contentHash": "61a752c0993914dccd39ffcd990adea66fa03dd9329abd07017615b6e35fe41e"
+    "contentHash": "297b388512557b82ddb72b81b28fa8a09bea23cfebf7509ca646942120403648"
   }
 }

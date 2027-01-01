@@ -20,7 +20,8 @@ import type { UiSelectOption, UiSelectValue } from '@ui/components/select';
 
 /**
  * Exercises Select placement, sizing, groups, forms, RTL, and virtual scrolling. The 5,000
- * options are created only on request after the example loads. All interactions use local data.
+ * options load on request. The trigger names the collection and the short localized prompt
+ * leaves room for typing on narrow screens. All interactions use local data.
  */
 @Component({
     selector: 'iex-select-examples',
@@ -154,7 +155,6 @@ import type { UiSelectOption, UiSelectValue } from '@ui/components/select';
                             [items]="options"
                             [searchable]="virtualSearch()"
                             [(value)]="virtualValue"
-                            searchPlaceholder="Search 5000 options"
                         >
                             <ui-select-trigger aria-label="Virtual selection from 5000 options">
                                 <ui-select-value placeholder="Choose an option" />

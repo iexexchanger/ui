@@ -25,7 +25,8 @@ import type { UiComboboxItemVariant } from './combobox.types';
 /**
  * Searchable option registered with the parent combobox. Preserves focus when the application
  * removes the item. Keeps option semantics in sync with the native button's disabled state.
- * `aria-selected` announces selection so the decorative checkmark stays out of the label.
+ * Projected names and secondary text wrap together. Only fixed-height virtual rows stay on
+ * one line. `aria-selected` exposes selection independently of the decorative checkmark.
  */
 @Component({
     selector: 'ui-combobox-item',
@@ -51,7 +52,10 @@ import type { UiComboboxItemVariant } from './combobox.types';
             (pointermove)="onPointerMove($event)"
             (pointerdown)="onPointerDown($event)"
         >
-            <span class="truncate">
+            <span
+                class="min-w-0"
+                [class]="optionId() === null ? 'wrap-anywhere whitespace-normal' : 'truncate'"
+            >
                 <ng-content />
             </span>
 

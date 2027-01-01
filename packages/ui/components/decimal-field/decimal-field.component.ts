@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { UI_LOCALE, uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
@@ -44,7 +45,7 @@ import type { UiDecimalRounding } from './decimal';
  */
 @Component({
     selector: 'ui-decimal-field',
-    imports: [UiInputDirective],
+    imports: [UiDraftValueDirective, UiInputDirective],
     exportAs: 'uiDecimalField',
     providers: [
         {
@@ -78,7 +79,7 @@ import type { UiDecimalRounding } from './decimal';
             class="tabular-nums"
             [id]="controlId()"
             [attr.form]="formId()"
-            [value]="text()"
+            [uiDraftValue]="text()"
             [attr.aria-label]="ariaLabel()"
             [attr.aria-labelledby]="labelledBy()"
             [attr.aria-describedby]="describedBy()"

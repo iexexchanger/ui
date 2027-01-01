@@ -14,16 +14,18 @@ import {
 } from '@ui/components/avatar';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiInputDirective } from '@ui/components/input';
+import { DraftValueDirective } from '../../draft-value.directive';
 import type { CreateDesign } from '../create-design';
 import { SampleIconComponent } from './sample-icon.component';
 
 /**
- * Keeps messages and drafts local to this preview card. They survive theme changes and
- * disappear when the card is destroyed. The form sends no text outside the component.
+ * Keeps messages and drafts local to this preview card. They survive hydration and theme
+ * changes and disappear when the card is destroyed. The form sends no text outside the component.
  */
 @Component({
     selector: 'iex-sample-chat',
     imports: [
+        DraftValueDirective,
         SampleIconComponent,
         UiAvatarComponent,
         UiAvatarFallbackComponent,

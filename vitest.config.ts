@@ -7,6 +7,12 @@ const uiRoot = fileURLToPath(new URL('./dist/test-ui/', import.meta.url));
 // tests in sequence under the same five-second limit to keep compilation work out of the
 // measurements.
 const sequentialProjects = [
+    // The stylesheet diagnostic test launches a compiler process. Keep its startup time
+    // independent of concurrent Angular suites under the same five-second limit.
+    {
+        name: 'stylesheet-diagnostics',
+        spec: 'tools/compile-test-ui.spec.mjs',
+    },
     // These transactions read the installed sources and write complete projects. Avoid
     // competing with parallel CLI suites for the same disk during the five-second checks.
     {

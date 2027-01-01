@@ -231,11 +231,12 @@ input::-moz-range-thumb {
 .channels {
     display: flex;
     flex: 1;
+    flex-wrap: wrap;
     gap: 0.25rem;
 }
 
 .channels label {
-    flex: 1;
+    flex: 1 1 2.125rem;
     text-align: center;
 }
 
@@ -263,6 +264,29 @@ input::-moz-range-thumb {
     }
     .editor.numeric select {
         flex: none;
+    }
+}
+
+@container (width < 11.5rem) {
+    .editor {
+        flex-direction: column;
+    }
+
+    .editor select {
+        flex: none;
+    }
+}
+
+/* Keep enough travel on each range for a pointer to choose different values. */
+@container (width < 9rem) {
+    .controls {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .rails {
+        order: -1;
+        flex-basis: 100%;
     }
 }
 

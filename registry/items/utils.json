@@ -35,6 +35,16 @@
       "target": "utils/dom.ts"
     },
     {
+      "path": "packages/ui/utils/draft-option.directive.ts",
+      "type": "registry:lib",
+      "target": "utils/draft-option.directive.ts"
+    },
+    {
+      "path": "packages/ui/utils/draft-value.directive.ts",
+      "type": "registry:lib",
+      "target": "utils/draft-value.directive.ts"
+    },
+    {
       "path": "packages/ui/utils/family-defaults.ts",
       "type": "registry:lib",
       "target": "utils/family-defaults.ts"
@@ -125,6 +135,6 @@
   "meta": {
     "rootAlias": "@ui/utils",
     "layer": "utils",
-    "contentHash": "e563433ab87bc9a23b7f962b6cf7b99c3745f853a03a64762e2ce29a1c9f917e"
+    "contentHash": "573187799d1c4f6682a1a61f88819b684fafbd08090fa22c1454aab26bceae7b"
   }
 }

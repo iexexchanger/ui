@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import { isPlatformBrowser } from '@angular/common';
 import {
     ChangeDetectionStrategy,
@@ -205,7 +206,8 @@ export class UiTableContainerComponent {
 
     /**
      * Provides consistent keyboard scrolling, including on custom hosts in WebKit. Preserve nested
-     * control events, modifiers, text selection, and previously canceled actions.
+     * control events, modifiers, text selection, and previously canceled actions. Allow a
+     * queued jump to reach the measured scroll range without cancelling the original event.
      *
      * @param event Key event targeting the scroll region itself.
      */
@@ -228,7 +230,7 @@ export class UiTableContainerComponent {
                 ? this.scrollToEdge(event.key === 'End')
                 : this.scrollByKey(event.key);
         if (handled) {
-            event.preventDefault();
+            preventUiDefault(event);
         }
     }
 

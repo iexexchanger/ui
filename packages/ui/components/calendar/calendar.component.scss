@@ -21,6 +21,7 @@
 }
 
 .ui-calendar-month {
+    container: calendar-month / inline-size;
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -33,29 +34,30 @@
     --calendar-columns: 8;
 }
 
-.ui-calendar-caption {
-    position: relative;
+.ui-calendar-caption,
+.ui-calendar-dropdowns {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.ui-calendar-caption {
+    position: relative;
     min-height: var(--cell-size);
     padding-inline: var(--cell-size);
 }
 
 .ui-calendar-caption-label {
-    overflow: hidden;
     text-align: center;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
     font-size: 0.875rem;
     font-weight: 500;
 }
 
 .ui-calendar-dropdowns {
-    display: flex;
+    /* Give month and year their own rows when both values cannot fit beside each other. */
+    flex-wrap: wrap;
     min-width: 0;
-    align-items: center;
-    justify-content: center;
     gap: 0.375rem;
 }
 
@@ -101,6 +103,56 @@
     user-select: none;
 }
 
+.ui-calendar-narrow {
+    display: none;
+}
+
+/* Weekday abbreviations can be wider than the two digits below. Switch to the locale's
+   narrow form while retaining the full name on each header. */
+@container calendar-month (width < 12rem) {
+    .ui-calendar-short {
+        display: none;
+    }
+
+    .ui-calendar-narrow {
+        display: inline;
+    }
+
+    .ui-calendar-caption {
+        padding-inline: 0;
+    }
+
+    /* Park the arrows under the title. A calendar without navigation needs no extra row. */
+    .ui-calendar-caption:has(> button) {
+        padding-bottom: calc(var(--cell-size) + 0.25rem);
+    }
+
+    .ui-calendar-previous,
+    .ui-calendar-next {
+        top: auto;
+        bottom: 0;
+        max-width: 50%;
+    }
+
+    /* Keep dates and optional week numbers aligned as one scrollable table when there
+       is not enough space for every target. The title and navigation stay in view. */
+    [role='grid'] {
+        /* Keep absolutely positioned weekday names inside the scrolling grid. Without
+           a local containing block, the last label widens the entire document. */
+        position: relative;
+        overflow-x: auto;
+    }
+
+    [role='grid'] > [role='row'] {
+        min-width: calc(var(--calendar-columns) * max(24px, 1.1875rem));
+    }
+
+    .ui-calendar-day:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: -2px;
+    }
+}
+
 .ui-calendar-week {
     margin-top: 0.5rem;
 }
@@ -115,23 +167,18 @@
  * The range background spans adjacent cells without gaps. Keep rounded buttons at the endpoints
  * and mirror the fill direction in RTL.
  */
-.ui-calendar-cell[data-range-start] {
-    background: linear-gradient(to right, transparent 50%, var(--muted) 50%);
-}
-
-.ui-calendar-cell[data-range-end] {
-    background: linear-gradient(to left, transparent 50%, var(--muted) 50%);
-}
-
-.ui-calendar-cell[data-range-start]:dir(rtl) {
-    background: linear-gradient(to left, transparent 50%, var(--muted) 50%);
-}
-
+.ui-calendar-cell[data-range-start],
 .ui-calendar-cell[data-range-end]:dir(rtl) {
     background: linear-gradient(to right, transparent 50%, var(--muted) 50%);
 }
 
+.ui-calendar-cell[data-range-end],
+.ui-calendar-cell[data-range-start]:dir(rtl) {
+    background: linear-gradient(to left, transparent 50%, var(--muted) 50%);
+}
+
 .ui-calendar-cell[data-range-middle],
+.ui-calendar-day[data-range-middle],
 .ui-calendar-cell[data-preview]:not([data-range-start]):not([data-range-end]) {
     border-radius: 0;
     background: var(--muted);
@@ -168,7 +215,7 @@
         color 100ms;
 }
 
-.ui-calendar-day:hover:not(:disabled),
+.ui-calendar-day:enabled:hover,
 .ui-calendar-day[data-today] {
     background: var(--muted);
     color: var(--foreground);
@@ -183,21 +230,9 @@
     font-size: 0.8rem;
 }
 
-.ui-calendar-day[data-range-middle] {
-    border-radius: 0;
-    background: var(--muted);
-}
-
-.ui-calendar-day[data-selected-single],
-.ui-calendar-day[data-range-start],
-.ui-calendar-day[data-range-end] {
-    background: var(--primary);
-    color: var(--primary-foreground);
-}
-
-.ui-calendar-day[data-selected-single]:hover,
-.ui-calendar-day[data-range-start]:hover,
-.ui-calendar-day[data-range-end]:hover {
+/* Keep the selected fill on hover, including both ends of a range. */
+.ui-calendar-cell
+    > .ui-calendar-day:is([data-selected-single], [data-range-start], [data-range-end]) {
     background: var(--primary);
     color: var(--primary-foreground);
 }

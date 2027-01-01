@@ -98,7 +98,8 @@ function alignExampleTemplate(source: string): string {
  * Keyboard hints include relevant native selection and input commands. The
  * table of contents can reveal a hidden preview by its anchor. Separate loaders keep unrelated
  * forms and handlers out of the page. On navigation, switchMap cancels stale requests and
- * toSignal handles subscription cleanup.
+ * toSignal handles subscription cleanup. The route owns the preview controls and API table
+ * styles so the server can render both without loading those rules on unrelated pages.
  */
 @Component({
     selector: 'iex-component-page',
@@ -123,6 +124,7 @@ function alignExampleTemplate(source: string): string {
     ],
     providers: [ExamplePageContext],
     templateUrl: './component-page.component.html',
+    styleUrl: './component-page.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComponentPageComponent {

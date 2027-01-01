@@ -310,6 +310,18 @@ describe('Isolated production registry consumers', () => {
         },
     );
 
+    it('checks native class fields in a new app and assignment semantics in existing layouts', () => {
+        for (const layout of /** @type {const} */ (['single', 'aliases', 'multi'])) {
+            const directory = temporary();
+            createConsumerWorkspace(directory, layout, dependencies);
+            const config = JSON.parse(readFileSync(join(directory, 'tsconfig.json'), 'utf8'));
+
+            expect(config.compilerOptions.strict).toBe(true);
+            expect(config.compilerOptions.target).toBe('ES2022');
+            expect(config.compilerOptions.useDefineForClassFields).toBe(layout === 'single');
+        }
+    });
+
     it('uses a separate tsconfig and independent alias map for multi-app workspaces', () => {
         const directory = temporary();
         const workspace = createConsumerWorkspace(directory, 'multi', dependencies);

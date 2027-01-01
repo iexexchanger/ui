@@ -1,3 +1,5 @@
+import { isUiReplay } from '../../utils/activation';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { injectUiText, uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
@@ -42,6 +44,7 @@ import { tokenInputVariants } from './token-input.variants';
  */
 @Component({
     selector: 'ui-token-input',
+    imports: [UiDraftValueDirective],
     exportAs: 'uiTokenInput',
     providers: [
         {
@@ -90,7 +93,7 @@ import { tokenInputVariants } from './token-input.variants';
             [attr.aria-describedby]="describedBy()"
             [disabled]="isDisabled()"
             [readOnly]="readonly()"
-            [value]="draft()"
+            [uiDraftValue]="draft()"
             [required]="isRequired() && value().length === 0"
             [attr.aria-required]="isRequired() || null"
             [attr.aria-label]="ariaLabel()"
@@ -359,13 +362,14 @@ export class UiTokenInputComponent
 
     /**
      * Preserves IME composition and editing shortcuts. An empty editor keeps native form submission
-     * on Enter.
+     * on Enter. A queued key has already edited the native field and may predate later tokens.
      *
      * @param event Keyboard action to commit the current draft.
      */
     protected handleKey(event: KeyboardEvent): void {
         if (
             this.locked() ||
+            isUiReplay(event) ||
             event.defaultPrevented ||
             event.isComposing ||
             event.keyCode === 229 ||
@@ -419,12 +423,12 @@ export class UiTokenInputComponent
 
     /**
      * Replaces the selected text on a batch paste. Leave a single string to the browser to preserve
-     * caret position and edit history.
+     * caret position and edit history. During replay the native draft already includes the paste.
      *
      * @param event Native paste event.
      */
     protected handlePaste(event: ClipboardEvent): void {
-        if (this.locked() || event.defaultPrevented) return;
+        if (this.locked() || isUiReplay(event) || event.defaultPrevented) return;
         const clip = event.clipboardData?.getData('text/plain');
         if (!clip || splitTokens(clip, this.separators()).length < 2) return;
         event.preventDefault();

@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { injectUiText } from '../../utils/locale';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { UiNativeFormName } from '../../utils/native-form-name';
@@ -47,7 +48,7 @@ interface PasswordRuleItem {
  */
 @Component({
     selector: 'ui-password-input',
-    imports: [UiInputDirective, UiButtonComponent, UiIconComponent],
+    imports: [UiDraftValueDirective, UiInputDirective, UiButtonComponent, UiIconComponent],
     templateUrl: './password-input.component.html',
     providers: [
         {

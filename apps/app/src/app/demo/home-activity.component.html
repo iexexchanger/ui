@@ -57,7 +57,7 @@
                 min="0"
                 [max]="last"
                 step="1"
-                [value]="index()"
+                [uiDraftValue]="index()"
                 [attr.aria-valuetext]="point.name + ' — ' + point.value"
                 (pointermove)="hover($event, cursor)"
                 (pointerdown)="visible.set(true)"

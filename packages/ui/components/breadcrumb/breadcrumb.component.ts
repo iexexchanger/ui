@@ -20,7 +20,8 @@ import type { UiBreadcrumbItem, UiBreadcrumbSelection } from './breadcrumb.types
 /**
  * Shows the path from the root to the current page. Native links retain their context menus and
  * keyboard shortcuts. Only the last entry marks the current page, and it stays out of the tab
- * order.
+ * order. The browser mirrors the text separator in RTL, so rotating it again would
+ * point it back toward the root.
  */
 @Component({
     selector: 'ui-breadcrumb',
@@ -34,7 +35,7 @@ import type { UiBreadcrumbItem, UiBreadcrumbSelection } from './breadcrumb.types
                                 <span
                                     aria-hidden="true"
                                     data-slot="breadcrumb-separator"
-                                    class="inline-block shrink-0 rtl:rotate-180"
+                                    class="inline-block shrink-0"
                                 >›</span>
                             }
                             @if (!entry.item) {

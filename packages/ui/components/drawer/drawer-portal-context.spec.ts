@@ -75,6 +75,16 @@ describe('Drawer local portal context', () => {
         vi.restoreAllMocks();
     });
 
+    it('moves the static label to the portalled dialog', async () => {
+        const fixture = TestBed.createComponent(DrawerPortalContextHost);
+        await fixture.whenStable();
+
+        const panel = requiredElement(document, '[role="dialog"]');
+        const host = requiredElement(document, 'ui-drawer-content');
+        expect(panel.getAttribute('aria-label')).toBe('Локальная панель');
+        expect(host.hasAttribute('aria-label')).toBe(false);
+    });
+
     it.each([false, true])(
         'preserves and updates tokens, font, theme, dir, and lang with document backdrop=%s',
         async (documentBackdrop) => {

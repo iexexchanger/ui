@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '@ui/utils/draft-value.directive';
 import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
 import { UiButtonComponent } from '@ui/components/button';
 import { UiInputDirective } from '@ui/components/input/input.directive';
@@ -8,7 +9,7 @@ import { UiInputDirective } from '@ui/components/input/input.directive';
  */
 @Component({
     selector: 'iex-search-toolbar',
-    imports: [UiButtonComponent, UiInputDirective],
+    imports: [UiDraftValueDirective, UiButtonComponent, UiInputDirective],
     template: `
         <form role="search" class="flex flex-wrap items-center gap-2" (submit)="submit($event)">
             <input
@@ -18,7 +19,7 @@ import { UiInputDirective } from '@ui/components/input/input.directive';
                 class="min-w-0 flex-1 basis-48"
                 [attr.aria-label]="label()"
                 [placeholder]="label()"
-                [value]="query()"
+                [uiDraftValue]="query()"
                 (input)="query.set(search.value)"
             />
             <button uiButton type="submit">{{ label() }}</button>

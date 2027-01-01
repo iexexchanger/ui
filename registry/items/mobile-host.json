@@ -21,6 +21,6 @@
     "rootAlias": "@ui/integrations/mobile-host",
     "layer": "integration",
     "framework": "angular",
-    "contentHash": "ffe13d3cf01a162682c2dc442d75c734818fd7d910993734b6d996d1436d90f5"
+    "contentHash": "288690659f1ec72b71dbcb749483b6910e5c522c17094144800bdbab97bbfe85"
   }
 }

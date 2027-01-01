@@ -3,7 +3,7 @@
         <ng-container *ngComponentOutlet="state().component" />
     }
     @case ('loading') {
-        <p role="status" class="text-sm text-muted-foreground">Loading preview…</p>
+        <p role="status" class="demo-loading text-sm text-muted-foreground">Loading preview…</p>
     }
     @case ('error') {
         <div role="alert" class="grid justify-items-center gap-3 text-sm">

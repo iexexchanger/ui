@@ -45,9 +45,9 @@
                 <section id="open-code" class="docs-section">
                     <h2>Open Code</h2>
                     <p>
-                        The CLI copies the Angular source files into your application. Review the
-                        changes in Git, adjust the templates and styles, and adapt the behavior to
-                        your product.
+                        The CLI copies Angular files into your application. Each component comes
+                        with its template, styles and behavior, so you can review changes in Git
+                        before updating.
                     </p>
                     <div class="doc-notice doc-notice--icon">
                         <ui-icon [icon]="icons.layers" aria-hidden="true" />
@@ -117,7 +117,8 @@
                     <p>
                         The current library targets Angular 22, TypeScript 6 and Tailwind CSS 4. Use
                         an Angular application with standalone components and a compatible Node.js
-                        runtime.
+                        runtime. Before installing, check that you have permission to use and modify
+                        the iEX UI source in your project.
                     </p>
                     <aside class="doc-notice doc-notice--icon">
                         <ui-icon [icon]="icons.info" aria-hidden="true" />
@@ -176,6 +177,18 @@
                         <code>&#64;ui/components/...</code>
                         .
                     </p>
+                    <p>
+                        If pnpm reports
+                        <code>ERR_PNPM_IGNORED_BUILDS</code>
+                        , run
+                        <code>pnpm ignored-builds</code>
+                        in your application workspace. Review the list, approve trusted build
+                        scripts with
+                        <code>pnpm approve-builds</code>
+                        and rerun
+                        <code>pnpm install --frozen-lockfile</code>
+                        with the updated lockfile.
+                    </p>
                 </section>
                 <section id="import-prefix" class="docs-section">
                     <h2>Import prefix</h2>
@@ -229,6 +242,26 @@
                     <a class="demo-button demo-button--outline" routerLink="/components/button">
                         Try Button
                     </a>
+                </section>
+                <section id="hydration" class="docs-section">
+                    <h2>Server rendering</h2>
+                    <p>
+                        If you use SSR, enable event replay and i18n hydration in the providers
+                        shared by your server and browser. Update your existing hydration call and
+                        keep the other providers. The CLI leaves this configuration to your
+                        application.
+                    </p>
+                    <iex-code-block
+                        [code]="commands.hydration"
+                        language="typescript"
+                        label="Shared application configuration"
+                    />
+                    <p>
+                        Without i18n hydration, Angular can replace a field inside a translated
+                        block even in a single-language app. To check your build, type in a form
+                        before the browser script loads. After the page becomes interactive, check
+                        the caret and submit the form to verify the value.
+                    </p>
                 </section>
                 <section id="adaptive-controls" class="docs-section">
                     <h2>Adaptive controls</h2>

@@ -4,6 +4,8 @@ Use the same source revision, browser binaries and operating system for each vis
 
 Run `pnpm run verify:all` for the full production suite, then `pnpm run docs:verify` for the documentation site. On a machine with enough memory, `UI_VERIFY_WORKERS=4 pnpm run verify:all` lets isolated consumer builds and functional tests of the verification app use up to four workers. Values from 1 to 4 are supported. Leave the variable unset for the usual defaults. Stages still run in order. Gallery and performance tests retain a single worker to keep other browsers from competing with timed scenarios.
 
+The consumer matrix builds every registry item in three independent workspaces. The single application uses native ES2022 class fields, as in a new Angular project. The custom alias and multi-project layouts also check compatibility with applications that set `useDefineForClassFields` to `false`.
+
 ## Release verification
 
 The release suite includes `pnpm run blocks:verify` for the installed blocks. Review the [standalone archive](archive-verification.md) separately against the precise candidate before [promoting it](releasing.md). Use the [external client comparison](audits/registry-client.md#compatibility-checks) for the pinned `pnpm run registry:verify-client --client <package@version>` check against the local static catalog.
@@ -140,7 +142,7 @@ Record one row per reader and scenario in the candidate’s local review notes. 
 
 ## Component lifecycle
 
-Each component reference links to its source directory, public API, keyboard guide and migration notes. The iEX UI maintainers own the upstream family. Application teams own changes to their installed copy. The 1.x stability check compares public names and Angular bindings against [the API snapshot](../tests/contracts/ui-public-api.json). A matching signature alone cannot guarantee runtime behavior or CSS compatibility. The project lists no fixed retirement window for a family without an explicit release notice. Treat a missing limitation review as unknown.
+Each component reference links to its source directory, public API, keyboard guide and migration notes. The iEX UI maintainers own the upstream family. Application teams own changes to their installed copy. The 2.x stability check compares public names and Angular bindings against [the API snapshot](../tests/contracts/ui-public-api.json). A matching signature alone cannot guarantee runtime behavior or CSS compatibility. The project lists no fixed retirement window for a family without an explicit release notice. Treat a missing limitation review as unknown.
 
 1. Run `pnpm run api:diff` before changing the snapshot. Match the entry point and member with the [component contracts](component-contracts.json), then review the family’s [source](../packages/ui/components) and its change in the [changelog](../apps/app/src/app/demo/changelog/entries.ts).
 2. Follow the [migration examples](migration.md) for the affected API. For example, a consumer of Combobox `[(values)]` switches to `[(value)]` with `multiple` and a string array. Test resetting the selection to `null` in the application.

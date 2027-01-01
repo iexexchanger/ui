@@ -140,3 +140,26 @@ test('arrow keys scroll a wide Typeset table', async ({ page }) => {
         await page.keyboard.up('ArrowRight');
     }
 });
+
+/**
+ * A displayed equation can scroll independently at large text sizes. Verify keyboard
+ * access in reading order, including a visible focus outline and an exit to the next link.
+ */
+test('the displayed formula follows the progress table in the tab order', async ({
+    page,
+    browserName,
+}) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto('/typeset?scale=18&item=docs');
+    const sample = page.locator('iex-typeset-sample');
+    const table = sample.getByRole('table', { name: 'Progress inputs' });
+    const formula = sample.locator('math');
+    await table.press('Tab');
+    await expect(formula).toBeFocused();
+    await expect(formula).toHaveCSS('outline-style', 'solid');
+    // Option+Tab includes native links in WebKit on macOS.
+    await page.keyboard.press(
+        browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
+    );
+    await expect(sample.getByRole('link', { name: 'live examples' })).toBeFocused();
+});

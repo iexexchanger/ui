@@ -10,10 +10,10 @@
         Chart, Data Table and Sidebar
         <svg [uiControlGlyph]="icons.arrow" class="size-3 rtl:rotate-180" />
     </a>
-    <h1>Angular components. Yours to shape.</h1>
-    <p>
+    <h1 dir="auto">Angular components. Yours to shape.</h1>
+    <p dir="auto">
         {{ count }} accessible components for Angular. Try them here,
-        <span>then copy the code and adapt it to your project.</span>
+        <span>then explore the HTML and TypeScript examples.</span>
     </p>
     <div class="hero-actions">
         <a uiButton size="lg" routerLink="/docs/installation">Get Started</a>
@@ -274,7 +274,9 @@
             </div>
         </div>
         <ui-tabs [(value)]="language" class="grid min-w-0 gap-0">
-            <div class="flex items-center justify-between border-b px-4 py-2 sm:px-5">
+            <div
+                class="playground-tools flex items-center justify-between border-b px-4 py-2 sm:px-5"
+            >
                 <ui-tabs-list aria-label="Button code">
                     <button uiTabsTrigger value="html">HTML</button>
                     <button uiTabsTrigger value="ts">TypeScript</button>

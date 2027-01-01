@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 @import '../../../packages/ui/styles/foundation.css';
 @import './styles/docs.css';
 @import './styles/examples.css';
@@ -6,8 +6,14 @@
 @import './styles/shell.css';
 @import './styles/gallery.css';
 
-@source "../../../packages/ui";
-@source "./app";
+/* The gallery and SSR site share these templates. Test fixtures and documentation
+   snippets must not generate utilities for the public website. */
+@source "../../../packages/ui/**/*.{ts,html}";
+@source not "../../../packages/ui/**/*.spec.ts";
+@source "./app/**/*.{ts,html}";
+@source not "./app/**/*.spec.ts";
+@source "./index.html";
+@source "../../docs/src/**/*.{ts,html}";
 
 /* Local fonts respect the base href and need no CDN. Unicode ranges load the Cyrillic subset
    only when the text requires it. */
@@ -176,6 +182,7 @@
 
 :root.iex-demo {
     --demo-shadow: 0 2px 4px rgb(0 0 0 / 4%), 0 6px 18px rgb(0 0 0 / 8%);
+    --demo-brand-ink: calc(20 / 255);
     --demo-dot: color-mix(in srgb, var(--foreground) 17%, transparent);
     --demo-canvas: color-mix(in srgb, var(--background) 50%, var(--muted));
     --demo-rule: color-mix(in srgb, var(--foreground) 15%, var(--background));
@@ -184,6 +191,19 @@
 
 :root.iex-demo.dark {
     --demo-shadow: 0 2px 6px rgb(0 0 0 / 24%), 0 8px 24px rgb(0 0 0 / 40%);
+    --demo-brand-ink: calc(250 / 255);
+}
+
+/* WebKit can keep the system palette inside an SVG after a theme change. Use the
+   original #141414 and #fafafa inks for these two monochrome assets only. */
+.iex-demo img:is([src='brand/logo.svg'], [src='brand/icon.svg']) {
+    filter: brightness(0) invert(var(--demo-brand-ink));
+
+    /* In forced colors the system controls the canvas, even with an explicit site theme. */
+    @media (forced-colors: active) {
+        color-scheme: light dark;
+        filter: none;
+    }
 }
 
 @layer components {

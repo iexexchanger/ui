@@ -8,7 +8,7 @@ import {
     signal,
     viewChild,
 } from '@angular/core';
-import { DOCUMENT, ViewportScroller } from '@angular/common';
+import { DOCUMENT, Location, ViewportScroller } from '@angular/common';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -34,7 +34,8 @@ export const HYDRATE_SIDEBAR = new InjectionToken<boolean>('Hydrate the document
 /**
  * Coordinates navigation, search, and theme controls across routes. Docs and examples share a
  * sidebar that extends to the footer. Load the catalog when the sidebar appears or the user
- * opens the menu on the home page or in a builder. Only the SSR shell uses a hydrate trigger.
+ * opens the menu on the home page or in a builder. Match the requested layout before the first
+ * lazy route resolves so hydration preserves the server-rendered sidebar gutter.
  */
 @Component({
     selector: 'iex-root',
@@ -62,7 +63,11 @@ export class AppComponent {
     protected readonly mainLinks = MAIN_LINKS.filter((link) => link.path !== '/');
     protected readonly mobileLinks = MAIN_LINKS;
     protected readonly designLinks = DESIGN_LINKS;
-    protected readonly currentPath = signal('/');
+    /**
+     * Router.url starts at the root until navigation completes. Angular Location already
+     * has the request path, relative to the base href, on both the server and the client.
+     */
+    protected readonly currentPath = signal(inject(Location).path().split(/[?#]/)[0] || '/');
     protected readonly menuOpen = signal(false);
     protected readonly searchOpen = signal(false);
     protected readonly isHome = computed(() => this.currentPath() === '/');
@@ -93,7 +98,6 @@ export class AppComponent {
                 takeUntilDestroyed(inject(DestroyRef)),
             )
             .subscribe(() => this.updateRoute());
-        this.updateRoute();
     }
 
     /**

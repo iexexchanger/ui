@@ -91,6 +91,7 @@ export class UiDropdownMenuSubContentComponent implements AfterViewInit {
                 nested: true,
                 dismiss: () => this.menu.closeMenu({ restoreFocus: true }),
                 open: this.menu.isOpen(),
+                acceptsKeydown: this.menu.isOpen,
                 anchor: this.menu.getTriggerElement(),
                 template: this.template(),
                 side: this.side(),

@@ -38,9 +38,9 @@
         </button>
     </header>
 
-    <div class="grid min-w-0 gap-3">
+    <div class="grid min-w-0 grid-cols-1 gap-3">
         <ui-select>
-            <ui-select-trigger aria-label="Choose a plan">
+            <ui-select-trigger aria-label="Choose a plan" buttonClass="@max-[11rem]:px-1.5">
                 <ui-select-value placeholder="Choose a plan" />
             </ui-select-trigger>
             <ui-select-content [alignItemWithTrigger]="false" align="start">
@@ -105,12 +105,12 @@
         </ui-radio-group>
     </div>
 
-    <div class="grid gap-1 border-t border-border pt-4">
-        <div class="flex items-center justify-between gap-2">
+    <div class="grid grid-cols-1 gap-1 border-t border-border pt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
             <label uiLabel for="home-seats" id="home-seats-label">Seats</label>
             <ui-number-field
                 id="home-seats"
-                class="w-32 [&_input]:px-1 [&_input]:text-center"
+                class="w-32 max-w-full [&_input]:px-1 [&_input]:text-center"
                 min="0"
                 [max]="maxSeats"
                 inputMode="numeric"

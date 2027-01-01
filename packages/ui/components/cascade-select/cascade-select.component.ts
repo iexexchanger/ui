@@ -1,3 +1,4 @@
+import { isUiReplay, preventUiDefault } from '../../utils/activation';
 import { injectUiText, uiLabel } from '../../utils/locale';
 import { UI_ADAPTIVE_CONTROLS, bindUiHostBack } from '../../core/overlay/adaptive';
 import {
@@ -455,14 +456,18 @@ export class UiCascadeSelectComponent {
      * Opens the panel from the keyboard unless the caller cancels the event. Ignore IME
      * composition and its final keystroke (`keyCode` 229) to keep focus in the current field.
      *
+     * During replay, Enter and Space already have a native click. Leave activation to that
+     * click so a second toggle cannot immediately close the panel.
+     *
      * @param event Native keyboard event on the trigger button.
      */
     protected handleTriggerKeydown(event: KeyboardEvent): void {
+        if (isUiReplay(event) && (event.key === 'Enter' || event.key === ' ')) return;
         if (this.disabled() || event.defaultPrevented || event.isComposing || event.keyCode === 229) {
             return;
         }
         if (event.key === 'Escape' && this.isOpen()) {
-            event.preventDefault();
+            preventUiDefault(event);
             this.close(event);
             return;
         }
@@ -470,7 +475,7 @@ export class UiCascadeSelectComponent {
             return;
         }
 
-        event.preventDefault();
+        preventUiDefault(event);
         event.stopPropagation();
         if (event.key === 'ArrowUp') {
             this.open('last');
@@ -795,6 +800,7 @@ export class UiCascadeSelectComponent {
 
         this.layer.synchronize({
             open: this.isOpen() && !mobileDrawer,
+            acceptsKeydown: this.isOpen,
             anchor: this.trigger()?.nativeElement ?? null,
             template: this.panelTemplate(),
             side: 'bottom',

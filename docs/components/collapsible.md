@@ -96,7 +96,10 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
                 <p class="text-sm text-muted-foreground">Set the corner radius of the element.</p>
             </div>
             <ui-collapsible [(open)]="settingsOpen" class="flex min-w-0 items-start gap-2">
-                <div class="grid min-w-0 flex-1 grid-cols-2 gap-2">
+                <!-- Keep the two corners paired until each field would be too narrow to edit. -->
+                <div
+                    class="grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(min(100%,max(40%,3.25rem)),1fr))] gap-2"
+                >
                     <input
                         uiInput
                         aria-label="Top left"

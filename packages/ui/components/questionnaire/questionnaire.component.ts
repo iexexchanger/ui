@@ -1,3 +1,4 @@
+import { isUiReplay, preventUiDefault } from '../../utils/activation';
 import { injectUiText } from '../../utils/locale';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { NgTemplateOutlet } from '@angular/common';
@@ -454,7 +455,8 @@ export class UiQuestionnaireComponent implements UiQuestionnaireContext, OnInit,
     /**
      * Questionnaire shortcuts preserve text editing and native button behavior. Arrow keys move
      * between responses, letters and digits select choices, and Ctrl/Cmd+Enter validates the
-     * step from any field.
+     * step from any field. Let the native change carry a radio arrow that the browser
+     * handled while loading the application.
      */
     protected onKeydown(event: KeyboardEvent): void {
         if (event.defaultPrevented || event.isComposing || event.repeat || event.altKey || this.disabled()) {
@@ -465,7 +467,7 @@ export class UiQuestionnaireComponent implements UiQuestionnaireContext, OnInit,
             return;
         }
         if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
-            event.preventDefault();
+            preventUiDefault(event);
             this.next();
             return;
         }
@@ -474,6 +476,9 @@ export class UiQuestionnaireComponent implements UiQuestionnaireContext, OnInit,
         }
         const target = event.target;
         const nativeInput = target instanceof HTMLInputElement ? target : null;
+        if (isUiReplay(event) && nativeInput?.type === 'radio' && event.key.startsWith('Arrow')) {
+            return;
+        }
         const isText = !!nativeInput && nativeInput.type !== 'radio' && nativeInput.type !== 'checkbox';
         const isButton =
             target instanceof Element && !!target.closest('button, a, textarea, [contenteditable="true"]');
@@ -481,7 +486,7 @@ export class UiQuestionnaireComponent implements UiQuestionnaireContext, OnInit,
             return;
         }
         if (event.key === 'Enter') {
-            event.preventDefault();
+            preventUiDefault(event);
             if (this.canAdvance()) {
                 this.next();
             }
@@ -499,7 +504,7 @@ export class UiQuestionnaireComponent implements UiQuestionnaireContext, OnInit,
                     : (current + step + controls.length) % controls.length;
             const next = controls[index];
             if (next) {
-                event.preventDefault();
+                preventUiDefault(event);
                 next.focus({ preventScroll: true });
                 if (next.type === 'radio') {
                     next.click();
@@ -511,7 +516,7 @@ export class UiQuestionnaireComponent implements UiQuestionnaireContext, OnInit,
             return;
         }
         if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && nativeInput?.type !== 'radio') {
-            event.preventDefault();
+            preventUiDefault(event);
             const rtl =
                 this.element.ownerDocument.defaultView?.getComputedStyle(this.element).direction === 'rtl';
             if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft')) {
@@ -529,7 +534,7 @@ export class UiQuestionnaireComponent implements UiQuestionnaireContext, OnInit,
                     active.shortcut(choice.value())?.toLowerCase() === event.key.toLowerCase(),
             );
         if (choice) {
-            event.preventDefault();
+            preventUiDefault(event);
             choice.input().focus({ preventScroll: true });
             choice.input().click();
         }

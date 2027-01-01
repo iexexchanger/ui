@@ -14,7 +14,7 @@ Import from `@ui/components/media-gallery`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| images | input | import("@angular/core").InputSignal&lt;readonly UiGalleryImage[]&gt; | Slides in reading order. An empty array disables the trigger. |
+| images | input | import("@angular/core").InputSignal&lt;readonly UiGalleryImage[]&gt; | Slides in reading order. An empty array disables the trigger. After zooming in, press Tab to reach the scrollable image and use the arrow keys to pan. Its alternative text names this region, with the gallery label as a fallback. |
 | index | model | import("@angular/core").ModelSignal&lt;number&gt; | Selected zero-based position. The display clamps stale indexes after removal. |
 | label | input | import("@angular/core").InputSignal&lt;string&gt; | Name of both the trigger and the dialog. |
 | previousLabel | input | import("@angular/core").InputSignal&lt;string&gt; | Localized controls for non-gesture navigation. |

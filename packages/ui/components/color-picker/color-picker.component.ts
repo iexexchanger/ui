@@ -1,3 +1,6 @@
+import { preventUiDefault } from '../../utils/activation';
+import { UiDraftOptionDirective } from '../../utils/draft-option.directive';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { injectUiText } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
@@ -54,6 +57,15 @@ interface ColorDrag {
 }
 
 /**
+ * A palette button keeps its original eight-digit color as its identity. The value
+ * displayed and submitted by the picker can omit the alpha channel.
+ */
+interface ColorSwatch {
+    readonly key: string;
+    readonly value: string;
+}
+
+/**
  * A numeric channel in the current format. The upper bound is a byte for RGB, degrees for hue, and
  * a percentage for the other scales.
  */
@@ -80,6 +92,7 @@ interface Draft {
  */
 @Component({
     selector: 'ui-color-picker',
+    imports: [UiDraftValueDirective, UiDraftOptionDirective],
     templateUrl: './color-picker.component.html',
     styleUrl: './color-picker.component.css',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -180,14 +193,26 @@ export class UiColorPickerComponent
             `${this.text().saturation} ${this.saturation()}%, ${this.text().brightness} ${Math.round(this.color().v)}%`,
     );
     private drag: ColorDrag | null = null;
-    protected readonly samples = computed(() => {
-        const samples = new Set<string>();
+    /**
+     * Keep the first swatch for each visible value. Using the formatted value as the
+     * button key would discard keyboard focus whenever the host toggles opacity.
+     */
+    protected readonly samples = computed<readonly ColorSwatch[]>(() => {
+        const includeAlpha = this.alpha();
+        const samples = new Map<string, ColorSwatch>();
         for (const entry of this.swatches()) {
             const parsed = parseHex(entry);
-            if (parsed) samples.add(toHex(parsed, this.alpha()));
+            if (!parsed) continue;
+
+            const key = toHex(parsed, true);
+            const value = includeAlpha ? key : key.slice(0, 7);
+            if (!samples.has(value)) {
+                samples.set(value, { key, value });
+            }
         }
-        return Array.from(samples);
+        return Array.from(samples.values());
     });
+
     protected readonly format = signal<'hex' | 'rgb' | 'hsl'>('hex');
     protected readonly channels = computed<readonly Channel[]>(() => {
         const color = this.color();
@@ -390,7 +415,8 @@ export class UiColorPickerComponent
 
     /**
      * Arrow keys move the marker one percentage point, or ten with Shift. Home and End set
-     * saturation to its limits. PageUp and PageDown adjust brightness.
+     * saturation to its limits. PageUp and PageDown adjust brightness. Replayed arrows still
+     * move the marker because the native surface cannot perform this action.
      * @param event Key press on the color surface.
      * @param area Element used to resolve the physical direction of arrow keys.
      */
@@ -426,7 +452,7 @@ export class UiColorPickerComponent
             default:
                 return;
         }
-        event.preventDefault();
+        preventUiDefault(event);
         event.stopPropagation();
         this.commit({ ...this.color(), s, v });
     }
@@ -473,7 +499,8 @@ export class UiColorPickerComponent
 
     /**
      * Keeps text edits local until Enter or blur. Escape cancels only the pending edit within the
-     * popup.
+     * popup. Enter may confirm an edit after hydration without trying to cancel its original
+     * keyboard event.
      * @param event Key press in the field.
      * @param field Input containing the caret.
      * @param channel Numeric channel used to restore the value.
@@ -481,10 +508,10 @@ export class UiColorPickerComponent
     protected onFieldKey(event: KeyboardEvent, field: HTMLInputElement, channel?: Channel): void {
         if (event.isComposing) return;
         if (event.key === 'Enter') {
-            event.preventDefault();
+            preventUiDefault(event);
             this.confirm(field, channel, true);
         } else if (event.key === 'Escape' && this.draft() !== null) {
-            event.preventDefault();
+            preventUiDefault(event);
             event.stopPropagation();
             this.draft.set(null);
             field.value = String(channel?.value ?? this.hex());

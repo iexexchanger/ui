@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
 import {
     ChangeDetectionStrategy,
@@ -20,6 +21,7 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
  */
 @Component({
     selector: 'ui-combobox-chips-input',
+    imports: [UiDraftValueDirective],
     template: `
         <input
             #inputElement
@@ -41,7 +43,7 @@ import { UI_COMBOBOX_CONTEXT } from './combobox.tokens';
             [attr.aria-autocomplete]="'list'"
             [attr.aria-activedescendant]="combobox.isOpen() && !target?.dialogId() ? activeDescendant() : null"
             [attr.placeholder]="resolvedPlaceholder()"
-            [value]="combobox.getSearchValue()"
+            [uiDraftValue]="combobox.getSearchValue()"
             [class]="inputClass()"
             (focus)="onFocus()"
             (click)="onClick()"

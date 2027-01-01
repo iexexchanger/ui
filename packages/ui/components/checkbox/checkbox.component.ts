@@ -1,3 +1,5 @@
+import { preventUiDefault } from '../../utils/activation';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { UiNativeCheckedState } from '../../utils/native-checked-state';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
@@ -36,6 +38,7 @@ import type { UiCheckboxAriaInvalid, UiCheckboxState } from './checkbox.types';
  * name unless explicitly overridden.
  */
 @Component({
+    imports: [UiDraftValueDirective],
     selector: 'ui-checkbox',
     templateUrl: './checkbox.component.html',
     styleUrl: './checkbox.component.scss',
@@ -307,12 +310,12 @@ export class UiCheckboxComponent
     }
 
     /**
-     * Cancels read-only activation and late clicks on disabled controls. The browser restores
-     * `checked` after a canceled click.
+     * Cancel live clicks on read-only or disabled controls. The browser has already
+     * toggled the box during replay, so the change handler restores its state instead.
      */
     protected onNativeClick(event: MouseEvent): void {
         if (this.readonly() || this.isDisabled()) {
-            event.preventDefault();
+            preventUiDefault(event);
         }
     }
 

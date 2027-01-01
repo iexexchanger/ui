@@ -247,3 +247,8 @@ kbd:last-of-type {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
+
+.docs-section > .demo-button {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+}

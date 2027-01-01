@@ -66,6 +66,56 @@ function customComboboxItem(id: string, element: HTMLElement): Parameters<UiComb
 describe('Linear-time Combobox navigation snapshot', () => {
     afterEach(() => TestBed.resetTestingModule());
 
+    it('releases the list observer between opens and reads the new order on return', async () => {
+        const fixture = TestBed.createComponent(ComboboxNavigationHost);
+        fixture.componentInstance.values.set(['first', 'second']);
+        await fixture.whenStable();
+        const combo = fixture.debugElement
+            .query(By.directive(UiComboboxComponent))
+            .injector.get(UiComboboxComponent);
+        const observed = vi.spyOn(MutationObserver.prototype, 'observe');
+        const disconnected = vi.spyOn(MutationObserver.prototype, 'disconnect');
+
+        try {
+            for (const action of ['dismiss', 'model', 'destroy']) {
+                observed.mockClear();
+                disconnected.mockClear();
+                combo.openCombobox();
+                await fixture.whenStable();
+                combo.highlightFirstItem();
+                await fixture.whenStable();
+
+                const list = document.querySelector('ui-combobox-list');
+                const first = list?.querySelector('[role="option"]');
+                expect(first?.textContent?.trim()).toBe(action === 'dismiss' ? 'first' : 'second');
+                expect(combo.isItemHighlighted(first?.id ?? '')).toBe(true);
+                const index = observed.mock.calls.findIndex(([target]) => target === list);
+                expect(index).toBeGreaterThanOrEqual(0);
+                const observer = observed.mock.contexts[index];
+                expect(disconnected.mock.contexts).not.toContain(observer);
+
+                if (action === 'destroy') {
+                    fixture.destroy();
+                } else {
+                    if (action === 'dismiss') {
+                        combo.closeCombobox();
+                    } else {
+                        combo.open.set(false);
+                    }
+                    await fixture.whenStable();
+                }
+                expect(disconnected.mock.contexts).toContain(observer);
+                if (action === 'dismiss') {
+                    fixture.componentInstance.values.set(['second', 'first']);
+                    await fixture.whenStable();
+                }
+            }
+        } finally {
+            observed.mockRestore();
+            disconnected.mockRestore();
+        }
+    });
+
     it('automatically highlights the first matching DOM option after reordering tracked items', async () => {
         const fixture = TestBed.createComponent(ComboboxNavigationHost);
         fixture.componentInstance.values.set(['current', 'alpha first', 'alpha last']);

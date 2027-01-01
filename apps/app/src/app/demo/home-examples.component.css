@@ -1,0 +1,22 @@
+.profile-card {
+    container-type: inline-size;
+}
+
+@container (width < 13rem) {
+    .profile-row {
+        flex-direction: column;
+        align-items: start;
+        overflow-wrap: anywhere;
+    }
+
+    ui-tabs-list {
+        height: auto;
+        flex-wrap: wrap;
+    }
+
+    ui-tabs-list button {
+        flex: 1 0 auto;
+        height: auto;
+        min-height: 1.75rem;
+    }
+}

@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { UiLocalizedAriaDirective } from '../../utils/localized-aria.directive';
 import {
     ChangeDetectionStrategy,
@@ -40,7 +41,7 @@ import { UiNativeResetScheduler } from '../../utils/native-reset';
 @Component({
     selector: 'ui-text-input',
     providers: [{ provide: UI_FORM_CONTROL_BRIDGE, useExisting: forwardRef(() => UiTextInputComponent) }],
-    imports: [UiLocalizedAriaDirective, UiInputDirective, UiButtonComponent, UiControlGlyphComponent],
+    imports: [UiDraftValueDirective, UiLocalizedAriaDirective, UiInputDirective, UiButtonComponent, UiControlGlyphComponent],
     templateUrl: './text-input.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     host: {

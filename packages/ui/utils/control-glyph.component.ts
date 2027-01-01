@@ -19,7 +19,8 @@ type LucideGeometry = Extract<UiIcon, { readonly node: unknown }>;
  * both the artwork and its provider marker. The fixed shape and attribute bindings keep SSR and
  * hydration consistent and exclude arbitrary attributes, external links, and nested markup. The
  * button names the action. The caller sets size and color. Only an unsized host waiting for its
- * first viewBox uses the surrounding font size to reserve space.
+ * first viewBox uses the surrounding font size to reserve space. This prevents a deferred
+ * SVG from briefly using the browser's 300 × 150 fallback before Angular binds the icon.
  */
 @Component({
     selector: 'svg[uiControlGlyph]',
@@ -77,8 +78,6 @@ type LucideGeometry = Extract<UiIcon, { readonly node: unknown }>;
         }
     `,
     styles: `
-        /* A deferred view can insert the SVG before Angular binds the icon. Avoid the
-           browser's 300 × 150 fallback without changing the size of a rendered glyph. */
         :host(:not([viewBox]):not([width]):not([height])) {
             width: 1em;
             height: 1em;

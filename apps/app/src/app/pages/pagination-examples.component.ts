@@ -16,7 +16,8 @@ import type { UiButtonSize } from '@ui/components/button';
 /**
  * Shows manual links and generated pagination backed by signals. Sizes match Button, and
  * responsive labels retain their accessible names. Contextual names distinguish navigation
- * regions.
+ * regions. On a narrow row, the generated example gives decorative gaps less space
+ * so both arrows retain their full hit areas alongside the page numbers.
  */
 @Component({
     selector: 'iex-pagination-examples',
@@ -103,7 +104,9 @@ import type { UiButtonSize } from '@ui/components/button';
                                         {{ item.value }}
                                     </ui-pagination-link>
                                 } @else {
-                                    <ui-pagination-ellipsis />
+                                    <ui-pagination-ellipsis
+                                        class="@max-[16rem]/ui-pagination:w-5"
+                                    />
                                 }
                             </ui-pagination-item>
                         }

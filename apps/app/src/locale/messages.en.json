@@ -66,6 +66,7 @@
     "ui.calendar.chooseMonth": "Choose a month",
     "ui.calendar.chooseYear": "Choose a year",
     "ui.calendar.weekNumber": "Week number",
+    "ui.calendar.required": "Required field",
     "ui.inputOtp.ariaLabel": "One-time password",
     "ui.segmentedControl.ariaLabel": "Segmented control",
     "ui.rangeCalendar.ariaLabel": "Range calendar",

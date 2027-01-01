@@ -1,3 +1,4 @@
+import { isUiReplay } from '../../utils/activation';
 import type { UiComboboxContext } from './combobox.tokens';
 
 /**
@@ -17,7 +18,8 @@ function canNavigateList(combobox: UiComboboxContext): boolean {
  * system shortcuts, and text caret movement with Home and End to the browser. Highlighting options
  * never moves DOM focus out of the input. Key code 229 guards the final IME Enter even after
  * `isComposing` becomes false. Removing a virtual list pauses navigation and selection until it
- * remounts. Escape and Tab remain available.
+ * remounts. Escape and Tab remain available. Replayed keys belong to the native draft and
+ * cannot select a newly mounted option or remove a chip.
  *
  * @param event Key event from the field or focusable panel.
  * @param combobox Current combobox context.
@@ -29,6 +31,7 @@ export function handleComboboxKeydown(
     editable = event.target instanceof HTMLInputElement,
 ): void {
     if (
+        isUiReplay(event) ||
         event.defaultPrevented ||
         event.isComposing ||
         event.keyCode === 229 ||

@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -167,7 +168,7 @@ export class UiToggleGroupItemComponent implements OnInit, OnDestroy {
      * Maps arrow keys to logical directions using orientation and RTL. Leaves the other axis
      * available for page scrolling and preserves browser shortcuts and the final IME keystroke. An
      * outer handler can call `preventDefault()` to keep focus in place. Synthetic events on a
-     * natively disabled button never start navigation.
+     * natively disabled button never start navigation. Only a live key can cancel scrolling.
      *
      * @param event Key press on the inner button, including its current cancellation state.
      */
@@ -191,7 +192,7 @@ export class UiToggleGroupItemComponent implements OnInit, OnDestroy {
         } else {
             return;
         }
-        event.preventDefault();
+        preventUiDefault(event);
         this.group.moveFocus(this.value(), direction);
     }
 }

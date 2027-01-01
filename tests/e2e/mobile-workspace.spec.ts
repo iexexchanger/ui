@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { rangeAdvance } from '../browser/range-advance';
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
 
@@ -40,6 +41,38 @@ for (const name of [
     });
 }
 
+/**
+ * The WebView supplies a dark palette inside a light document. A scoped token change
+ * alone leaves plain text and form actions with the document's inherited foreground.
+ */
+test('a dark mobile host keeps its colors inside the surface', async ({ page }) => {
+    await page.goto('/mobile-workspace');
+    const surface = page.locator('main[uiHostSurface]');
+    await expect(surface).toHaveAttribute('data-theme', 'dark');
+
+    const palette = await surface.evaluate((element) => {
+        const sample = document.createElement('span');
+        sample.style.color = 'var(--foreground)';
+        sample.style.backgroundColor = 'var(--background)';
+        element.append(sample);
+        const style = getComputedStyle(sample);
+        const colors = { text: style.color, background: style.backgroundColor };
+        sample.remove();
+        return colors;
+    });
+
+    const body = page.locator('body');
+    await expect(body).not.toHaveCSS('color', palette.text);
+    await expect(body).not.toHaveCSS('background-color', palette.background);
+    await expect(surface).toHaveCSS('color', palette.text);
+    await expect(surface).toHaveCSS('background-color', palette.background);
+    await expect(surface.locator('ui-mobile-header')).toHaveCSS('color', palette.text);
+    const footer = surface.locator('form[uiAdaptiveForm] footer');
+    await expect(footer).toHaveCSS('background-color', palette.background);
+    await expect(footer.locator('output')).toHaveCSS('color', palette.text);
+    await expect(footer.getByRole('button', { name: 'Continue' })).toHaveCSS('color', palette.text);
+});
+
 test('generated record details, sorting and the table share selection', async ({ page }) => {
     await page.goto('/mobile-workspace');
     const records = page.locator('[data-slot="data-table-summary"]');
@@ -68,6 +101,68 @@ test('the form retains typed fields across validation, steps and rotation', asyn
     await page.getByLabel('Postal code').fill('1234');
     await page.getByRole('button', { name: 'Save address' }).click();
     await expect(page.locator('#saved-address')).toHaveText('Oak Oslo 1234');
+});
+
+/**
+ * The surrounding action row follows the form direction. The two numbers still
+ * express the current step followed by the total.
+ */
+test('the RTL adaptive form shows the current step before the total', async ({ page }) => {
+    await page.goto('/mobile-workspace');
+    const form = page.locator('form[uiAdaptiveForm]');
+    const step = form.locator('footer > span');
+    await expect(step).toHaveText('1 / 2');
+    await form.evaluate((node) => node.setAttribute('dir', 'rtl'));
+    expect(await step.evaluate(rangeAdvance, ['1', '2'] as const)).toBeGreaterThan(0);
+});
+
+test('a native reset recounts the required fields and keeps the counter live', async ({ page }) => {
+    await page.goto('/mobile-workspace');
+    const form = page.locator('form[uiAdaptiveForm]');
+    const remaining = form.locator('output');
+    const street = form.getByLabel('Street');
+    await expect(remaining).toHaveText('Required fields left 2 / 2');
+    await street.fill('Pine');
+    await form.getByLabel('City').fill('Oslo');
+    await expect(remaining).toHaveText('Required fields left 0 / 2');
+    await form.evaluate((element) => {
+        const button = document.createElement('button');
+        button.type = 'reset';
+        button.textContent = 'Reset address';
+        element.append(button);
+    });
+    await form.getByRole('button', { name: 'Reset address' }).click();
+    await expect(street).toHaveValue('');
+    await expect(remaining).toHaveText('Required fields left 2 / 2');
+    await street.fill('Oak');
+    await expect(remaining).toHaveText('Required fields left 1 / 2');
+});
+
+test('canceling a native reset on an ancestor preserves the active form step', async ({ page }) => {
+    await page.goto('/mobile-workspace');
+    const form = page.locator('form[uiAdaptiveForm]');
+    await form.getByLabel('Street').fill('Pine');
+    await form.getByLabel('City').fill('Oslo');
+    await form.getByRole('button', { name: 'Continue' }).click();
+    const postal = form.getByLabel('Postal code');
+    await postal.fill('1234');
+    await form.evaluate((element) => {
+        document.body.addEventListener('reset', (event) => event.preventDefault(), { once: true });
+        const button = document.createElement('button');
+        button.type = 'reset';
+        button.textContent = 'Reset address';
+        element.append(button);
+    });
+    const reset = form.getByRole('button', { name: 'Reset address' });
+    await reset.click();
+    await expect(postal).toBeVisible();
+    await expect(postal).toHaveValue('1234');
+    await form.getByRole('button', { name: 'Save address' }).click();
+    await expect(page.locator('#saved-address')).toHaveText('Pine Oslo 1234');
+    await reset.click();
+    await expect(form.getByLabel('Street')).toBeVisible();
+    await expect(form.getByLabel('Street')).toHaveValue('');
+    await expect(form.locator('output')).toHaveText('Required fields left 2 / 2');
 });
 
 test('the same destination and editor survive the rail and sidebar transitions', async ({
@@ -266,4 +361,41 @@ test('the wheel commits a deliberate scroll and stays quiet during hydration', a
     await expect(time).toHaveText('09:00');
     await expect(wheel.getByRole('option', { selected: true })).toHaveText('09:00');
     expect(errors).toEqual([]);
+});
+
+/**
+ * Changes the type size while a collapsed panel is open. Preserve the logical snap, search
+ * string and highlighted result when the header wraps, then restore the original geometry.
+ */
+test('a collapsed picker follows text size without obscuring the filtered result', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 320, height: 740 });
+    await page.goto('/adaptive-virtual');
+    await expect(page.locator('#select-virtual-fixture')).toHaveAttribute('data-hydrated', 'ready');
+    await page.getByLabel('Включить поиск').check();
+    const trigger = page.getByRole('combobox', { name: 'Виртуальный выбор', exact: true });
+    await trigger.click();
+    const panel = page.getByRole('dialog');
+    const search = panel.locator('[data-ui-select-search-input]');
+    await panel.getByRole('button', { name: 'Expand' }).click();
+    await panel.getByRole('button', { name: 'Collapse' }).click();
+    await search.fill('4999');
+    const last = panel.getByRole('option', { name: 'Вариант 4999', exact: true });
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    const collapsed = await panel.evaluate((element) => element.getBoundingClientRect().top);
+    await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+    });
+    await expect(search).toBeInViewport({ ratio: 0.99 });
+    await expect(last).toBeInViewport({ ratio: 0.99 });
+    await expect(search).toBeFocused();
+    await expect(search).toHaveValue('4999');
+    await page.evaluate(() => document.documentElement.style.removeProperty('font-size'));
+    await expect
+        .poll(() => panel.evaluate((element) => element.getBoundingClientRect().top))
+        .toBeCloseTo(collapsed, 0);
+    await last.click();
+    await expect(page.getByTestId('virtual-value')).toHaveText('"4999"');
+    await expect(trigger).toBeFocused();
 });

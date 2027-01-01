@@ -24,7 +24,9 @@ form,
     gap: 12px;
     max-width: 480px;
 }
-button:not([uiButton]) {
+/* The fixture's plain buttons need padding. Input Group supplies its own action
+   dimensions, including the Combobox trigger at each theme density. */
+button:not([uiButton], [uiInputGroupButton]) {
     min-height: 36px;
     padding: 6px 12px;
 }

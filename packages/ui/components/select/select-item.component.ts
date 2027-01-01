@@ -23,7 +23,8 @@ import { UiSelectComponent } from './select.component';
 /**
  * Renders a native button with option semantics inside a listbox. Local computed signals isolate
  * each view from the shared highlight so keyboard movement updates only the previous and next
- * options. Virtual rows retain logical IDs while the viewport keeps DOM focus.
+ * options. Projected labels can wrap. Virtual rows keep a fixed height and a stable logical ID
+ * while the viewport keeps DOM focus.
  * @uiPart select-item-text select-item-indicator
  */
 @Component({
@@ -64,7 +65,12 @@ import { UiSelectComponent } from './select.component';
 
             <span
                 data-slot="select-item-text"
-                class="flex min-w-0 flex-1 items-center gap-2 truncate text-start"
+                class="min-w-0 flex-1 text-start"
+                [class]="
+                    isVirtual()
+                        ? 'block truncate'
+                        : 'flex items-center gap-2 wrap-anywhere whitespace-normal'
+                "
             >
                 <ng-content />
             </span>
@@ -237,6 +243,8 @@ export class UiSelectItemComponent implements OnDestroy {
             'relative flex w-full min-w-0 cursor-default items-center gap-1.5 rounded-md min-h-[var(--ui-option-height,2.25rem)] py-[var(--ui-option-padding-y,0.5rem)] pe-9 ps-[var(--ui-option-padding-x,0.625rem)] text-sm outline-none select-none',
             '[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*=size-])]:size-4 [&_ui-icon]:inline-flex [&_ui-icon]:items-center [&_ui-icon]:justify-center [&_ui-icon_svg[data-provider=fontawesome]:not([class*=size-])]:size-3!',
             'transition-colors',
+            // A plain virtual label only needs the checkmark, its end inset and the text gap.
+            this.isVirtual() && 'pe-[1.875rem]',
 
             'data-[highlighted=true]:bg-accent data-[highlighted=true]:text-accent-foreground',
             'disabled:pointer-events-none disabled:opacity-50',

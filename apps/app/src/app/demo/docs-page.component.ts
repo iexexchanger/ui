@@ -22,7 +22,7 @@ const PAGES = {
     introduction: {
         title: 'Introduction',
         description:
-            'Accessible Angular components you can copy into your project, customize and maintain alongside your application.',
+            'Explore accessible Angular components, try the live examples and inspect the source behind each one.',
         toc: [
             { id: 'open-code', title: 'Open Code' },
             { id: 'composition', title: 'Composition' },
@@ -41,6 +41,7 @@ const PAGES = {
             { id: 'add-components', title: 'Add Components' },
             { id: 'import-prefix', title: 'Import prefix' },
             { id: 'styles', title: 'Styles' },
+            { id: 'hydration', title: 'Server rendering' },
             { id: 'adaptive-controls', title: 'Adaptive controls' },
             { id: 'responsive-layout', title: 'Responsive layout' },
             { id: 'mobile-host', title: 'Embedded browsers' },
@@ -92,6 +93,7 @@ function isPageName(value: string | null): value is PageName {
 /**
  * Displays installation, theming and CLI guides with a route-specific outline. The archive
  * examples run in a consumer application. Checkout commands name their target explicitly.
+ * The setup guide distinguishes installation steps from permission to use the sources.
  */
 @Component({
     selector: 'iex-docs-page',
@@ -175,6 +177,18 @@ const columns: readonly UiDataTableColumn<RecordRow>[] = [
 import { webViewHost } from '@ui/integrations/mobile-host';
 
 export const providers = [provideUi({ host: () => webViewHost() })];`,
+        hydration: `import type { ApplicationConfig } from '@angular/core';
+import {
+    provideClientHydration,
+    withEventReplay,
+    withI18nSupport,
+} from '@angular/platform-browser';
+
+export const appConfig: ApplicationConfig = {
+    providers: [
+        provideClientHydration(withEventReplay(), withI18nSupport()),
+    ],
+};`,
         adaptiveViewport: '<meta name="viewport" content="width=device-width, initial-scale=1" />',
         archive:
             'pnpm add -D ./iex-ui.tgz\npnpm exec iex-ui init --preset graphite --dry-run\npnpm exec iex-ui init --preset graphite\npnpm exec iex-ui add button dialog select --save-base\npnpm install',

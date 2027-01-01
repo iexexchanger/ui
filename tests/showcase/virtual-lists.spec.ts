@@ -31,7 +31,8 @@ async function expectActiveRow(field: Locator, position: number, size: number): 
 for (const family of ['command', 'combobox'] as const) {
     /**
      * Jumping between the first and last rows exceeds the render buffer. Manual scrolling and
-     * filtering must update the window without restoring an outdated highlight.
+     * filtering must update the window without restoring an outdated highlight. An empty
+     * search announces the projected message while the field keeps focus.
      */
     test(
         family + ' bounds the DOM for 5,000 options and preserves keyboard selection',
@@ -51,8 +52,18 @@ for (const family of ['command', 'combobox'] as const) {
             });
             await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
             await expect(list.locator('[aria-posinset="2501"]')).toHaveCount(1);
+            await input.fill('unmatched-query');
+            const empty = page.locator('ui-' + family + '-empty:visible');
+            await expect(empty).toHaveRole('status');
+            await expect(empty).toHaveText(
+                family === 'command' ? 'No actions found' : 'No locations found',
+            );
+            await expect(input).toBeFocused();
+            await expect(input).not.toHaveAttribute('aria-activedescendant', /.+/);
+
             await input.fill('alias-4012');
             await expectActiveRow(input, 1, 1);
+            await expect(empty).toHaveCount(0);
             await input.press('Enter');
             if (family === 'combobox') {
                 await expect(input).toHaveValue('Location 4012');

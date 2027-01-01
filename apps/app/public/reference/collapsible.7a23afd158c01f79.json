@@ -1,0 +1,120 @@
+{
+  "name": "collapsible",
+  "keys": [
+    "Enter",
+    "Space"
+  ],
+  "example": "<div\n            class=\"collapsible-layout min-w-0 bg-background text-foreground\"\n            [attr.dir]=\"direction()\"\n            [class.dark]=\"dark()\"\n            data-example=\"collapsible-showcase\"\n        >\n            <section class=\"variant\">\n                <h3>Basic</h3>\n                <div class=\"sample\">\n                    <ui-collapsible class=\"w-full rounded-md data-open:bg-muted\">\n                        <button\n                            uiButton\n                            uiCollapsibleTrigger\n                            type=\"button\"\n                            variant=\"ghost\"\n                            class=\"w-full justify-between\"\n                        >\n                            Product details\n                            <ui-icon\n                                [icon]=\"icons.down\"\n                                aria-hidden=\"true\"\n                                class=\"transition-transform group-data-panel-open/button:rotate-180 motion-reduce:transition-none\"\n                            />\n                        </button>\n                        <ui-collapsible-content class=\"grid gap-2 px-3 pb-3 text-sm\">\n                            <p>Wireless headphones with active noise cancellation.</p>\n                            <ui-collapsible>\n                                <button uiButton uiCollapsibleTrigger type=\"button\" size=\"xs\">\n                                    Learn More\n                                </button>\n                                <ui-collapsible-content class=\"pt-2 text-muted-foreground\">\n                                    Up to 30 hours of battery life.\n                                </ui-collapsible-content>\n                            </ui-collapsible>\n                        </ui-collapsible-content>\n                    </ui-collapsible>\n                </div>\n            </section>\n\n            <section class=\"variant\">\n                <h3>Settings Panel</h3>\n                <div class=\"sample grid gap-3\">\n                    <div>\n                        <h4 class=\"text-sm font-semibold\">Radius</h4>\n                        <p class=\"text-sm text-muted-foreground\">\n                            Set the corner radius of the element.\n                        </p>\n                    </div>\n                    <ui-collapsible [(open)]=\"settingsOpen\" class=\"flex min-w-0 items-start gap-2\">\n                        <!-- Keep the two corners paired until each field would be too narrow to edit. -->\n                        <div\n                            class=\"grid min-w-0 flex-1 grid-cols-[repeat(auto-fit,minmax(min(100%,max(40%,3.25rem)),1fr))] gap-2\"\n                        >\n                            <input\n                                uiInput\n                                aria-label=\"Top left\"\n                                type=\"number\"\n                                class=\"h-8 min-w-0 px-2 text-sm\"\n                                [formField]=\"radiusFields.topLeft\"\n                            />\n                            <input\n                                uiInput\n                                aria-label=\"Top right\"\n                                type=\"number\"\n                                class=\"h-8 min-w-0 px-2 text-sm\"\n                                [formField]=\"radiusFields.topRight\"\n                            />\n                            <ui-collapsible-content\n                                class=\"col-span-full grid min-w-0 grid-cols-subgrid gap-2\"\n                                keepMounted\n                            >\n                                <input\n                                    uiInput\n                                    aria-label=\"Bottom left\"\n                                    type=\"number\"\n                                    class=\"h-8 min-w-0 px-2 text-sm\"\n                                    [formField]=\"radiusFields.bottomLeft\"\n                                />\n                                <input\n                                    uiInput\n                                    aria-label=\"Bottom right\"\n                                    type=\"number\"\n                                    class=\"h-8 min-w-0 px-2 text-sm\"\n                                    [formField]=\"radiusFields.bottomRight\"\n                                />\n                            </ui-collapsible-content>\n                        </div>\n                        <button\n                            uiButton\n                            uiCollapsibleTrigger\n                            type=\"button\"\n                            variant=\"outline\"\n                            size=\"icon\"\n                            class=\"size-8\"\n                            aria-label=\"Custom corner radius\"\n                        >\n                            <ui-icon\n                                [icon]=\"settingsOpen() ? icons.minimize : icons.maximize\"\n                                aria-hidden=\"true\"\n                            />\n                        </button>\n                    </ui-collapsible>\n                </div>\n            </section>\n\n            <section class=\"variant file-tree\">\n                <h3>File Tree</h3>\n                <div class=\"sample\">\n                    <iex-collapsible-file-tree />\n                </div>\n            </section>\n\n            <section class=\"variant\">\n                <h3>RTL</h3>\n                <div class=\"sample grid grid-cols-1 gap-4\">\n                    <label uiLabel class=\"flex-wrap justify-between\">\n                        Order language\n                        <ui-select\n                            class=\"w-36 max-w-full\"\n                            [items]=\"languages\"\n                            [value]=\"translation().code\"\n                            (valueChange)=\"chooseLanguage($event)\"\n                        >\n                            <ui-select-trigger size=\"sm\" aria-label=\"Order language\">\n                                <ui-select-value [attr.lang]=\"translation().code\" />\n                            </ui-select-trigger>\n                            <ui-select-content [alignItemWithTrigger]=\"false\" align=\"start\">\n                                @for (option of languages; track option.value) {\n                                    <ui-select-item\n                                        [value]=\"option.value\"\n                                        [attr.lang]=\"option.value\"\n                                    >\n                                        {{ option.label }}\n                                    </ui-select-item>\n                                }\n                            </ui-select-content>\n                        </ui-select>\n                    </label>\n                    @let text = translation();\n                    <iex-collapsible-preview\n                        [labels]=\"text\"\n                        [attr.dir]=\"text.direction\"\n                        [attr.lang]=\"text.code\"\n                        data-example=\"collapsible-order\"\n                    />\n                </div>\n            </section>\n\n            <section class=\"variant\">\n                <h3>Animation</h3>\n                <div class=\"sample grid gap-3\">\n                    <ui-collapsible data-example=\"collapsible-animated\">\n                        <button\n                            uiButton\n                            uiCollapsibleTrigger\n                            variant=\"outline\"\n                            class=\"w-full justify-between\"\n                        >\n                            Animated disclosure\n                            <ui-icon\n                                [icon]=\"icons.down\"\n                                class=\"transition-transform group-data-panel-open/button:rotate-180 motion-reduce:transition-none\"\n                            />\n                        </button>\n                        <ui-collapsible-content class=\"ui-collapsible-animated\">\n                            <div class=\"pt-3\">\n                                <div class=\"grid gap-3 rounded-lg border p-4 text-sm\">\n                                    <p>\n                                        Additional details and actions are available in the expanded\n                                        panel.\n                                    </p>\n                                    @for (row of rows(); track row) {\n                                        <p class=\"rounded bg-muted px-3 py-2\">\n                                            Additional row {{ row }}\n                                        </p>\n                                    }\n                                    <div class=\"flex flex-wrap gap-2\">\n                                        <button\n                                            uiButton\n                                            size=\"sm\"\n                                            variant=\"secondary\"\n                                            (click)=\"addRow()\"\n                                        >\n                                            Add row\n                                        </button>\n                                        <button\n                                            uiButton\n                                            size=\"sm\"\n                                            variant=\"outline\"\n                                            [disabled]=\"rows().length === 0\"\n                                            (click)=\"removeRow()\"\n                                        >\n                                            Remove row\n                                        </button>\n                                    </div>\n                                </div>\n                            </div>\n                        </ui-collapsible-content>\n                    </ui-collapsible>\n                </div>\n            </section>\n\n            <section class=\"variant\">\n                <h3>Content lifecycle</h3>\n                <div class=\"sample grid gap-3\">\n                    <ui-collapsible>\n                        <button\n                            uiButton\n                            uiCollapsibleTrigger\n                            variant=\"outline\"\n                            class=\"h-auto min-h-8 max-w-full whitespace-normal py-1\"\n                        >\n                            Preserve entered text\n                        </button>\n                        <ui-collapsible-content keepMounted class=\"pt-3\">\n                            <ng-template>\n                                <label uiLabel for=\"collapse-kept-note\" class=\"mb-2\">Note</label>\n                                <input\n                                    uiInput\n                                    id=\"collapse-kept-note\"\n                                    placeholder=\"Text is preserved after closing\"\n                                />\n                            </ng-template>\n                        </ui-collapsible-content>\n                    </ui-collapsible>\n                    <ui-collapsible>\n                        <button\n                            uiButton\n                            uiCollapsibleTrigger\n                            variant=\"outline\"\n                            class=\"h-auto min-h-8 max-w-full whitespace-normal py-1\"\n                        >\n                            Recreate content\n                        </button>\n                        <ui-collapsible-content class=\"pt-3\">\n                            <ng-template>\n                                <label uiLabel for=\"collapse-lazy-note\" class=\"mb-2\">\n                                    Temporary note\n                                </label>\n                                <input\n                                    uiInput\n                                    id=\"collapse-lazy-note\"\n                                    placeholder=\"A new input on every open\"\n                                />\n                            </ng-template>\n                        </ui-collapsible-content>\n                    </ui-collapsible>\n                </div>\n            </section>\n\n            <section class=\"variant\">\n                <h3>Find in page</h3>\n                <div class=\"sample grid gap-3\">\n                    <ui-collapsible>\n                        <button uiButton uiCollapsibleTrigger variant=\"outline\">\n                            Archived record\n                        </button>\n                        <ui-collapsible-content hiddenUntilFound class=\"text-sm\">\n                            <p class=\"pt-3\">Azure orbit is the archived project.</p>\n                        </ui-collapsible-content>\n                    </ui-collapsible>\n                    <p class=\"text-xs text-muted-foreground\">\n                        Use find in page to locate “Azure” inside the archived project.\n                    </p>\n                </div>\n            </section>\n\n            <section class=\"variant\">\n                <h3>Disabled and guarded states</h3>\n                <div class=\"sample grid gap-3\">\n                    <ui-collapsible disabled>\n                        <button uiButton uiCollapsibleTrigger variant=\"outline\">\n                            Disabled disclosure\n                        </button>\n                        <ui-collapsible-content>Unavailable content</ui-collapsible-content>\n                    </ui-collapsible>\n                    <ui-collapsible (openChangeDetails)=\"guardClose($event)\">\n                        <button uiButton uiCollapsibleTrigger variant=\"outline\">\n                            Protected disclosure\n                        </button>\n                        <ui-collapsible-content class=\"pt-3 text-sm\">\n                            Closing can be prevented while the user is editing a form.\n                        </ui-collapsible-content>\n                    </ui-collapsible>\n                    <div class=\"flex flex-wrap gap-2\">\n                        <button\n                            uiButton\n                            variant=\"secondary\"\n                            size=\"sm\"\n                            (click)=\"toggleCloseGuard()\"\n                            [attr.aria-pressed]=\"preventClose()\"\n                        >\n                            Prevent closing\n                        </button>\n                        <button\n                            uiButton\n                            variant=\"outline\"\n                            size=\"sm\"\n                            (click)=\"toggleTheme()\"\n                            [attr.aria-pressed]=\"dark()\"\n                        >\n                            Dark Collapsible theme\n                        </button>\n                        <button\n                            uiButton\n                            variant=\"outline\"\n                            size=\"sm\"\n                            (click)=\"toggleDirection()\"\n                            [attr.aria-pressed]=\"direction() === 'rtl'\"\n                        >\n                            RTL Collapsible\n                        </button>\n                    </div>\n                    <p role=\"status\" class=\"text-xs text-muted-foreground\">{{ guardMessage() }}</p>\n                </div>\n            </section>\n        </div>",
+  "preview": "<ui-collapsible [(open)]=\"orderOpen\" class=\"grid min-w-0 gap-2 text-sm\">\n    <div class=\"flex items-center justify-between gap-4 ps-4 pe-2\">\n        <h3 dir=\"auto\" class=\"font-semibold\">\n            {{ labels().order }}\n            <bdi dir=\"ltr\">#4189</bdi>\n        </h3>\n        <button\n            uiButton\n            uiCollapsibleTrigger\n            type=\"button\"\n            variant=\"ghost\"\n            size=\"icon\"\n            class=\"size-8\"\n            [attr.aria-label]=\"labels().toggle\"\n        >\n            <svg\n                aria-hidden=\"true\"\n                viewBox=\"0 0 24 24\"\n                fill=\"none\"\n                stroke=\"currentColor\"\n                stroke-width=\"2\"\n                stroke-linecap=\"round\"\n                stroke-linejoin=\"round\"\n                class=\"size-4\"\n            >\n                <path d=\"m8 9 4-4 4 4m-8 6 4 4 4-4\" />\n            </svg>\n        </button>\n    </div>\n    <div class=\"flex items-center justify-between gap-2 rounded-md border px-4 py-2\">\n        <span class=\"text-muted-foreground\">{{ labels().status }}</span>\n        <span class=\"font-medium\">{{ labels().shipped }}</span>\n    </div>\n    <ui-collapsible-content class=\"grid gap-2\">\n        <div class=\"rounded-md border px-4 py-2\">\n            <p class=\"font-medium\">{{ labels().address }}</p>\n            <p class=\"text-muted-foreground\">\n                <bdi dir=\"ltr\">100 Market St, San Francisco</bdi>\n            </p>\n        </div>\n        <div class=\"rounded-md border px-4 py-2\">\n            <p class=\"font-medium\">{{ labels().items }}</p>\n            <p class=\"text-muted-foreground\">{{ labels().headphones }}</p>\n        </div>\n    </ui-collapsible-content>\n</ui-collapsible>",
+  "parts": [
+    {
+      "name": "UiCollapsibleComponent",
+      "selector": "ui-collapsible, [uiCollapsible]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "defaultOpen",
+          "binding": "defaultOpen",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "open",
+          "binding": "open",
+          "kind": "input",
+          "valueType": "boolean | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "openChange",
+          "binding": "openChange",
+          "kind": "output",
+          "valueType": "boolean",
+          "defaultValue": "—"
+        },
+        {
+          "name": "openChangeDetails",
+          "binding": "openChangeDetails",
+          "kind": "output",
+          "valueType": "UiCollapsibleChangeEvent",
+          "defaultValue": "—"
+        }
+      ]
+    },
+    {
+      "name": "UiCollapsibleTriggerDirective",
+      "selector": "[uiCollapsibleTrigger]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "disabled",
+          "binding": "disabled",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    },
+    {
+      "name": "UiCollapsibleContentComponent",
+      "selector": "ui-collapsible-content, [uiCollapsibleContent]",
+      "members": [
+        {
+          "name": "id",
+          "binding": "id",
+          "kind": "input",
+          "valueType": "string | null",
+          "defaultValue": "null"
+        },
+        {
+          "name": "className",
+          "binding": "class",
+          "kind": "input",
+          "valueType": "string",
+          "defaultValue": "\"\""
+        },
+        {
+          "name": "keepMounted",
+          "binding": "keepMounted",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        },
+        {
+          "name": "hiddenUntilFound",
+          "binding": "hiddenUntilFound",
+          "kind": "input",
+          "valueType": "boolean",
+          "defaultValue": "false"
+        }
+      ]
+    }
+  ]
+}

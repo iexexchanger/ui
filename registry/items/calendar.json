@@ -20,6 +20,11 @@
       "target": "components/calendar/calendar-day.directive.ts"
     },
     {
+      "path": "packages/ui/components/calendar/calendar-weekdays.ts",
+      "type": "registry:ui",
+      "target": "components/calendar/calendar-weekdays.ts"
+    },
+    {
       "path": "packages/ui/components/calendar/calendar.component.html",
       "type": "registry:ui",
       "target": "components/calendar/calendar.component.html"
@@ -86,6 +91,6 @@
       "date-picker"
     ],
     "framework": "angular",
-    "contentHash": "f07094e651345ed2b993de2fcfd8d3fe120c9f12ea39e0c1ace4085a7f4cb653"
+    "contentHash": "b5e95eaf098708cf22108ac90bbc62519f6f03b22bf11a5f43e05ef016e489f6"
   }
 }

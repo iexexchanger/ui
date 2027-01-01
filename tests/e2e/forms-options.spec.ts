@@ -2,6 +2,83 @@ import { expect, test, type Locator } from '@playwright/test';
 import { assertFixtureBuild } from './fixture';
 
 /**
+ * A full-width InputGroup must leave space for its adjacent action even when the parent
+ * is narrower than the input's intrinsic width. Measure the shared border in both directions.
+ */
+test('ButtonGroup keeps a single-line InputGroup beside its action', async ({ page }) => {
+    await page.goto('/forms-options');
+    await assertFixtureBuild(page);
+    const row = page.locator('[data-message-row]');
+    const field = row.locator('ui-input-group');
+    const action = row.getByRole('button');
+    const input = row.getByRole('textbox');
+    await input.fill('رسالة طويلة لاختبار اتجاه النص '.repeat(8));
+    for (const width of [1280, 320]) {
+        await page.setViewportSize({ width, height: 800 });
+        for (const direction of ['ltr', 'rtl']) {
+            await page
+                .locator('html')
+                .evaluate((root, dir) => root.setAttribute('dir', dir), direction);
+            const fieldBox = await field.boundingBox();
+            const buttonBox = await action.boundingBox();
+            const inputBox = await input.boundingBox();
+            if (!fieldBox || !buttonBox || !inputBox) {
+                throw new Error('The message field and action must both be visible.');
+            }
+            expect(inputBox.width).toBeGreaterThan(24);
+            expect(buttonBox.y).toBeCloseTo(fieldBox.y, 0);
+            expect(buttonBox.height).toBeCloseTo(fieldBox.height, 0);
+            if (direction === 'ltr') {
+                expect(buttonBox.x).toBeCloseTo(fieldBox.x + fieldBox.width, 0);
+            } else {
+                expect(fieldBox.x).toBeCloseTo(buttonBox.x + buttonBox.width, 0);
+            }
+        }
+    }
+});
+
+/**
+ * A narrow column on a desktop has the same constraints as a phone with enlarged text.
+ * Test the individual Input Group and the field next to an external action.
+ */
+test('inline actions leave usable text space in a narrow column', async ({ page }) => {
+    await page.goto('/forms-options');
+    await assertFixtureBuild(page);
+    await page.evaluate(() => {
+        document.documentElement.style.fontSize = '200%';
+    });
+    const addon = page.locator('[data-hidden-focus-addon]');
+    const row = page.locator('[data-message-row]');
+    const field = page.locator('#forms-visible-input');
+    for (const container of [addon.locator('..'), row]) {
+        await container.evaluate((node) => {
+            node.style.width = '128px';
+        });
+    }
+    for (const direction of ['ltr', 'rtl']) {
+        await page
+            .locator('html')
+            .evaluate((root, dir) => root.setAttribute('dir', dir), direction);
+        await addon.click();
+        await expect(field).toBeFocused();
+        for (const input of [field, row.getByRole('textbox')]) {
+            await input.fill('42');
+            await expect(input).toHaveValue('42');
+            const textWidth = await input.evaluate((node) => {
+                const style = getComputedStyle(node);
+                return (
+                    node.clientWidth -
+                    parseFloat(style.paddingLeft) -
+                    parseFloat(style.paddingRight)
+                );
+            });
+            expect(textWidth).toBeGreaterThanOrEqual(24);
+        }
+        expect(await row.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
+    }
+});
+
+/**
  * Measures the buttons in a mixed row after production CSS takes effect.
  *
  * @param group The ButtonGroup containing Select and the adjacent action.

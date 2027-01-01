@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import { injectUiText, UiRegionBindings, uiWeekday } from '../../utils/locale';
 import { UiNativeFormName } from '../../utils/native-form-name';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
@@ -53,6 +54,7 @@ import {
     UiSelectValueComponent,
 } from '../select';
 import { UiCalendarDayDirective } from './calendar-day.directive';
+import { calendarWeekdays } from './calendar-weekdays';
 import type {
     UiCalendarCaptionLayout,
     UiCalendarCell,
@@ -69,7 +71,6 @@ import {
     buildCalendarWeeks,
     buildMonthOptions,
     buildNextRangeValue,
-    buildWeekdayLabels,
     buildYearOptions,
     getCalendarYearKey,
     canNavigateToMonth,
@@ -87,7 +88,8 @@ import {
 /**
  * Uses one calendar grid for single dates, multiple dates, and ranges. Calendar arithmetic
  * avoids fixed day lengths in milliseconds, accounting for daylight saving changes, leap years,
- * and calendar conversions.
+ * and calendar conversions. The group describes the selection as a whole. Each month grid
+ * exposes its own read-only state.
  */
 @Component({
     selector: 'ui-calendar',
@@ -116,6 +118,8 @@ import {
         '[class]': 'hostClass()',
         '[attr.dir]': 'direction()',
         '[attr.id]': 'null',
+        '[attr.aria-label]': 'null',
+        '[attr.aria-describedby]': 'null',
         '[attr.data-mode]': 'mode()',
         '[attr.data-size]': 'size()',
         '[attr.data-disabled]': 'isDisabled() ? "" : null',
@@ -223,7 +227,13 @@ export class UiCalendarComponent
      */
     private readonly nativeFormName = new UiNativeFormName(this.name);
     protected readonly nativeName = this.nativeFormName.value;
+    /**
+     * Optional accessible name for the group containing all visible months.
+     */
     readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
+    /**
+     * Space-separated hint IDs to announce alongside form feedback and the required hint.
+     */
     readonly ariaDescribedBy = input<string | null>(null, { alias: 'aria-describedby' });
     readonly labels = input<Partial<UiCalendarLabels>>({});
     readonly showPresets = input(false, { transform: booleanAttribute });
@@ -237,15 +247,29 @@ export class UiCalendarComponent
     protected readonly controlId = computed(
         () => this.id() ?? this.formState()?.id ?? this.calendarId,
     );
-    /**
-     * Associates the day grid with hints and parent form messages. Deduplicates references from
-     * `uiFormControl` so each message is announced once.
-     */
-    protected readonly describedBy = computed(() =>
-        mergeIds(this.ariaDescribedBy(), this.formState()?.describedBy),
-    );
     protected readonly isRequired = computed(
         () => this.required() || this.formState()?.required === true,
+    );
+    /**
+     * A group cannot expose aria-required. Give it a localized hint while the native
+     * validation input continues to enforce a complete selection on submission.
+     */
+    protected readonly requiredHintId = computed(() =>
+        this.isRequired() ? `${this.controlId()}-required` : null,
+    );
+    protected readonly requiredText = computed(() =>
+        this.translateUi(
+            'ui.calendar.required',
+            $localize`:@@ui.calendar.required:Обязательное поле`,
+            'Required field',
+        ),
+    );
+    /**
+     * Deduplicates descriptions provided directly and through the parent form so each
+     * message is announced once.
+     */
+    protected readonly describedBy = computed(() =>
+        mergeIds(this.ariaDescribedBy(), this.formState()?.describedBy, this.requiredHintId()),
     );
     private readonly focusedDate = signal<CalendarDate | null>(null);
     private readonly hoveredDate = signal<CalendarDate | null>(null);
@@ -312,8 +336,12 @@ export class UiCalendarComponent
             this.currentDay();
         return clampMonth(startOfMonth(initial), this.navigationStart(), this.navigationEnd());
     });
+    /**
+     * The layout selects a visual label from the same localized day as the full spoken name.
+     * Resizing the month never changes the order or accessibility tree of the column headers.
+     */
     protected readonly weekdayLabels = computed(() =>
-        buildWeekdayLabels(this.effectiveLocale(), this.effectiveFirstDayOfWeek()),
+        calendarWeekdays(this.effectiveLocale(), this.effectiveFirstDayOfWeek()),
     );
     protected readonly monthOptions = computed(() =>
         buildMonthOptions(
@@ -798,7 +826,9 @@ export class UiCalendarComponent
     /**
      * Arrows move by day or week, Home and End jump to week boundaries, Page Up and Page Down
      * change months, and Shift with either key changes years. IME input and system shortcuts
-     * pass through.
+     * pass through. Let a keyboard move reveal the target day when only part of the week
+     * fits. Replayed keys use the same date arithmetic without cancelling the original dispatch.
+     * Direct calls to `focus()` keep their default scroll behavior.
      */
     protected onDateKeydown(event: KeyboardEvent, date: CalendarDate): void {
         if (
@@ -845,7 +875,7 @@ export class UiCalendarComponent
             default:
                 return;
         }
-        event.preventDefault();
+        preventUiDefault(event);
         const step = target.compare(date) < 0 ? -1 : 1;
         const available = this.findAvailableDate(target, step);
         if (!available) {
@@ -857,7 +887,9 @@ export class UiCalendarComponent
         this.focusedDate.set(available);
         this.keepDateVisible(available);
         this.focusRender?.destroy();
-        this.focusRender = afterNextRender(() => this.focus(), { injector: this.injector });
+        this.focusRender = afterNextRender(() => this.focus({ preventScroll: false }), {
+            injector: this.injector,
+        });
     }
 
     /**

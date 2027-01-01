@@ -353,7 +353,7 @@ import type { UiTypographyPreset } from '@ui/components/typography';
             border-radius: var(--radius);
         }
         .reading-size button {
-            flex: 1;
+            flex: auto;
             padding-inline: clamp(0.375rem, 2cqi, 0.875rem);
             color: var(--muted-foreground);
         }

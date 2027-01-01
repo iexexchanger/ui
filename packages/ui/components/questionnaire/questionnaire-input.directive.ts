@@ -1,3 +1,4 @@
+import { bindUiDraftText } from '../../utils/draft-value.directive';
 import { UiIdGenerator } from '../../utils/id-generator';
 import {
     DestroyRef,
@@ -27,7 +28,7 @@ import { cn } from '../../utils';
         'data-questionnaire-control': '',
         '[id]': 'id() ?? fallbackId',
         '[class]': 'hostClass()',
-        '[value]': 'item.answer().input',
+        '[attr.value]': 'item.answer().input',
         '[disabled]': 'isDisabled()',
         '[attr.name]': 'item.answer().inputSelected ? item.name() : null',
         '[attr.form]': 'item.answer().inputSelected ? null : ""',
@@ -58,6 +59,13 @@ export class UiQuestionnaireInputDirective implements OnInit, OnChanges {
     protected readonly hostClass = computed(() =>
         inputVariants({ size: this.uiSize(), className: cn('max-sm:min-h-11', this.className()) }),
     );
+
+    /**
+     * Keep an early free-text response available for replay, including a deliberate clear.
+     */
+    constructor() {
+        bindUiDraftText(this.element, () => this.item.answer().input);
+    }
 
     /**
      * Connects the field to its question and applies the initial text after neighboring options

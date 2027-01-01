@@ -28,14 +28,14 @@ test('the component page explains availability and source compatibility', async 
     );
     await expect(details.getByRole('link', { name: 'Family source' })).toHaveAttribute(
         'href',
-        /tree\/1.x\/packages\/ui\/components\/button$/,
+        /tree\/2\.x\/packages\/ui\/components\/button$/,
     );
     await expect(details).toContainText('Keyboard');
     await expect(details).toContainText('SSR');
     await expect(details).toContainText('gzip');
     await expect(details.getByRole('link', { name: 'Migration guide' })).toHaveAttribute(
         'href',
-        /migration.md$/,
+        /blob\/2\.x\/docs\/migration\.md$/,
     );
 });
 

@@ -1,11 +1,22 @@
-import { ChangeDetectionStrategy, Component, ViewEncapsulation, computed, input } from '@angular/core';
+import {
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    ViewEncapsulation,
+    afterRenderEffect,
+    computed,
+    inject,
+    input,
+} from '@angular/core';
 
+import { observeButtonGroupRows } from './button-group.layout';
 import { buttonGroupVariants } from './button-group.variants';
 import type { UiButtonGroupOrientation } from './button-group.types';
 
 /**
  * Groups actions and fields along shared borders. Preserves native tab order and leaves selection
- * and arrow-key navigation to individual controls.
+ * and arrow-key navigation to individual controls. When a horizontal group wraps, only
+ * controls sharing a row keep a joined edge.
  */
 @Component({
     selector: 'ui-button-group, [uiButtonGroup]',
@@ -44,4 +55,23 @@ export class UiButtonGroupComponent {
             className: this.className(),
         }),
     );
+
+    /**
+     * Flex line membership has no CSS selector. Follow the actual layout so translated
+     * labels, a resized container and late font loading all restore the correct seams.
+     * A vertical group never needs to measure its children.
+     */
+    constructor() {
+        const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+        afterRenderEffect((onCleanup) => {
+            if (
+                this.orientation() === 'horizontal' &&
+                typeof ResizeObserver !== 'undefined' &&
+                typeof MutationObserver !== 'undefined' &&
+                typeof requestAnimationFrame !== 'undefined'
+            ) {
+                onCleanup(observeButtonGroupRows(host));
+            }
+        });
+    }
 }

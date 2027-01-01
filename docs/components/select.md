@@ -252,7 +252,6 @@ Open `/forms` in the gallery to try this example. See the [Angular source](../..
                     [items]="options"
                     [searchable]="virtualSearch()"
                     [(value)]="virtualValue"
-                    searchPlaceholder="Search 5000 options"
                 >
                     <ui-select-trigger aria-label="Virtual selection from 5000 options">
                         <ui-select-value placeholder="Choose an option" />

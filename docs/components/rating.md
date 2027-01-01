@@ -24,7 +24,7 @@ Import from `@ui/components/rating`.
 | readonly | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether the rating is read-only. |
 | required | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether a rating is required. |
 | invalid | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether the current rating is invalid. |
-| allowClear | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Allows clicking the selected star again to clear the rating. |
+| allowClear | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | By default, choosing the selected star keeps its value. Enable this option to clear the rating by clicking that star again or pressing Space while it has focus. |
 | toneMode | input | import("@angular/core").InputSignal&lt;UiRatingToneMode&gt; | Active star colors. `default` always uses primary. `value` uses destructive for 1–2, warning for 3, and primary for 4 or higher. |
 | dangerMax | input | import("@angular/core").InputSignalWithTransform&lt;number, unknown&gt; | Highest rating that uses the red tone. |
 | warningValue | input | import("@angular/core").InputSignalWithTransform&lt;number, unknown&gt; | Rating that uses the warning tone. |

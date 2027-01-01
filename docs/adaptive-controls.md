@@ -96,7 +96,9 @@ Set `presentation` on Select, Combobox, Dropdown Menu or Popover **content**, on
 
 ## Use a short list or a searchable drawer
 
-A short Select drawer fits its contents. With nine or more options, the adjustable drawer opens at 60% and offers 30%, 60% and 95% heights. Drag the handle or use the Expand and Collapse buttons. The drawer can grow for a software keyboard and return to the chosen height after the keyboard closes. Set `adaptive.expandable` to `false` to keep a single height. Fullscreen panels have no resize handle.
+A short Select drawer fits its contents. With nine or more options, the adjustable drawer normally opens at 60% of the viewport height and offers 30%, 60% and 95% stops. When the title wraps or the text grows, the two lower stops can rise to keep room for search and a result. Drag the handle or use Expand and Collapse. The drawer remembers the chosen stop as the text size changes.
+
+When a software keyboard reduces the visible area, a searchable drawer can use its full height. The editor keeps its focus and selection. The original height controls return when the keyboard closes. Set `adaptive.expandable` to `false` to keep a single height. Fullscreen panels have no resize handle.
 
 At 100 options, modal Select adds search automatically. The count uses the full collection before filtering. Set `adaptive.searchThreshold` to zero to disable automatic search. An explicit `[searchable]="true"` or `[searchable]="false"` on Select takes priority. A query can stay active after rotation into an anchored panel.
 

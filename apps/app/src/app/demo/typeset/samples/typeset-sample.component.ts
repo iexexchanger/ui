@@ -11,7 +11,8 @@ export type TypesetSample =
 /**
  * Displays the selected document inside .typeset. Angular compiles the text and markup with the
  * template. Inherited typefaces and spacing let the preview change styles without losing
- * document state.
+ * document state. Keyboard users can focus and scroll wide tables, code and equations
+ * independently of the sample.
  */
 @Component({
     selector: 'iex-typeset-sample',

@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { preventUiDefault } from '../../utils/activation';
 import { uiLabel } from '../../utils/locale';
 import {
@@ -18,6 +19,7 @@ import { UiIdGenerator } from '../../utils/id-generator';
  */
 @Component({
     selector: 'ui-search-bar',
+    imports: [UiDraftValueDirective],
     changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
         <div role="search" [attr.aria-label]="localizedLabel()">
@@ -27,7 +29,7 @@ import { UiIdGenerator } from '../../utils/id-generator';
                 [attr.list]="choices().length ? id : null"
                 [attr.aria-label]="localizedLabel()"
                 [placeholder]="localizedLabel()"
-                [value]="query()"
+                [uiDraftValue]="query()"
                 (input)="query.set(editor.value)"
                 (keydown.enter)="enter($event)"
                 autocomplete="off"

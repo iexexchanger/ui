@@ -1,3 +1,4 @@
+import { UiDraftOptionDirective } from '../../utils/draft-option.directive';
 import { NgComponentOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
@@ -27,6 +28,7 @@ import { UI_AMOUNT_UNIT_PICKER, UI_PRESERVE_AMOUNT_DRAFT } from './amount.tokens
 @Component({
     selector: 'ui-amount-field',
     imports: [
+        UiDraftOptionDirective,
         NgComponentOutlet,
         UiFieldDescriptionComponent,
         UiFieldLegendDirective,
@@ -62,8 +64,7 @@ import { UI_AMOUNT_UNIT_PICKER, UI_PRESERVE_AMOUNT_DRAFT } from './amount.tokens
                         @for (option of units(); track option) {
                             <option
                                 [value]="option"
-                                [attr.selected]="option === unit() ? '' : null"
-                                [selected]="option === unit()"
+                                [uiDraftSelected]="option === unit()"
                             >
                                 {{ option }}
                             </option>
@@ -108,6 +109,8 @@ export class UiAmountFieldComponent {
     protected readonly hasUnit = computed(() => this.units().includes(this.unit()));
 
     /**
+     * The server-selected option supplies the default. Preserve a user selection until
+     * Angular replays its change, then keep later model writes in sync with the live select.
      * The fieldset owns reset for both presentations. Clear the native browser's implicit
      * first option when a unit disappears, including after reset to an unavailable unit.
      */

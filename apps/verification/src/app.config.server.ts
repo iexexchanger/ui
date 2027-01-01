@@ -20,6 +20,8 @@ const serverConfig: ApplicationConfig = {
                 { path: 'code-block-streaming', renderMode: RenderMode.Server },
                 { path: 'table', renderMode: RenderMode.Server },
                 { path: 'chart-carousel', renderMode: RenderMode.Server },
+                { path: 'early-navigation', renderMode: RenderMode.Server },
+                { path: 'early-input', renderMode: RenderMode.Server },
                 { path: 'number-field', renderMode: RenderMode.Server },
                 { path: 'attachment-trace', renderMode: RenderMode.Server },
                 { path: 'virtual-lists', renderMode: RenderMode.Server },

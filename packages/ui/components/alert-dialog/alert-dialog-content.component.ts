@@ -56,7 +56,8 @@ const UI_ALERT_DIALOG_BLOCKED_ANIMATION_DURATION_MS = 640;
 /**
  * Renders the dialog through CDK Overlay and CdkPortal. The CDK overlay container sits outside
  * clipping ancestors, so `overflow: hidden` cannot crop the dialog. A CDK scroll strategy locks
- * page scrolling, and CDK a11y traps focus inside the panel.
+ * page scrolling, and CDK a11y traps focus inside the panel. The portalled alertdialog owns
+ * the accessible name, including labels supplied as static attributes.
  */
 @Component({
     selector: 'ui-alert-dialog-content',
@@ -334,6 +335,7 @@ const UI_ALERT_DIALOG_BLOCKED_ANIMATION_DURATION_MS = 640;
     ],
     host: {
         'data-slot': 'alert-dialog-content-host',
+        '[attr.aria-label]': 'null',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })

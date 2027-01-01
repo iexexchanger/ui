@@ -1,12 +1,13 @@
 import { uiLabel } from '../../utils/locale';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 
-import { UiButtonComponent } from '../button';
+import { UI_BUTTON_DEFAULTS, UiButtonComponent } from '../button';
 import { carouselControlClass } from './carousel-control';
 import { UiCarouselComponent } from './carousel.component';
 
 /**
- * Advances one position. The native button disables at the end unless looping is enabled.
+ * Advances one position. At the end of a non-looping carousel, block activation
+ * without discarding focus. On blur, restore the scoped disabled-button policy.
  */
 @Component({
     selector: 'ui-carousel-next',
@@ -19,6 +20,9 @@ import { UiCarouselComponent } from './carousel.component';
             size="icon"
             [class]="buttonClass()"
             [disabled]="!carousel.canScrollNext()"
+            [focusableWhenDisabled]="focused() || keepDisabledFocus"
+            (focus)="focused.set(true)"
+            (blur)="focused.set(false)"
             [attr.aria-label]="localizedAriaLabel()"
             (click)="carousel.scrollNext()"
         >
@@ -51,6 +55,9 @@ import { UiCarouselComponent } from './carousel.component';
 })
 export class UiCarouselNextComponent {
     protected readonly carousel = inject(UiCarouselComponent);
+    protected readonly keepDisabledFocus =
+        inject(UI_BUTTON_DEFAULTS, { optional: true })?.focusableWhenDisabled ?? false;
+    protected readonly focused = signal(false);
 
     /** Accessible button name. Callers can override the translation for this instance. */
     readonly ariaLabel = input($localize`:@@components.carousel.next.text.001:Следующий слайд`);

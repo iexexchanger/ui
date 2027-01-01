@@ -10,7 +10,7 @@ import { UiCalendarComponent } from '@ui/components/calendar';
     selector: 'iex-home-calendar',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [UiCalendarComponent],
-    host: { class: 'grid w-full min-w-0 place-items-center' },
+    host: { class: 'grid w-full min-w-0 grid-cols-1 place-items-center' },
     template: `
         <ui-calendar
             locale="en-US"

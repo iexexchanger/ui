@@ -89,7 +89,7 @@ Set `scrollAnchor` at the start of each exchange, typically on the user's questi
 
 For a streamed reply, update the text of **the same row** and keep its `messageId`. Avoid creating an anchor for each chunk. IDs must be unique and stable. `@for (...; track message.id)` preserves DOM identity when you prepend messages.
 
-Loading older messages preserves the first visible row, even if attachments above it resize later. When native scroll anchoring already preserved the position, the scroller skips the adjustment. An explicit message command holds its target while row sizes settle. The reader's first gesture releases it. A gesture between a DOM update and the next frame also cancels a pending anchor for a new question, so deferred layout work cannot pull the reader back after Home or a wheel scroll.
+Loading older messages preserves the first visible row, even if attachments above it resize later. When native scroll anchoring already preserved the position, the scroller skips the adjustment. An explicit message command holds its target while row sizes settle. The reader's first gesture releases it. A gesture between a DOM update and the next frame also cancels a pending anchor for a new question, so deferred layout work cannot pull the reader back after Home or a wheel scroll. If a row changes size during native keyboard scrolling, the viewport continues to the requested position.
 
 While following, a shorter history or taller Viewport can cause the browser to clamp `scrollTop` to the new end before ResizeObserver fires. That adjustment preserves following. Wheel, touch, scroll keys, scrollbar interaction, and text selection still return control to the reader.
 

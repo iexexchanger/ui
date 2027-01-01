@@ -18,7 +18,7 @@ import type {
 } from '../../core/overlay/adaptive';
 import type { UiAnchoredOverlay } from '../../core/overlay/anchored-overlay';
 import { getConnectedOverlayViewport } from '../../core/overlay/connected-viewport';
-import { uiLayerOwnsEvent } from '../../core/overlay/layer.directive';
+import { registerUiLayer, uiLayerOwnsEvent } from '../../core/overlay/layer.directive';
 import { UiIdGenerator } from '../../utils/id-generator';
 import { UiAdaptiveContentComponent } from './adaptive-content.component';
 import type { DrawerSession } from './adaptive-content.component';
@@ -26,6 +26,7 @@ import { UI_HOST } from '../../core/behavior/host';
 import { UI_LAYOUT } from '../../core/behavior/layout';
 import { uiInspection } from '../../utils/inspection';
 import { panelDecision } from './adaptive-layout';
+import { isDrawerToasterTarget } from './drawer-dom';
 
 export type {
     UiAdaptiveOptions,
@@ -153,6 +154,7 @@ class AdaptivePanel implements UiPanelRenderer {
     private host: ComponentRef<UiAdaptivePanelComponent> | null = null;
     private options: UiPanelOptions | null = null;
     private cancel: (() => void) | null = null;
+    private releasePending: (() => void) | null = null;
     private dialog: HTMLElement | null = null;
     private panel: HTMLElement | null = null;
     private composing = false;
@@ -179,6 +181,7 @@ class AdaptivePanel implements UiPanelRenderer {
         this.placedSide = anchored.placedSide;
         inject(DestroyRef).onDestroy(() => {
             this.cancel?.();
+            this.releasePending?.();
             this.options = null;
             this.target.dialogId.set(null);
         });
@@ -289,6 +292,7 @@ class AdaptivePanel implements UiPanelRenderer {
             this.anchored.dispose();
             this.direction.set(view.getComputedStyle(anchor).direction === 'rtl' ? 'rtl' : 'ltr');
             this.host = this.container.createComponent(UiAdaptivePanelComponent);
+            this.listenUntilMount(this.host.location.nativeElement);
         }
         this.host.instance.session.set({
             id: this.id,
@@ -311,6 +315,49 @@ class AdaptivePanel implements UiPanelRenderer {
     }
 
     /**
+     * Keeps the picker above its parent while the first Drawer import is pending.
+     * Removing the connected panel can move focus to the document body, so the trigger
+     * alone cannot receive Escape. The mounted Drawer takes over keyboard handling.
+     *
+     * @param shell Deferred component host for this opening only.
+     */
+    private listenUntilMount(shell: HTMLElement): void {
+        const owner = shell.ownerDocument;
+        this.dialog = shell;
+        /**
+         * A second key can arrive after dismissal but before the shell is destroyed.
+         */
+        const acceptsKeydown = (): boolean =>
+            this.options?.open === true && this.options.acceptsKeydown?.() !== false;
+        const unregister = registerUiLayer(shell, undefined, acceptsKeydown);
+        /**
+         * Respect dismissal settings, IME composition and any newer layer opened during loading.
+         */
+        const dismiss = (event: KeyboardEvent): void => {
+            if (
+                event.key !== 'Escape' ||
+                event.defaultPrevented ||
+                event.isComposing ||
+                event.keyCode === 229 ||
+                !acceptsKeydown() ||
+                this.options?.closeOnEscape === false ||
+                isDrawerToasterTarget(event.target, owner) ||
+                !uiLayerOwnsEvent(event, shell)
+            ) {
+                return;
+            }
+            event.preventDefault();
+            this.options?.dismiss();
+        };
+        owner.addEventListener('keydown', dismiss);
+        this.releasePending = () => {
+            owner.removeEventListener('keydown', dismiss);
+            unregister();
+            this.releasePending = null;
+        };
+    }
+
+    /**
      * Names the dismissal action according to whether a parent level or live selection exists.
      */
     private actionLabel(options: UiPanelOptions): string {
@@ -328,6 +375,7 @@ class AdaptivePanel implements UiPanelRenderer {
     private mount(body: HTMLElement): void {
         const panel = body.querySelector<HTMLElement>('.results > *');
         if (!panel || !this.host || this.panel === panel) return;
+        this.releasePending?.();
         this.dialog = body.closest('[role="dialog"]');
         this.panel = panel;
         if (this.report) this.inspection?.set(panel, this.report);
@@ -380,6 +428,7 @@ class AdaptivePanel implements UiPanelRenderer {
      */
     private detach(): void {
         if (!this.host) return;
+        this.releasePending?.();
         this.options?.onPanelChange?.(null);
         this.host.destroy();
         this.host = null;

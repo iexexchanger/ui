@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { uiLabel } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
@@ -38,7 +39,7 @@ import type {
     selector: 'ui-chart',
     templateUrl: './chart.component.html',
     styleUrl: './chart.component.css',
-    imports: [UiChartCartesianComponent, UiChartPolarComponent],
+    imports: [UiDraftValueDirective, UiChartCartesianComponent, UiChartPolarComponent],
     host: {
         'data-slot': 'chart',
         '[attr.data-variant]': 'variant()',

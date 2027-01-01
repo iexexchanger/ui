@@ -16,7 +16,7 @@ import {
 } from '@angular/core';
 
 import { UI_LAYOUT, uiContentWidth } from '../../core/behavior/layout';
-import { cn } from '../../utils';
+import { cn } from '../../utils/cn';
 import type { UiPaginationGeneratedItem } from './pagination.types';
 import { buildPaginationItems, clamp, normalizePositiveInteger } from './pagination.utils';
 
@@ -24,7 +24,8 @@ import { buildPaginationItems, clamp, normalizePositiveInteger } from './paginat
  * Root pagination component.
  *
  * Use `defaultPage` for local state or `[(page)]` for two-way binding. The component generates
- * page items automatically according to `siblingCount` and `showEdges`.
+ * page items automatically according to `siblingCount` and `showEdges`. The navigation
+ * region provides a named container so arrows also fit inside a narrow desktop column.
  */
 @Component({
     selector: 'ui-pagination',
@@ -107,9 +108,6 @@ export class UiPaginationComponent implements OnInit {
     });
 
     /**
-     * Initial page captured after input binding.
-     */
-    /**
      * Applications that append pages can opt into a button or one intersection request
      * per visible entry. Replacing rows remains the default for ordinary pagination.
      */
@@ -161,10 +159,10 @@ export class UiPaginationComponent implements OnInit {
     readonly className = input<string>('', { alias: 'class' });
 
     /**
-     * Resolved classes for the native `nav` element.
+     * Scope label visibility to this navigation region, even inside another container.
      */
     protected readonly navClass = computed<string>(() => {
-        return cn('mx-auto flex w-full justify-center', this.className());
+        return cn('@container/ui-pagination mx-auto flex w-full justify-center', this.className());
     });
 
     /**

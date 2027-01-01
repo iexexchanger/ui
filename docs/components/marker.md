@@ -164,7 +164,7 @@ Open `/data-display` in the gallery to try this example. See the [Angular source
             <ui-marker-icon><ui-icon [icon]="icons.check" /></ui-marker-icon>
             <ui-marker-content>Compact record</ui-marker-content>
         </ui-marker>
-        <ui-marker class="w-auto" aria-label="Changes saved">
+        <ui-marker class="w-auto" role="img" aria-label="Changes saved">
             <ui-marker-icon><ui-icon [icon]="icons.check" /></ui-marker-icon>
         </ui-marker>
     </section>

@@ -64,8 +64,13 @@ p {
     color: var(--primary-foreground);
 }
 
+form {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
 form input {
-    flex: 1;
+    flex: 1 1 5rem;
     height: var(--control-height);
 }
 

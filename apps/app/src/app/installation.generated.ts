@@ -2,8 +2,8 @@
 import type { InstallationSummary } from './demo/installation-summary';
 export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   "accordion": {
-    "files": 30,
-    "bytes": 102622,
+    "files": 32,
+    "bytes": 108341,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -17,8 +17,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "alert": {
-    "files": 33,
-    "bytes": 72927,
+    "files": 35,
+    "bytes": 78479,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -31,8 +31,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "alert-dialog": {
-    "files": 59,
-    "bytes": 225843,
+    "files": 61,
+    "bytes": 233636,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -54,8 +54,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "app-shell": {
-    "files": 84,
-    "bytes": 312980,
+    "files": 86,
+    "bytes": 320780,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -87,8 +87,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "attachment": {
-    "files": 32,
-    "bytes": 88599,
+    "files": 34,
+    "bytes": 94151,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -102,8 +102,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "avatar": {
-    "files": 35,
-    "bytes": 95702,
+    "files": 37,
+    "bytes": 101254,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -116,8 +116,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "badge": {
-    "files": 29,
-    "bytes": 71985,
+    "files": 31,
+    "bytes": 77537,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -130,8 +130,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "breadcrumb": {
-    "files": 26,
-    "bytes": 69169,
+    "files": 28,
+    "bytes": 74814,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -145,8 +145,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "bubble": {
-    "files": 32,
-    "bytes": 74477,
+    "files": 34,
+    "bytes": 80029,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -159,8 +159,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "button": {
-    "files": 30,
-    "bytes": 88201,
+    "files": 32,
+    "bytes": 93753,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -173,8 +173,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "button-group": {
-    "files": 32,
-    "bytes": 77682,
+    "files": 35,
+    "bytes": 88894,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -187,8 +187,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "calendar": {
-    "files": 104,
-    "bytes": 593496,
+    "files": 107,
+    "bytes": 613214,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -217,8 +217,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "card": {
-    "files": 34,
-    "bytes": 75200,
+    "files": 36,
+    "bytes": 80752,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -231,8 +231,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "carousel": {
-    "files": 40,
-    "bytes": 130534,
+    "files": 42,
+    "bytes": 137097,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -248,8 +248,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "cascade-select": {
-    "files": 105,
-    "bytes": 554554,
+    "files": 107,
+    "bytes": 570483,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -283,8 +283,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "chart": {
-    "files": 43,
-    "bytes": 177497,
+    "files": 45,
+    "bytes": 183154,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -298,8 +298,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "checkbox": {
-    "files": 53,
-    "bytes": 208510,
+    "files": 55,
+    "bytes": 215956,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -319,8 +319,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "clipboard": {
-    "files": 28,
-    "bytes": 72857,
+    "files": 30,
+    "bytes": 78409,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -337,8 +337,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "code-block": {
-    "files": 40,
-    "bytes": 114047,
+    "files": 42,
+    "bytes": 119599,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -356,8 +356,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "collapsible": {
-    "files": 41,
-    "bytes": 135081,
+    "files": 43,
+    "bytes": 140633,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -371,8 +371,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "color-picker": {
-    "files": 41,
-    "bytes": 148627,
+    "files": 43,
+    "bytes": 155927,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -390,8 +390,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "combobox": {
-    "files": 114,
-    "bytes": 527343,
+    "files": 116,
+    "bytes": 540753,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -420,8 +420,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "command": {
-    "files": 42,
-    "bytes": 151030,
+    "files": 44,
+    "bytes": 154612,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -437,8 +437,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "connectivity": {
-    "files": 25,
-    "bytes": 64547,
+    "files": 27,
+    "bytes": 70099,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -451,8 +451,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "context-menu": {
-    "files": 72,
-    "bytes": 291877,
+    "files": 74,
+    "bytes": 299722,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -473,8 +473,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "data-table": {
-    "files": 56,
-    "bytes": 230625,
+    "files": 58,
+    "bytes": 236721,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -494,8 +494,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "date-picker": {
-    "files": 153,
-    "bytes": 819892,
+    "files": 156,
+    "bytes": 844608,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -530,8 +530,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "decimal-field": {
-    "files": 74,
-    "bytes": 250725,
+    "files": 76,
+    "bytes": 258279,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -554,8 +554,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "dialog": {
-    "files": 74,
-    "bytes": 331903,
+    "files": 76,
+    "bytes": 339579,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -579,8 +579,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "drawer": {
-    "files": 89,
-    "bytes": 468965,
+    "files": 91,
+    "bytes": 484526,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -610,8 +610,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "dropdown-menu": {
-    "files": 68,
-    "bytes": 269028,
+    "files": 70,
+    "bytes": 276828,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -631,8 +631,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "dynamic-form": {
-    "files": 121,
-    "bytes": 539294,
+    "files": 123,
+    "bytes": 549329,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -667,8 +667,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "empty": {
-    "files": 33,
-    "bytes": 72403,
+    "files": 35,
+    "bytes": 77955,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -681,8 +681,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "field": {
-    "files": 37,
-    "bytes": 86936,
+    "files": 39,
+    "bytes": 92488,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -695,8 +695,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "file-picker": {
-    "files": 26,
-    "bytes": 70855,
+    "files": 28,
+    "bytes": 76407,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -709,8 +709,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "form": {
-    "files": 41,
-    "bytes": 156038,
+    "files": 47,
+    "bytes": 185369,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -722,13 +722,14 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ],
     "direct": [
       "behavior-persistence",
-      "utils"
+      "utils",
+      "utils-native-forms"
     ],
     "transitive": []
   },
   "horizontal-scroll": {
-    "files": 40,
-    "bytes": 136772,
+    "files": 42,
+    "bytes": 142457,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -746,8 +747,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "hover-card": {
-    "files": 43,
-    "bytes": 170835,
+    "files": 45,
+    "bytes": 178538,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -765,8 +766,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "image-cropper": {
-    "files": 27,
-    "bytes": 88064,
+    "files": 29,
+    "bytes": 93616,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -780,8 +781,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "input": {
-    "files": 63,
-    "bytes": 255955,
+    "files": 65,
+    "bytes": 263291,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -803,8 +804,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "input-group": {
-    "files": 46,
-    "bytes": 142508,
+    "files": 48,
+    "bytes": 150700,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -819,8 +820,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "input-otp": {
-    "files": 34,
-    "bytes": 120219,
+    "files": 36,
+    "bytes": 126844,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -837,8 +838,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "item": {
-    "files": 35,
-    "bytes": 75193,
+    "files": 37,
+    "bytes": 80745,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -851,8 +852,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "kbd": {
-    "files": 26,
-    "bytes": 62734,
+    "files": 28,
+    "bytes": 68286,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -865,8 +866,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "label": {
-    "files": 27,
-    "bytes": 67391,
+    "files": 29,
+    "bytes": 73073,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -889,8 +890,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "load-more": {
-    "files": 50,
-    "bytes": 175941,
+    "files": 52,
+    "bytes": 183594,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -913,8 +914,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "marker": {
-    "files": 32,
-    "bytes": 74908,
+    "files": 34,
+    "bytes": 80460,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -927,8 +928,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "master-detail": {
-    "files": 38,
-    "bytes": 151360,
+    "files": 40,
+    "bytes": 159013,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -947,8 +948,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "media-gallery": {
-    "files": 77,
-    "bytes": 339215,
+    "files": 79,
+    "bytes": 349853,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -973,8 +974,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "menubar": {
-    "files": 71,
-    "bytes": 284444,
+    "files": 73,
+    "bytes": 292439,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -995,8 +996,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "message": {
-    "files": 33,
-    "bytes": 76692,
+    "files": 35,
+    "bytes": 82244,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1009,8 +1010,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "message-scroller": {
-    "files": 45,
-    "bytes": 185672,
+    "files": 47,
+    "bytes": 194998,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1026,8 +1027,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "native-select": {
-    "files": 30,
-    "bytes": 78279,
+    "files": 32,
+    "bytes": 83831,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1041,8 +1042,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "navigation-menu": {
-    "files": 51,
-    "bytes": 256938,
+    "files": 53,
+    "bytes": 264514,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1064,8 +1065,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "number-field": {
-    "files": 79,
-    "bytes": 333959,
+    "files": 81,
+    "bytes": 344086,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1088,8 +1089,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "onboarding": {
-    "files": 25,
-    "bytes": 65032,
+    "files": 27,
+    "bytes": 70594,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1102,8 +1103,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "page-panel": {
-    "files": 93,
-    "bytes": 480511,
+    "files": 95,
+    "bytes": 496072,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1134,8 +1135,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "pagination": {
-    "files": 46,
-    "bytes": 134422,
+    "files": 48,
+    "bytes": 140890,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1152,8 +1153,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "password-input": {
-    "files": 61,
-    "bytes": 247419,
+    "files": 63,
+    "bytes": 254755,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1176,8 +1177,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "popover": {
-    "files": 57,
-    "bytes": 250970,
+    "files": 59,
+    "bytes": 259029,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1196,8 +1197,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "progress": {
-    "files": 28,
-    "bytes": 82117,
+    "files": 30,
+    "bytes": 87669,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1211,8 +1212,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "pull-to-refresh": {
-    "files": 25,
-    "bytes": 65846,
+    "files": 27,
+    "bytes": 71398,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1225,8 +1226,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "questionnaire": {
-    "files": 84,
-    "bytes": 327444,
+    "files": 86,
+    "bytes": 335473,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1250,8 +1251,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "radio-group": {
-    "files": 54,
-    "bytes": 215039,
+    "files": 56,
+    "bytes": 223671,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1271,8 +1272,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "range-calendar": {
-    "files": 109,
-    "bytes": 611726,
+    "files": 112,
+    "bytes": 631444,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1302,8 +1303,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "rating": {
-    "files": 51,
-    "bytes": 209212,
+    "files": 53,
+    "bytes": 218945,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1323,8 +1324,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "resizable": {
-    "files": 26,
-    "bytes": 76353,
+    "files": 28,
+    "bytes": 81905,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1338,8 +1339,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "responsive-overlay": {
-    "files": 113,
-    "bytes": 583516,
+    "files": 115,
+    "bytes": 599483,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1372,8 +1373,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "scroll-area": {
-    "files": 34,
-    "bytes": 123542,
+    "files": 36,
+    "bytes": 129094,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1386,8 +1387,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "search-bar": {
-    "files": 25,
-    "bytes": 65175,
+    "files": 27,
+    "bytes": 70847,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1400,8 +1401,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "segmented-control": {
-    "files": 34,
-    "bytes": 97676,
+    "files": 36,
+    "bytes": 103694,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1417,8 +1418,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "select": {
-    "files": 86,
-    "bytes": 477999,
+    "files": 88,
+    "bytes": 492932,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1444,8 +1445,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "separator": {
-    "files": 28,
-    "bytes": 66367,
+    "files": 30,
+    "bytes": 71919,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1458,8 +1459,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "sheet": {
-    "files": 96,
-    "bytes": 483596,
+    "files": 98,
+    "bytes": 499420,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1490,8 +1491,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "sidebar": {
-    "files": 109,
-    "bytes": 541443,
+    "files": 111,
+    "bytes": 557267,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1525,8 +1526,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "skeleton": {
-    "files": 27,
-    "bytes": 66191,
+    "files": 29,
+    "bytes": 71743,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1539,8 +1540,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "slider": {
-    "files": 31,
-    "bytes": 79603,
+    "files": 33,
+    "bytes": 85155,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1554,8 +1555,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "sonner": {
-    "files": 46,
-    "bytes": 249399,
+    "files": 48,
+    "bytes": 254951,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1573,8 +1574,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "spinner": {
-    "files": 30,
-    "bytes": 85180,
+    "files": 32,
+    "bytes": 90732,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1589,8 +1590,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "stepper": {
-    "files": 33,
-    "bytes": 103441,
+    "files": 35,
+    "bytes": 109231,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1604,8 +1605,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "swipe-actions": {
-    "files": 26,
-    "bytes": 69388,
+    "files": 28,
+    "bytes": 75366,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1619,8 +1620,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "switch": {
-    "files": 51,
-    "bytes": 201005,
+    "files": 53,
+    "bytes": 208521,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1640,8 +1641,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "table": {
-    "files": 37,
-    "bytes": 90938,
+    "files": 39,
+    "bytes": 96651,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1654,8 +1655,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "tabs": {
-    "files": 35,
-    "bytes": 119669,
+    "files": 37,
+    "bytes": 125221,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1670,8 +1671,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "textarea": {
-    "files": 25,
-    "bytes": 83977,
+    "files": 27,
+    "bytes": 89529,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1685,8 +1686,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "time-input": {
-    "files": 30,
-    "bytes": 78074,
+    "files": 32,
+    "bytes": 83626,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1700,8 +1701,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "toast": {
-    "files": 39,
-    "bytes": 228933,
+    "files": 41,
+    "bytes": 234485,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1718,8 +1719,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "toggle": {
-    "files": 48,
-    "bytes": 177591,
+    "files": 54,
+    "bytes": 206922,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1734,12 +1735,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
       "utils"
     ],
     "transitive": [
-      "behavior-persistence"
+      "behavior-persistence",
+      "utils-native-forms"
     ]
   },
   "toggle-group": {
-    "files": 55,
-    "bytes": 201983,
+    "files": 61,
+    "bytes": 231412,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1755,12 +1757,13 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ],
     "transitive": [
       "behavior-persistence",
-      "form"
+      "form",
+      "utils-native-forms"
     ]
   },
   "token-input": {
-    "files": 55,
-    "bytes": 218022,
+    "files": 57,
+    "bytes": 225618,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1781,8 +1784,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "toolbar": {
-    "files": 80,
-    "bytes": 298625,
+    "files": 82,
+    "bytes": 306425,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1803,8 +1806,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "tooltip": {
-    "files": 45,
-    "bytes": 189998,
+    "files": 47,
+    "bytes": 197704,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1822,8 +1825,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     ]
   },
   "trace": {
-    "files": 32,
-    "bytes": 83604,
+    "files": 34,
+    "bytes": 89156,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1837,8 +1840,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "tree": {
-    "files": 31,
-    "bytes": 98270,
+    "files": 33,
+    "bytes": 104027,
     "packages": [
       "@angular/common",
       "@angular/core",
@@ -1862,8 +1865,8 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
     "transitive": []
   },
   "wheel-picker": {
-    "files": 26,
-    "bytes": 69241,
+    "files": 28,
+    "bytes": 74793,
     "packages": [
       "@angular/common",
       "@angular/core",

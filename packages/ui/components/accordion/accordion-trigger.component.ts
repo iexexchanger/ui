@@ -1,3 +1,4 @@
+import { preventUiDefault } from '../../utils/activation';
 import {NgTemplateOutlet} from '@angular/common';
 import type {AfterViewInit, ElementRef as AngularElementRef, OnDestroy,} from '@angular/core';
 import {ChangeDetectionStrategy, Component, computed, inject, input, viewChild,} from '@angular/core';
@@ -385,7 +386,8 @@ export class UiAccordionTriggerComponent implements AfterViewInit, OnDestroy {
 
     /**
      * Moves focus between headers on unmodified navigation keys. Leaves shortcuts and the
-     * keystroke that completes IME composition to the browser.
+     * keystroke that completes IME composition to the browser. Replayed arrows move focus
+     * without trying to cancel an event the browser has already dispatched.
      *
      * @param event Key press on the native header button.
      */
@@ -395,22 +397,22 @@ export class UiAccordionTriggerComponent implements AfterViewInit, OnDestroy {
         }
         switch (event.key) {
             case 'ArrowDown':
-                event.preventDefault();
+                preventUiDefault(event);
                 this.item.getAccordion().moveFocus(this.item.getItemValue(), 'next');
                 break;
 
             case 'ArrowUp':
-                event.preventDefault();
+                preventUiDefault(event);
                 this.item.getAccordion().moveFocus(this.item.getItemValue(), 'prev');
                 break;
 
             case 'Home':
-                event.preventDefault();
+                preventUiDefault(event);
                 this.item.getAccordion().moveFocus(this.item.getItemValue(), 'first');
                 break;
 
             case 'End':
-                event.preventDefault();
+                preventUiDefault(event);
                 this.item.getAccordion().moveFocus(this.item.getItemValue(), 'last');
                 break;
         }

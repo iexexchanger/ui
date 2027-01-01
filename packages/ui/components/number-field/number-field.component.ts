@@ -1,3 +1,4 @@
+import { isUiReplay } from '../../utils/activation';
 import { uiLabel, UI_LOCALE, injectUiText, UiRegionBindings } from '../../utils/locale';
 import { LOCALE_ID } from '@angular/core';
 import {
@@ -633,12 +634,14 @@ export class UiNumberFieldComponent
     /**
      * Arrows move one step and Page Up or Page Down move ten. Home and End choose the outermost
      * valid steps. Leave Shift+Home and Shift+End text selection, system shortcuts, and IME to the
-     * browser. Enter commits before submission.
+     * browser. Enter commits before submission. Ignore replayed keys so an earlier step cannot
+     * overwrite the final native draft.
      *
      * @param event Key press in the number editor.
      */
     handleKeydown(event: KeyboardEvent): void {
         if (
+            isUiReplay(event) ||
             event.defaultPrevented ||
             event.isComposing ||
             event.keyCode === 229 ||

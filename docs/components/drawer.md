@@ -92,7 +92,7 @@ Import from `@ui/components/drawer`.
 | bodyTemplate | input | import("@angular/core").InputSignal&lt;TemplateRef&lt;void&gt; \| null&gt; | Appends lazy content after projected content. On open, Angular instantiates it in the portal injector. The view is destroyed after the exit transition unless `keepMounted` retains it with the drawer. |
 | class | input | import("@angular/core").InputSignal&lt;string&gt; | Drawer and backdrop classes target their respective portal nodes. Size and spacing utilities override the base component styles. |
 | overlayClass | input | import("@angular/core").InputSignal&lt;string&gt; |  |
-| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
+| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Names the dialog when no Drawer title is registered. Omitted by default. |
 | showCloseButton | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | showHandle | input | import("@angular/core").InputSignalWithTransform&lt;boolean \| null, unknown&gt; |  |
 | closeOnOutsideClick | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
@@ -222,7 +222,7 @@ Open `/overlays` in the gallery to try this example. See the [Angular source](..
                             >
                                 <span class="grid min-w-0 flex-1 gap-1">
                                     <span class="flex flex-wrap items-center gap-2 font-medium">
-                                        {{ time.label }}
+                                        <bdi dir="ltr">{{ time.label }}</bdi>
                                         @if (time.badge) {
                                             <span
                                                 class="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium"
@@ -232,7 +232,7 @@ Open `/overlays` in the gallery to try this example. See the [Angular source](..
                                         }
                                     </span>
                                     <span class="text-sm text-muted-foreground">
-                                        {{ time.description }}
+                                        <bdi dir="ltr">{{ time.description }}</bdi>
                                     </span>
                                 </span>
                                 <input

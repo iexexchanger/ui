@@ -31,6 +31,8 @@ Import `UiHostSurfaceDirective` from `@ui/integrations/mobile-host` in the compo
 </main>
 ```
 
+When the host supplies a theme, the surface uses the local `--background` and `--foreground` colors together. This keeps headers and form actions readable when a dark WebView opens inside a light page. To customize the surface, override both tokens in the same scope.
+
 Read `surface.state()` for the latest snapshot. Browser listeners start after rendering. Do not use the initial empty state to choose a different server template. Destroying the injector removes its listeners.
 
 ## Choose a platform

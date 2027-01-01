@@ -26,7 +26,8 @@ import { handleComboboxKeydown } from './combobox-keyboard';
 /**
  * Displays results in a shared overlay that honors the theme, RTL, and viewport bounds. Keeps the
  * portal mounted during exit. The shared controller cancels timers, observers, and subscriptions on
- * rapid reopening or teardown.
+ * rapid reopening or teardown. In a short search panel, reduce list padding to keep a
+ * full result available above the software keyboard.
  */
 @Component({
     selector: 'ui-combobox-content',
@@ -66,6 +67,11 @@ import { handleComboboxKeydown } from './combobox-keyboard';
                 border-radius: 0;
                 box-shadow: none;
                 animation: none;
+            }
+            @container ui-picker (max-height: 12rem) {
+                .ui-combobox-content[data-modal-panel] {
+                    --ui-list-padding: 0.125rem;
+                }
             }
             :host {
                 display: contents;
@@ -145,6 +151,7 @@ export class UiComboboxContentComponent {
             selectedCount: this.combobox.isMultiple() ? this.combobox.getSelectedValues().length : undefined,
             dismiss: () => this.combobox.closeCombobox({ restoreFocus: true }),
             open: this.combobox.isOpen(),
+            acceptsKeydown: () => this.combobox.isOpen(),
             anchor: this.combobox.getTriggerElement(),
             template: this.template(),
             side: this.side(),

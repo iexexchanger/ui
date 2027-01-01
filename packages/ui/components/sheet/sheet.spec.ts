@@ -11,6 +11,7 @@ import {
     UiSheetDescriptionComponent,
     UiSheetPortalComponent,
 } from '@ui/components/sheet';
+import type { UiDrawerSwipeDirection } from '@ui/components/drawer';
 import type { UiSheetSide } from '@ui/components/sheet';
 
 /**
@@ -67,10 +68,14 @@ class SheetHost {
     ],
     template: `
         <section #destination id="sheet-destination"></section>
-        <ui-sheet [(open)]="opened" swipeDirection="left">
+        <ui-sheet [(open)]="opened" [swipeDirection]="direction()">
             <button uiSheetTrigger id="retained-sheet-origin">Открыть сохранённое окно</button>
             <ui-sheet-portal [container]="destination" keepMounted>
-                <ui-sheet-content aria-label="Сохранённое окно" [initialFocus]="false">
+                <ui-sheet-content
+                    aria-label="Сохранённое окно"
+                    [initialFocus]="false"
+                    [side]="side()"
+                >
                     <input aria-label="Сохранённое значение" />
                 </ui-sheet-content>
             </ui-sheet-portal>
@@ -78,6 +83,8 @@ class SheetHost {
     `,
 })
 class SheetPortalHost {
+    readonly direction = signal<UiDrawerSwipeDirection>('left');
+    readonly side = signal<UiSheetSide | null>(null);
     readonly opened = signal<boolean | null>(false);
 }
 
@@ -104,6 +111,38 @@ describe('Sheet default behavior and shared Drawer foundation', () => {
         TestBed.resetTestingModule();
         vi.restoreAllMocks();
         vi.useRealTimers();
+    });
+
+    it('resumes the latest root swipe direction when the content side is cleared', async () => {
+        const fixture = TestBed.createComponent(SheetPortalHost);
+        fixture.componentInstance.opened.set(true);
+        await fixture.whenStable();
+        const panel = sheetElement('.ui-sheet-content[role="dialog"]');
+        expect(panel.getAttribute('data-swipe-direction')).toBe('left');
+
+        fixture.componentInstance.side.set('top');
+        await fixture.whenStable();
+        expect(panel.getAttribute('data-swipe-direction')).toBe('up');
+        fixture.componentInstance.direction.set('right');
+        await fixture.whenStable();
+        expect(panel.getAttribute('data-swipe-direction')).toBe('up');
+
+        fixture.componentInstance.side.set(null);
+        await fixture.whenStable();
+        expect(sheetElement('.ui-sheet-content[role="dialog"]')).toBe(panel);
+        expect(panel.getAttribute('data-swipe-direction')).toBe('right');
+    });
+
+    it('names only the retained dialog when a static label is supplied', async () => {
+        const fixture = TestBed.createComponent(SheetPortalHost);
+        await fixture.whenStable();
+        sheetElement('#retained-sheet-origin').click();
+        await fixture.whenStable();
+
+        const panel = sheetElement('.ui-sheet-content[role="dialog"]');
+        expect(panel.getAttribute('aria-label')).toBe('Сохранённое окно');
+        expect(sheetElement('ui-sheet-content').hasAttribute('aria-label')).toBe(false);
+        expect(sheetElement('ui-drawer-content').hasAttribute('aria-label')).toBe(false);
     });
 
     it('opens on the right by default with a close button and ARIA associations', async () => {

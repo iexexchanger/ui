@@ -1,4 +1,4 @@
-<article uiCard class="home-card gap-5">
+<article uiCard class="home-card gap-5 profile-card">
     <h3 uiCardTitle class="gallery-title flex min-h-8 items-center">Profile</h3>
     <ui-tabs class="flex-1 gap-4" defaultValue="account">
         <ui-tabs-list fullWidth aria-label="Example tabs">
@@ -6,7 +6,7 @@
             <button uiTabsTrigger value="settings">Settings</button>
         </ui-tabs-list>
         <ui-tabs-content value="account" class="flex flex-col gap-4">
-            <div class="flex flex-1 items-center gap-3">
+            <div class="profile-row flex flex-1 items-center gap-3">
                 <ui-avatar size="lg" aria-hidden="true">
                     <ui-avatar-fallback text="Anna Demina" />
                 </ui-avatar>
@@ -22,7 +22,7 @@
             </a>
         </ui-tabs-content>
         <ui-tabs-content value="settings" class="flex flex-col gap-4">
-            <div class="flex flex-1 items-center justify-between gap-3">
+            <div class="profile-row flex flex-1 items-center justify-between gap-3">
                 <div>
                     <strong class="font-semibold">Notifications</strong>
                     <p class="text-muted-foreground">Important project events</p>

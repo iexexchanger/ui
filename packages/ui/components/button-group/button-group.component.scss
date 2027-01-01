@@ -1,47 +1,64 @@
-/* Ignore hidden elements and portal content when determining the outer edges of a group. */
-$item: "[data-slot]:not([hidden]):not([data-slot$='content']):not([data-slot$='portal'])";
-
 /*
- * Apply the rule to the visible control as well as its Angular wrapper. Nested groups manage their
- * own edges without attribute changes or DOM traversal after rendering.
+ * Count visible slots across hidden fields, portal content and other helpers. Named
+ * wrappers already have an eligible slot, so only their hidden state needs checking.
  */
-@mixin control {
-    &:not(
-        :is(
+$item: '[data-slot]:not([hidden], [data-slot$=content], [data-slot$=portal])';
+$wrappers: '[data-slot=dropdown-menu], [data-slot=popover], [data-slot=select-trigger]';
+
+/**
+ * Match the visible control directly or one level inside its wrapper. A Select
+ * adds one more level around the trigger. Keep the sibling check on the outer
+ * item so elements inside nested groups never inherit the parent group's seams.
+ *
+ * @param $edge Use start for a preceding neighbor and end for a following one.
+ */
+@mixin control($edge) {
+    $before: '';
+    $after: '';
+
+    @if $edge == start {
+        $before: '#{$item} ~ :not([data-ui-row-start])';
+    } @else {
+        $after: ':not([data-ui-row-end]):has(~ #{$item})';
+    }
+
+    > #{$before}#{$item}:not(
             [data-slot='button-group'],
             [data-slot='select'],
-            [data-slot='select-trigger'],
-            [data-slot='dropdown-menu'],
-            [data-slot='popover']
-        )
-    ),
-    &:is([data-slot='dropdown-menu'], [data-slot='popover'])
-        > :is([data-slot='button'], [data-slot='dropdown-menu-trigger'], [data-slot='popover-trigger']),
-    &[data-slot='select'] > [data-slot='select-trigger'] > button,
-    &[data-slot='select-trigger'] > button {
+            #{$wrappers}
+        )#{$after},
+    > #{$before}:is(#{$wrappers}):not([hidden])#{$after}
+        > :is(
+            [data-slot='button'],
+            [data-slot='dropdown-menu-trigger'],
+            [data-slot='popover-trigger'],
+            [data-slot='select-trigger'] > button
+        ),
+    > #{$before}[data-slot='select']:not([hidden])#{$after}
+        > [data-slot='select-trigger']
+        > button {
         @content;
     }
 }
 
-/*
+/**
  * Follow the container's direction when joining edges. A number input may use `dir="ltr"` inside
  * an RTL group, where logical `border-inline-*` properties would join the wrong side. Reset only
  * the inner corners to preserve each control's outer radius without extra selectors to restore it.
+ *
+ * @param $start Physical side facing the previous control.
+ * @param $end Physical side facing the next control.
  */
 @mixin horizontal-edges($start, $end) {
-    > #{$item}:has(~ #{$item}) {
-        @include control {
-            border-top-#{$end}-radius: 0;
-            border-bottom-#{$end}-radius: 0;
-        }
+    @include control(end) {
+        border-top-#{$end}-radius: 0;
+        border-bottom-#{$end}-radius: 0;
     }
 
-    > #{$item} ~ #{$item} {
-        @include control {
-            border-top-#{$start}-radius: 0;
-            border-bottom-#{$start}-radius: 0;
-            border-#{$start}-width: 0;
-        }
+    @include control(start) {
+        border-top-#{$start}-radius: 0;
+        border-bottom-#{$start}-radius: 0;
+        border-#{$start}-width: 0;
     }
 }
 
@@ -52,8 +69,7 @@ $item: "[data-slot]:not([hidden]):not([data-slot$='content']):not([data-slot$='p
 
     /*
      * Raise the entire focused control, including Select and Popover wrappers. A single rule keeps
-     * the focus ring above adjacent controls and avoids four duplicate selector lists in the
-     * compiled CSS.
+     * the focus ring above adjacent controls without duplicating selector lists.
      */
     > #{$item}:focus-within {
         position: relative;
@@ -61,6 +77,10 @@ $item: "[data-slot]:not([hidden]):not([data-slot$='content']):not([data-slot$='p
     }
 
     &[data-orientation='horizontal'] {
+        &:has(> [data-ui-row-start]) {
+            row-gap: 0.375rem;
+        }
+
         &:not(:dir(rtl)) {
             @include horizontal-edges(left, right);
         }
@@ -71,19 +91,15 @@ $item: "[data-slot]:not([hidden]):not([data-slot$='content']):not([data-slot$='p
     }
 
     &[data-orientation='vertical'] {
-        > #{$item}:has(~ #{$item}) {
-            @include control {
-                border-bottom-left-radius: 0;
-                border-bottom-right-radius: 0;
-            }
+        @include control(end) {
+            border-bottom-left-radius: 0;
+            border-bottom-right-radius: 0;
         }
 
-        > #{$item} ~ #{$item} {
-            @include control {
-                border-top-left-radius: 0;
-                border-top-right-radius: 0;
-                border-top-width: 0;
-            }
+        @include control(start) {
+            border-top-left-radius: 0;
+            border-top-right-radius: 0;
+            border-top-width: 0;
         }
     }
 }

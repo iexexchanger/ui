@@ -1,4 +1,5 @@
 :host {
+    container: create-editor / inline-size;
     display: block;
     min-width: 0;
 }
@@ -253,7 +254,7 @@ iex-create-export {
     }
 }
 
-@media (width < 48rem) {
+@container create-editor (width < 48rem) {
     .designer {
         display: flex;
         flex-direction: column;
@@ -303,7 +304,7 @@ iex-create-export {
     }
 }
 
-@media (width < 27rem) {
+@container create-editor (width < 27rem) {
     .secondary-action {
         width: 2.375rem;
     }
@@ -313,7 +314,7 @@ iex-create-export {
     }
 }
 
-@media (width < 24rem) {
+@container create-editor (width < 24rem) {
     .toggle-panel span {
         display: none;
     }
@@ -321,5 +322,64 @@ iex-create-export {
     .toggle-panel {
         width: 2.25rem;
         padding: 0;
+    }
+}
+
+/* Let the title and primary action span full rows before either can squeeze the
+   history controls. Container units also respond to text-only enlargement. */
+@container create-editor (width < 20rem) {
+    .designer {
+        --panel-edge: 0.625rem;
+    }
+
+    .controls-head {
+        flex-wrap: wrap;
+        justify-content: space-between;
+        padding-block: 0.5rem;
+    }
+
+    h1 {
+        flex-basis: 100%;
+    }
+
+    .controls-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .secondary-action {
+        width: 100%;
+    }
+
+    iex-create-export {
+        grid-column: 1 / -1;
+    }
+}
+
+@container workspace (width < 20rem) {
+    .preview-actions {
+        padding-inline: 0.625rem;
+    }
+
+    .examples,
+    .actions {
+        flex-wrap: wrap;
+        justify-content: space-between;
+    }
+
+    .preview-switcher,
+    .share {
+        width: 100%;
+    }
+
+    .preview-switcher button {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: auto;
+        min-height: 1.875rem;
+        padding-inline: 0.125rem;
+    }
+
+    .direction span {
+        display: none;
     }
 }

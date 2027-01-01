@@ -1,4 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
+import { expectStableArticleLayout } from '../browser/initial-layout';
+
+/**
+ * A cold client-side navigation must reserve the sidebar before the page chunk loads.
+ */
+test('a direct component visit reserves the initial sidebar gutter', async ({ page }) => {
+    await expectStableArticleLayout(page);
+});
 
 /**
  * Compares the caption center with the actual footer center, excluding the fixed documentation
@@ -288,8 +296,9 @@ test('completing initial navigation leaves the mobile menu open', async ({ page 
 });
 
 /**
- * Simulates serving the showcase from a subdirectory on a static host. The app and all assets use
- * the standard test build.
+ * Serves the production files at their requested subdirectory URLs. Rewriting an asset URL
+ * during navigation can make WebKit resolve its imports against the server root and load a
+ * second copy of Angular alongside the preloaded modules.
  *
  * @param page A page with a custom base path for links and assets.
  */
@@ -300,11 +309,11 @@ async function mountInSubdirectory(page: Page): Promise<void> {
         const request = route.request();
         const file = new URL(request.url());
         file.pathname = file.pathname.slice(prefix.length - 1);
+        const response = await route.fetch({ url: file.href });
         if (request.resourceType() !== 'document') {
-            await route.continue({ url: file.href });
+            await route.fulfill({ response });
             return;
         }
-        const response = await route.fetch({ url: file.href });
         const body = (await response.text()).replace(
             /<base href="[^"]*"/,
             '<base href="/library/"',
@@ -318,6 +327,13 @@ async function mountInSubdirectory(page: Page): Promise<void> {
  * and footer cannot pass.
  */
 test('logos and the favicon load relative to the showcase base href', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+        if (message.type() === 'error') {
+            errors.push(message.text());
+        }
+    });
     await mountInSubdirectory(page);
     await page.goto('/library/components/alert');
     await expect(page.getByRole('main').getByRole('heading', { level: 1 })).toHaveText('Alert');
@@ -335,6 +351,7 @@ test('logos and the favicon load relative to the showcase base href', async ({ p
             ),
         )
         .toBe(true);
+    expect(errors).toEqual([]);
 });
 
 /**

@@ -5,10 +5,12 @@ import { chromium } from '@playwright/test';
 import { COMPONENT_CATALOG } from '../app/src/app/component-catalog.generated.ts';
 
 /**
- * Рендерит карточки ссылок через уже используемый в проекте Chromium. Шрифт и логотип
- * берутся из той же рабочей копии. Генерация не загружает шрифты и изображения из сети.
- * @param {string} output Директория клиентских файлов Angular после сборки.
- * @returns {Promise<void>} Завершается после создания всех PNG или закрывает браузер при ошибке.
+ * Renders a social preview for the site and each component in Chromium. The font and
+ * logo come from the checkout so no external image or font requests are needed.
+ *
+ * @param {string} output Browser directory of the Angular production build.
+ * @returns {Promise<void>} Resolves after writing all previews and closing the browser.
+ * @throws If a description would overlap the footer or an image cannot be written.
  */
 export async function generateImages(output) {
     const images = join(output, 'og');
@@ -33,7 +35,8 @@ export async function generateImages(output) {
             {
                 name: 'index',
                 title: 'Angular components',
-                description: 'Accessible components you can copy into your app and customize.',
+                description:
+                    'Explore accessible Angular components, live examples and source code.',
             },
             ...COMPONENT_CATALOG,
         ]) {

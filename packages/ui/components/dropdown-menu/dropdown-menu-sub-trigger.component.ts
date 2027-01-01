@@ -21,8 +21,8 @@ import type { UiDropdownMenuItemVariant } from './dropdown-menu.types';
  * Opens a nested branch on hover, activation, or a horizontal arrow key.
  *
  * A short delay prevents accidental opening as the pointer crosses the item. On pointer exit,
- * the parent tracks movement toward the child panel. RTL reverses the arrow icon and the key
- * that opens the submenu.
+ * the parent tracks movement toward the child panel. The local reading direction determines both
+ * the arrow orientation and the key that opens the submenu.
  */
 @Component({
     selector: 'ui-dropdown-menu-sub-trigger',
@@ -51,7 +51,7 @@ import type { UiDropdownMenuItemVariant } from './dropdown-menu.types';
             (keydown)="onKeydown($event)"
         >
             <ng-content />
-            <ui-icon [icon]="chevron" aria-hidden="true" class="ms-auto rtl:rotate-180" />
+            <ui-icon [icon]="chevron" aria-hidden="true" class="ms-auto [&:dir(rtl)]:rotate-180" />
         </button>
     `,
     styles: [

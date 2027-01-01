@@ -362,16 +362,22 @@ export class UiComboboxComponent
     private readonly keyboardNavigation = new UiVirtualNavigation(this.highlightedId);
 
     /**
-     * Scrolls only the list after DOM updates. Releases effects and form registration on teardown,
-     * even with an open portal. Defer native reset to the next task so an ancestor can still call
-     * `preventDefault` after earlier listeners. A microtask could update the model too soon. The
-     * shared helper rechecks form ownership after DOM moves, tracks zoneless stability, and cancels
-     * pending work on unsubscribe.
+     * Scrolls the highlighted row after rendering. Projected options outlive their portal,
+     * so release the DOM order observer whenever the list closes or switches to virtual
+     * navigation. An external open binding can bypass `closeCombobox`.
+     *
+     * Defer native reset to the next task so an ancestor can still call `preventDefault`.
+     * The shared helper rechecks form ownership after DOM moves, tracks zoneless stability,
+     * and cancels pending work on unsubscribe.
      */
     constructor() {
         afterRenderEffect(() => {
             const id = this.highlightedId();
-            if (!this.virtualScroll() && this.isOpen() && id) {
+            if (!this.isOpen() || this.virtualScroll()) {
+                this.navigationOrder.reset();
+                return;
+            }
+            if (id) {
                 this.itemRegistry.get(id)?.scrollIntoView();
             }
         });

@@ -1,7 +1,7 @@
 {
   "name": "load-more",
   "keys": [],
-  "example": "<div class=\"example-stack\">\n                <ui-load-more\n                    visible\n                    label=\"Show more\"\n                    loadingLabel=\"Loading\"\n                    (loadMore)=\"onExampleLoadMore()\"\n                />\n\n                <ui-load-more visible loading label=\"Show more\" loadingLabel=\"Loading\" />\n\n                <div class=\"text-center text-sm text-muted-foreground\">\n                    Clicks emitted: {{ loadMoreClickCount() }}\n                </div>\n            </div>",
+  "example": "<div class=\"example-stack\">\n                <ui-load-more\n                    visible\n                    label=\"Load more\"\n                    loadingLabel=\"Loading\"\n                    (loadMore)=\"onExampleLoadMore()\"\n                />\n\n                <ui-load-more visible loading label=\"Load more\" loadingLabel=\"Loading\" />\n\n                <div class=\"text-center text-sm text-muted-foreground\">\n                    Clicks emitted: {{ loadMoreClickCount() }}\n                </div>\n            </div>",
   "preview": null,
   "parts": [
     {

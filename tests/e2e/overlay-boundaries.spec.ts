@@ -80,6 +80,31 @@ test('changing the parent backdrop preserves focus and Escape order in the child
     await expect(page.locator('#boundary-tree-state')).toHaveText('false:false:false');
 });
 
+test('two distinct Escape presses close nested Popovers before the next render', async ({ page }) => {
+    const parent = page.locator('#boundary-parent');
+    await parent.click();
+    await page.locator('#boundary-child').click();
+    const action = page.locator('#boundary-toggle-backdrop');
+    await expect(action).toBeFocused();
+
+    // Playwright can wait a frame between commands. Dispatch both keys in one browser task,
+    // allowing the child to restore focus in the intervening microtask.
+    const targets = await action.evaluate(async (button) => {
+        const focused: string[] = [];
+        for (const target of [button, document.querySelector('#boundary-child')]) {
+            if (!target || document.activeElement !== target) break;
+            focused.push(target.id);
+            target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+            await Promise.resolve();
+        }
+        return focused;
+    });
+
+    expect(targets).toEqual(['boundary-toggle-backdrop', 'boundary-child']);
+    await expect(page.locator('#boundary-tree-state')).toHaveText('false:false:false');
+    await expect(parent).toBeFocused();
+});
+
 test('Tab and Shift+Tab follow tabindex until they reach the actual Popover boundary', async ({
     page,
 }) => {

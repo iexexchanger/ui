@@ -232,6 +232,31 @@ describe('Date Picker input, calendar, and request cancellation', () => {
         expect(element('[role="dialog"]')).toBe(panel);
     });
 
+    it('names a matching placeholder once and retains distinct field and date text', async () => {
+        const fixture = TestBed.createComponent(UiDatePickerComponent);
+        fixture.componentRef.setInput('aria-label', 'Pick a date');
+        fixture.componentRef.setInput('placeholder', 'Pick a date');
+        await fixture.whenStable();
+        const trigger = element<HTMLButtonElement>('button[uiPopoverTrigger]');
+        expect(trigger.getAttribute('aria-label')).toBe('Pick a date');
+
+        fixture.componentRef.setInput('aria-label', 'Departure');
+        await fixture.whenStable();
+        expect(trigger.getAttribute('aria-label')).toBe('Departure Pick a date');
+
+        fixture.componentRef.setInput('value', new CalendarDate(2026, 9, 9));
+        await fixture.whenStable();
+        const date = trigger.querySelector('span')?.textContent?.trim();
+        expect(date).toBeTruthy();
+        expect(date).not.toBe('Pick a date');
+        expect(trigger.getAttribute('aria-label')).toBe(`Departure ${date}`);
+
+        fixture.componentRef.setInput('value', null);
+        fixture.componentRef.setInput('placeholder', '');
+        await fixture.whenStable();
+        expect(trigger.getAttribute('aria-label')).toBe('Departure');
+    });
+
     it('appends the selected date to the name supplied by the forms adapter', async () => {
         const fixture = TestBed.createComponent(DatePickerHost);
         fixture.componentInstance.ariaLabel.set(null);

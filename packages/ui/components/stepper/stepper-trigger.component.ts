@@ -1,3 +1,4 @@
+import { isUiReplay, preventUiDefault } from '../../utils/activation';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -137,7 +138,8 @@ export class UiStepperTriggerComponent implements AfterViewInit, OnDestroy {
     /**
      * Handles focus movement and activation only for unmodified, uncanceled keystrokes. Horizontal
      * navigation follows RTL. Shortcuts and the final IME keystroke preserve the selection and
-     * focus.
+     * focus. Let the native click activate a step when a browser has already processed Enter
+     * or Space before hydration.
      *
      * @param event Key press on the native step button.
      */
@@ -151,7 +153,7 @@ export class UiStepperTriggerComponent implements AfterViewInit, OnDestroy {
             case 'ArrowRight':
             case 'ArrowLeft':
                 if (orientation === 'horizontal') {
-                    event.preventDefault();
+                    preventUiDefault(event);
                     const forward = event.key === (this.isRtl() ? 'ArrowLeft' : 'ArrowRight');
                     this.stepper.focusRelativeStep(this.item.step(), forward ? 'next' : 'prev');
                 }
@@ -159,31 +161,32 @@ export class UiStepperTriggerComponent implements AfterViewInit, OnDestroy {
 
             case 'ArrowDown':
                 if (orientation === 'vertical') {
-                    event.preventDefault();
+                    preventUiDefault(event);
                     this.stepper.focusRelativeStep(this.item.step(), 'next');
                 }
                 return;
 
             case 'ArrowUp':
                 if (orientation === 'vertical') {
-                    event.preventDefault();
+                    preventUiDefault(event);
                     this.stepper.focusRelativeStep(this.item.step(), 'prev');
                 }
                 return;
 
             case 'Home':
-                event.preventDefault();
+                preventUiDefault(event);
                 this.stepper.focusRelativeStep(this.item.step(), 'first');
                 return;
 
             case 'End':
-                event.preventDefault();
+                preventUiDefault(event);
                 this.stepper.focusRelativeStep(this.item.step(), 'last');
                 return;
 
             case 'Enter':
             case ' ':
-                event.preventDefault();
+                if (isUiReplay(event)) return;
+                preventUiDefault(event);
                 this.stepper.goToStep(this.item.step());
                 return;
 

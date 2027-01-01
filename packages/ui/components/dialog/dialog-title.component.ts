@@ -8,7 +8,7 @@ import {
     untracked,
 } from '@angular/core';
 
-import { cn } from '../../utils';
+import { cn } from '../../utils/cn';
 import { UiDialogContext } from './dialog-context';
 
 /**

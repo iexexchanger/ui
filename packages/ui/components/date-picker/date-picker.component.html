@@ -29,7 +29,7 @@
                 [readOnly]="readonly()"
                 [required]="isRequired()"
                 [placeholder]="localizedPlaceholder()"
-                [value]="draft()"
+                [uiDraftValue]="draft()"
                 (input)="onInput($event)"
                 (blur)="parseDraft()"
                 (keydown)="onKeydown($event)"

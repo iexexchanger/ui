@@ -59,7 +59,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                     aria-label="Back"
                     (click)="record('Back')"
                 >
-                    <ui-icon [icon]="arrowLeft" class="rtl:rotate-180" />
+                    <ui-icon [icon]="arrowLeft" class="[&:dir(rtl)]:rotate-180" />
                 </button>
             </ui-button-group>
             <ui-button-group aria-label="Actions">
@@ -222,8 +222,8 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                     <ui-icon [icon]="plus" />
                 </button>
             </ui-button-group>
-            <ui-button-group aria-label="Message text" class="min-w-0 flex-1">
-                <ui-input-group>
+            <ui-button-group aria-label="Message text" class="min-w-0 flex-[1_1_8rem]">
+                <ui-input-group size="sm">
                     <input
                         #message
                         uiInputGroupInput
@@ -242,7 +242,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                     aria-label="Send message"
                     (click)="sendMessage(message.value)"
                 >
-                    <ui-icon [icon]="arrowRight" class="rtl:rotate-180" />
+                    <ui-icon [icon]="arrowRight" class="[&:dir(rtl)]:rotate-180" />
                 </button>
             </ui-button-group>
         </ui-button-group>
@@ -271,7 +271,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                 aria-label="Confirm amount"
                 (click)="record('Amount confirmed')"
             >
-                <ui-icon [icon]="arrowRight" class="rtl:rotate-180" />
+                <ui-icon [icon]="arrowRight" class="[&:dir(rtl)]:rotate-180" />
             </button>
         </ui-button-group>
         <ui-button-group
@@ -366,7 +366,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                 aria-label="Previous page"
                 (click)="changePage(-1)"
             >
-                <ui-icon [icon]="arrowLeft" class="rtl:rotate-180" />
+                <ui-icon [icon]="arrowLeft" class="[&:dir(rtl)]:rotate-180" />
             </button>
             <ui-button-group-text aria-live="polite">
                 <span dir="ltr">{{ page() }} / 5</span>
@@ -379,7 +379,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                 aria-label="Next page"
                 (click)="changePage(1)"
             >
-                <ui-icon [icon]="arrowRight" class="rtl:rotate-180" />
+                <ui-icon [icon]="arrowRight" class="[&:dir(rtl)]:rotate-180" />
             </button>
         </ui-button-group>
     </section>

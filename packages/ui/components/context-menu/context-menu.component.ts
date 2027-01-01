@@ -151,6 +151,7 @@ export class UiContextMenuComponent extends UiDropdownMenuComponent {
                 label: trigger?.getAttribute('aria-label'),
                 dismiss: () => this.closeMenu({ restoreFocus: true }),
                 open: this.isOpen(),
+                acceptsKeydown: this.isOpen,
                 anchor,
                 template,
                 side: 'bottom',

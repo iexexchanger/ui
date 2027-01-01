@@ -10,8 +10,9 @@ import { buildPaginationAriaLabel } from './pagination.utils';
 /**
  * Previous-page control styled to match the page numbers.
  *
- * With `href`, it acts as a link. Otherwise it updates the root page state. Narrow screens hide
- * the text but retain the accessible name and hit area.
+ * With `href`, it acts as a link. Otherwise it updates the root page state. On small screens
+ * and in narrow pagination regions the arrow retains its accessible name and button height
+ * when there is no room for the visible label. The arrow follows the local reading direction.
  */
 @Component({
     selector: 'ui-pagination-previous',
@@ -25,8 +26,8 @@ import { buildPaginationAriaLabel } from './pagination.utils';
             [class]="className()"
             (click)="onClick($event)"
         >
-            <ui-icon [icon]="icon" aria-hidden="true" class="rtl:rotate-180" />
-            <span class="hidden sm:block">{{ localizedText() }}</span>
+            <ui-icon [icon]="icon" aria-hidden="true" class="[&:dir(rtl)]:rotate-180" />
+            <span class="hidden sm:block sm:@max-sm/ui-pagination:hidden">{{ localizedText() }}</span>
         </ui-pagination-link>
     `,
     styles: [

@@ -77,7 +77,11 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                 >
                     <ui-icon [icon]="plus" data-icon="inline-start" />
                     {{ item.label }}
-                    <ui-icon [icon]="arrow" data-icon="inline-end" class="rtl:rotate-180" />
+                    <ui-icon
+                        [icon]="arrow"
+                        data-icon="inline-end"
+                        class="[&:dir(rtl)]:rotate-180"
+                    />
                 </button>
             }
         </div>
@@ -91,11 +95,11 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
             </button>
             <button uiButton variant="outline">
                 Continue
-                <ui-icon [icon]="arrow" data-icon="inline-end" class="rtl:rotate-180" />
+                <ui-icon [icon]="arrow" data-icon="inline-end" class="[&:dir(rtl)]:rotate-180" />
             </button>
             <button uiButton class="rounded-full">
                 Get Started
-                <ui-icon [icon]="arrow" data-icon="inline-end" class="rtl:rotate-180" />
+                <ui-icon [icon]="arrow" data-icon="inline-end" class="[&:dir(rtl)]:rotate-180" />
             </button>
         </div>
     </section>

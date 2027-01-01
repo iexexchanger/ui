@@ -147,9 +147,41 @@
         padding-inline: 0.375rem;
         font-size: 0.6875rem;
     }
+}
 
-    .checks,
+/* Keep related controls together when the text no longer fits three buttons in a row. */
+@container (width < 17rem) {
+    .variants,
+    .samples,
+    .actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .variants a {
+        flex: none;
+    }
+
+    .badges,
+    .checks {
+        flex-wrap: wrap;
+    }
+
+    .checks {
+        padding-inline: 0.75rem;
+        row-gap: 1rem;
+    }
+
     .checks ui-radio-group {
-        gap: 0.5625rem;
+        justify-content: space-evenly;
+    }
+
+    .actions [uiButton]:not([size='icon']),
+    .actions ui-button-group {
+        width: 100%;
+    }
+
+    .actions ui-button-group a {
+        flex: 1;
     }
 }

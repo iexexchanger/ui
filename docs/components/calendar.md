@@ -65,8 +65,8 @@ Import from `@ui/components/calendar`.
 | resetOnFormReset | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | The outer control owns reset in a composite field. RangeCalendar and DatePicker disable the nested grid's reset so its microtask cannot restore a value the form just cleared. |
 | id | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
 | name | input | import("@angular/core").InputSignal&lt;string&gt; | An input to receive the name for the field. If implemented, the `Field` directive will automatically bind the name from the bound field to this input. |
-| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
-| aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; |  |
+| aria-label | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Optional accessible name for the group containing all visible months. |
+| aria-describedby | input | import("@angular/core").InputSignal&lt;string \| null&gt; | Space-separated hint IDs to announce alongside form feedback and the required hint. |
 | labels | input | import("@angular/core").InputSignal&lt;Partial&lt;UiCalendarLabels&gt;&gt; |  |
 | showPresets | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; |  |
 | presets | input | import("@angular/core").InputSignal&lt;readonly UiCalendarPreset[] \| null&gt; |  |

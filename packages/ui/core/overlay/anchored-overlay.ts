@@ -41,6 +41,11 @@ export type UiAnchoredSide = UiConnectedOverlaySide | 'inline-start' | 'inline-e
  */
 export interface UiAnchoredOverlayOptions {
     readonly open: boolean;
+    /**
+     * Reads the owning control's open state between renders. When omitted, the last
+     * synchronized state determines whether CDK can dispatch a key to this panel.
+     */
+    readonly acceptsKeydown?: () => boolean;
     readonly anchor: HTMLElement | null;
     readonly template: TemplateRef<unknown>;
     readonly side: UiAnchoredSide;
@@ -179,6 +184,14 @@ export class UiAnchoredOverlay {
     }
 
     /**
+     * Both CDK and document capture must skip a closed panel on the next key. Read the latest
+     * options because the same portal can be reopened before its exit animation finishes.
+     */
+    private acceptsKeydown(): boolean {
+        return this.options?.open === true && this.options.acceptsKeydown?.() !== false;
+    }
+
+    /**
      * Keep CDK work outside the calling effect's dependency tracking so layout reads cannot
      * retrigger input synchronization.
      */
@@ -226,7 +239,8 @@ export class UiAnchoredOverlay {
                 backdropClass: 'cdk-overlay-transparent-backdrop',
                 // CDK checks the predicate before routing a key. A closing child must let Escape
                 // reach the parent. Reopening reuses the existing portal and subscriptions.
-                eventPredicate: () => this.options?.open === true,
+                eventPredicate: (event) =>
+                    event.type === 'keydown' ? this.acceptsKeydown() : this.options?.open === true,
             });
             this.bindEvents(this.overlayRef);
         }
@@ -301,7 +315,11 @@ export class UiAnchoredOverlay {
         const initialActivation = this.panel !== panel;
         this.panel = panel;
         this.applyMotionPolicy(panel);
-        this.releaseLayer ??= registerUiLayer(panel, () => this.options?.anchor ?? null);
+        this.releaseLayer ??= registerUiLayer(
+            panel,
+            () => this.options?.anchor ?? null,
+            () => this.acceptsKeydown(),
+        );
         panel.inert = false;
         this.synchronizeBackdrop();
         this.options.onPanelChange?.(panel);

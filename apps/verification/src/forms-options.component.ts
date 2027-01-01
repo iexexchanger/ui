@@ -15,9 +15,9 @@ import { UiInputGroupAddonComponent, UiInputGroupComponent, UiInputGroupInputDir
 import { UiSelectComponent, UiSelectTriggerComponent } from '@ui/components/select';
 
 /**
- * Checks mixed groups, native focus, ARIA, and CVA behavior in a production browser build. The
- * test uses UI sizing tokens and sets the theme and direction on the document without overriding
- * CSS or component internals.
+ * Checks mixed groups, native focus, ARIA, and CVA behavior in a production browser build.
+ * A narrow message field exercises intrinsic sizing on wide screens. Tests set the theme
+ * and direction on the document without overriding CSS or component internals.
  */
 @Component({
     selector: 'verification-forms-options',
@@ -40,6 +40,12 @@ import { UiSelectComponent, UiSelectTriggerComponent } from '@ui/components/sele
     template: `
         <main class="space-y-6 p-6">
             <h1>Формы и композиции</h1>
+            <ui-button-group data-message-row class="w-full max-w-60" aria-label="Сообщение">
+                <ui-input-group>
+                    <input uiInputGroupInput aria-label="Текст сообщения" />
+                </ui-input-group>
+                <button uiButton type="button">Отправить</button>
+            </ui-button-group>
             @for (size of sizes; track size) {
                 <ui-button-group [attr.data-mixed-size]="size" aria-label="Выбор и действие">
                     <ui-select>

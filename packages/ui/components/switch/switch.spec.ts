@@ -274,12 +274,15 @@ describe('Switch native behavior, forms, and cleanup', () => {
     it('forwards ARIA and uiFormControl metadata and preserves the public focus method', async () => {
         const fixture = TestBed.createComponent(UiSwitchComponent);
         fixture.componentRef.setInput('id', 'own-switch');
-        fixture.componentRef.setInput('ariaLabel', 'Прежнее имя');
+        fixture.componentRef.setInput('aria-label', 'Прежнее имя');
+        await fixture.whenStable();
+        const input = element<HTMLInputElement>(fixture.nativeElement, 'input');
+        expect(input.getAttribute('aria-label')).toBe('Прежнее имя');
+
         fixture.componentRef.setInput('aria-label', 'Стандартное имя');
         fixture.componentRef.setInput('aria-describedby', 'hint');
         fixture.componentInstance.setUiFormControlState({ id: 'form-switch', labelledBy: null, describedBy: 'hint error', required: true, disabled: true, invalid: true });
         await fixture.whenStable();
-        const input = element<HTMLInputElement>(fixture.nativeElement, 'input');
         expect(input.id).toBe('form-switch');
         expect(input.getAttribute('aria-label')).toBe('Стандартное имя');
         expect(input.getAttribute('aria-describedby')).toBe('hint error');

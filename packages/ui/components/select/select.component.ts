@@ -1,3 +1,4 @@
+import { isUiReplay, preventUiDefault } from '../../utils/activation';
 import { uiLabel } from '../../utils/locale';
 import { UI_ADAPTIVE_CONTROLS, UiPanelTarget } from '../../core/overlay/adaptive';
 import type { UiListDensity } from '../../utils/list-density';
@@ -1081,11 +1082,13 @@ export class UiSelectComponent
      * including keyCode 229 when the browser has already cleared isComposing. Content sets initial
      * focus once the virtual portal is ready so a delayed row cannot steal focus from search.
      * Pressing Tab before the popup is ready cancels opening and preserves native focus on the
-     * adjacent field.
+     * adjacent field. The server button already generates a click for Enter and Space. Use
+     * that click once and handle queued arrows and typeahead independently.
      *
      * @param event Native keyboard event.
      */
     public onTriggerKeydown(event: KeyboardEvent): void {
+        if (isUiReplay(event) && (event.key === 'Enter' || event.key === ' ')) return;
         if (
             event.defaultPrevented ||
             event.isComposing ||
@@ -1116,7 +1119,7 @@ export class UiSelectComponent
             case 'ArrowDown':
             case 'Enter':
             case ' ':
-                event.preventDefault();
+                preventUiDefault(event);
                 this.openMenu();
 
                 if (!this.virtualScroll() || wasOpen) {
@@ -1125,7 +1128,7 @@ export class UiSelectComponent
                 return;
 
             case 'ArrowUp':
-                event.preventDefault();
+                preventUiDefault(event);
                 this.openMenu();
                 if (!this.hasValue()) {
                     this.highlightLastItem();
@@ -1138,7 +1141,7 @@ export class UiSelectComponent
 
             case 'Escape':
                 if (this.isOpen()) {
-                    event.preventDefault();
+                    preventUiDefault(event);
                     this.closeMenu({ focusTrigger: false });
                 }
 
@@ -1598,6 +1601,9 @@ export class UiSelectComponent
      * trigger searches all options even while the previous popup retains a query for its exit
      * animation.
      *
+     * A queued character can still match a label after hydration. Only a live key can
+     * suppress the native action.
+     *
      * @param event Printable key after checking IME and disabled state.
      * @param fromTrigger Whether the search originated on the external trigger.
      * @returns True if the key extended the typeahead sequence.
@@ -1611,7 +1617,7 @@ export class UiSelectComponent
             return false;
         }
         if (isSpace && this.typeaheadEndedWithSpace) {
-            event.preventDefault();
+            preventUiDefault(event);
             return true;
         }
         this.typeaheadEndedWithSpace = isSpace;
@@ -1641,7 +1647,7 @@ export class UiSelectComponent
                 }
             }
         }
-        event.preventDefault();
+        preventUiDefault(event);
         return true;
     }
 }

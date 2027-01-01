@@ -10,9 +10,10 @@ export interface UiButtonGroupVariantsOptions {
 }
 
 /**
- * Builds group classes without DOM measurements, listeners, or observers. Local tokens align
- * inputs and Select with 28, 32, and 36 px buttons. In a row with an input or Select, buttons
- * stretch to the tallest control while retaining the padding of their own size.
+ * Sets the initial layout using the available width. In a row with an
+ * input or Select, buttons stretch to the tallest control while retaining their padding. Single-line
+ * input groups share the remaining width with adjacent actions. When there is too little
+ * room to type, the group lets the next action move to a separate row.
  *
  * @param options Group orientation and additional classes.
  * @returns Container classes with local sizing tokens.
@@ -23,15 +24,16 @@ export function buttonGroupVariants(options: UiButtonGroupVariantsOptions = {}):
         '[--control-height-sm:1.75rem] [--control-height:2rem] [--control-height-lg:2.25rem]',
         'has-[>[data-slot=button-group]]:gap-2',
         '[&>input]:min-w-0 [&>input]:flex-1 [&>[data-slot=input-group]]:min-w-0',
+        'data-[orientation=horizontal]:[&>input]:flex-[1_1_3.5rem]',
         '[&>input]:rounded-lg [&>[data-slot=input-group]]:rounded-lg',
         // A token sets the default width so explicit w-*, max-w-*, and responsive
         // classes on Select take precedence without increasing specificity.
         '[&>[data-slot=select]]:[--ui-select-width:fit-content]',
         '[&>[data-slot=select-trigger]]:[--ui-select-trigger-width:fit-content]',
         '[&>[data-slot=select]_[data-slot=select-trigger]>button]:rounded-lg [&>[data-slot=select-trigger]>button]:rounded-lg',
-        // Compact height applies only to single-line fields. Textareas and
-        // separate rows of add-ons can still grow and wrap.
-        '[&>[data-slot=input-group]:not(:has(textarea,[data-align=block-start],[data-align=block-end]))]:flex-nowrap',
+        // Reserve a small typing area before allowing the action to wrap. A full-width
+        // flex basis would force the button onto a second line even in a wide container.
+        'data-[orientation=horizontal]:[&>[data-slot=input-group]:not(:has(textarea,[data-align=block-start],[data-align=block-end]))]:flex-[1_1_3.5rem]',
         '[&>[data-slot=input-group]:not(:has(textarea,[data-align=block-start],[data-align=block-end]))]:[--ui-input-group-padding-y:0px]',
         // The field sets the row height and buttons stretch to match it.
         // The Input or Input Group size determines whether the layout is compact.

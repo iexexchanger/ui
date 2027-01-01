@@ -1,3 +1,5 @@
+import { isUiReplay } from '../../utils/activation';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { injectUiText, uiLabel, UiRegionBindings, uiWeekday } from '../../utils/locale';
 import type { UiPanelPresentation } from '../../core/overlay/adaptive';
 import { UiNativeFormName } from '../../utils/native-form-name';
@@ -87,6 +89,7 @@ import { isDatePickerTimeStepValid } from './date-picker-time';
 @Component({
     selector: 'ui-date-picker',
     imports: [
+        UiDraftValueDirective,
         NgTemplateOutlet,
         UiControlGlyphComponent,
         UiCalendarComponent,
@@ -267,6 +270,10 @@ export class UiDatePickerComponent
      */
     private readonly nativeFormName = new UiNativeFormName(this.name);
     protected readonly nativeName = this.nativeFormName.value;
+    /**
+     * Names the editable input or the calendar button. The button includes the visible date
+     * or prompt once. Without an explicit name, it uses the form label when available.
+     */
     readonly ariaLabel = input<string | null>(null, { alias: 'aria-label' });
     readonly ariaDescribedBy = input<string | null>(null, { alias: 'aria-describedby' });
     readonly className = input('', { alias: 'class' });
@@ -342,12 +349,17 @@ export class UiDatePickerComponent
             .join(this.mode() === 'range' ? ' – ' : ', '),
     );
     /**
-     * Includes the field name and visible date or prompt in the button's name so voice commands can
-     * use the displayed text.
+     * Keep visible text in the button name for voice commands. A prompt that already
+     * names the field should be announced only once.
      */
-    protected readonly triggerLabel = computed(() => {
+    protected readonly triggerLabel = computed((): string | null => {
         const fieldLabel = this.ariaLabel();
-        return fieldLabel ? `${fieldLabel} ${this.formattedValue() || this.localizedPlaceholder()}` : null;
+        if (!fieldLabel) return null;
+
+        const visibleText = this.formattedValue() || this.localizedPlaceholder();
+        if (!visibleText || visibleText === fieldLabel) return fieldLabel;
+
+        return `${fieldLabel} ${visibleText}`;
     });
     /**
      * Combines the registered form label with the current date when the field has no explicit
@@ -705,11 +717,13 @@ export class UiDatePickerComponent
     /**
      * Enter confirms the date, Escape cancels the draft, and ArrowDown opens the grid. Before the
      * portal appears, Escape also cancels opening and keeps focus in the field. The browser handles
-     * IME composition and system shortcuts.
+     * IME composition and system shortcuts. Replayed keys precede the current draft, so they
+     * must not confirm or discard it or open a calendar after the visitor has moved on.
      *
      * @param event Keyboard event from the native date input.
      */
     protected onKeydown(event: KeyboardEvent): void {
+        if (isUiReplay(event)) return;
         if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) {
             return;
         }

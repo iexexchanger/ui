@@ -1,3 +1,4 @@
+import { isUiReplay, preventUiDefault } from '../../utils/activation';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { UiIdGenerator } from '../../utils/id-generator';
 import { UiNativeFormName } from '../../utils/native-form-name';
@@ -364,16 +365,25 @@ export class UiRadioGroupComponent
     /**
      * Moves selection in current DOM order, skipping unavailable options. Arrows, Home, and End
      * work in either orientation. Tab and Space stay native. Horizontal arrows mirror in RTL.
+     * An arrow pressed before hydration has already moved the native selection. The queued
+     * change delivers the result without stepping a second time. A queued Home or End
+     * must not replace a later native choice or reclaim focus after the user left the group.
      */
     navigate(current: UiRadioGroupItemContext, event: KeyboardEvent): void {
         if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) {
             return;
         }
         const keys = ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'];
-        if (!keys.includes(event.key)) {
-            return;
+        if (!keys.includes(event.key)) return;
+        const replay = isUiReplay(event);
+        if (replay) {
+            if (event.key.startsWith('Arrow')) return;
+            const pendingChange = this.items().some(
+                (item) => item.getInput()?.checked && !this.isChecked(item.value()),
+            );
+            if (pendingChange) return;
         }
-        event.preventDefault();
+        preventUiDefault(event);
         if (this.readonly() || current.isReadOnly() || this.isGroupDisabled()) {
             return;
         }
@@ -396,9 +406,9 @@ export class UiRadioGroupComponent
                   ? enabled.length - 1
                   : (index + (backward ? -1 : 1) + enabled.length) % enabled.length;
         const target = enabled[targetIndex];
-        if (target && this.select(target.value(), event)) {
-            target.getInput()?.focus({ preventScroll: true });
-        }
+        if (!target || !this.select(target.value(), event)) return;
+        if (replay && !this.element.contains(this.element.ownerDocument.activeElement)) return;
+        target.getInput()?.focus({ preventScroll: true });
     }
 
     /**

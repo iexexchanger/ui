@@ -26,7 +26,9 @@ function pixels(value: number | undefined): string | null {
 
 /**
  * Apply the host to one Angular subtree, including overlay context propagation.
- * The theme is mirrored locally and leaves the user's saved preference unchanged.
+ * A native theme sets the local palette without changing the user's saved preference.
+ * Apply both colors to the surface. Changing tokens alone would leave form actions
+ * and headers with the surrounding document's text color on a different background.
  */
 @Directive({
     selector: '[uiHostSurface]',
@@ -34,6 +36,7 @@ function pixels(value: number | undefined): string | null {
     host: {
         '[attr.data-theme]': 'state().theme??null',
         '[class.dark]': 'state().theme==="dark"',
+        '[class]': "state().theme ? 'bg-background text-foreground' : ''",
         '[attr.data-host-visible]': 'state().visible??null',
         '[style.--ui-host-height]': 'pixels(state().height)',
         '[style.--ui-host-keyboard]': 'pixels(state().keyboard)',

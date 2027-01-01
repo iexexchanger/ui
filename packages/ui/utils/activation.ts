@@ -2,11 +2,22 @@ import type { DestroyRef, Renderer2 } from '@angular/core';
 import { EventPhase } from '@angular/core/primitives/event-dispatch';
 
 /**
+ * Identify events that Angular delivers after the browser has already performed the native
+ * action. Repeating an edit or cancelling the original event at that point is unsafe.
+ *
+ * @param event Event received from a declarative listener.
+ * @returns Whether Angular is replaying a previously dispatched event.
+ */
+export function isUiReplay(event: Event): boolean {
+    return event.eventPhase === EventPhase.REPLAY;
+}
+
+/**
  * Cancel a live browser action after a control accepts its key or click. Angular
  * replays queued events after dispatch and throws if a listener tries to cancel one.
  */
 export function preventUiDefault(event: Event): void {
-    if (event.eventPhase !== EventPhase.REPLAY) event.preventDefault();
+    if (!isUiReplay(event)) event.preventDefault();
 }
 
 /**
@@ -68,7 +79,7 @@ export function bindUiAction(
      * Re-check availability inside the microtask in case a handler disabled the trigger.
      */
     function replay(event: MouseEvent): void {
-        if (event.eventPhase !== EventPhase.REPLAY || event.defaultPrevented || disabled()) return;
+        if (!isUiReplay(event) || event.defaultPrevented || disabled()) return;
         queueMicrotask(() => handleClick(event));
     }
     destroyRef.onDestroy(renderer.listen(element, 'click', handleClick));

@@ -1,3 +1,5 @@
+import { isUiReplay } from '../../utils/activation';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { uiLabel } from '../../utils/locale';
 import { UiNativeFormName } from '../../utils/native-form-name';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
@@ -47,10 +49,12 @@ const INPUT_OTP_VALUE_ACCESSOR = {
  * Root control for entering a one-time code.
  *
  * Supports two-way `[(value)]` binding, Angular Forms through CVA, pasting, keyboard
- * navigation, and character filtering by pattern.
+ * navigation, and character filtering by pattern. Slot indices increase from left to right
+ * so the first character and the arrow keys stay in sync in right-to-left layouts.
  */
 @Component({
     selector: 'ui-input-otp',
+    imports: [UiDraftValueDirective],
     template: `
         <div role="group" [class]="containerClass()" (click)="onContainerClick($event)">
             <input
@@ -58,7 +62,7 @@ const INPUT_OTP_VALUE_ACCESSOR = {
                 type="text"
                 [id]="id() ?? fallbackId"
                 [attr.name]="nativeName() || null"
-                [value]="getValue()"
+                [uiDraftValue]="getValue()"
                 [disabled]="isDisabled()"
                 [readOnly]="readonly()"
                 [required]="required()"
@@ -118,6 +122,7 @@ const INPUT_OTP_VALUE_ACCESSOR = {
     exportAs: 'uiInputOtp',
     host: {
         'data-slot': 'input-otp',
+        dir: 'ltr',
         '[attr.data-size]': 'size()',
         '[attr.id]': 'null',
         '[attr.aria-label]': 'null',
@@ -553,7 +558,8 @@ export class UiInputOtpComponent implements OnInit, OnChanges, ControlValueAcces
     }
 
     /**
-     * Handles keyboard navigation and editing.
+     * Handles live keyboard navigation and editing. Replayed input already contains the
+     * characters typed before hydration, including any corrections.
      *
      * @param event Key press on the hidden input.
      */
@@ -562,6 +568,7 @@ export class UiInputOtpComponent implements OnInit, OnChanges, ControlValueAcces
         // shortcuts, and events that have already been canceled.
         if (
             this.isDisabled() ||
+            isUiReplay(event) ||
             event.defaultPrevented ||
             event.isComposing ||
             event.keyCode === 229 ||
@@ -624,7 +631,9 @@ export class UiInputOtpComponent implements OnInit, OnChanges, ControlValueAcces
     /**
      * Handles the standard `input` event.
      *
-     * Covers autofill, mobile keyboards, and fallback handling for IME input.
+     * Covers autofill, mobile keyboards, and fallback handling for IME input. Keep the
+     * current selection if the browser already holds the normalized value. Replayed
+     * input can arrive after the visitor has selected a range to replace.
      *
      * @param event Native input event after the browser updates the field.
      */
@@ -648,17 +657,22 @@ export class UiInputOtpComponent implements OnInit, OnChanges, ControlValueAcces
             input.value.slice(0, caret),
             this.characterPattern(),
         ).length;
-        this.applyValue(input.value, true);
-        this.selectIndex(nextCaret, false);
+        const nativeValue = input.value;
+        this.applyValue(nativeValue, true);
+        if (nativeValue === this.getValue()) {
+            this.onNativeSelection();
+        } else {
+            this.selectIndex(nextCaret, false);
+        }
     }
 
     /**
-     * Handles pasted text.
+     * Inserts a live paste once. The browser has already inserted any replayed paste.
      *
      * @param event Paste event carrying the text to insert.
      */
     protected onInputPaste(event: ClipboardEvent): void {
-        if (event.defaultPrevented || this.isDisabled() || this.readonly()) {
+        if (isUiReplay(event) || event.defaultPrevented || this.isDisabled() || this.readonly()) {
             return;
         }
 
@@ -731,7 +745,8 @@ export class UiInputOtpComponent implements OnInit, OnChanges, ControlValueAcces
     }
 
     /**
-     * Applies the new value.
+     * Synchronizes changed text before setting the caret. Matching text retains the current
+     * native selection, even when the model is still catching up with event replay.
      *
      * @param nextValue New value.
      * @param emitChange Whether to notify the form.
@@ -747,7 +762,7 @@ export class UiInputOtpComponent implements OnInit, OnChanges, ControlValueAcces
         this.value.set(normalized);
         // Write synchronously before `setSelectionRange`. The browser clamps the selection to
         // the current DOM value, and the OnPush template updates on the next render.
-        if (this.hiddenInputRef) {
+        if (this.hiddenInputRef && this.hiddenInputRef.nativeElement.value !== normalized) {
             this.hiddenInputRef.nativeElement.value = normalized;
         }
 

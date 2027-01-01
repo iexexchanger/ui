@@ -62,8 +62,11 @@ requests. Use the [CLI review workflow](cli-upgrades.md) to inspect and apply an
 
 The client receives local metadata, including the project path, component choices and file
 names. Choose a client appropriate for that project. Bundled guides describe the publisher's
-revision. Check local source changes before relying on a binding. Gallery examples may rely
-on demo state and helper components. Use the public Angular entry points in application code.
+revision. Check local source changes before relying on a binding.
+
+The packaged CLI includes the example markup. To see the imports, state and event handlers,
+open the path shown by `get_examples` in the matching iEX UI checkout. The archive omits
+the gallery application. Use the public Angular entry points in your own code.
 
 ## Browse an exported catalog
 

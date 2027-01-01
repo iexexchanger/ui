@@ -18,7 +18,7 @@ import { UiNavigationMenuItemComponent } from './navigation-menu-item.component'
 
 /**
  * Opens a submenu and moves keyboard focus into its panel. Horizontal triggers share
- * the toolbar's link spacing. Vertical triggers point toward the panel in LTR and RTL.
+ * the toolbar's link spacing. Vertical chevrons follow the menu’s own reading direction.
  */
 @Component({
     selector: 'ui-navigation-menu-trigger',
@@ -62,12 +62,10 @@ import { UiNavigationMenuItemComponent } from './navigation-menu-item.component'
                         class="shrink-0 opacity-70 transition-transform duration-200 motion-reduce:transition-none"
                         [class]="
                             vertical()
-                                ? 'text-[0.75em]'
+                                ? 'text-[0.75em] -rotate-90 [&:dir(rtl)]:rotate-90'
                                 : 'text-[length:var(--ui-navigation-menu-chevron-size,0.75em)]'
                         "
                         [class.rotate-180]="!vertical() && root.isActive(item.value())"
-                        [class.-rotate-90]="vertical()"
-                        [class.rtl:rotate-90]="vertical()"
                         aria-hidden="true"
                     />
                 }

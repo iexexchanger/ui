@@ -209,7 +209,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 1,
-    "referenceAsset": "reference/badge.a848a6206b3d429c.json",
+    "referenceAsset": "reference/badge.dae1ca00b53dd3cf.json",
     "sourceAsset": "examples/badge-preview.667b7af66e1e1c6d.txt"
   },
   {
@@ -280,7 +280,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 1,
-    "referenceAsset": "reference/button.75d4aae786512781.json",
+    "referenceAsset": "reference/button.7f66d0a9a0704381.json",
     "sourceAsset": "examples/button-preview.bfe908fb86025252.txt"
   },
   {
@@ -304,7 +304,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 3,
-    "referenceAsset": "reference/button-group.52cc1a1f83176984.json",
+    "referenceAsset": "reference/button-group.bec49a7d96f75557.json",
     "sourceAsset": "examples/button-group-preview.5f517386a10027b9.txt"
   },
   {
@@ -515,7 +515,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 3,
-    "referenceAsset": "reference/collapsible.ad74fb55b45d065c.json",
+    "referenceAsset": "reference/collapsible.7a23afd158c01f79.json",
     "sourceAsset": "examples/collapsible-preview.aaadccc945033976.txt"
   },
   {
@@ -779,8 +779,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "overlays",
     "parts": 14,
-    "referenceAsset": "reference/drawer.47891e133e17e302.json",
-    "sourceAsset": "examples/drawer-examples.166b5e2d6df9e809.txt"
+    "referenceAsset": "reference/drawer.bc26077340f7e8c6.json",
+    "sourceAsset": "examples/drawer-examples.994074d000232f01.txt"
   },
   {
     "name": "dropdown-menu",
@@ -1065,8 +1065,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 6,
-    "referenceAsset": "reference/input-group.e978f702bdbe582b.json",
-    "sourceAsset": "examples/input-group-examples.01537575b9d2bda9.txt"
+    "referenceAsset": "reference/input-group.aff1e13568e8d920.json",
+    "sourceAsset": "examples/input-group-examples.899a9999fa36b636.txt"
   },
   {
     "name": "input-otp",
@@ -1208,7 +1208,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
   {
     "name": "load-more",
     "title": "Load More",
-    "description": "Click Show more to count requests. The loading button ignores extra clicks.",
+    "description": "Click “Load more” to count requests. The loading button ignores extra clicks.",
     "selectors": [
       "ui-load-more",
       "ui-resource-view"
@@ -1223,8 +1223,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 2,
-    "referenceAsset": "reference/load-more.0f3fe572d5087479.json",
-    "sourceAsset": "examples/load-more-examples.03d55e75b144c444.txt"
+    "referenceAsset": "reference/load-more.3244616f9018731e.json",
+    "sourceAsset": "examples/load-more-examples.3c320253b4c968ba.txt"
   },
   {
     "name": "marker",
@@ -1248,8 +1248,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 3,
-    "referenceAsset": "reference/marker.6c2175f80c060eae.json",
-    "sourceAsset": "examples/marker-examples.00eceae3cd008791.txt"
+    "referenceAsset": "reference/marker.886e20c8e8fb0f2e.json",
+    "sourceAsset": "examples/marker-examples.1a1ef44b8531de80.txt"
   },
   {
     "name": "master-detail",
@@ -1516,8 +1516,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "data-display",
     "parts": 9,
-    "referenceAsset": "reference/pagination.b3a3345e6ed6c86b.json",
-    "sourceAsset": "examples/pagination-examples.1b30472cf59297c4.txt"
+    "referenceAsset": "reference/pagination.6b07160f80de0561.json",
+    "sourceAsset": "examples/pagination-examples.4aa2062b1a73aff4.txt"
   },
   {
     "name": "password-input",
@@ -1639,8 +1639,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 15,
-    "referenceAsset": "reference/questionnaire.8e192bcae79d7c60.json",
-    "sourceAsset": "examples/questionnaire-examples.a87fae5b5d198228.txt"
+    "referenceAsset": "reference/questionnaire.a7127f29ac8a6d7f.json",
+    "sourceAsset": "examples/questionnaire-examples.cf0f54e03b2ae237.txt"
   },
   {
     "name": "radio-group",
@@ -1844,7 +1844,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 11,
-    "referenceAsset": "reference/select.f37d48095860c329.json",
+    "referenceAsset": "reference/select.ee6af95e1499b83b.json",
     "sourceAsset": "examples/select-preview.5e3d02f2b17b884e.txt"
   },
   {
@@ -2274,8 +2274,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "forms",
     "parts": 1,
-    "referenceAsset": "reference/token-input.74426f31e6040007.json",
-    "sourceAsset": "examples/token-input-examples.ec3da817eaa0e2b3.txt"
+    "referenceAsset": "reference/token-input.b043ab213ea773e8.json",
+    "sourceAsset": "examples/token-input-examples.ff8f0b0b566612a4.txt"
   },
   {
     "name": "toolbar",
@@ -2408,7 +2408,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     "section": "foundations",
     "parts": 1,
     "referenceAsset": "reference/typography.4535d9915f28aeca.json",
-    "sourceAsset": "examples/typography-examples.cccd5132c91776af.txt"
+    "sourceAsset": "examples/typography-examples.b6c36fbc161e66f2.txt"
   },
   {
     "name": "wheel-picker",

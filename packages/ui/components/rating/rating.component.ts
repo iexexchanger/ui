@@ -1,10 +1,13 @@
+import { isUiReplay, preventUiDefault } from '../../utils/activation';
 import { injectUiText, uiLabel } from '../../utils/locale';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { UiIdGenerator } from '../../utils';
 import {NgTemplateOutlet} from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
+    DestroyRef,
     ElementRef,
     afterRenderEffect,
     booleanAttribute,
@@ -62,6 +65,7 @@ import type {
     selector: 'ui-rating',
     imports: [
         NgTemplateOutlet,
+        UiDraftValueDirective,
     ],
     template: `
         <div
@@ -94,7 +98,7 @@ import type {
                         [attr.id]="option.id"
                         [attr.name]="resolvedName()"
                         [attr.value]="option.value"
-                        [checked]="value() === option.value"
+                        [uiDraftValue]="value() === option.value"
                         [attr.checked]="initialValue === option.value ? '' : null"
                         [disabled]="isDisabled()"
                         [required]="isRequired()"
@@ -259,6 +263,7 @@ import type {
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiRatingComponent implements OnInit, ControlValueAccessor, UiFormControlBridge {
+    private readonly destroyRef = inject(DestroyRef);
     private readonly translateUi = injectUiText();
     private readonly nativeReset = new UiNativeResetScheduler();
     private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -309,7 +314,8 @@ export class UiRatingComponent implements OnInit, ControlValueAccessor, UiFormCo
     readonly invalid = input(false, { transform: booleanAttribute });
 
     /**
-     * Allows clicking the selected star again to clear the rating.
+     * By default, choosing the selected star keeps its value. Enable this option to clear
+     * the rating by clicking that star again or pressing Space while it has focus.
      */
     readonly allowClear = input(false, { transform: booleanAttribute });
 
@@ -620,34 +626,38 @@ export class UiRatingComponent implements OnInit, ControlValueAccessor, UiFormCo
 
     /**
      * Handles native radio clicks for `allowClear`. Clicking an already selected radio does not
-     * emit a native `change`.
+     * emit a native `change`. Only the final selected radio can clear the replayed value.
      *
      * @param star Star value.
      * @param event Native click.
      */
     protected onNativeStarClick(star: number, event: Event): void {
+        if (isUiReplay(event) && event.target instanceof HTMLInputElement && !event.target.checked) {
+            return;
+        }
         if (this.isInteractionBlocked()) {
-            event.preventDefault();
+            preventUiDefault(event);
             this.syncNativeSelection();
             return;
         }
 
         if (this.allowClear() && this.value() === star) {
-            event.preventDefault();
-            this.commitValue(0);
+            this.clearSelection(event);
         }
     }
 
     /**
-     * Processes native radio changes.
+     * Accept only the last checked star during replay. Restoring an earlier radio would
+     * overwrite the final selection before its own change event reaches the component.
      *
      * @param star Star value.
      * @param event Native change event.
      */
     protected onNativeStarChange(star: number, event: Event): void {
-        const input = event.target as HTMLInputElement | null;
+        const input = event.target instanceof HTMLInputElement ? event.target : null;
+        if (isUiReplay(event) && input && !input.checked) return;
         if (this.isInteractionBlocked() || !input?.checked || input.matches(':disabled')) {
-            event.preventDefault();
+            preventUiDefault(event);
             this.syncNativeSelection();
             return;
         }
@@ -687,19 +697,62 @@ export class UiRatingComponent implements OnInit, ControlValueAccessor, UiFormCo
     }
 
     /**
-     * Native radio inputs lack read-only support. Block only selection keys to preserve focus,
-     * FormData submission, Tab, and system shortcuts.
+     * Read-only radios keep focus and form participation. Cancel only their selection keys.
+     * Some browsers omit a click when Space targets an already checked radio. Clear that
+     * star once and cancel the live click. During replay the browser may already have
+     * checked a new star. Wait for its native change before allowing a subsequent clear.
+     *
+     * @param event Keyboard event from a native star input.
      */
     protected onNativeStarKeydown(event: KeyboardEvent): void {
-        if (this.readonly() && !event.altKey && !event.ctrlKey && !event.metaKey
-            && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '].includes(event.key)) {
-            event.preventDefault();
+        if (event.altKey || event.ctrlKey || event.metaKey || event.defaultPrevented) return;
+        if (this.readonly()) {
+            const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', ' '];
+            if (keys.includes(event.key)) preventUiDefault(event);
+            return;
+        }
+        if (
+            event.key !== ' ' ||
+            event.isComposing ||
+            event.keyCode === 229 ||
+            event.shiftKey ||
+            !this.allowClear() ||
+            this.isDisabled() ||
+            !(event.target instanceof HTMLInputElement) ||
+            event.target.matches(':disabled')
+        ) {
+            return;
+        }
+        if (event.repeat) {
+            preventUiDefault(event);
+            return;
+        }
+        if (event.target.checked && Number(event.target.value) === this.value()) {
+            this.clearSelection(event);
         }
     }
 
-    /** Restores the stored value after a late native change on a disabled or read-only control. */
+    /**
+     * A star chosen and cleared before hydration starts and ends unchecked in Angular.
+     * The browser can still submit that star because the binding did not change. Wait
+     * until queued changes have read the native selection before reconciling the radios.
+     */
+    private clearSelection(event: Event): void {
+        preventUiDefault(event);
+        this.commitValue(0);
+        if (isUiReplay(event)) {
+            queueMicrotask(() => {
+                if (!this.destroyRef.destroyed && this.value() === 0) this.syncNativeSelection();
+            });
+        }
+    }
+
+    /**
+     * Match the native radios to the final model after replay, reset or a rejected
+     * change. Only update inputs owned by this instance.
+     */
     private syncNativeSelection(): void {
-        for (const input of this.hostElement.querySelectorAll<HTMLInputElement>('input[type="radio"]')) {
+        for (const { nativeElement: input } of this.radioInputs()) {
             input.checked = Number(input.value) === this.value();
         }
     }
@@ -724,7 +777,8 @@ export class UiRatingComponent implements OnInit, ControlValueAccessor, UiFormCo
     }
 
     /**
-     * Restarts the selection animation.
+     * Restart the animation only if the star is still selected. A later queued clear
+     * can otherwise animate a star that no longer contributes to the submitted rating.
      *
      * @param value Selected star's value.
      */
@@ -736,7 +790,7 @@ export class UiRatingComponent implements OnInit, ControlValueAccessor, UiFormCo
         }
 
         queueMicrotask(() => {
-            this.pulseValue.set(value);
+            if (!this.destroyRef.destroyed && this.value() === value) this.pulseValue.set(value);
         });
     }
 

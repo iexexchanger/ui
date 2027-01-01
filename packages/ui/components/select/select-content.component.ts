@@ -24,6 +24,7 @@ import {
     getConnectedOverlayViewport,
 } from '../../core/overlay/connected-viewport';
 import { cn } from '../../utils';
+import { revealListItem } from '../../utils/scroll-list-item';
 import { UiInputDirective } from '../input/input.directive';
 import { inputSizeVariants } from '../input/input.variants';
 import type { UiInputSize } from '../input/input.types';
@@ -48,7 +49,9 @@ import { UiSelectPanelDirective } from './select-panel.directive';
  *
  * In short panels, a full option takes priority over the arrows. If neither side of the anchor
  * fits a virtual row, the panel uses the visible viewport height. The list stays mounted
- * through the exit transition so a quick reopen can reuse the same elements.
+ * through the exit transition so a quick reopen can reuse the same elements. Modal lists track
+ * the available height independently of the connected overlay's placement callbacks.
+ * Narrow searchable drawers use compact list padding so the prompt has room beside its icon.
  */
 @Component({
     selector: 'ui-select-content',
@@ -197,6 +200,16 @@ import { UiSelectPanelDirective } from './select-panel.directive';
                 box-shadow: none;
                 animation: none;
             }
+            @container ui-picker (max-width: 10rem) {
+                .ui-select-content[data-modal-panel] {
+                    --ui-list-padding: 0.25rem;
+                }
+            }
+            @container ui-picker (max-height: 12rem) {
+                .ui-select-content[data-modal-panel] {
+                    --ui-list-padding: 0.125rem;
+                }
+            }
             :host {
                 display: contents;
             }
@@ -329,8 +342,9 @@ export class UiSelectContentComponent implements UiSelectScrollController {
     protected readonly scrollControlsAvailable = signal(true);
     private panel: HTMLElement | null = null;
     private scrollFrame: number | null = null;
+    private scrollDirection: -1 | 1 | null = null;
     private scrollView: Window | null = null;
-    private removeFocusListener: (() => void) | null = null;
+    private releasePanel: (() => void) | null = null;
 
     /**
      * Preferred placement side. CDK chooses a fallback near the viewport edge.
@@ -422,6 +436,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
                     ? this.select.getSelectedLabels().length : undefined,
                 dismiss: () => this.select.closeMenu({ focusTrigger: true }),
                 open: this.select.isOpen(),
+                acceptsKeydown: this.select.open,
                 anchor,
                 template: panel.template,
                 side: this.side(),
@@ -569,20 +584,25 @@ export class UiSelectContentComponent implements UiSelectScrollController {
     }
 
     /**
-     * Closes the list when focus leaves programmatically. Listens only while open and respects
-     * focus inside higher nested overlays.
+     * Release observers before changing presentations. The modal handles its own focus,
+     * while connected panels dismiss when focus leaves their layer and any child portals.
      */
     private setPanel(panel: HTMLElement | null): void {
         if (this.panel === panel) {
             return;
         }
-        this.removeFocusListener?.();
-        this.removeFocusListener = null;
+        this.releasePanel?.();
+        this.releasePanel = null;
         this.stopScrolling();
         this.panel = panel;
-        if (!panel || this.target.dialogId()) {
+        if (!panel) return;
+        if (this.target.dialogId()) {
+            this.releasePanel = this.observeModalList(panel);
             return;
         }
+        /**
+         * Leave dismissal to the top layer when a nested control temporarily takes focus.
+         */
         const listener = (event: FocusEvent): void => {
             if (
                 this.template()?.layer.owns(event) &&
@@ -594,8 +614,54 @@ export class UiSelectContentComponent implements UiSelectScrollController {
             }
         };
         panel.ownerDocument.addEventListener('focusin', listener);
-        this.removeFocusListener = () =>
-            panel.ownerDocument.removeEventListener('focusin', listener);
+        this.releasePanel = () => panel.ownerDocument.removeEventListener('focusin', listener);
+    }
+
+    /**
+     * Recalculate scroll controls when the drawer changes height. Keep a previously visible
+     * highlight clear of the arrows without undoing a manual scroll to another part of the list.
+     * The CDK viewport handles its own size and recycled rows.
+     *
+     * @returns Cleanup scoped to this modal, or null when the list owns its measurement.
+     */
+    private observeModalList(panel: HTMLElement): (() => void) | null {
+        const view = panel.ownerDocument.defaultView;
+        const list = panel.querySelector<HTMLElement>('.ui-select-list');
+        if (!view?.ResizeObserver || !list) return null;
+        let previousHeight = list.clientHeight;
+        let frame = 0;
+
+        /**
+         * Compare against the old scrollport before revealing the same row in the new one.
+         * Read the latest arrow sizes because a font change can resize both arrows and labels.
+         */
+        const measure = (): void => {
+            frame = 0;
+            const row = list.querySelector<HTMLElement>('[role="option"][data-highlighted]');
+            const top = row
+                ? row.getBoundingClientRect().top - list.getBoundingClientRect().top
+                : 0;
+            const visible = row && top < previousHeight && top + row.offsetHeight > 0;
+            previousHeight = list.clientHeight;
+            this.updateScrollState();
+            if (visible) {
+                revealListItem(
+                    row,
+                    'select-list',
+                    this.scrollControlsAvailable()
+                        ? () => measureSelectScrollButtons(panel)
+                        : undefined,
+                );
+            }
+        };
+        const observer = new view.ResizeObserver(() => {
+            if (!frame) frame = view.requestAnimationFrame(measure);
+        });
+        observer.observe(list);
+        return () => {
+            observer.disconnect();
+            view.cancelAnimationFrame(frame);
+        };
     }
 
     /**
@@ -676,7 +742,8 @@ export class UiSelectContentComponent implements UiSelectScrollController {
 
     /**
      * Checks the available height after placement or a virtual range change. The list must
-     * still fit a full row when scrolling reveals both arrows.
+     * still fit a full row when scrolling reveals both arrows. A projected label can wrap over
+     * more lines than the first item, so prefer the highlighted row when it is available.
      */
     public updateScrollState(): void {
         const panel = this.panel;
@@ -687,10 +754,23 @@ export class UiSelectContentComponent implements UiSelectScrollController {
         const buttons = measureSelectScrollButtons(panel);
         const rowHeight = this.select.virtualScroll()
             ? this.virtualRowPitch(list)
-            : list.querySelector<HTMLElement>('ui-select-item:not([data-hidden])')?.offsetHeight ?? 0;
+            : this.projectedRowHeight(list);
         const requiredHeight = Math.ceil(buttons.top + rowHeight + buttons.bottom);
         this.scrollControlsAvailable.set(list.clientHeight >= requiredHeight);
         this.updateScrollEdges(list);
+    }
+
+    /**
+     * Measure the active option after wrapping. Before the first highlight, fall back to the
+     * first visible item so a filtered list can still show scroll controls.
+     *
+     * @returns Layout height in CSS pixels, or zero for an empty list.
+     */
+    private projectedRowHeight(list: HTMLElement): number {
+        const row =
+            list.querySelector<HTMLElement>('[role="option"][data-highlighted]') ??
+            list.querySelector<HTMLElement>('ui-select-item:not([data-hidden])');
+        return row?.offsetHeight ?? 0;
     }
 
     /**
@@ -751,9 +831,11 @@ export class UiSelectContentComponent implements UiSelectScrollController {
     }
 
     /**
-     * Scrolls at a refresh-rate-independent speed with at most one pending frame per open list.
+     * Keep one animation running as the pointer moves within an arrow. Restart the clock only
+     * when the user crosses to the other edge, so repeated moves cannot stall scrolling.
      */
     public startScrolling(direction: -1 | 1): void {
+        if (this.scrollFrame !== null && this.scrollDirection === direction) return;
         this.stopScrolling();
         const list = this.panel?.querySelector<HTMLElement>('[data-slot="select-list"]');
         const view = list?.ownerDocument.defaultView;
@@ -761,7 +843,11 @@ export class UiSelectContentComponent implements UiSelectScrollController {
             return;
         }
         this.scrollView = view;
+        this.scrollDirection = direction;
         let previous = view.performance.now();
+        /**
+         * Apply elapsed time in milliseconds with a cap for long frames or background tabs.
+         */
         const advance = (time: number): void => {
             this.scrollFrame = null;
             if (!this.select.isOpen() || this.destroyRef.destroyed) {
@@ -785,6 +871,7 @@ export class UiSelectContentComponent implements UiSelectScrollController {
             this.scrollView?.cancelAnimationFrame(this.scrollFrame);
         }
         this.scrollFrame = null;
+        this.scrollDirection = null;
         this.scrollView = null;
     }
 }

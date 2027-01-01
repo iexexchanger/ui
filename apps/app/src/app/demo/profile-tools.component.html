@@ -24,11 +24,12 @@
             </div>
             <label class="line">
                 <input
+                    #motion
                     type="checkbox"
-                    [checked]="profile.motion === 'reduced'"
+                    [uiDraftValue]="profile.motion === 'reduced'"
                     (change)="
                         model.configure({
-                            motion: profile.motion === 'system' ? 'reduced' : 'system',
+                            motion: motion.checked ? 'reduced' : 'system',
                         })
                     "
                 />

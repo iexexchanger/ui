@@ -38,6 +38,7 @@ import { UiControlGlyphComponent } from '@ui/utils/control-glyph.component';
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
     templateUrl: './home-examples.component.html',
+    styleUrl: './home-examples.component.css',
     imports: [
         RouterLink,
         UiAvatarComponent,

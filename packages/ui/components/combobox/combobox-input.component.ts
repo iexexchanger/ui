@@ -1,3 +1,4 @@
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
 import { injectUiText } from '../../utils/locale';
 import { UiPanelTarget } from '../../core/overlay/adaptive';
 import { UiIdGenerator } from '../../utils';
@@ -35,6 +36,7 @@ import { handleComboboxKeydown } from './combobox-keyboard';
 @Component({
     selector: 'ui-combobox-input',
     imports: [
+        UiDraftValueDirective,
         UiControlGlyphComponent,
         UiInputGroupComponent,
         UiInputGroupAddonComponent,
@@ -68,7 +70,7 @@ import { handleComboboxKeydown } from './combobox-keyboard';
                     (insidePopup ? combobox.getSearchPlaceholder() : combobox.getPlaceholder())
                 "
                 [attr.value]="displayValue()"
-                [value]="displayValue()"
+                [uiDraftValue]="displayValue()"
                 (focus)="open()"
                 (click)="open()"
                 (compositionstart)="beginComposition()"

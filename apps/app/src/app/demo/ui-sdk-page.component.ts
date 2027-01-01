@@ -2,6 +2,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, signal } from '@an
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import type { Routes } from '@angular/router';
+import { DraftModelDirective } from './draft-model.directive';
 import { UiIconComponent } from '@ui/utils';
 import { AppWindowX, ArrowUpRight, Save, Settings } from '@lucide/icons';
 import { UiButtonComponent } from '@ui/components/button';
@@ -49,6 +50,7 @@ import { TableOfContentsComponent } from './table-of-contents.component';
 @Component({
     selector: 'iex-ui-sdk-page',
     imports: [
+        DraftModelDirective,
         UiIconComponent,
         ReactiveFormsModule,
         UiButtonComponent,

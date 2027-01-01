@@ -7,7 +7,8 @@ import type { UiButtonSize, UiButtonVariant } from '@ui/components/button';
 import { UiSpinnerComponent } from '@ui/components/spinner';
 
 /**
- * Interactive examples of every Button size, variant, and usage pattern.
+ * Interactive examples of Button sizes and variants. Arrows follow the direction selected
+ * in the example, independently of the surrounding page.
  */
 @Component({
     selector: 'iex-button-examples',
@@ -61,7 +62,11 @@ import { UiSpinnerComponent } from '@ui/components/spinner';
                         >
                             <ui-icon [icon]="plus" data-icon="inline-start" />
                             {{ item.label }}
-                            <ui-icon [icon]="arrow" data-icon="inline-end" class="rtl:rotate-180" />
+                            <ui-icon
+                                [icon]="arrow"
+                                data-icon="inline-end"
+                                class="[&:dir(rtl)]:rotate-180"
+                            />
                         </button>
                     }
                 </div>
@@ -75,11 +80,19 @@ import { UiSpinnerComponent } from '@ui/components/spinner';
                     </button>
                     <button uiButton variant="outline">
                         Continue
-                        <ui-icon [icon]="arrow" data-icon="inline-end" class="rtl:rotate-180" />
+                        <ui-icon
+                            [icon]="arrow"
+                            data-icon="inline-end"
+                            class="[&:dir(rtl)]:rotate-180"
+                        />
                     </button>
                     <button uiButton class="rounded-full">
                         Get Started
-                        <ui-icon [icon]="arrow" data-icon="inline-end" class="rtl:rotate-180" />
+                        <ui-icon
+                            [icon]="arrow"
+                            data-icon="inline-end"
+                            class="[&:dir(rtl)]:rotate-180"
+                        />
                     </button>
                 </div>
             </section>

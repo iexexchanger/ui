@@ -127,7 +127,7 @@ const LIMITS = new Map<string, string>([
                 <div>
                     <dt class="font-medium">Owner and lifecycle</dt>
                     <dd>
-                        iEX UI maintainers · Stability tracked through the 1.x
+                        iEX UI maintainers · Stability tracked through the 2.x
                         <a
                             class="underline"
                             [href]="repository + 'tests/contracts/ui-public-api.json'"
@@ -164,9 +164,9 @@ export class ComponentCapabilitiesComponent {
      * Transitive package requirements from the generated installation plan.
      */
     readonly installation = input<InstallationSummary>();
-    protected readonly repository = 'https://github.com/iexexchanger/ui/blob/1.x/';
+    protected readonly repository = 'https://github.com/iexexchanger/ui/blob/2.x/';
     protected readonly sourceRoot =
-        'https://github.com/iexexchanger/ui/tree/1.x/packages/ui/components/';
+        'https://github.com/iexexchanger/ui/tree/2.x/packages/ui/components/';
     protected readonly migrationUrl = computed(() => {
         const section = Object.entries(MIGRATIONS).find(([, names]) => names.includes(this.name()));
         return this.repository + 'docs/migration.md' + (section ? '#' + section[0] : '');

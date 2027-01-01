@@ -1,5 +1,4 @@
 import type { SimpleChanges } from '@angular/core';
-import { UiRegionBindings } from '../../utils/locale';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -15,6 +14,9 @@ import {
     signal,
 } from '@angular/core';
 import { CalendarDate } from '@internationalized/date';
+import { preventUiDefault } from '../../utils/activation';
+import { UiDraftValueDirective } from '../../utils/draft-value.directive';
+import { UiRegionBindings } from '../../utils/locale';
 import { UiNativeResetScheduler } from '../../utils/native-reset';
 import { UiButtonComponent } from '../button/button.component';
 import type { UiCalendarSelection } from '../calendar/calendar.types';
@@ -75,11 +77,17 @@ function resolvedValue(endpoint: UiRangeEndpoint, choice: Choice | null): string
 /**
  * Composes two calendar editors and native time inputs. Resolution is explicit for repeated
  * wall times. Editing either endpoint invalidates a prior review before confirmation.
+ * Review and confirmation share one tab stop and require separate activations.
  */
 @Component({
     selector: 'ui-date-time-range',
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [UiButtonComponent, UiTimeInputDirective, UiDatePickerComponent],
+    imports: [
+        UiDraftValueDirective,
+        UiButtonComponent,
+        UiTimeInputDirective,
+        UiDatePickerComponent,
+    ],
     host: { 'data-slot': 'date-time-range', class: 'grid min-w-0 gap-3' },
     template: `
         @for (side of sides; track side) {
@@ -99,7 +107,7 @@ function resolvedValue(endpoint: UiRangeEndpoint, choice: Choice | null): string
                         #clock
                         [attr.aria-label]="labels()[side] + ' ' + labels().time"
                         [attr.value]="times[side]()"
-                        [value]="times[side]()"
+                        [uiDraftValue]="times[side]()"
                         (input)="times[side].set(clock.value)"
                     />
                 }
@@ -133,19 +141,21 @@ function resolvedValue(endpoint: UiRangeEndpoint, choice: Choice | null): string
         @if (reversed()) {
             <p role="alert">{{ labels().reversed }}</p>
         }
-        @if (reviewed(); as range) {
-            <p role="status" class="break-words">{{ range.start }} – {{ range.end }}</p>
-            <button uiButton type="button" (click)="confirm()">{{ labels().confirm }}</button>
-        } @else {
-            <button
-                uiButton
-                type="button"
-                [disabled]="!candidate()"
-                (click)="review.set(candidate())"
-            >
-                {{ labels().review }}
-            </button>
+        @let range = reviewed();
+        @if (range) {
+            <p role="status" class="break-words">
+                <bdi dir="ltr">{{ range.start }} – {{ range.end }}</bdi>
+            </p>
         }
+        <button
+            uiButton
+            type="button"
+            [disabled]="!candidate()"
+            (keydown)="onActionKeydown($event)"
+            (click)="activateRange(range)"
+        >
+            {{ range ? labels().confirm : labels().review }}
+        </button>
     `,
 })
 export class UiDateTimeRangeComponent {
@@ -169,7 +179,11 @@ export class UiDateTimeRangeComponent {
      * Calendar display locale, independent of the time zone.
      */
     readonly locale = input('en-US');
-    protected readonly effectiveLocale = this.regional.resolve('locale', this.locale, (region) => region.locale);
+    protected readonly effectiveLocale = this.regional.resolve(
+        'locale',
+        this.locale,
+        (region) => region.locale,
+    );
     /**
      * Omit all time conversion and return ISO calendar dates when enabled.
      */
@@ -273,6 +287,30 @@ export class UiDateTimeRangeComponent {
      */
     protected setDay(side: Side, day: UiCalendarSelection): void {
         if (day === null || day instanceof CalendarDate) this.days[side].set(day);
+    }
+
+    /**
+     * A held Enter key generates another native click after the label changes.
+     * Require a fresh press so the user can read the range before accepting it.
+     */
+    protected onActionKeydown(event: KeyboardEvent): void {
+        if (event.key === 'Enter' && event.repeat && !event.isComposing) {
+            preventUiDefault(event);
+        }
+    }
+
+    /**
+     * Keep one button focused across both steps. Events received before the next
+     * render still belong to the visible step, even if the draft has changed.
+     *
+     * @param displayed Range shown for confirmation, or null on the review step.
+     */
+    protected activateRange(displayed: UiConfirmedRange | null): void {
+        if (displayed) {
+            this.confirm();
+        } else {
+            this.review.set(this.candidate());
+        }
     }
 
     /**
