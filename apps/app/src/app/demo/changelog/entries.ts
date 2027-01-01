@@ -18,21 +18,6 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
-        id: 'command-enter-after-search',
-        date: '2027-01-01',
-        status: 'unreleased',
-        category: 'fix',
-        title: 'Open the current search result with Enter',
-        description:
-            'When you replace a search term and press Enter immediately, Command waits for the filtered list before selecting a result.',
-        details: [
-            'Open documentation search, type Range Calendar, then paste Combobox and press Enter. The Combobox page opens.',
-            'If the new query has no matches or you leave the search field, the previous result stays closed.',
-        ],
-        components: ['command'],
-        links: [{ title: 'Command examples', path: '/components/command#examples' }],
-    },
-    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',
@@ -49,6 +34,21 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             { title: 'Button API', path: '/components/button#api-reference' },
             { title: 'Installation', path: '/docs/installation' },
         ],
+    },
+    {
+        id: 'command-enter-after-search',
+        date: '2027-01-01',
+        status: 'published',
+        category: 'fix',
+        title: 'Open the current search result with Enter',
+        description:
+            'When you replace a search term and press Enter immediately, Command waits for the filtered list before selecting a result.',
+        details: [
+            'Open documentation search, type Range Calendar, then paste Combobox and press Enter. The Combobox page opens.',
+            'If the new query has no matches or you leave the search field, the previous result stays closed.',
+        ],
+        components: ['command'],
+        links: [{ title: 'Command examples', path: '/components/command#examples' }],
     },
     {
         id: 'ai-guides-and-project-skills',
