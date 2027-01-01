@@ -48,4 +48,4 @@ See the [installation guide](docs/installation-and-contracts.md) for requirement
 
 © 2027 [iEXExchanger](https://iexexchanger.com/). All rights reserved. [Third-party notices](THIRD_PARTY_NOTICES.md).
 
-Check that you have permission from iEXExchanger before copying, modifying or distributing its code. Third-party materials retain their own terms.
+Read the [license](LICENSE) before copying, modifying or distributing iEX UI. Third-party materials retain their own terms.

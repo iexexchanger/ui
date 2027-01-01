@@ -25,7 +25,7 @@ it('only projects the matching private CLI into a public npm package', () => {
     const manifest = publicManifest(cli, version);
     expect(manifest).toMatchObject({
         name: '@iexexchanger/ui-cli',
-        license: 'UNLICENSED',
+        license: 'SEE LICENSE IN LICENSE',
         publishConfig: { access: 'public', registry: 'https://registry.npmjs.org/' },
     });
     expect(manifest).not.toHaveProperty('scripts');
@@ -36,7 +36,7 @@ it('only projects the matching private CLI into a public npm package', () => {
 
 /**
  * Verify the files consumers receive. The CLI and Skills read from different paths,
- * and both package guides should keep working across version changes.
+ * and both package guides and license notices must survive npm's file selection.
  */
 it('ships the project skill at both discovery paths and keeps install commands version independent', () => {
     const root = mkdtempSync(join(tmpdir(), 'iex-npm-readme-'));
@@ -73,7 +73,14 @@ it('ships the project skill at both discovery paths and keeps install commands v
             const manifest = execFileSync('tar', ['-xOf', archive, 'package/package.json'], {
                 encoding: 'utf8',
             });
-            expect(JSON.parse(manifest)).toMatchObject({ name: pkg.name, version });
+            expect(JSON.parse(manifest)).toMatchObject({
+                name: pkg.name,
+                version,
+                license: 'SEE LICENSE IN LICENSE',
+            });
+            const license = execFileSync('tar', ['-xOf', archive, 'package/LICENSE']);
+            expect(license).toEqual(readFileSync('LICENSE'));
+            expect(license.toString('utf8')).toContain('iEXExchanger. All rights reserved.');
             const readme = execFileSync('tar', ['-xOf', archive, 'package/README.md'], {
                 encoding: 'utf8',
             });

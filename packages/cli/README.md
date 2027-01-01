@@ -146,4 +146,4 @@ Restart your assistant and check that it lists `iex-ui`. To inspect the instruct
 
 ## License
 
-© 2027 [iEXExchanger](https://iexexchanger.com/). All rights reserved. Check the [source terms](../../README.md#license) before copying, modifying or distributing code. [Third-party notices](../../THIRD_PARTY_NOTICES.md).
+© 2027 [iEXExchanger](https://iexexchanger.com/). All rights reserved. Check the [license](../../LICENSE) before copying, modifying or distributing code. [Third-party notices](../../THIRD_PARTY_NOTICES.md).

@@ -23,6 +23,7 @@ export function archiveName(name, version) {
 /**
  * Both public packages are built outside the workspaces. Do not inherit
  * development scripts, local protocols or unpublished workspace entry points.
+ * Both archives ship the same license at the path declared here.
  * @param {'cli' | 'schema'} kind Source workspace.
  * @param {string} version Exact release version.
  */
@@ -31,7 +32,7 @@ function metadata(kind, version) {
         name: kind === 'cli' ? publicCliPackage : schemaPackage,
         version,
         type: 'module',
-        license: 'UNLICENSED',
+        license: 'SEE LICENSE IN LICENSE',
         homepage: 'https://ui.iexexchanger.com',
         repository: {
             type: 'git',
@@ -119,7 +120,8 @@ function prepareSchema(staging, destination, version) {
 }
 
 /**
- * Copy the consumer guide unchanged and keep the release version in the manifest.
+ * Copy the consumer guide and repository license to each package root. npm includes
+ * the root LICENSE alongside the README even when the package uses a files list.
  * Disable lifecycle scripts and verify the archive name before releasing the staging directory.
  * @param {string} directory Disposable package root one level below the release.
  * @param {'cli' | 'schema'} kind Source of the consumer README.
@@ -127,6 +129,7 @@ function prepareSchema(staging, destination, version) {
  * @returns {string} Exact archive filename.
  */
 function pack(directory, kind, manifest) {
+    copyFileSync('LICENSE', join(directory, 'LICENSE'));
     copyFileSync(join('packages', kind, 'README.npm.md'), join(directory, 'README.md'));
     writeFileSync(join(directory, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
     const filename = archiveName(manifest.name, manifest.version);
