@@ -18,21 +18,6 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
-        id: 'sync-the-installed-skill',
-        date: '2027-01-01',
-        status: 'unreleased',
-        category: 'improvement',
-        title: 'Use the Angular skill shipped with your CLI',
-        description:
-            'Link the skill from the installed npm package to keep assistant instructions in step with your component catalog.',
-        details: [
-            'Run npx skills sync in your app and review the skills it finds across your dependencies.',
-            'Restart your assistant and check that it lists iex-ui once. Use the GitHub instructions if you run the CLI on demand.',
-        ],
-        components: [],
-        links: [{ title: 'Use the installed CLI', path: '/docs/skills#local-skill' }],
-    },
-    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',
@@ -49,6 +34,21 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
             { title: 'Button API', path: '/components/button#api-reference' },
             { title: 'Installation', path: '/docs/installation' },
         ],
+    },
+    {
+        id: 'sync-the-installed-skill',
+        date: '2027-01-01',
+        status: 'published',
+        category: 'improvement',
+        title: 'Use the Angular skill shipped with your CLI',
+        description:
+            'Link the skill from the installed npm package to keep assistant instructions in step with your component catalog.',
+        details: [
+            'Run npx skills sync in your app and review the skills it finds across your dependencies.',
+            'Restart your assistant and check that it lists iex-ui once. Use the GitHub instructions if you run the CLI on demand.',
+        ],
+        components: [],
+        links: [{ title: 'Use the installed CLI', path: '/docs/skills#local-skill' }],
     },
     {
         id: 'install-with-yarn-and-preserve-updates',
