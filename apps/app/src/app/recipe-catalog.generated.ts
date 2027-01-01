@@ -2,7 +2,7 @@
 export const RECIPE_CATALOG = {
   "name": "@iexexchanger/iex-ui",
   "version": "2.0.0",
-  "revision": "807702f9b18c3721d36945fafdfbe705eef11ea5c6aa1b95b6fde86cb5cecaf9"
+  "revision": "d4fdc642d0d2df0c71d37a1e3c5b787aea255c576fcbf00165ff2fce962632a9"
 } as const;
 export const BLOCK_HASHES: Readonly<Record<string, string>> = {
   "account-settings": "ad3ed3a3439912e5322dc8df80e051c8cd44b541c808ed1ecd51ce7e78d064c5",
