@@ -2,9 +2,10 @@
 
 Open **Create → Create Project → Existing Project → Recipe**. Choose the project layout and
 package manager. Expand **Optional blocks** to include application templates and match your
-icon and date settings. Save `iex-recipe.json` in the application root. The generated commands
-assume you installed the [CLI archive](cli-upgrades.md#build-a-private-cli-archive) in the
-application and start in its parent directory.
+icon and date settings. Save `iex-recipe.json` in the application root. Run the generated
+commands from the application's parent directory. They open the application folder, install
+the [CLI from npm](installation-and-contracts.md#install-from-npm), initialize the project and
+preview the recipe. Skip the installation step if you already use a matching CLI archive.
 
 The [starter ZIP](portable-themes.md) includes a recipe for Button and the complete profile.
 A starter uses its own local font files, HTML direction and initial color scheme. When applying
@@ -12,6 +13,9 @@ the same recipe to an existing app, the app supplies its fonts and controls its 
 Use the `dark` class on the root element for dark mode.
 
 ## Preview and apply
+
+To run each step manually, start in the application root with the CLI installed. For npm,
+replace `pnpm exec iex-ui` with `npm exec -- iex-ui` and finish with `npm install`.
 
 In a new Angular project, initialize once. Skip this step if the project already has a working
 iEX UI configuration. For an Angular workspace, use `--template angular-workspace --project web`
@@ -38,7 +42,7 @@ pnpm exec iex-ui recipe iex-recipe.json --apply
 pnpm install
 ```
 
-The [checkout-based CLI](installation-and-contracts.md) also supports these commands. Replace
+The [checkout-based CLI](installation-and-contracts.md#install-your-first-components) also supports these commands. Replace
 `pnpm exec iex-ui` with `pnpm run cli` from the checkout and add `--cwd ../my-app`. The recipe path
 is relative to that application.
 

@@ -19,13 +19,13 @@ delete process.env['CLOUDFLARE_API_TOKEN'];
  * upload because another push can arrive while the Worker is receiving the static assets.
  */
 function checkBranch() {
-    const ref = 'refs/heads/1.x';
+    const ref = 'refs/heads/2.x';
     const remote = execFileSync('git', ['ls-remote', '--exit-code', 'origin', ref], {
         encoding: 'utf8',
         timeout: 30_000,
     });
     if (remote.trim() !== commit + '\t' + ref) {
-        throw new Error('Branch 1.x has moved. This build cannot change production traffic.');
+        throw new Error('Branch 2.x has moved. This build cannot change production traffic.');
     }
 }
 
@@ -104,7 +104,7 @@ if (
     !token ||
     !commit ||
     !/^[a-f0-9]{40}$/.test(commit) ||
-    process.env['CF_PAGES_BRANCH'] !== '1.x' ||
+    process.env['CF_PAGES_BRANCH'] !== '2.x' ||
     process.env['CF_PAGES'] !== '1'
 ) {
     throw new Error('Missing production build identity or Worker credentials.');

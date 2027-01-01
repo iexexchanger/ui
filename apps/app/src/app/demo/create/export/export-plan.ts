@@ -9,6 +9,7 @@ import {
 } from '@iexexchanger/iex-ui-schema';
 
 import { BLOCK_HASHES, RECIPE_CATALOG } from '../../../recipe-catalog.generated';
+import { UI_CLI_PACKAGE, UI_CLI_RUNNER } from '../../cli-package';
 import type { CreateDesign } from '../create-design';
 import type { CreateTheme } from '../create-theme';
 
@@ -20,6 +21,8 @@ export interface ExportPlan {
     readonly name: string;
     readonly layout: 'app' | 'workspace';
     readonly manager: 'pnpm' | 'npm' | 'yarn' | 'bun';
+    /** Run commands from an adjacent iEX UI checkout instead of the target application. */
+    readonly checkout?: boolean;
     readonly design: CreateDesign;
     readonly theme: CreateTheme;
     /** Preserves source aliases and typography from the shared session when available. */
@@ -47,7 +50,14 @@ export interface ProjectFile {
 }
 
 export type FileKind = 'css' | 'cli' | 'settings' | 'fonts' | 'profile' | 'recipe';
-export type CommandKind = 'start' | 'install' | 'theme' | 'recipe';
+export type CommandKind = 'start' | 'install' | 'theme' | 'recipe' | 'reuse';
+
+const installCli = {
+    npm: 'npm install --save-dev --save-exact',
+    pnpm: 'pnpm add -D -E',
+    yarn: 'yarn add -D -E',
+    bun: 'bun add --dev --exact',
+} as const;
 
 /**
  * Validates the name before using it in commands or as the ZIP root. Excludes relative paths,
@@ -207,9 +217,9 @@ export function projectFile(plan: ExportPlan, kind: FileKind): ProjectFile {
 }
 
 /**
- * Preserves the checkout-based install path. Recipes use the matching CLI installed in the
- * application. Show the configuration expected by the recipe before the preview so a new
- * project can opt out of the default dependencies without modifying existing installations.
+ * Runs the published CLI inside the app or points the checkout CLI at the same directory.
+ * Both resolve theme and recipe files relative to the app. The starter runs independently
+ * and offers a separate recipe preview for another initialized application.
  *
  * @param plan Folder, package manager, and project structure settings.
  * @param kind Setup step for which to display commands.
@@ -217,47 +227,47 @@ export function projectFile(plan: ExportPlan, kind: FileKind): ProjectFile {
  * @throws Error if the project directory name is invalid.
  */
 export function projectCommands(plan: ExportPlan, kind: CommandKind): string {
-    const { name, manager, layout } = plan;
+    const { name, manager, layout, checkout } = plan;
     if (!validProjectName(name)) {
         throw new Error('Choose a valid project name.');
     }
-    const start = ['cd ' + name, manager + ' install', manager + ' run start'].join('\n');
-    const cwd = ' --cwd ../' + name;
-    const apply = 'pnpm run cli theme import iex-theme.json' + cwd;
-    switch (kind) {
-        case 'recipe': {
-            const runner = {
-                pnpm: 'pnpm exec',
-                npm: 'npm exec --offline --',
-                yarn: 'yarn exec',
-                bun: 'bun run',
-            }[manager];
-            const cli = runner + ' iex-ui';
-            const workspace = layout === 'workspace';
-            const template = workspace ? 'angular-workspace' : 'angular-app';
-            const project = workspace ? ' --project web' : '';
-            const { icons, naturalDates } = recipeOptions(plan);
-            return [
-                'cd ' + name,
-                cli + ' init --template ' + template + project,
-                `# Check iex-ui.config.json for "icons": "${icons}", "naturalDates": ${naturalDates}`,
-                cli + ' recipe iex-recipe.json' + project + ' --dry-run',
-            ].join('\n');
-        }
-        case 'start':
-            return start;
-        case 'install': {
-            const template =
-                layout === 'workspace' ? 'angular-workspace --project web' : 'angular-app';
-            return [
-                'pnpm run cli init' + cwd + ' --template ' + template,
-                'pnpm run cli add button' + cwd,
-                apply,
-                'cd ../' + name,
-                manager + ' install',
-            ].join('\n');
-        }
-        case 'theme':
-            return apply;
+    const enter = 'cd ' + name;
+    if (kind === 'start') {
+        return [enter, manager + ' install', manager + ' run start'].join('\n');
     }
+
+    const fromCheckout = checkout && kind !== 'reuse';
+    const cli = fromCheckout ? 'pnpm run cli' : UI_CLI_RUNNER[manager];
+    const cwd = fromCheckout ? ' --cwd ../' + name : '';
+    const theme = cli + ' theme import iex-theme.json' + cwd;
+    if (kind === 'theme') {
+        return fromCheckout ? theme : enter + '\n' + theme;
+    }
+
+    const install = installCli[manager] + ' ' + UI_CLI_PACKAGE;
+    const workspace = layout === 'workspace';
+    const template = workspace ? 'angular-workspace' : 'angular-app';
+    const project = workspace ? ' --project web' : '';
+    const preview = cli + ' recipe iex-recipe.json' + cwd + project + ' --dry-run';
+    if (kind === 'reuse') {
+        return [install, preview].join('\n');
+    }
+
+    const setup = fromCheckout ? [] : [enter, install];
+    setup.push(cli + ' init' + cwd + ' --template ' + template + project);
+    if (kind === 'recipe') {
+        const { icons, naturalDates } = recipeOptions(plan);
+        return [
+            ...setup,
+            `# Check iex-ui.config.json for "icons": "${icons}", "naturalDates": ${naturalDates}`,
+            preview,
+        ].join('\n');
+    }
+    return [
+        ...setup,
+        cli + ' add button' + cwd + project,
+        theme,
+        ...(fromCheckout ? ['cd ../' + name] : []),
+        manager + ' install',
+    ].join('\n');
 }

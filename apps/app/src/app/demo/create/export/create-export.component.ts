@@ -24,6 +24,7 @@ import {
     type UiDesignProfile,
 } from '@iexexchanger/iex-ui-schema';
 import { BLOCK_HASHES, RECIPE_CATALOG } from '../../../recipe-catalog.generated';
+import { UI_CLI_PACKAGE } from '../../cli-package';
 import type { CreateDesign } from '../create-design';
 import type { CreateTheme } from '../create-theme';
 import { projectCommands, projectFile, validProjectName } from './export-plan';
@@ -65,7 +66,7 @@ const operations = [
     { value: 'fonts', label: 'Fonts only' },
 ] as const;
 const hints: Record<FileKind, string> = {
-    recipe: 'Save iex-recipe.json in your app root and use the matching local CLI. Review the preview, replace --dry-run with --apply, then install dependencies.',
+    recipe: 'Save iex-recipe.json in the app root. Review the plan, replace --dry-run with --apply, then install dependencies in the app.',
     profile:
         'Keep both palettes, aliases, density, motion and editor settings. Import this file into Theme Builder or the CLI.',
     css: 'Paste after your global styles. Add .dark to the root element for dark mode.',
@@ -76,8 +77,8 @@ const hints: Record<FileKind, string> = {
 
 /**
  * Previews an export before copying or downloading it. The optional installation recipe pairs
- * confirmed design choices with the source revision and selected blocks. Export settings remain
- * local to the dialog and never change the shared editor URL.
+ * confirmed design choices with the source revision and selected blocks. The choice between
+ * the npm package and a local checkout affects only commands for an existing application.
  */
 @Component({
     selector: 'iex-create-export',
@@ -135,6 +136,7 @@ export class CreateExportComponent {
     protected readonly target = signal<(typeof targets)[number]>('New Project');
     protected readonly name = signal('my-app');
     protected readonly manager = signal<ExportPlan['manager']>('pnpm');
+    protected readonly checkout = signal(false);
     protected readonly layout = signal<ExportPlan['layout']>('app');
     protected readonly operation = signal<(typeof operations)[number]['value']>('install');
     protected readonly format = signal<(typeof formats)[number]['value']>('css');
@@ -158,6 +160,9 @@ export class CreateExportComponent {
             this.usesRecipe() ||
             (this.target() === 'Existing Project' && this.operation() === 'install'),
     );
+    protected readonly showManager = computed(
+        () => this.target() === 'New Project' || !this.checkout() || this.operation() === 'install',
+    );
     protected readonly invalid = computed(
         () => this.usesProject() && !validProjectName(this.name()),
     );
@@ -165,6 +170,7 @@ export class CreateExportComponent {
         name: this.name(),
         layout: this.layout(),
         manager: this.manager(),
+        checkout: this.target() === 'Existing Project' && this.checkout(),
         design: this.design(),
         theme: this.theme(),
         profile: this.profile(),
@@ -223,23 +229,34 @@ export class CreateExportComponent {
             return {
                 source: this.invalid() ? '' : projectCommands(plan, 'start'),
                 language: 'Commands',
-                hint: 'Extract the ZIP. In the parent folder, run these commands with Node.js 24.',
+                hint: 'Extract the ZIP. Run these commands from the parent folder with Node.js 24.15 or later in the 24.x line.',
             };
         }
+        const location = plan.checkout
+            ? 'Run from the iEX UI checkout next to your app.'
+            : 'Start in the parent folder of your app.';
+        const project =
+            plan.layout === 'workspace' ? ' Replace web with the Angular project name.' : '';
         if (this.usesRecipe()) {
             return {
                 source: this.invalid() ? '' : projectCommands(plan, 'recipe'),
                 language: 'Commands',
-                hint: hints.recipe,
+                hint: location + ' ' + hints.recipe + project,
                 file: projectFile(plan, 'recipe'),
             };
+        }
+        let setup = project;
+        if (operation === 'theme') {
+            setup = plan.checkout
+                ? ' Requires an initialized iEX UI project.'
+                : ` Requires an initialized project with ${UI_CLI_PACKAGE} installed.`;
         }
         return {
             source: this.invalid()
                 ? ''
                 : projectCommands(plan, operation === 'install' ? 'install' : 'theme'),
             language: 'Commands',
-            hint: 'Save iex-theme.json in your app root. Run from the iEX UI checkout next to your app. For all colors and fonts, use Theme → CSS.',
+            hint: `Save iex-theme.json in the app root.${setup} ${location} For all colors and fonts, use Theme → CSS.`,
             file: projectFile(plan, 'cli'),
         };
     });

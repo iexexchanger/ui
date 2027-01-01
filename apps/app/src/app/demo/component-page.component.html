@@ -279,7 +279,7 @@
                     />
                     <p>
                         Preview the required files with
-                        <code>pnpm run cli add {{ doc.name }} --dry-run</code>
+                        <code>{{ command() }} --dry-run</code>
                     </p>
                 }
                 <div class="component-installation-links">
@@ -292,9 +292,10 @@
                                 Installation details
                             </summary>
                             <p class="mt-2 text-muted-foreground">
-                                Run the local CLI from your iEX UI checkout. Use
-                                <code>--cwd</code>
-                                to target your application.
+                                Run the installed CLI in your initialized Angular workspace. For a
+                                preview, append
+                                <code>--dry-run</code>
+                                to the command.
                             </p>
                             <dl class="mt-3 grid gap-3 [overflow-wrap:anywhere]">
                                 <div>

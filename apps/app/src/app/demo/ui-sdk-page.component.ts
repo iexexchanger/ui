@@ -45,7 +45,8 @@ import { TableOfContentsComponent } from './table-of-contents.component';
 
 /**
  * Compares substring and fuzzy matching against the same data. The route owns its filters,
- * results, form, and keyboard search. The browser loads city pages only after the list opens.
+ * results, form, and keyboard search. The installation example uses the local CLI.
+ * The browser loads city pages only after the list opens.
  */
 @Component({
     selector: 'iex-ui-sdk-page',
@@ -126,7 +127,7 @@ export class UiSdkPageComponent {
         { id: 'sdk-boundaries', title: 'Integration boundaries' },
     ];
     protected readonly installCode =
-        'pnpm run cli add ui-sdk input switch select button combobox command --cwd ../my-angular-app';
+        'pnpm exec iex-ui add ui-sdk input switch select button combobox command';
     protected readonly routeCode = [
         "import { provideUiSdkTypeahead } from '@ui/integrations/ui-sdk/typeahead';",
         '',

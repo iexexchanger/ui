@@ -44,6 +44,7 @@ afterEach(() => {
 /**
  * Exercise the compiled entry point outside the checkout. A successful process must emit only
  * response frames or skill text and terminate on end-of-input without a running server.
+ * Preserve trailing whitespace so the redirected skill can be checked byte for byte.
  */
 function run(command: string, input = '', args: readonly string[] = []): string {
     const result = spawnSync(process.execPath, [binary, command, ...args], {
@@ -54,7 +55,7 @@ function run(command: string, input = '', args: readonly string[] = []): string 
     });
     expect(result.status, result.stderr || result.error?.message).toBe(0);
     expect(result.stderr).toBe('');
-    return result.stdout.trimEnd();
+    return result.stdout;
 }
 
 /**
@@ -79,6 +80,7 @@ function exchange(...requests: readonly unknown[]): unknown[] {
         typeof request === 'string' ? request : JSON.stringify(request),
     );
     return run('mcp', input.join('\n') + '\n')
+        .trimEnd()
         .split('\n')
         .map((line): unknown => JSON.parse(line));
 }
@@ -238,12 +240,100 @@ describe('iEX UI assistant commands', () => {
         expect(snapshot()).toEqual(before);
     });
 
+    it('lists bundled Markdown, resolves project aliases and offers read-only prompts', () => {
+        const before = snapshot();
+        const uri = 'iex-ui://components/button';
+        const skill = 'iex-ui://guides/skill';
+        const replies = exchange(
+            initialize,
+            ready,
+            { jsonrpc: '2.0', id: 1, method: 'resources/list' },
+            { jsonrpc: '2.0', id: 2, method: 'resources/read', params: { uri } },
+            { jsonrpc: '2.0', id: 3, method: 'resources/read', params: { uri: skill } },
+            { jsonrpc: '2.0', id: 4, method: 'prompts/list' },
+            {
+                jsonrpc: '2.0',
+                id: 5,
+                method: 'prompts/get',
+                params: { name: 'plan_component', arguments: { component: 'button' } },
+            },
+            { jsonrpc: '2.0', id: 6, method: 'prompts/get', params: { name: 'review_updates' } },
+            { jsonrpc: '2.0', id: 7, method: 'resources/templates/list' },
+        );
+        expect(replies[0]).toMatchObject({
+            result: { capabilities: { tools: {}, resources: {}, prompts: {} } },
+        });
+        expect(replies[1]).toMatchObject({
+            result: {
+                resources: expect.arrayContaining([
+                    expect.objectContaining({ uri, mimeType: 'text/markdown' }),
+                    expect.objectContaining({ uri: skill }),
+                ]),
+            },
+        });
+        expect(replies[2]).toMatchObject({
+            result: {
+                contents: [{ uri, text: expect.stringContaining('@company/ui/components/button') }],
+            },
+        });
+        expect(replies[3]).toMatchObject({
+            result: { contents: [{ uri: skill, text: run('skill') }] },
+        });
+        expect(replies[4]).toMatchObject({
+            result: { prompts: [{ name: 'plan_component' }, { name: 'review_updates' }] },
+        });
+        for (const [reply, fragment] of [
+            [replies[5], 'button'],
+            [replies[6], 'check_updates'],
+        ] as const) {
+            expect(reply).toMatchObject({
+                result: {
+                    messages: [
+                        {
+                            role: 'user',
+                            content: { type: 'text', text: expect.stringContaining(fragment) },
+                        },
+                    ],
+                },
+            });
+        }
+        expect(replies[7]).toMatchObject({ result: { resourceTemplates: [] } });
+        expect(snapshot()).toEqual(before);
+    });
+
+    it('rejects unlisted resources and prompt arguments without ending the session', () => {
+        const replies = exchange(
+            initialize,
+            ready,
+            ...[
+                'file:///unknown',
+                'iex-ui://components/utils',
+                'iex-ui://components/button?extra',
+            ].map((uri, id) => ({ jsonrpc: '2.0', id, method: 'resources/read', params: { uri } })),
+            ...[
+                { name: 'plan_component' },
+                { name: 'plan_component', arguments: { component: 'missing-item' } },
+                { name: 'review_updates', arguments: { project: 'other' } },
+                { name: 'missing' },
+            ].map((params, id) => ({ jsonrpc: '2.0', id, method: 'prompts/get', params })),
+            { jsonrpc: '2.0', id: 8, method: 'ping' },
+        );
+        expect(replies).toHaveLength(9);
+        for (const reply of replies.slice(1, 4))
+            expect(reply).toMatchObject({ error: { code: -32002 } });
+        for (const reply of replies.slice(4, 8))
+            expect(reply).toMatchObject({ error: { code: -32602 } });
+        expect(replies[8]).toMatchObject({ result: {} });
+    });
+
     it('prints an optional consumer skill without installing agent configuration', () => {
-        const names = readdirSync(project);
+        const before = snapshot();
+        const guide = join(source, '../../../skills/iex-ui/SKILL.md');
         const skill = run('skill');
+        expect(skill).toBe(readFileSync(guide, 'utf8'));
         expect(skill).toMatch(/^---\nname: iex-ui\ndescription: .+\n---\n/);
         expect(skill).toContain('iex-ui info --json');
         expect(skill).toContain('--save-base');
-        expect(readdirSync(project)).toEqual(names);
+        expect(snapshot()).toEqual(before);
     });
 });

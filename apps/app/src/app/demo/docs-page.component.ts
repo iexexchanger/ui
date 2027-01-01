@@ -15,6 +15,9 @@ import {
 } from '@lucide/icons';
 import { ThemeService } from '@ui/core/theme';
 import { CATALOG, DOC_LINKS } from './catalog';
+import { AiGuideComponent } from './ai-guide.component';
+import { AI_GUIDES } from './navigation';
+import { UI_CLI_PACKAGE } from './cli-package';
 import { CodeBlockComponent } from './code-block.component';
 import { TableOfContentsComponent, type TableOfContentsEntry } from './table-of-contents.component';
 
@@ -36,6 +39,7 @@ const PAGES = {
             'Set up iEX UI in your Angular application and add only the components you need.',
         toc: [
             { id: 'requirements', title: 'Requirements' },
+            { id: 'install-cli', title: 'Install from npm' },
             { id: 'archive', title: 'Install from an archive' },
             { id: 'initialize', title: 'Initialize' },
             { id: 'add-components', title: 'Add Components' },
@@ -57,6 +61,39 @@ const PAGES = {
             { id: 'tokens', title: 'Semantic Tokens' },
             { id: 'dark-mode', title: 'Dark Mode' },
             { id: 'customization', title: 'Customization' },
+        ],
+    },
+    mcp: {
+        ...AI_GUIDES.mcp,
+        toc: [
+            { id: 'local-server', title: 'Local server' },
+            { id: 'client-config', title: 'Configure a client' },
+            { id: 'tools-and-prompts', title: 'Tools, resources and prompts' },
+            { id: 'check-tools', title: 'Check the connection' },
+        ],
+    },
+    skills: {
+        ...AI_GUIDES.skills,
+        toc: [
+            { id: 'install-skill', title: 'Install the skill' },
+            { id: 'local-skill', title: 'Use the installed CLI' },
+            { id: 'try-skill', title: 'Try a request' },
+        ],
+    },
+    registry: {
+        ...AI_GUIDES.registry,
+        toc: [
+            { id: 'local-catalog', title: 'Local catalog' },
+            { id: 'static-catalog', title: 'Static registry' },
+            { id: 'connect-client', title: 'Connect a client' },
+        ],
+    },
+    llms: {
+        ...AI_GUIDES.llms,
+        toc: [
+            { id: 'index', title: 'Find the right guide' },
+            { id: 'component-reference', title: 'Read a component API' },
+            { id: 'full-reference', title: 'Full reference' },
         ],
     },
     cli: {
@@ -90,14 +127,27 @@ function isPageName(value: string | null): value is PageName {
     return value !== null && Object.hasOwn(PAGES, value);
 }
 
+const PROJECT_SETUP = [
+    'pnpm exec iex-ui init --preset graphite --dry-run',
+    'pnpm exec iex-ui init --preset graphite',
+    'pnpm exec iex-ui add button dialog select --save-base',
+    'pnpm install',
+].join('\n');
+
 /**
- * Displays installation, theming and CLI guides with a route-specific outline. The archive
- * examples run in a consumer application. Checkout commands name their target explicitly.
+ * Displays installation, theming, CLI and AI guides with a route-specific outline. The npm and
+ * archive examples run in the application. Checkout commands name their target explicitly.
  * The setup guide distinguishes installation steps from permission to use the sources.
  */
 @Component({
     selector: 'iex-docs-page',
-    imports: [RouterLink, CodeBlockComponent, TableOfContentsComponent, UiIconComponent],
+    imports: [
+        RouterLink,
+        AiGuideComponent,
+        CodeBlockComponent,
+        TableOfContentsComponent,
+        UiIconComponent,
+    ],
     templateUrl: './docs-page.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -110,6 +160,13 @@ export class DocsPageComponent {
     protected readonly name = computed<PageName>(() => {
         const name = this.parameters().get('page');
         return isPageName(name) ? name : 'introduction';
+    });
+    protected readonly aiGuide = computed(() => {
+        const name = this.name();
+        if (name === 'mcp' || name === 'skills' || name === 'registry' || name === 'llms') {
+            return name;
+        }
+        return null;
     });
     protected readonly page = computed(() => PAGES[this.name()]);
     private readonly pageIndex = computed(() =>
@@ -142,7 +199,7 @@ export class DocsPageComponent {
     ];
     protected readonly commands = {
         adaptiveInstall:
-            'pnpm run cli add drawer select combobox --cwd ../my-angular-app --dry-run\npnpm run cli add drawer select combobox --cwd ../my-angular-app',
+            'pnpm exec iex-ui add drawer select combobox --dry-run\npnpm exec iex-ui add drawer select combobox',
         adaptive: `import { provideUi } from '@ui/components/drawer';
 
 export const appConfig = {
@@ -172,7 +229,7 @@ const columns: readonly UiDataTableColumn<RecordRow>[] = [
     </ui-form-step>
     <button type="submit" uiFormActions>Save address</button>
 </form>`,
-        hostInstall: 'pnpm run cli add drawer mobile-host --cwd ../my-angular-app',
+        hostInstall: 'pnpm exec iex-ui add drawer mobile-host',
         mobileHost: `import { provideUi } from '@ui/components/drawer';
 import { webViewHost } from '@ui/integrations/mobile-host';
 
@@ -190,34 +247,32 @@ export const appConfig: ApplicationConfig = {
     ],
 };`,
         adaptiveViewport: '<meta name="viewport" content="width=device-width, initial-scale=1" />',
-        archive:
-            'pnpm add -D ./iex-ui.tgz\npnpm exec iex-ui init --preset graphite --dry-run\npnpm exec iex-ui init --preset graphite\npnpm exec iex-ui add button dialog select --save-base\npnpm install',
+        npmInstall: `npm install -D -E ${UI_CLI_PACKAGE}`,
+        npm: `pnpm add -D -E ${UI_CLI_PACKAGE}\n${PROJECT_SETUP}`,
+        archive: `pnpm add -D ./iex-ui.tgz\n${PROJECT_SETUP}`,
         projectRecipe:
             'pnpm exec iex-ui recipe iex-recipe.json\npnpm exec iex-ui recipe iex-recipe.json --apply\npnpm exec iex-ui blocks list',
         review: 'pnpm exec iex-ui outdated --json\npnpm exec iex-ui update --merge\npnpm exec iex-ui update --merge --backup --apply',
         assistant: 'pnpm exec iex-ui info --json\npnpm exec iex-ui skill',
         install:
             'pnpm install --lockfile-only --ignore-scripts\npnpm install --frozen-lockfile\npnpm run cli init --cwd ../my-angular-app --dry-run\npnpm run cli init --cwd ../my-angular-app',
-        add: 'pnpm run cli add button input card --cwd ../my-angular-app --dry-run\npnpm run cli add button input card --cwd ../my-angular-app',
+        add: 'pnpm exec iex-ui add button input card --dry-run\npnpm exec iex-ui add button input card',
         importPrefix: '{\n  "importPrefix": "@iexui"\n}',
-        applyPrefix:
-            'pnpm run cli init --cwd ../my-angular-app --dry-run\npnpm run cli init --cwd ../my-angular-app',
+        applyPrefix: 'pnpm exec iex-ui init --dry-run\npnpm exec iex-ui init',
         customImport: "import { UiButtonComponent } from '@iexui/components/button';",
-        moveImports:
-            'pnpm run cli codemod src/app/app.ts --from-prefix @ui --cwd ../my-angular-app --dry-run',
+        moveImports: 'pnpm exec iex-ui codemod src/app/app.ts --from-prefix @ui --dry-run',
         styles: '@import "tailwindcss";\n@import "./ui/styles/foundation.css";\n\n@source "./ui";',
         tokens: ':root {\n    --background: #ffffff;\n    --foreground: #0a0a0a;\n    --primary: #171717;\n    --primary-foreground: #fafafa;\n    --radius: 0.625rem;\n}',
         theme: "import { provideTheme, ThemeService } from '@ui/core/theme';\n\n// In your application providers:\nprovideTheme({ initialMode: 'light' });\n\n// In a component:\nreadonly theme = inject(ThemeService);\n\n// Choose light, dark or system:\nthis.theme.setMode('system');",
         discover:
-            'pnpm run cli list\npnpm run cli search autocomplete\npnpm run cli view combobox\npnpm run cli compare native-select select combobox --json\npnpm run cli blocks list',
+            'pnpm exec iex-ui list\npnpm exec iex-ui search autocomplete\npnpm exec iex-ui view combobox\npnpm exec iex-ui compare native-select select combobox --json\npnpm exec iex-ui blocks list',
         registry:
-            'pnpm run cli registry health @iex-ui\npnpm run cli add @iex-ui/button --cwd ../my-angular-app --dry-run\npnpm run cli analyze select date-picker --json\npnpm run cli duplicates --json',
-        themeTools:
-            'pnpm run cli theme list\npnpm run cli theme apply teal --cwd ../my-angular-app --dry-run',
+            'pnpm exec iex-ui registry health @iex-ui\npnpm exec iex-ui add @iex-ui/button --dry-run\npnpm exec iex-ui analyze select date-picker --json\npnpm exec iex-ui duplicates --json',
+        themeTools: 'pnpm exec iex-ui theme list\npnpm exec iex-ui theme apply teal --dry-run',
         validate:
-            'pnpm run cli doctor --cwd ../my-angular-app\npnpm run cli outdated --cwd ../my-angular-app --json\npnpm run cli validate\npnpm run registry:check\npnpm run registry:validate',
+            'pnpm exec iex-ui doctor\npnpm exec iex-ui outdated --json\npnpm exec iex-ui validate',
         workspace:
-            'pnpm run cli init --cwd ../my-angular-workspace --template angular-workspace --project web --dry-run',
+            'pnpm exec iex-ui init --cwd . --template angular-workspace --project web --dry-run',
     };
     /**
      * Keeps the browser tab title in sync with the selected guide. Angular disposes of the

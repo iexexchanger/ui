@@ -14,11 +14,11 @@ the installed `iex-ui` binary in the consumer project. From a library checkout, 
 ## Configure the workspace
 
 Follow the [Angular setup guide](../installation-and-contracts.md) first. Pick a trusted
-static export matching the release used by your iEX CLI. Replace the sample host and
-version below with the actual location. Quote the literal `{name}` placeholder.
+static export matching the release used by your iEX CLI. Use the public registry below or the URL of
+your own verified export. Quote the literal `{name}` placeholder.
 
 ```sh
-REGISTRY='https://catalog.example.org/releases/1.2.3/r/{name}.json'
+REGISTRY='https://ui.iexexchanger.com/r/{name}.json'
 pnpm exec iex-ui registry connect "$REGISTRY" --dry-run
 pnpm exec iex-ui registry connect "$REGISTRY" --apply
 pnpm exec iex-ui registry connect "$REGISTRY" --json

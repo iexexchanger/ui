@@ -35,6 +35,7 @@ import {
 } from '@lucide/icons';
 import { INSTALLATION } from '../installation.generated';
 import { CATALOG, DEMO_SECTIONS, findComponent } from './catalog';
+import { UI_CLI_RUNNER } from './cli-package';
 import { CodeBlockComponent } from './code-block.component';
 import { ComponentCapabilitiesComponent } from './component-capabilities.component';
 import { FieldStatePreviewComponent } from './field-state-preview.component';
@@ -62,13 +63,6 @@ function loadingState<T>(request: Observable<T>): Observable<LoadState<T>> {
     );
 }
 
-const PACKAGE_MANAGERS = {
-    npm: 'npm run cli --',
-    pnpm: 'pnpm run cli',
-    yarn: 'yarn cli',
-    bun: 'bun run cli',
-} as const;
-
 /**
  * Aligns inline templates for display and copying. The generator already trims the first line.
  * Remove only the common indent from later lines to preserve nesting.
@@ -95,6 +89,7 @@ function alignExampleTemplate(source: string): string {
  * Displays documentation and a live example for the selected component family. Changing width,
  * direction, or source view preserves form state. Each file keeps its own draft until the user
  * switches families. The Input explorer derives both code tabs from the selected scenario.
+ * Installation commands run the application’s local CLI with the selected package manager.
  * Keyboard hints include relevant native selection and input commands. The
  * table of contents can reveal a hidden preview by its anchor. Separate loaders keep unrelated
  * forms and handlers out of the page. On navigation, switchMap cancels stale requests and
@@ -197,7 +192,7 @@ export class ComponentPageComponent {
         source: this.entry,
         computation: (): 'command' | 'manual' => 'command',
     });
-    protected readonly manager = signal<keyof typeof PACKAGE_MANAGERS>('pnpm');
+    protected readonly manager = signal<keyof typeof UI_CLI_RUNNER>('pnpm');
     protected readonly managers = ['pnpm', 'npm', 'yarn', 'bun'] as const;
 
     protected readonly referenceState = toSignal(
@@ -268,7 +263,7 @@ export class ComponentPageComponent {
     protected readonly previous = computed(() => CATALOG[this.catalogIndex() - 1]);
     protected readonly next = computed(() => CATALOG[this.catalogIndex() + 1]);
     protected readonly command = computed(
-        () => `${PACKAGE_MANAGERS[this.manager()]} add ${this.entry()?.name ?? ''}`,
+        () => `${UI_CLI_RUNNER[this.manager()]} add ${this.entry()?.name ?? ''}`,
     );
     protected readonly importsCode = computed(() => {
         const doc = this.current();

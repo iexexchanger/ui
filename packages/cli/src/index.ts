@@ -2,7 +2,7 @@
 
 import { isImportPrefix } from '@iexexchanger/iex-ui-schema';
 import { printAssistantSkill } from './assistant-skill.js';
-import { stageDistribution } from './distribution.js';
+import { hasDistributionSources, stageDistribution } from './distribution.js';
 import { runRecipe } from './recipe.js';
 import { connectRegistry } from './registry-connect.js';
 import { rollbackUpdate, reportRelease } from './history.js';
@@ -11,7 +11,7 @@ import { inspectUsage, migrateSources } from './application.js';
 import { runBlocks } from './blocks.js';
 import { runTheme } from './theme.js';
 import { inspect } from './inspect.js';
-import { REGISTRY_NAMESPACE } from './registry.js';
+import { loadRegistry, REGISTRY_NAMESPACE } from './registry.js';
 import { normalizeCwd, resolveRepositoryRoot } from './fs.js';
 import {
     type CliContext,
@@ -61,6 +61,8 @@ function optionValue(option: string, value: string | undefined): string {
  * Parses arguments without external dependencies. A help flag before or after the command name
  * prints usage only, so even init --help leaves project files untouched. Keep import
  * migrations separate from registry names and ordinary template migrations.
+ * A standalone version flag reports the catalog version. In a pack command, --version
+ * instead consumes the maintainer's requested release version.
  * @param argv Arguments after the Node executable and script path.
  * @returns Parsed command-line arguments.
  */
@@ -105,7 +107,15 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
                 index += 1;
                 break;
 
+            case '-v':
             case '--version':
+                if (argv.length === 1) {
+                    command = '--version';
+                    break;
+                }
+                if (arg === '-v') {
+                    throw new Error('Use -v on its own to display the installed version.');
+                }
                 if (packageVersion !== undefined) {
                     throw new Error('Pass a single release version.');
                 }
@@ -179,7 +189,7 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
 
     if (command !== 'help') {
         if (packageVersion !== undefined && command !== 'pack') {
-            throw new Error('Use --version only with pack.');
+            throw new Error('Use --version on its own or pass a release version to pack.');
         }
         if (preset !== undefined && command !== 'init') {
             throw new Error('Use --preset only with init.');
@@ -235,17 +245,22 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
 }
 
 /**
- * Lists supported commands and distinguishes project import settings from registry addresses.
+ * Lists the commands available from this catalog. The installed CLI has no checkout
+ * sources to rebuild an archive, even when the user's application is itself a repository.
+ * @param rootDir Catalog supplied by the launcher.
  * @param stdout Function that writes help text.
  */
-function printHelp(stdout: (message: string) => void): void {
+function printHelp(rootDir: string, stdout: (message: string) => void): void {
+    const maintainerHelp = hasDistributionSources(rootDir)
+        ? '\nMaintainers:\n  iex-ui pack <new-directory> [--version <semver>] [--dry-run]\n'
+        : '';
     stdout(`iEX UI CLI
 
 Usage:
+  iex-ui --version|-v
   iex-ui info [--cwd .] [--project <name>] [--json]
   iex-ui doctor|check-compatibility [item...] [--cwd .] [--json]
   iex-ui analyze|size|duplicates [item...] [--json]
-  iex-ui pack <new-directory> [--version <semver>] [--dry-run]
   iex-ui impact <item> [--json]
   iex-ui inventory [--cwd .] [--json]
   iex-ui release [--cwd .] [--json]
@@ -276,7 +291,7 @@ Usage:
   update also accepts --backup and --merge [--apply].
   Set importPrefix in iex-ui.config.json to customize @ui imports.
   init, add, blocks add, update, inventory and rollback accept --project <Angular application name>.
-
+${maintainerHelp}
 Examples:
   iex-ui validate --cwd .
   iex-ui search button
@@ -308,9 +323,9 @@ function localItemName(name: string): string {
 }
 
 /**
- * Dispatches local commands, including connection previews that never contact the catalog.
- * When updating from a verified snapshot,
- * check the requested scope before a missing item can be treated as an upstream removal.
+ * Dispatches local commands. Version output follows the launcher's catalog, independently
+ * of application state. For updates from a snapshot, check the requested scope before a
+ * missing item can be treated as an upstream removal.
  * @param context Library and project directories and output streams.
  * @param parsed Previously parsed arguments.
  * @returns Local command exit code.
@@ -323,6 +338,9 @@ function runLocalCommand(context: CliContext, parsed: ParsedArgs): number {
         context = { ...context, rootDir: verifySnapshot(context.cwd, snapshot, pin, scope) };
     }
     switch (parsed.command) {
+        case '--version':
+            context.stdout(loadRegistry(context.rootDir).registry.version);
+            return 0;
         case 'skill':
             printAssistantSkill(context, parsed.values);
             return 0;
@@ -413,12 +431,12 @@ function runLocalCommand(context: CliContext, parsed: ParsedArgs): number {
             return 0;
 
         case 'help':
-            printHelp(context.stdout);
+            printHelp(context.rootDir, context.stdout);
             return 0;
 
         default:
             context.stderr(`Unknown command: ${parsed.command}`);
-            printHelp(context.stderr);
+            printHelp(context.rootDir, context.stderr);
             return 1;
     }
 }

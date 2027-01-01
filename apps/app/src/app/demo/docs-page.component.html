@@ -4,11 +4,13 @@
             <a routerLink="/docs/introduction">Docs</a>
             <span aria-hidden="true">/</span>
             <span>
-                {{
-                    name() === 'introduction' || name() === 'installation'
-                        ? 'Getting started'
-                        : 'Guides'
-                }}
+                @if (aiGuide()) {
+                    AI
+                } @else if (name() === 'introduction' || name() === 'installation') {
+                    Getting started
+                } @else {
+                    Guides
+                }
             </span>
         </nav>
         <iex-table-of-contents [entries]="toc()" />
@@ -54,7 +56,7 @@
                         <p>
                             Choose from
                             <strong>{{ count }} component families</strong>
-                            . The CLI includes the shared dependencies each component needs.
+                            in the catalog. The CLI adds their shared dependencies automatically.
                         </p>
                     </div>
                 </section>
@@ -116,27 +118,51 @@
                     <h2>Requirements</h2>
                     <p>
                         The current library targets Angular 22, TypeScript 6 and Tailwind CSS 4. Use
-                        an Angular application with standalone components and a compatible Node.js
-                        runtime. Before installing, check that you have permission to use and modify
-                        the iEX UI source in your project.
+                        an Angular application with standalone components and Node.js 24.15 or later
+                        in the 24.x line. Before installing, check that you have permission to use
+                        and modify the iEX UI source in your project.
                     </p>
                     <aside class="doc-notice doc-notice--icon">
                         <ui-icon [icon]="icons.info" aria-hidden="true" />
                         <p>
-                            Choose the archive if your team supplies one. To work from the source
-                            checkout, skip to
+                            Choose one setup method. Install from npm or use a verified archive from
+                            your team. See
                             <a routerLink="/docs/installation" fragment="initialize">Initialize</a>
-                            .
+                            to run the CLI from a source checkout.
                         </p>
                     </aside>
+                </section>
+                <section id="install-cli" class="docs-section">
+                    <h2>Install from npm</h2>
+                    <p>
+                        Run these commands in the directory where
+                        <code>angular.json</code>
+                        defines your workspace. The CLI includes the catalog and a
+                        <a routerLink="/docs/mcp">local MCP server</a>
+                        for coding assistants. The CLI copies only the components you select and
+                        their dependencies into your app. Omit
+                        <code>--preset graphite</code>
+                        to keep your current theme.
+                    </p>
+                    <iex-code-block [code]="commands.npm" language="terminal" />
+                    <p>
+                        If you use npm, start with
+                        <code>{{ commands.npmInstall }}</code>
+                        to install the CLI. Use
+                        <code>npm exec -- iex-ui</code>
+                        in place of
+                        <code>pnpm exec iex-ui</code>
+                        for each command. Run
+                        <code>npm install</code>
+                        after adding components.
+                    </p>
                 </section>
                 <section id="archive" class="docs-section">
                     <h2>Install from an archive</h2>
                     <p>
                         Save your team's verified CLI archive as
                         <code>iex-ui.tgz</code>
-                        in the application directory. Run these commands there with Node.js 24.15 or
-                        later in the 24.x line. Omit
+                        in the application directory. Run these commands there. Omit
                         <code>--preset graphite</code>
                         to keep your current theme.
                     </p>
@@ -150,8 +176,9 @@
                 <section id="initialize" class="docs-section">
                     <h2>Initialize</h2>
                     <p>
-                        On a fresh checkout, create a local lockfile before installing the workspace
-                        dependencies. Use
+                        For a source checkout, create a local lockfile before installing the
+                        workspace dependencies. If you installed the CLI in your application, skip
+                        this step. Use
                         <code>--dry-run</code>
                         to preview the changes before initializing your target application.
                     </p>
@@ -160,7 +187,14 @@
                         Replace
                         <code>../my-angular-app</code>
                         with the path to your application. Initialization creates the UI
-                        configuration and import aliases.
+                        configuration and import aliases. The remaining examples use the installed
+                        CLI. From a checkout, replace
+                        <code>pnpm exec iex-ui</code>
+                        with
+                        <code>pnpm run cli</code>
+                        and append
+                        <code>--cwd ../my-angular-app</code>
+                        to target your application.
                     </p>
                 </section>
                 <section id="add-components" class="docs-section">
@@ -173,17 +207,16 @@
                     <p>
                         Install the dependencies listed in your application's
                         <code>package.json</code>
-                        and import each component from its own entry point. The default alias is
+                        and import each component from its own entry point. Use
                         <code>&#64;ui/components/...</code>
-                        .
+                        with the default import prefix.
                     </p>
                     <p>
-                        If pnpm reports
-                        <code>ERR_PNPM_IGNORED_BUILDS</code>
-                        , run
+                        Run
                         <code>pnpm ignored-builds</code>
-                        in your application workspace. Review the list, approve trusted build
-                        scripts with
+                        in your application workspace if you see the
+                        <code>ERR_PNPM_IGNORED_BUILDS</code>
+                        error. Review the list, approve trusted build scripts with
                         <code>pnpm approve-builds</code>
                         and rerun
                         <code>pnpm install --frozen-lockfile</code>
@@ -201,7 +234,7 @@
                     </p>
                     <iex-code-block [code]="commands.importPrefix" language="json" />
                     <p>
-                        Run the CLI from the iEX UI checkout. In a workspace with multiple apps, add
+                        Run the CLI in your project. In a workspace with multiple apps, add
                         <code dir="ltr">--project web</code>
                         using your application name.
                     </p>
@@ -503,8 +536,13 @@
                 <section id="discover" class="docs-section">
                     <h2>Discover</h2>
                     <p>
-                        Search by name, Angular selector or task in English or Russian. Compare
-                        dependencies and inspect the available blocks before installing.
+                        First,
+                        <a routerLink="/docs/installation" fragment="install-cli">
+                            install the CLI
+                        </a>
+                        in your Angular project. Run these commands there to search by name, Angular
+                        selector or task in English or Russian. Compare dependencies and inspect the
+                        available blocks before installing.
                     </p>
                     <iex-code-block [code]="commands.discover" language="terminal" />
                 </section>
@@ -521,13 +559,15 @@
                 <section id="workspace" class="docs-section">
                     <h2>Angular workspace</h2>
                     <p>
-                        In a workspace with several applications, pass the application name from
-                        <code>angular.json</code>
-                        to
+                        In a workspace with several applications, pass
                         <code dir="ltr">--project</code>
-                        . This command previews the configuration for the
+                        followed by the application name from your
+                        <code>angular.json</code>
+                        file. This example previews the configuration for the
                         <code>web</code>
-                        app. Remove
+                        app. The dot after
+                        <code dir="ltr">--cwd</code>
+                        selects the current directory. Remove
                         <code dir="ltr">--dry-run</code>
                         to apply it.
                     </p>
@@ -540,10 +580,10 @@
                         <code>button</code>
                         or
                         <code>&#64;iex-ui/button</code>
-                        to install the same component from your checkout. Both names share one
-                        lockfile entry. The default Angular import is
+                        to install the same component from the bundled catalog. Both names share one
+                        lockfile entry. Import Button from
                         <code dir="ltr">&#64;ui/components/button</code>
-                        . You can
+                        by default. You can
                         <a routerLink="/docs/installation" fragment="import-prefix">
                             choose a different import prefix
                         </a>
@@ -561,9 +601,9 @@
                     <p>
                         Export a recipe from
                         <a routerLink="/create">Create</a>
-                        . In an initialized application with the
-                        <a routerLink="/docs/installation" fragment="archive">local CLI</a>
-                        , preview the profile and files before applying them. The catalog and block
+                        and save it in your initialized application. Use the
+                        <a routerLink="/docs/installation" fragment="install-cli">local CLI</a>
+                        to preview the profile and files before applying them. The catalog and block
                         versions must match the recipe. Install any added dependencies afterwards.
                     </p>
                     <iex-code-block [code]="commands.projectRecipe" language="terminal" />
@@ -579,15 +619,15 @@
                     <p>
                         Add components with
                         <code>--save-base</code>
-                        before customizing them. After installing a newer CLI archive, review the
+                        before customizing them. After installing a newer CLI version, review the
                         proposed merge. Overlapping edits stop the update. Apply only the changes
                         you have reviewed.
                     </p>
                     <iex-code-block [code]="commands.review" language="terminal" />
                     <p>
-                        Preview the last backup with
+                        Run
                         <code>iex-ui rollback</code>
-                        . Add
+                        to preview the last backup. Add
                         <code>--apply</code>
                         to restore it. Restore your package manager lockfile separately if
                         dependencies changed.
@@ -605,17 +645,26 @@
                         <code>iex-ui mcp</code>
                         over standard input and output in the application directory. The tools can
                         look up examples and preview installations. File changes stay in the regular
-                        CLI.
+                        CLI. See the
+                        <a routerLink="/docs/mcp">MCP setup</a>
+                        and the
+                        <a routerLink="/docs/skills">Skills guide</a>
+                        for client instructions.
                     </p>
                 </section>
                 <section id="validate" class="docs-section">
                     <h2>Validate</h2>
                     <p>
-                        Check configuration, registry structure and generated file freshness before
-                        sharing changes.
+                        Check your application settings, review pending component updates and
+                        validate the bundled catalog before sharing changes.
                     </p>
                     <iex-code-block [code]="commands.validate" language="terminal" />
                 </section>
+            }
+            @default {
+                @if (aiGuide(); as guide) {
+                    <iex-ai-guide [guide]="guide" />
+                }
             }
         }
         <div class="docs-bottom-note">

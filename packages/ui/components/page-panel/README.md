@@ -5,8 +5,11 @@ move into a Drawer portal with a labeled trigger and a close button.
 
 ## Installation
 
+Run these commands in the Angular workspace you initialized with `@iexexchanger/ui-cli`.
+
 ```bash
-pnpm run cli add page-panel --cwd /path/to/app
+pnpm exec iex-ui add page-panel
+pnpm install
 ```
 
 Import `UiPagePanelComponent` from `@ui/components/page-panel`. The component also works inside

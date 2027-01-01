@@ -17,7 +17,8 @@ import { parseArgs, isDeepStrictEqual } from 'node:util';
 import { requireObject } from './generation.mjs';
 import { captureRevision } from './release-proof.mjs';
 import { verificationStages } from './verify-all.mjs';
-import { archiveChecks } from './verify-archive.mjs';
+import { archiveChecks, publicCliPackage } from './verify-archive.mjs';
+import { archiveName, packNpmPackages } from './npm-packages.mjs';
 
 /** @typedef {ReturnType<typeof captureRevision>} Source */
 
@@ -61,10 +62,11 @@ function document(path) {
 /**
  * Bind catalog and package versions to an immutable source identity. Recipe consumers
  * can match the original registry revision even after the npm version changes.
- * @param {string} version Exact version passed to the private CLI packer.
+ * @param {string} version Exact version passed to the CLI packer.
  * @param {Source} source Snapshot taken before staging starts.
+ * @param {boolean} npm Use the scoped CLI filename for public packaging.
  */
-function releasePlan(version, source) {
+function releasePlan(version, source, npm) {
     const original = document('registry/registry.json');
     const manifest = document('package.json');
     const dependencies = requireObject(manifest['devDependencies'], 'devDependencies');
@@ -75,7 +77,7 @@ function releasePlan(version, source) {
         sourceVersion: original['version'],
         sourceRevision: digest(JSON.stringify(original)),
         revision: digest(JSON.stringify({ ...original, version })),
-        archive: `iex-ui-${version}.tgz`,
+        archive: npm ? archiveName(publicCliPackage, version) : `iex-ui-${version}.tgz`,
         changelog: { path: notes, sha256: digest(readFileSync(notes)) },
         publisher: {
             node: process.version,
@@ -93,7 +95,7 @@ function releasePlan(version, source) {
 
 /**
  * Reject linked directories and special files, including dangling links that a normal
- * existence check would miss. The staging process writes only under dist/releases.
+ * existence check would miss. Both release targets write below dist.
  * @param {string} path Candidate directory or metadata path.
  * @param {'directory'|'file'} kind Expected type when the entry exists.
  * @returns {boolean} Whether a safe entry already exists.
@@ -113,7 +115,7 @@ function exists(path, kind) {
  * @param {string} directory Complete staged release with its archive and both catalogs.
  * @returns {string} Digest independent of filesystem order, timestamps and separators.
  */
-function artifactDigest(directory) {
+export function artifactDigest(directory) {
     const hash = createHash('sha256');
     /**
      * Inspect each entry before descending so a symlink cannot add files from
@@ -144,9 +146,10 @@ function artifactDigest(directory) {
  * directory from that same staging tree so the offline and HTTPS catalogs agree.
  * @param {ReturnType<typeof releasePlan>} plan Immutable input revision.
  * @param {string} temporary Empty sibling directory, relative to the checkout.
+ * @param {boolean} npm Package the public pair and isolate files intended for static hosting.
  * @returns {Promise<void>} Resolves once every candidate file has been written.
  */
-async function packCandidate(plan, temporary) {
+async function packCandidate(plan, temporary, npm) {
     const staging = temporary + '/package';
     execFileSync(process.execPath, [
         'tools/run-cli.mjs',
@@ -166,23 +169,41 @@ async function packCandidate(plan, temporary) {
         throw new Error('The packed CLI and registry must match this release.');
     }
 
-    execFileSync('npm', ['pack', '--ignore-scripts', '--silent', '--pack-destination', '..'], {
-        cwd: staging,
-    });
-    const archives = readdirSync(temporary).filter((name) => name.endsWith('.tgz'));
-    if (archives.length !== 1) throw new Error('Expected one npm archive.');
-    renameSync(join(temporary, archives[0]), join(temporary, plan.archive));
-    for (const name of ['catalog', 'THIRD_PARTY_NOTICES.md']) {
-        renameSync(join(staging, name), join(temporary, name));
+    const site = npm ? join(temporary, 'site') : temporary;
+    const packages = npm ? packNpmPackages(temporary, cli, plan.version) : undefined;
+    if (packages) {
+        if (packages.archive !== plan.archive) throw new Error('Unexpected public archive name.');
+        mkdirSync(site);
+    } else {
+        execFileSync('npm', ['pack', '--ignore-scripts', '--silent', '--pack-destination', '..'], {
+            cwd: staging,
+        });
+        const archives = readdirSync(temporary).filter((name) => name.endsWith('.tgz'));
+        if (archives.length !== 1) throw new Error('Expected one npm archive.');
+        renameSync(join(temporary, archives[0]), join(temporary, plan.archive));
+    }
+    for (const name of ['catalog', 'THIRD_PARTY_NOTICES.md', 'apps']) {
+        if (name === 'apps' && !exists(join(staging, name), 'directory')) continue;
+        renameSync(join(staging, name), join(site, name));
     }
     rmSync(staging, { recursive: true });
 
     // run-cli builds the matching CLI modules before the exporter imports them.
     const { exportRegistry } = await import('./export-registry.mjs');
-    const items = exportRegistry(process.cwd(), temporary, false, plan.version);
+    const items = exportRegistry(process.cwd(), site, false, plan.version);
     const metadata = {
         ...plan,
-        cli: { name: cli['name'], version: cli['version'], engines: cli['engines'] },
+        cli: {
+            name: packages?.name ?? cli['name'],
+            version: cli['version'],
+            engines: cli['engines'],
+        },
+        ...(packages && {
+            schema: {
+                ...packages.schema,
+                sha256: digest(readFileSync(join(temporary, packages.schema.archive))),
+            },
+        }),
         items,
         sha256: digest(readFileSync(join(temporary, plan.archive))),
         artifactDigest: artifactDigest(temporary),
@@ -329,10 +350,11 @@ function checkPromotion(directory, plan, previous) {
  * @param {ReturnType<typeof releasePlan>} plan Source and intended archive identity.
  * @param {boolean} promote Advance stable without rebuilding if true.
  * @param {boolean} apply Preview the requested operation when false.
+ * @param {boolean} npm Keep npm artifacts entirely separate from private channels.
  * @returns {Promise<void>} Resolves after staging or promotion succeeds.
  */
-async function stage(plan, promote, apply) {
-    const output = 'dist/releases';
+async function stage(plan, promote, apply, npm) {
+    const output = npm ? 'dist/npm' : 'dist/releases';
     const destination = output + '/' + plan.version;
     const channel = output + (promote ? '/stable.json' : '/candidate.json');
     const lock = output + '/.staging';
@@ -348,23 +370,23 @@ async function stage(plan, promote, apply) {
         const present = exists(destination, 'directory');
         if (!promote && present) throw new Error('A release with this version already exists.');
         if (promote && !present) throw new Error('Stage the candidate before promotion.');
-        const previous = previousArchive(channel, plan.version);
         const pending = lock + '/candidate';
-        /** @type {ReturnType<typeof channelRecord>} */
-        let record;
-        if (promote) {
-            record = checkPromotion(destination, plan, previous);
-        } else if (apply) {
+        const previous = npm ? undefined : previousArchive(channel, plan.version);
+        const promoted = promote ? checkPromotion(destination, plan, previous) : undefined;
+        if (!promote && apply) {
             mkdirSync(pending);
-            await packCandidate(plan, pending);
-            record = channelRecord(pending, plan);
-        } else {
-            return;
+            await packCandidate(plan, pending, npm);
         }
         if (!apply) return;
         if (!isDeepStrictEqual(plan.source, captureRevision())) {
             throw new Error('Source files changed while staging this release.');
         }
+        if (npm) {
+            if (exists(destination, 'directory')) throw new Error('Release directory changed.');
+            renameSync(pending, destination);
+            return;
+        }
+        const record = promoted ?? channelRecord(pending, plan);
         const pointer = lock + '/channel.json';
         writeFileSync(pointer, JSON.stringify(record, null, 2) + '\n', { flag: 'wx' });
         if (!promote) {
@@ -392,6 +414,7 @@ async function main(args) {
             apply: { type: 'boolean', default: false },
             'dry-run': { type: 'boolean', default: false },
             promote: { type: 'boolean', default: false },
+            npm: { type: 'boolean', default: false },
         },
     });
     const version = releaseVersion(values.version);
@@ -401,12 +424,14 @@ async function main(args) {
     ) {
         throw new Error('Pass --version exactly once.');
     }
-    const plan = releasePlan(version, captureRevision());
-    await stage(plan, values.promote, values.apply);
+    if (values.npm && values.promote) throw new Error('Promotion is only for private releases.');
+    const plan = releasePlan(version, captureRevision(), values.npm);
+    await stage(plan, values.promote, values.apply, values.npm);
+    const channel = values.promote ? 'stable' : 'candidate';
     const result = {
         ...plan,
-        directory: 'dist/releases/' + version,
-        channel: values.promote ? 'stable' : 'candidate',
+        directory: (values.npm ? 'dist/npm/' : 'dist/releases/') + version,
+        channel: values.npm ? 'npm' : channel,
         applied: values.apply,
     };
     process.stdout.write(JSON.stringify(result, null, 2) + '\n');

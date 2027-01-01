@@ -1,4 +1,10 @@
 import { createInterface } from 'node:readline';
+import {
+    assistantPrompt,
+    assistantPrompts,
+    assistantResources,
+    readAssistantResource,
+} from './assistant-guides.js';
 import { callAssistantTool, listAssistantTools } from './assistant-tools.js';
 import type { CliContext, CommandOptions } from './commands.js';
 import type { JsonObject } from './json.js';
@@ -25,15 +31,16 @@ function failure(id: RequestId | null, code: number, message: string): object {
 }
 
 /**
- * Create one handshake for this process and project. A client can query the same workspace
- * repeatedly without changing the root directory or reconfiguring the server through a tool.
+ * Create one handshake and catalog index for this session. Tools and resources read current
+ * project settings without letting clients choose another directory. Prompts only return text.
  * @returns A synchronous handler returning no response for notifications.
  */
 function session(
     context: CliContext,
     project: string | undefined,
 ): (frame: string) => object | undefined {
-    const version = loadRegistry(context.rootDir).registry.version;
+    const loaded = loadRegistry(context.rootDir);
+    const version = loaded.registry.version;
     let phase: 'new' | 'negotiated' | 'ready' = 'new';
 
     /**
@@ -84,12 +91,47 @@ function session(
                     protocolVersion: supported.includes(protocolVersion)
                         ? protocolVersion
                         : protocol,
-                    capabilities: { tools: {} },
+                    capabilities: { tools: {}, resources: {}, prompts: {} },
                     serverInfo: { name: 'iex-ui', version },
                 },
             };
         }
         if (phase !== 'ready') return failure(id, -32600, 'Complete MCP initialization first');
+        if (method === 'resources/list') {
+            return { jsonrpc: '2.0', id, result: { resources: assistantResources(loaded) } };
+        }
+        if (method === 'resources/templates/list') {
+            return { jsonrpc: '2.0', id, result: { resourceTemplates: [] } };
+        }
+        if (method === 'resources/read') {
+            const uri = params['uri'];
+            if (typeof uri !== 'string') return failure(id, -32602, 'Missing resource URI');
+            try {
+                const result = readAssistantResource(loaded, uri, context.cwd);
+                return result
+                    ? { jsonrpc: '2.0', id, result }
+                    : failure(id, -32002, 'Resource not found');
+            } catch {
+                return failure(
+                    id,
+                    -32603,
+                    'Cannot read this reference. Check the catalog and project configuration.',
+                );
+            }
+        }
+        if (method === 'prompts/list') {
+            return { jsonrpc: '2.0', id, result: { prompts: assistantPrompts } };
+        }
+        if (method === 'prompts/get') {
+            const { name, arguments: args = {} } = params;
+            const result =
+                typeof name === 'string' && isObject(args)
+                    ? assistantPrompt(loaded, name, args)
+                    : undefined;
+            return result
+                ? { jsonrpc: '2.0', id, result }
+                : failure(id, -32602, 'Unknown prompt or invalid arguments');
+        }
         if (method === 'tools/list') {
             return { jsonrpc: '2.0', id, result: { tools: listAssistantTools() } };
         }

@@ -2,9 +2,9 @@
 
 Update the installed sources and their consumers together. Review the CLI dry run and keep local edits when resolving conflicts. Build with strict Angular templates and check static attributes as well. Angular can leave a removed attribute on the DOM without reporting a template error.
 
-## Moving from 1.x to 2.x
+## Upgrade to iEX UI 2.x
 
-Use the [2.x checkout](installation-and-contracts.md#install-your-first-components) for both the CLI and the registry. If you maintain a copy of the components, preview the update against your existing installation before replacing any files. Component imports and Angular bindings stay the same.
+Install the [2.x CLI](installation-and-contracts.md#install-from-npm) and use its bundled catalog. If you previously installed the private archive as `@iexexchanger/iex-ui-cli`, remove that development dependency before installing `@iexexchanger/ui-cli`. Both provide the `iex-ui` binary. Keep your configuration, installation lock, saved bases and customized components. If you maintain a copy of the components, preview the update against your existing installation before replacing any files. Component imports and Angular bindings stay the same.
 
 `UiCommandEmptyComponent` now uses Angular content projection for its fallback. If you subclass it, remove calls to `super.ngAfterViewInit()` and `super.ngOnDestroy()` and drop `override` on those two hooks. The component no longer exposes `hasProjectedContent`. Project a custom message into `<ui-command-empty>` or leave the element empty and set its `text` input.
 
@@ -12,8 +12,8 @@ The sections below also cover migrations from older snapshots. Apply only the ch
 
 ## Upgrading an existing CLI installation
 
-1. Preview the update with `pnpm run cli update --cwd ../my-app --dry-run` from the library checkout. Resolve conflicts with `pnpm run cli diff --cwd ../my-app` before applying the update.
-2. Run `pnpm run cli update --cwd ../my-app`. The CLI preserves files marked `removed-upstream`. Review any local changes and migrate the imports before moving those files out of the source tree.
+1. From the application root, preview the update with `pnpm exec iex-ui update --dry-run`. Inspect changes with `pnpm exec iex-ui diff` and [review any conflicts](cli-upgrades.md#review-a-merge-and-undo-an-update) before applying the update.
+2. Run `pnpm exec iex-ui update`. The CLI preserves files marked `removed-upstream`. Review any local changes and migrate the imports before moving those files out of the source tree.
 3. Check the following paths relative to the configured components directory. TypeScript can still compile these files through a broad `include` pattern after they disappear from the public exports. For example, the retired Tooltip wrapper calls methods removed from the directive.
    - `calendar/range-calendar.component.ts`
    - `input/input-overlay-label.directive.ts`

@@ -28,10 +28,10 @@ describe('Angular project export', () => {
         for (const icons of ['none', 'lucide', 'both', 'fontawesome'] as const) {
             const selected: ExportPlan = { ...plan, icons, naturalDates: false };
             const steps = projectCommands(selected, 'recipe').split('\n');
-            expect(steps[2]).toBe(
+            expect(steps[3]).toBe(
                 `# Check iex-ui.config.json for "icons": "${icons}", "naturalDates": false`,
             );
-            expect(steps[3]).toContain('recipe iex-recipe.json --dry-run');
+            expect(steps[4]).toContain('recipe iex-recipe.json --dry-run');
             const recipe: unknown = JSON.parse(projectFile(selected, 'recipe').content);
             expect(recipe).toMatchObject({
                 icons,
@@ -58,6 +58,39 @@ describe('Angular project export', () => {
             blocks: { 'summary-card': expect.stringMatching(/^[a-f0-9]{64}$/) },
         });
         expect(() => projectFile({ ...plan, blocks: ['unknown'] }, 'recipe')).toThrow();
+    });
+
+    it('runs the pinned CLI in the receiving project with the selected package manager', () => {
+        for (const [manager, install, cli] of [
+            ['npm', 'npm install --save-dev --save-exact', 'npm exec -- iex-ui'],
+            ['pnpm', 'pnpm add -D -E', 'pnpm exec iex-ui'],
+            ['yarn', 'yarn add -D -E', 'yarn iex-ui'],
+            ['bun', 'bun add --dev --exact', 'bun run iex-ui'],
+        ] as const) {
+            const selected = { ...plan, manager };
+            const setup = ['cd demo-app', install + ' @iexexchanger/ui-cli@2.0.0'];
+            const theme = cli + ' theme import iex-theme.json';
+            expect(projectCommands(selected, 'install').split('\n')).toEqual([
+                ...setup,
+                cli + ' init --template angular-app',
+                cli + ' add button',
+                theme,
+                manager + ' install',
+            ]);
+            expect(projectCommands(selected, 'theme')).toBe('cd demo-app\n' + theme);
+            const recipe = projectCommands(selected, 'recipe').split('\n');
+            expect(recipe.slice(0, 3)).toEqual([...setup, cli + ' init --template angular-app']);
+            expect(recipe.at(-1)).toBe(cli + ' recipe iex-recipe.json --dry-run');
+        }
+    });
+
+    it('selects the workspace app for both setup and component installation', () => {
+        const selected = { ...plan, layout: 'workspace' } as const;
+        for (const checkout of [true, false]) {
+            const commands = projectCommands({ ...selected, checkout }, 'install');
+            expect(commands).toMatch(/init .*--template angular-workspace --project web/);
+            expect(commands).toMatch(/add button .*--project web/);
+        }
     });
 
     it('does not apply light-only button overrides to a dark project', () => {
@@ -99,7 +132,7 @@ describe('Angular project export', () => {
 
     it('separates commands for the downloaded application from commands run in the iEX UI checkout', () => {
         for (const manager of ['pnpm', 'npm', 'yarn', 'bun'] as const) {
-            const selected = { ...plan, manager };
+            const selected = { ...plan, manager, checkout: true };
             expect(projectCommands(selected, 'start')).toBe(
                 'cd demo-app\n' + manager + ' install\n' + manager + ' run start',
             );
@@ -112,8 +145,11 @@ describe('Angular project export', () => {
         expect(projectCommands({ ...plan, layout: 'workspace' }, 'install')).toContain(
             '--template angular-workspace --project web',
         );
-        expect(projectCommands(plan, 'theme')).toBe(
+        expect(projectCommands({ ...plan, checkout: true }, 'theme')).toBe(
             'pnpm run cli theme import iex-theme.json --cwd ../demo-app',
+        );
+        expect(projectCommands({ ...plan, checkout: true }, 'recipe')).toContain(
+            'pnpm run cli recipe iex-recipe.json --cwd ../demo-app --dry-run',
         );
         const settings = projectFile(plan, 'settings');
         expect(settings.name).toBe('iex-design.json');

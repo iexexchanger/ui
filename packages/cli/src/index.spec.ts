@@ -142,7 +142,25 @@ describe('iEX UI CLI', () => {
         expect(result.stdout.join('\n')).toContain('Usage:');
     });
 
-    it('lists only public CLI commands in help', () => {
+    it.each(['--version', '-v'])('reports the catalog version alone for %s', (flag) => {
+        const registry = readJsonFile(join(rootDir, 'registry/registry.json'));
+        const version = requireJsonObject(registry, 'registry')['version'];
+        expect(runCliWithCapturedOutput([flag])).toEqual({
+            code: 0,
+            stdout: [version],
+            stderr: [],
+        });
+    });
+
+    it.each(['--version', '-v'])('rejects init %s without changing the project', (flag) => {
+        const cwd = mkdtempSync(join(tmpdir(), 'iex-ui-version-'));
+        const result = runCliWithCapturedOutput(['init', '--cwd', cwd, flag]);
+        expect(result.code).toBe(1);
+        expect(result.stderr.join('\n')).toContain(flag);
+        expect(existsSync(join(cwd, 'iex-ui.config.json'))).toBe(false);
+    });
+
+    it('lists the checkout commands and standalone version flags in help', () => {
         const result = runCliWithCapturedOutput(['--help']);
         expect(result.code).toBe(0);
         const usage = result.stdout.join('\n').split('Examples:')[0] ?? '';
@@ -151,6 +169,8 @@ describe('iEX UI CLI', () => {
             (match) => match[1]?.split('|') ?? [],
         );
         expect([...new Set(commands)].sort()).toEqual([
+            '--version',
+            '-v',
             'add',
             'analyze',
             'blocks',

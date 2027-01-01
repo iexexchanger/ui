@@ -17,6 +17,10 @@ export const GUIDE_ICONS: Record<(typeof DOC_LINKS)[number]['path'], string> = {
     '/design-showcase': 'M3 4h18v16H3zM3 9h18M14 9v11M6 13h5M6 16h3',
     '/docs/cli': 'm3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4l9 5',
     '/docs/ui-sdk': 'M3 4h18v16H3zM3 9h18M10 9v11',
+    '/docs/mcp': 'M8 3v5m8-5v5M5 8h14v2a7 7 0 0 1-7 7v4m0-4a7 7 0 0 1-7-7Z',
+    '/docs/skills': 'M10 4 8 10l-6 2 6 2 2 6 2-6 6-2-6-2zM19 2v6m-3-3h6',
+    '/docs/registry': 'M3 4h18v6H3zM3 14h18v6H3zM7 7h.1M7 17h.1',
+    '/docs/llms': 'M5 3h10l4 4v14H5zM14 3v5h5M9 12h6M9 16h5',
     '/examples': 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
 };
 

@@ -1,25 +1,26 @@
 # iEX UI registry
 
-The registry maps Angular component source files to installation paths and lists each item’s dependencies. The CLI reads the local catalog from the current checkout. Once you have [set up the iEX UI repository](../docs/installation-and-contracts.md), you can install components directly from that checkout.
+The registry maps Angular component source files to installation paths and lists each item’s dependencies. The [`@iexexchanger/ui-cli` npm package](../docs/installation-and-contracts.md#install-from-npm) includes the full catalog. The `add` command copies only the items you select and their dependencies into your Angular application. No separate registry package is required.
 
 ## Browse the catalog
 
-Run these commands from the repository root.
+Run these commands from your initialized Angular workspace. With npm, replace `pnpm exec iex-ui` with `npm exec -- iex-ui`.
 
 ```sh
-pnpm run cli list
-pnpm run cli search button
-pnpm run cli view @iex-ui/button --json
-pnpm run cli view-file button packages/ui/components/button/button.component.ts
-pnpm run cli explain button
-pnpm run cli registry health @iex-ui
+pnpm exec iex-ui list
+pnpm exec iex-ui search button
+pnpm exec iex-ui view @iex-ui/button --json
+pnpm exec iex-ui view-file button packages/ui/components/button/button.component.ts
+pnpm exec iex-ui explain button
+pnpm exec iex-ui registry health @iex-ui
+pnpm exec iex-ui add @iex-ui/button --dry-run
 ```
 
 `button` and `@iex-ui/button` refer to the same local item. The CLI records it once as `button` in `iex-ui.lock.json`. The default Angular import is `@ui/components/button`. Changing [`importPrefix`](../docs/installation-and-contracts.md#choose-an-import-prefix) changes application imports while keeping the catalog metadata, item addresses and file locations stable.
 
 In the [Button manifest](items/button.json), `files[].path` identifies a file in the repository. The CLI resolves `files[].target` relative to your application’s configured installation directories. The `registryDependencies` array lists other items the CLI installs alongside Button. The `dependencies` array names external packages. Their version ranges come from `peerDependencies` in [package.json](../package.json).
 
-To compare several items, run `pnpm run cli analyze button input --json`. The `size` command reports the source size and the sum of the individually compressed file sizes. Your application’s final bundle size also depends on imports and build optimizations. The `duplicates` command distinguishes identical files from shared dependencies.
+To compare several items, run `pnpm exec iex-ui analyze button input --json`. The `size` command reports the source size and the sum of the individually compressed file sizes. Your application’s final bundle size also depends on imports and build optimizations. The `duplicates` command distinguishes identical files from shared dependencies.
 
 ## Registry files
 
@@ -41,7 +42,7 @@ Catalog manifests describe the default installation. Set [`icons`](../docs/icons
 
 ## Rebuild the registry
 
-After changing source files, regenerate the catalog and run both checks. The generator owns the catalog JSON files in this directory.
+Run the build, check and export scripts below from the root of the [iEX UI checkout](../docs/installation-and-contracts.md#install-your-first-components). After changing source files, regenerate the catalog and run both checks. The generator owns the catalog JSON files in this directory.
 
 ```sh
 pnpm run registry:build

@@ -1,13 +1,15 @@
 # Review and reproduce CLI upgrades
 
-Run these examples in the iEX UI checkout. Replace `../client-app` with the directory that contains your [initialized application](installation-and-contracts.md). Each path after `codemod`, `--snapshot` or `pack` is relative to the working directory selected by `--cwd`.
+Run these commands from your [initialized Angular workspace](installation-and-contracts.md#install-from-npm) with `@iexexchanger/ui-cli` installed. For npm, replace `pnpm exec iex-ui` with `npm exec -- iex-ui`.
+
+To use a [source checkout](installation-and-contracts.md#install-your-first-components), run `pnpm run cli` from the repository root and append `--cwd ../client-app` to target your application. Paths passed to `codemod` and `--snapshot` are relative to the selected directory.
 
 ## Find affected components
 
 ```sh
-pnpm run cli impact utils --json
-pnpm run cli impact button --json
-pnpm run cli inventory --cwd ../client-app --json
+pnpm exec iex-ui impact utils --json
+pnpm exec iex-ui impact button --json
+pnpm exec iex-ui inventory --json
 ```
 
 `impact` follows the published catalog. Each entry in `affected` gives one shortest route from a dependent to your chosen item. Each entry in `packages` starts with that item and ends at the registry item declaring the external package.
@@ -18,12 +20,24 @@ Treat `unused` as a review list. The scanner understands relative imports and th
 
 ## Review a merge and undo an update
 
+Save the original files when you install Button. Skip this step if you already installed it with `--save-base`.
+
 ```sh
-pnpm run cli add button --cwd ../client-app --save-base
-pnpm run cli update button --cwd ../client-app --merge
-pnpm run cli update button --cwd ../client-app --merge --apply --backup
-pnpm run cli rollback --cwd ../client-app --dry-run
-pnpm run cli rollback --cwd ../client-app --apply
+pnpm exec iex-ui add button --save-base
+```
+
+When you upgrade, [install the target CLI version](installation-and-contracts.md#install-from-npm) and preview the merge. Review the changes before applying them.
+
+```sh
+pnpm exec iex-ui update button --merge
+pnpm exec iex-ui update button --merge --apply --backup
+```
+
+If you need to undo the update, preview the saved patch before restoring files.
+
+```sh
+pnpm exec iex-ui rollback --dry-run
+pnpm exec iex-ui rollback --apply
 ```
 
 Use `--save-base` while the catalog still matches the version you installed. It saves the original source in a content-addressed directory under `.iex-ui/bases/`. You can also use it with `migrate` or `update`. The lockfile records publisher hashes, so local edits remain visible after a successful merge.
@@ -39,8 +53,8 @@ Existing files keep their local read, write and execute permissions during updat
 ## Migrate application code
 
 ```sh
-pnpm run cli codemod src/page.ts src/page.html --cwd ../client-app --dry-run
-pnpm run cli codemod src/page.ts src/page.html --cwd ../client-app --apply
+pnpm exec iex-ui codemod src/page.ts src/page.html --dry-run
+pnpm exec iex-ui codemod src/page.ts src/page.html --apply
 ```
 
 Pass existing UTF-8 application files. Invalid UTF-8 stops the batch before any file is rewritten. The CLI parses Angular HTML and literal inline templates in TypeScript components, including named and namespace imports of the Angular decorator. It handles the Combobox array binding, selected Calendar, Avatar and Tooltip inputs, native action buttons and a standalone `UiRangeCalendarComponent` import. Dynamic templates, mixed calendar imports, nested controls, conflicting attributes and tooltip trigger targets require review. An ambiguous file stops the whole batch.
@@ -52,8 +66,8 @@ For an [import prefix change](installation-and-contracts.md#move-existing-import
 ## Record a release
 
 ```sh
-pnpm run cli add button --cwd ../client-app --release
-pnpm run cli release --cwd ../client-app --json
+pnpm exec iex-ui add button --release
+pnpm exec iex-ui release --json
 ```
 
 Use `--release` with `add`, `update` or `migrate` to record the installed source baselines in `.iex-ui/release.json`. The record contains file hashes, a combined source revision, catalog identity, selected options, a digest of `iex-profile.json`, resolved tool versions and package manager lockfile hashes. Missing tools have a null version. Run the recording command again after installing dependencies to capture their resolved versions. An unknown schema or a source index that disagrees with its recorded revision stops both the preview and the write. Preserve the existing release file and review its origin before replacing it.
@@ -65,21 +79,21 @@ Use `--release` with `add`, `update` or `migrate` to record the installed source
 Configure a trusted [registry source](registry-sources.md) and fetch it once.
 
 ```sh
-pnpm run cli registry fetch @team@1.2.3 --cwd ../client-app --json
+pnpm exec iex-ui registry fetch @team@1.2.3 --json
 ```
 
 Review the source and save the exact `directory` and `pin` from that response separately from the snapshot. Set `SNAPSHOT` and `PIN` to those approved values. The pin covers the indexes, package metadata and source files. It differs from the catalog revision in the directory name.
 
 ```sh
-pnpm run cli add button --cwd ../client-app --snapshot "$SNAPSHOT" --pin "$PIN" --dry-run
-pnpm run cli add button --cwd ../client-app --snapshot "$SNAPSHOT" --pin "$PIN"
+pnpm exec iex-ui add button --snapshot "$SNAPSHOT" --pin "$PIN" --dry-run
+pnpm exec iex-ui add button --snapshot "$SNAPSHOT" --pin "$PIN"
 ```
 
 The CLI verifies the complete snapshot before planning writes, even for a single item. Missing or changed resources stop the installation. Both flags are required on every `add`, `update` or `migrate` that should use this source. Other invocations keep using the CLI's local catalog.
 
 ## Build a private CLI archive
 
-For a distributable candidate, follow [Stage a release](releasing.md). Use [archive verification](archive-verification.md) to exercise the actual package in separate applications. The commands below are useful for a single local build.
+For a distributable candidate, follow [Stage a release](releasing.md). Use [archive verification](archive-verification.md) to exercise the actual package in separate applications. For a single local build, run the following commands in the iEX UI checkout.
 
 ```sh
 pnpm run cli:build

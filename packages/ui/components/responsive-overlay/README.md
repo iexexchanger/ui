@@ -4,8 +4,11 @@ One trigger opens a Popover in wide layouts and a modal Drawer in narrow layouts
 
 ## Installation
 
+Run these commands in the Angular workspace you initialized with `@iexexchanger/ui-cli`.
+
 ```bash
-pnpm run cli add responsive-overlay --cwd /path/to/app
+pnpm exec iex-ui add responsive-overlay
+pnpm install
 ```
 
 Import `UiResponsiveOverlayComponent`, `UiResponsiveOverlayTriggerDirective`, and `UiResponsiveOverlayContentDirective` from `@ui/components/responsive-overlay`.

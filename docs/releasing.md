@@ -1,4 +1,45 @@
-# Stage a private iEX UI release
+# Prepare an iEX UI release
+
+Keep the workspace packages private. Start with a clean checkout, the [repository toolchain](installation-and-contracts.md)
+and a frozen local lockfile. Choose either the public npm pair or the private CLI channel.
+Both staging commands only write local files.
+
+## Prepare the npm packages
+
+Use one unused version for `@iexexchanger/ui-cli` and `@iexexchanger/ui-schema`.
+Check that both names belong to the intended organization and that you have approval to
+distribute the included sources under the existing terms. Run the following from the
+checkout root, replacing `2.0.0` with the release version.
+
+```sh
+pnpm run npm:pack --version 2.0.0
+pnpm run npm:pack --version 2.0.0 --apply
+pnpm run release:verify
+pnpm run npm:verify --directory dist/npm/2.0.0 --report dist/verification/npm-2.0.0.json
+pnpm run archive:verify --public --archive dist/npm/2.0.0/iexexchanger-ui-cli-2.0.0.tgz --report dist/verification/public-cli-2.0.0.json
+```
+
+The preview shows the source identity and destination. Applying the plan creates an immutable
+directory under `dist/npm/` without changing the private candidate or stable channel.
+The two tarballs use the same schema build. The CLI includes its validators and local MCP
+server. Consumers only need the schema package when using its API directly.
+
+Compare the commit and source digest in `release.json` with the [release report](quality.md#release-verification).
+Keep all reports outside the staged directory. Review both tarballs with
+`npm publish <archive.tgz> --dry-run --ignore-scripts --access public --tag next` and verify
+their checksums against the reports. Publish only those two verified files with explicit
+approval, starting with the schema. Do not publish a workspace or the entire staging directory.
+
+Use the `next` tag for the initial upload. Install the exact versions from npm in clean
+projects and check the downloaded files against the original tarballs before assigning
+`latest` to either stable version. A published version cannot be reused. If a check fails,
+keep the existing stable tags in place and prepare a corrected version.
+
+The optional `server.json` describes the MCP launcher. The `site/` directory holds the
+native and static catalogs with their notices. Listing the server or hosting the catalogs
+requires a separate publication. Neither is required for the [local MCP server](assistant.md).
+
+## Stage a private iEX UI release
 
 A version identifies one CLI archive, its Angular sources and its static catalog. The
 candidate and stable channels are local JSON files. Both point at the same archive after

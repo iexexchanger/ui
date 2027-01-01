@@ -2,7 +2,7 @@
   "name": "clipboard",
   "keys": [],
   "example": "<div class=\"example-row\">\n                <code class=\"rounded-md bg-muted px-2 py-1 text-sm\">iex add button</code>\n                <ui-clipboard value=\"iex add button\" variant=\"button\" showText />\n            </div>",
-  "preview": "<ui-clipboard value=\"pnpm run cli add button\" />",
+  "preview": "<ui-clipboard value=\"pnpm exec iex-ui add button\" />",
   "parts": [
     {
       "name": "UiClipboardComponent",

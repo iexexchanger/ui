@@ -104,7 +104,8 @@ export class CatalogSearchComponent {
         [{ path: '/', title: 'Home' }, ...DOC_LINKS, ...DESIGN_LINKS].map((page) => ({
             ...page,
             name: page.title,
-            description: page.path,
+            description:
+                'description' in page ? 'AI ' + page.path + ' ' + page.description : page.path,
         })),
     );
     protected readonly pages = computed(() => this.findPages(this.query()));

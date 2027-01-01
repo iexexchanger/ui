@@ -1,16 +1,16 @@
 # Themes and blocks
 
-Run the commands below from the root of the iEX UI repository. Replace `../my-app` with the directory of your Angular application. You can browse themes immediately. [Initialize the application](installation-and-contracts.md) before applying a theme or installing blocks.
+Run the CLI in the Angular workspace where you [installed `@iexexchanger/ui-cli`](installation-and-contracts.md#install-from-npm). You can browse themes immediately. Run `pnpm exec iex-ui init` before applying a theme or installing blocks.
 
 ## Apply a theme
 
 Choose from four presets, `indigo`, `teal`, `graphite`, and `violet`. Use `show` to inspect the light and dark palettes as JSON. Preview the changes with `--dry-run` before applying them.
 
 ```sh
-pnpm run cli theme list
-pnpm run cli theme show teal
-pnpm run cli theme apply teal --cwd ../my-app --dry-run
-pnpm run cli theme apply teal --cwd ../my-app
+pnpm exec iex-ui theme list
+pnpm exec iex-ui theme show teal
+pnpm exec iex-ui theme apply teal --dry-run
+pnpm exec iex-ui theme apply teal
 ```
 
 The `apply` command accepts a preset name or a file path. The `import` command accepts only a file. Both update the section between the theme markers in the stylesheet specified by `tailwind.css` in `iex-ui.config.json`. Styles outside that section stay intact.
@@ -20,14 +20,14 @@ If you edited the marked section by hand, review the differences first. Use `--f
 ## Share palettes
 
 ```sh
-pnpm run cli theme export teal json themes/team.json --cwd ../my-app
-pnpm run cli theme export themes/team.json css themes/team.css --cwd ../my-app
-pnpm run cli theme export themes/team.json scss themes/team.scss --cwd ../my-app
-pnpm run cli theme import themes/team.json --cwd ../my-app --dry-run
-pnpm run cli theme import themes/team.json --cwd ../my-app
+pnpm exec iex-ui theme export teal json themes/team.json
+pnpm exec iex-ui theme export themes/team.json css themes/team.css
+pnpm exec iex-ui theme export themes/team.json scss themes/team.scss
+pnpm exec iex-ui theme import themes/team.json --dry-run
+pnpm exec iex-ui theme import themes/team.json
 ```
 
-Paths are relative to `--cwd`. Without an output filename, `export` prints the result to the terminal. The default format is JSON. To save an export, choose a separate file with the extension for the requested format.
+Paths are relative to the current directory unless you specify a different directory with `--cwd`. Without an output filename, `export` prints the result to the terminal. The default format is JSON. To save an export, choose a separate file with the extension for the requested format.
 
 The theme editor and CLI accept both [portable design profiles](portable-themes.md) and the [original palette schema](../packages/schema/src/theme.ts). Use a version 2 profile to keep typography, chart colors, aliases, motion, density and editor settings. A version 1 JSON theme defines two palettes, `light` and `dark`. Each version 1 palette must contain exactly 13 keys.
 
@@ -66,10 +66,10 @@ Use a [task profile](design-profiles.md) to coordinate spacing, control rows, an
 A block combines several iEX UI controls in a ready-to-use Angular component. Inspect a block with `view`, then install one or more blocks in a single command.
 
 ```sh
-pnpm run cli blocks list --json
-pnpm run cli blocks view search-toolbar
-pnpm run cli blocks add search-toolbar empty-state --cwd ../my-app --dry-run
-pnpm run cli blocks add search-toolbar empty-state --cwd ../my-app
+pnpm exec iex-ui blocks list --json
+pnpm exec iex-ui blocks view search-toolbar
+pnpm exec iex-ui blocks add search-toolbar empty-state --dry-run
+pnpm exec iex-ui blocks add search-toolbar empty-state
 ```
 
 | Block | Inputs, outputs, and behavior |
@@ -103,11 +103,11 @@ The CLI tracks block dependencies in `iex-ui.lock.json` and includes them in `st
 
 ## Try three workflows
 
-Run the preview in the library checkout, review the paths, then repeat without `--dry-run`. Install any new dependencies in the application.
+Review the paths in the preview, then repeat the command without `--dry-run`. Install any new dependencies in the application.
 
 ```sh
-pnpm run cli blocks add records-workspace amount-form account-settings --cwd ../my-app --dry-run
-pnpm run cli blocks add records-workspace amount-form account-settings --cwd ../my-app
+pnpm exec iex-ui blocks add records-workspace amount-form account-settings --dry-run
+pnpm exec iex-ui blocks add records-workspace amount-form account-settings
 ```
 
 Add `RecordsWorkspaceComponent`, `AmountFormComponent` and `AccountSettingsComponent` from your installed `blocks` directory to the page's Angular imports. Use a writable signal for `displayName`. The [standalone consumer](../tests/blocks/consumer.ts) demonstrates the bindings for every block.
@@ -124,4 +124,4 @@ Add `RecordsWorkspaceComponent`, `AmountFormComponent` and `AccountSettingsCompo
 
 The host owns verification, user permissions, file validation, persistence and network requests. Each block runs without a product API.
 
-Run `pnpm run blocks:verify` from the checkout to install every template in an isolated Angular project, compile the production build and exercise the workflows in Chromium at 1280 px and 320 px. The narrow run also uses the dark palette and right-to-left text direction.
+Run `pnpm run blocks:verify` from the iEX UI checkout to install every template in an isolated Angular project, compile the production build and exercise the workflows in Chromium at 1280 px and 320 px. The narrow run also uses the dark palette and right-to-left text direction.

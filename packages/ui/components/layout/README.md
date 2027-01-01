@@ -6,8 +6,11 @@ them. The layout package has no overlay, icon or measurement dependencies.
 
 ## Installation
 
+Run these commands in the Angular workspace you initialized with `@iexexchanger/ui-cli`.
+
 ```bash
-pnpm run cli add layout --cwd /path/to/app
+pnpm exec iex-ui add layout
+pnpm install
 ```
 
 Import the standalone parts you use from `@ui/components/layout`. The following example uses

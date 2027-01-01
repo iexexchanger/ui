@@ -4,11 +4,11 @@ The optional iEX UI adapter adds text matching, typeahead, paginated [Combobox](
 
 ## Install the adapter
 
-After [setting up your application](installation-and-contracts.md), install `ui-sdk` with the components your page uses. This example uses Command, Combobox, and Select.
+In your [initialized Angular workspace](installation-and-contracts.md#install-from-npm), install `ui-sdk` with the components your page uses. This example uses Command, Combobox, and Select.
 
 ```sh
-pnpm run cli add ui-sdk command combobox select --cwd ../my-app --dry-run
-pnpm run cli add ui-sdk command combobox select --cwd ../my-app
+pnpm exec iex-ui add ui-sdk command combobox select --dry-run
+pnpm exec iex-ui add ui-sdk command combobox select
 ```
 
 Run your application’s usual install command to install the dependencies. The adapter pins `@ui-sdk/core@0.1.0-beta.6`. If only one screen uses the SDK, put the imports in a lazy-loaded route.
@@ -21,7 +21,7 @@ Run your application’s usual install command to install the dependencies. The 
 | Arrow-key navigation between cells | `spatial` | `uiSdkSpatialTarget()` |
 | Moving and resizing | `resize` | `createUiSdkResize()` |
 
-To try the [demo](../README.md), run `pnpm run examples:serve` and open `/docs/ui-sdk`. Compare substring and fuzzy matching, load more results, and select an option by typing.
+To try the [demo](../README.md), run `pnpm run examples:serve` from the iEX UI checkout and open `/docs/ui-sdk`. Compare substring and fuzzy matching, load more results, and select an option by typing.
 
 ## Filter and highlight text
 

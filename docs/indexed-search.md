@@ -6,7 +6,7 @@ Use immutable option arrays and stable values for virtual rows. Changes to proje
 
 ## Reuse a dataset across requests
 
-For application-owned searches, [install the CLI item](installation-and-contracts.md) with `pnpm run cli add local-search --cwd ../my-app`. It includes the [search module](../packages/ui/utils/local-search.ts) and its [optional worker](../packages/ui/utils/local-search.worker.ts). Command and Combobox do not require this item.
+For application-owned searches, run `pnpm exec iex-ui add local-search` in your [initialized Angular workspace](installation-and-contracts.md#install-from-npm). The CLI copies the [search module](../packages/ui/utils/local-search.ts) and its [optional worker](../packages/ui/utils/local-search.worker.ts). Command and Combobox do not require this item.
 
 ```ts
 import { createUiSearchSession } from '@ui/utils/local-search';

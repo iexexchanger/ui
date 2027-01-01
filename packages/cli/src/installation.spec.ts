@@ -56,6 +56,101 @@ function templateConfig(): unknown {
 }
 
 describe('configuration boundaries and safe updates', () => {
+    it('pins missing Angular peers to the app core version during init and keeps existing declarations', () => {
+        const cwd = createAngularProject();
+        const path = join(cwd, 'package.json');
+        const pinned = '22.2.6';
+        const existing = {
+            dependencies: { '@angular/core': pinned, '@angular/compiler': pinned },
+            devDependencies: { '@angular/common': '~22.2.6' },
+            peerDependencies: { '@angular/core': '^22.2.6' },
+        };
+        writeJson(path, existing);
+        const before = readFileSync(path, 'utf8');
+        const output = { stdout: () => undefined, stderr: () => undefined };
+        expect(runCli(['init', '--cwd', cwd, '--dry-run'], rootDir, output)).toBe(0);
+        expect(readFileSync(path, 'utf8')).toBe(before);
+        expect(runCli(['init', '--cwd', cwd], rootDir, output)).toBe(0);
+        const manifest: unknown = JSON.parse(readFileSync(path, 'utf8'));
+        expect(manifest).toMatchObject({
+            ...existing,
+            dependencies: {
+                ...existing.dependencies,
+                '@angular/localize': pinned,
+                '@angular/platform-browser': pinned,
+                '@angular/forms': pinned,
+                '@angular/cdk': '^22.2.2',
+            },
+        });
+        expect(
+            readDeclaredDependencies(requireJsonObject(manifest, 'app')).get('@angular/common'),
+        ).toEqual(['~22.2.6']);
+        const initialized = readFileSync(path, 'utf8');
+        expect(runCli(['init', '--cwd', cwd], rootDir, output)).toBe(0);
+        expect(readFileSync(path, 'utf8')).toBe(initialized);
+    });
+
+    it('previews and writes exact Angular versions for components added to an existing app', () => {
+        const cwd = createAngularProject();
+        const path = join(cwd, 'package.json');
+        writeJson(path, { dependencies: { '@angular/core': '22.3.4' } });
+        writeJson(join(cwd, 'iex-ui.config.json'), templateConfig());
+        const lines: string[] = [];
+        const output = { stdout: (line: string) => lines.push(line), stderr: () => undefined };
+        const args = ['add', 'button', '--cwd', cwd];
+        expect(runCli([...args, '--dry-run'], rootDir, output)).toBe(0);
+        expect(lines).toContain('add dependency @angular/common@22.3.4');
+        expect(readFileSync(path, 'utf8')).not.toContain('@angular/common');
+        expect(runCli(args, rootDir, output)).toBe(0);
+        expect(readFileSync(path, 'utf8')).not.toContain('@angular/forms');
+        expect(runCli(['add', 'drawer', '--cwd', cwd], rootDir, output)).toBe(0);
+        expect(JSON.parse(readFileSync(path, 'utf8'))).toMatchObject({
+            dependencies: {
+                '@angular/core': '22.3.4',
+                '@angular/common': '22.3.4',
+                '@angular/platform-browser': '22.3.4',
+                '@angular/forms': '22.3.4',
+                '@angular/cdk': '^22.2.2',
+            },
+        });
+    });
+
+    it('keeps registry ranges when the app allows updates to Angular core', () => {
+        const cwd = createAngularProject();
+        const output = { stdout: () => undefined, stderr: () => undefined };
+        expect(runCli(['init', '--cwd', cwd], rootDir, output)).toBe(0);
+        const manifest = readFileSync(join(cwd, 'package.json'), 'utf8');
+        expect(JSON.parse(manifest)).toMatchObject({
+            dependencies: { '@angular/core': '^22.2.6', '@angular/localize': '^22.2.6' },
+        });
+        expect(manifest).not.toContain('@angular/forms');
+    });
+
+    it('resolves an exact npm comparator without rewriting the original core requirement', () => {
+        const cwd = createAngularProject();
+        const path = join(cwd, 'package.json');
+        writeJson(path, { dependencies: { '@angular/core': '=22.2.6' } });
+        const output = { stdout: () => undefined, stderr: () => undefined };
+        expect(runCli(['init', '--cwd', cwd], rootDir, output)).toBe(0);
+        expect(JSON.parse(readFileSync(path, 'utf8'))).toMatchObject({
+            dependencies: { '@angular/core': '=22.2.6', '@angular/localize': '22.2.6' },
+        });
+    });
+
+    it('reports an incompatible Angular pin before writing application files', () => {
+        const cwd = createAngularProject();
+        const path = join(cwd, 'package.json');
+        writeJson(path, {
+            dependencies: { '@angular/core': '22.2.6', '@angular/compiler': '22.3.4' },
+        });
+        const before = readFileSync(path, 'utf8');
+        expect(() => createProjectSetup(rootDir, cwd, templateConfig())).toThrow(
+            /@angular\/compiler/,
+        );
+        expect(readFileSync(path, 'utf8')).toBe(before);
+        expect(existsSync(join(cwd, 'iex-ui.config.json'))).toBe(false);
+    });
+
     it.each(['init', 'add', 'update', 'migrate'])('%s rejects cssVariables:false before writing to the project', (command) => {
         const cwd = createAngularProject();
         const template = requireJsonObject(templateConfig(), 'template');

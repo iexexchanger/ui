@@ -40,6 +40,16 @@ const ANGULAR_FRAMEWORK_PACKAGES = new Set([
 ]);
 
 /**
+ * CDK accepts several Angular versions. For a pinned app, leaving these required peers
+ * implicit lets npm select a newer framework release whose core requirement cannot be met.
+ */
+export const CDK_FRAMEWORK_PEERS = [
+    '@angular/common',
+    '@angular/forms',
+    '@angular/platform-browser',
+] as const;
+
+/**
  * Keep every range declared in package.json. A compatible peer dependency can coexist with an
  * incompatible version in dependencies.
  */
@@ -126,21 +136,43 @@ export function assertCompatibleDependency(name: string, declared: string, requi
 }
 
 /**
- * Check Angular packages together. Checking only the new CDK let init add Angular 22 localize to
- * Angular 21 apps. Include declared compiler and build packages and TypeScript. The installer
- * plans missing runtime packages and leaves existing versions and installation to the package
- * manager.
+ * Match new framework dependencies to the app's exact Angular version, including localize
+ * and its compiler peers. CDK and the build tools have independent release schedules.
+ *
+ * @throws If the app's pin falls outside the publisher's supported range.
+ */
+export function missingDependencyVersion(
+    name: string,
+    required: string,
+    angularVersion: string | undefined,
+): string {
+    if (!angularVersion || !ANGULAR_FRAMEWORK_PACKAGES.has(name)) {
+        return required;
+    }
+    assertCompatibleDependency(name, angularVersion, required);
+    return angularVersion;
+}
+
+/**
+ * Check each declared framework, build tool and TypeScript constraint before planning files.
+ * Angular framework peers must also admit the exact core release selected by the app.
+ *
+ * @returns The app's exact core version, or undefined when the package manager may choose it.
  */
 export function assertProjectCompatibility(
     packageJson: JsonObject,
     repositoryPackageJson: JsonObject,
     requireAngular = false,
-): void {
+): string | undefined {
     const declared = readDeclaredDependencies(packageJson);
     if (requireAngular && !declared.has('@angular/core')) {
         throw new Error('Angular application package.json must declare @angular/core before init.');
     }
 
+    const angularVersion = declared
+        .get('@angular/core')
+        ?.map((range) => loadSemver().validRange(range) ?? '')
+        .find(isRegistryVersion);
     const supported = {
         ...requireStringRecord(repositoryPackageJson['devDependencies'] ?? {}, 'registry devDependencies'),
         ...requireStringRecord(repositoryPackageJson['peerDependencies'] ?? {}, 'registry peerDependencies'),
@@ -156,6 +188,16 @@ export function assertProjectCompatibility(
         }
         for (const version of versions) {
             assertCompatibleDependency(name, version, required);
+            if (
+                angularVersion &&
+                ANGULAR_FRAMEWORK_PACKAGES.has(name) &&
+                !shareVersion(version, angularVersion)
+            ) {
+                throw new Error(
+                    `Incompatible dependency ${name}: ${version} does not allow the project's @angular/core version ${angularVersion}.`,
+                );
+            }
         }
     }
+    return angularVersion;
 }

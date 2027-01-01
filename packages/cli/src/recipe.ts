@@ -60,7 +60,9 @@ function catalogRevision(value: unknown, loaded: LoadedRegistry): string {
         catalog['name'] !== loaded.registry.name ||
         catalog['revision'] !== revision
     ) {
-        throw new Error('Recipe catalog revision mismatch. Use the matching CLI archive.');
+        throw new Error(
+            'Recipe catalog revision mismatch. Use the matching CLI version or archive.',
+        );
     }
     return revision;
 }

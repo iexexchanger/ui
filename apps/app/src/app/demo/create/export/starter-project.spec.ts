@@ -32,6 +32,17 @@ const sources: StarterSources = {
 };
 
 describe('Downloadable application source', () => {
+    it('keeps the starter independent of the CLI and explains reuse in another app', () => {
+        const files = starterFiles({ ...plan, layout: 'workspace' }, sources);
+        expect(files['package.json']).not.toContain('@iexexchanger/');
+        expect(files['README.md']).toContain('cd demo-app\nbun install\nbun run start');
+        expect(files['README.md']).toContain('bun add --dev --exact @iexexchanger/ui-cli@2.0.0');
+        expect(files['README.md']).toContain(
+            'bun run iex-ui recipe iex-recipe.json --project web --dry-run',
+        );
+        expect(files['README.md']).not.toContain('pnpm run cli');
+    });
+
     it('includes the same pinned recipe and profile offered for an existing project', () => {
         const files = starterFiles(plan, sources);
         const recipe = files['iex-recipe.json'];

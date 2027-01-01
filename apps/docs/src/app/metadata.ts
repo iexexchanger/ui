@@ -4,8 +4,8 @@ import { TitleStrategy, type RouterStateSnapshot } from '@angular/router';
 import { DOC_LINKS, DEMO_SECTIONS } from '@demo/navigation';
 
 /**
- * Согласует заголовок вкладки и метаданные для прямого открытия и переходов внутри сайта.
- * Канонический URL не зависит от параметров поиска, локального адреса или якоря.
+ * Keeps document titles and metadata consistent across direct visits and client navigation.
+ * Canonical URLs exclude search parameters, the development origin and page fragments.
  */
 @Injectable()
 export class DocumentationTitle extends TitleStrategy {
@@ -14,8 +14,8 @@ export class DocumentationTitle extends TitleStrategy {
     private readonly title = inject(Title);
 
     /**
-     * Обновляет существующие теги, чтобы при гидратации в head не было дубликатов.
-     * @param snapshot Маршрут после завершения перенаправлений.
+     * Reuse the existing tags during hydration. Prefer the description of the selected guide.
+     * @param snapshot Resolved route after redirects.
      */
     override updateTitle(snapshot: RouterStateSnapshot): void {
         const path = snapshot.url.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
@@ -39,6 +39,7 @@ export class DocumentationTitle extends TitleStrategy {
         const description =
             component?.description ??
             section?.description ??
+            (guide && 'description' in guide ? guide.description : undefined) ??
             (path === '/'
                 ? 'Composable Angular components for your design system. Explore live examples, themes and source code with iEX UI.'
                 : title.split(' — ')[0] +

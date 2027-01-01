@@ -382,3 +382,20 @@ test('restores a changelog permalink on reload at phone width', async ({ page })
     await expect(page).toHaveURL(/from=docs#carousel-layout$/);
     await expect(note.getByRole('heading', { level: 2 })).toBeInViewport();
 });
+
+/**
+ * Crawlers and assistants consume the same setup steps as the server-rendered guide.
+ * Keep executable commands independent of scripts defined in the source repository.
+ */
+test('the server and exported guides show the published CLI setup', async ({ request }) => {
+    for (const path of ['/docs/installation', '/docs/installation.md', '/llms-full.txt']) {
+        const response = await request.get(path);
+        expect(response.status(), path).toBe(200);
+        const body = await response.text();
+        expect(body, path).toContain('@iexexchanger/ui-cli@2.0.0');
+        expect(body, path).toContain('pnpm exec iex-ui add button dialog select --save-base');
+    }
+    const guide = await (await request.get('/docs/cli.md')).text();
+    expect(guide).toContain('pnpm exec iex-ui registry health @iex-ui');
+    expect(guide).not.toContain('pnpm run cli');
+});

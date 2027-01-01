@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
+import { ASSISTANT_SKILL_PATH } from './assistant-skill.js';
 import { listBlocks } from './blocks.js';
 import { isRegistryVersion } from './compatibility.js';
 import type { CliContext, CommandOptions } from './commands.js';
@@ -19,6 +20,14 @@ import { assertAcyclicRegistry } from './registry-graph.js';
 const require = createRequire(import.meta.url);
 
 /**
+ * Only a checkout contains the CLI source entry point used to select compiled modules.
+ * Test the launcher's root so a consumer's own files cannot enable the pack command.
+ */
+export function hasDistributionSources(rootDir: string): boolean {
+    return existsSync(join(rootDir, 'packages/cli/src/index.ts'));
+}
+
+/**
  * The archive includes component sources but omits the gallery. Replace the generated
  * introduction's gallery link with a checkout path, leaving local API links and code intact.
  */
@@ -32,10 +41,9 @@ function packagedGuide(markdown: string): string {
 /**
  * Stages a private npm package for an exact checkout revision. An explicit release version
  * applies to both the CLI and its catalog before the catalog digest is computed.
- * Build output is selected from
- * current source filenames and the catalog allowlist, excluding old compiled modules, tests,
- * configuration, application data and the publisher's scripts. Recheck that the output is
- * unused after review so a concurrent export cannot overwrite a maintainer's local files.
+ * Select compiled modules by source filename and include only catalog entries and approved
+ * notices. Check linked licenses before writing so a missing file cannot leave an incomplete
+ * archive. Recheck the destination after review to protect concurrent edits.
  *
  * @param context Checkout root and working directory for a fresh output directory.
  * @param values One unused, project-relative directory.
@@ -46,6 +54,9 @@ export function stageDistribution(
     values: readonly string[],
     options: CommandOptions,
 ): void {
+    if (!hasDistributionSources(context.rootDir)) {
+        throw new Error('Run pnpm run cli pack <new-directory> from an iEX UI source checkout.');
+    }
     const [directory] = values;
     if (!directory || values.length !== 1) throw new Error('Pass a new directory to pack.');
     assertSafeRelativePath(directory, 'CLI package directory');
@@ -104,6 +115,7 @@ export function stageDistribution(
     stage('catalog/registry/registry.json', JSON.stringify(registry));
     stage('catalog/registry/index.json', JSON.stringify(registry.items));
     for (const path of [
+        ASSISTANT_SKILL_PATH,
         'registry/schema/iex-ui-config.schema.json',
         'registry/schema/iex-registry.schema.json',
         'templates/angular-app/iex-ui.config.json',
@@ -128,7 +140,20 @@ export function stageDistribution(
             ),
         }),
     );
-    stage('THIRD_PARTY_NOTICES.md', readFileSync(join(rootDir, 'THIRD_PARTY_NOTICES.md')));
+    const notices = readFileSync(join(rootDir, 'THIRD_PARTY_NOTICES.md'));
+    stage('THIRD_PARTY_NOTICES.md', notices);
+    const noticeFiles = new Set<string>();
+    for (const link of notices.toString('utf8').matchAll(/\]\((apps\/[^)]+)\)/gu)) {
+        const path = requireNonEmptyString(link[1], 'notice path');
+        if (!/^apps\/app\/public\/(?:[A-Z0-9-]+-LICENSE|fonts\/OFL)\.txt$/u.test(path)) {
+            throw new Error('Unexpected license file in the notices: ' + path);
+        }
+        noticeFiles.add(path);
+    }
+    for (const path of noticeFiles) {
+        const source = assertRealPathInsideDirectory(rootDir, join(rootDir, path));
+        stage(path, readFileSync(source));
+    }
     for (const name of ['cli', 'schema']) {
         const base = join(rootDir, 'packages', name);
         for (const filename of readdirSync(join(base, 'src'))) {

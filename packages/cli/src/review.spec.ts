@@ -351,9 +351,30 @@ function preparePackage(): void {
     write(join(root, 'packages/schema/dist/index.js'), 'export {};');
     write(join(root, 'packages/cli/dist/obsolete.js'), 'stale');
     write(join(root, 'THIRD_PARTY_NOTICES.md'), 'acknowledgments');
+    write(
+        join(root, 'skills/iex-ui/SKILL.md'),
+        '---\nname: iex-ui\ndescription: Test the bundled skill.\n---\n\n# Sample guide\n',
+    );
     cpSync('templates', join(root, 'templates'), { recursive: true });
     cpSync('registry/schema', join(root, 'registry/schema'), { recursive: true });
 }
+
+it('reads the same public skill from the checkout and the staged CLI without copying local settings', () => {
+    preparePackage();
+    const path = 'skills/iex-ui/SKILL.md';
+    const guide = readFileSync(join(root, path), 'utf8');
+    write(join(root, 'skills/iex-ui/private.txt'), 'Local notes');
+    write(join(cwd, path), 'Application overrides');
+    expect(cli('skill')).toEqual({ code: 0, output: guide.trimEnd() });
+    const result = cli('pack', 'candidate');
+    expect(result.code, result.output).toBe(0);
+    root = join(cwd, 'candidate/catalog');
+    expect(readFileSync(join(root, path), 'utf8')).toBe(guide);
+    expect(existsSync(join(root, 'skills/iex-ui/private.txt'))).toBe(false);
+    expect(cli('skill')).toEqual({ code: 0, output: guide.trimEnd() });
+    expect(cli('skill', 'install')).toEqual({ code: 1, output: 'Usage: iex-ui skill' });
+    expect(readFileSync(join(cwd, path), 'utf8')).toBe('Application overrides');
+});
 
 it('stages a versioned CLI with only checked registry files and reusable templates', () => {
     preparePackage();
@@ -411,6 +432,61 @@ it('keeps local component links and identifies gallery sources as checkout paths
     );
     expect(existsSync(join(catalog, 'apps'))).toBe(false);
     expect(readFileSync(join(root, guide), 'utf8')).toBe(source);
+});
+
+it('includes the notices linked from the shipping manifest without copying the gallery', () => {
+    preparePackage();
+    const notices = 'THIRD_PARTY_NOTICES.md';
+    const licenses = Array.from(
+        readFileSync(notices, 'utf8').matchAll(/\]\((apps\/[^)]+)\)/gu),
+        (link) => link[1] ?? '',
+    );
+    expect(licenses).toHaveLength(3);
+    cpSync(notices, join(root, notices));
+    for (const path of licenses) {
+        cpSync(path, join(root, path));
+    }
+    write(join(root, 'apps/app/public/index.html'), 'Gallery only');
+    const output = join(cwd, 'private-cli');
+    const result = cli('pack', 'private-cli');
+    expect(result.code, result.output).toBe(0);
+    expect(readFileSync(join(output, notices))).toEqual(readFileSync(notices));
+    for (const path of licenses) {
+        expect(readFileSync(join(output, path))).toEqual(readFileSync(path));
+    }
+    expect(existsSync(join(output, 'apps/app/public/index.html'))).toBe(false);
+});
+
+it('fails before writing a package if a referenced notice is unavailable', () => {
+    preparePackage();
+    write(join(root, 'THIRD_PARTY_NOTICES.md'), '[MIT](apps/app/public/SAMPLE-LICENSE.txt)');
+    const result = cli('pack', 'missing-license');
+    expect(result.code).toBe(1);
+    expect(result.output).toContain('SAMPLE-LICENSE.txt');
+    expect(existsSync(join(cwd, 'missing-license'))).toBe(false);
+});
+
+it('keeps archive creation out of installed help and directs maintainers to the checkout', () => {
+    preparePackage();
+    const version = '1.2.0-rc.4';
+    expect(cli('pack', 'candidate', '--version', version).code).toBe(0);
+    root = join(cwd, 'candidate/catalog');
+    const help = cli('--help');
+    expect(help.code).toBe(0);
+    expect(help.output).toContain('iex-ui mcp');
+    expect(help.output).not.toContain('iex-ui pack');
+    const result = cli('pack', 'another-package');
+    expect(result.code).toBe(1);
+    expect(result.output).toContain('checkout');
+    expect(result.output).not.toContain('ENOENT');
+    expect(existsSync(join(cwd, 'another-package'))).toBe(false);
+    const lines: string[] = [];
+    const code = runCli(['--version'], root, {
+        stdout: (line) => lines.push(line),
+        stderr: (line) => lines.push(line),
+    });
+    expect(code).toBe(0);
+    expect(lines).toEqual([version]);
 });
 
 it('binds an explicit release version to the archive and its catalog without changing source', () => {

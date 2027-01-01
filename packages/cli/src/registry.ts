@@ -28,7 +28,9 @@ import {
 import {
     assertCompatibleDependency,
     assertProjectCompatibility,
+    CDK_FRAMEWORK_PEERS,
     isDependencyRange,
+    missingDependencyVersion,
     readDeclaredDependencies,
 } from './compatibility.js';
 import { rewriteInstalledImports, type ModuleReferenceCache } from './imports.js';
@@ -323,7 +325,8 @@ export function resolveRegistryTargetPaths(
 /**
  * Plans one package.json update for all external dependencies. The registry generator uses the
  * same root peerDependencies. Preserve existing declarations in their original sections. Validate
- * the publisher's range before proposing a missing package.
+ * the publisher's range before proposing a missing package. Match framework peers to a
+ * pinned Angular core even when the app was initialized by an older CLI.
  * @param loaded Loaded registry.
  * @param cwd Application root.
  * @param itemNames Items to install.
@@ -360,13 +363,18 @@ export function createPackageJsonUpdate(
     );
     const declaredDependencies = readDeclaredDependencies(packageJson);
 
-    const requiredDependencies = [...new Set(items.flatMap((item) => item.dependencies))].sort();
-    if (requiredDependencies.some((name) => name.startsWith('@angular/'))) {
-        assertProjectCompatibility(packageJson, repositoryPackageJson);
+    const requiredDependencies = new Set(items.flatMap((item) => item.dependencies));
+    const angularVersion = [...requiredDependencies].some((name) => name.startsWith('@angular/'))
+        ? assertProjectCompatibility(packageJson, repositoryPackageJson)
+        : undefined;
+    if (angularVersion && requiredDependencies.has('@angular/cdk')) {
+        for (const peer of CDK_FRAMEWORK_PEERS) {
+            requiredDependencies.add(peer);
+        }
     }
     const additions: DependencyAddition[] = [];
 
-    for (const dependencyName of requiredDependencies) {
+    for (const dependencyName of [...requiredDependencies].sort()) {
         const version = peerDependencies[dependencyName];
 
         if (!version) {
@@ -385,7 +393,10 @@ export function createPackageJsonUpdate(
             }
             continue;
         }
-        additions.push({ name: dependencyName, version });
+        additions.push({
+            name: dependencyName,
+            version: missingDependencyVersion(dependencyName, version, angularVersion),
+        });
     }
 
     const currentDependencies = packageJson['dependencies'] === undefined

@@ -30,7 +30,7 @@ The [CLI](installation-and-contracts.md) follows the imports of each component. 
 | `behavior-changes` | `@ui/core/behavior/changes` | Pending edits and leave confirmation |
 | `behavior-listbox` | `@ui/core/behavior/listbox` | [Single selection with custom markup](headless-navigation.md) |
 
-For example, run `pnpm run cli add behavior-errors --cwd ../my-app` and import `provideUiErrors` from `@ui/core/behavior/errors`. See [rendering profiles](rendering-performance.md), [selective and deferred form editors](form-workflows.md#choose-the-picker-bundle), [indexed search](indexed-search.md), [layout](../packages/ui/components/layout/README.md) and [adaptive panels](../packages/ui/components/page-panel/README.md).
+For example, run `pnpm exec iex-ui add behavior-errors` in your Angular workspace and import `provideUiErrors` from `@ui/core/behavior/errors`. See [rendering profiles](rendering-performance.md), [selective and deferred form editors](form-workflows.md#choose-the-picker-bundle), [indexed search](indexed-search.md), [layout](../packages/ui/components/layout/README.md) and [adaptive panels](../packages/ui/components/page-panel/README.md).
 
 ### Keep the application shell small
 

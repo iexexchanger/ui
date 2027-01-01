@@ -467,7 +467,7 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 1,
-    "referenceAsset": "reference/clipboard.a775c545e3908421.json",
+    "referenceAsset": "reference/clipboard.1b56a53f3c0827eb.json",
     "sourceAsset": "examples/clipboard-preview.2eca2b970fe0ac9b.txt"
   },
   {
@@ -2407,8 +2407,8 @@ export const COMPONENT_CATALOG: readonly ComponentCatalogEntry[] = [
     ],
     "section": "foundations",
     "parts": 1,
-    "referenceAsset": "reference/typography.4535d9915f28aeca.json",
-    "sourceAsset": "examples/typography-examples.b6c36fbc161e66f2.txt"
+    "referenceAsset": "reference/typography.9997b50d9910ca90.json",
+    "sourceAsset": "examples/typography-examples.1c02bfe62d243a19.txt"
   },
   {
     "name": "wheel-picker",

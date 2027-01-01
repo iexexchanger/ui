@@ -1,6 +1,5 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { DEFAULT_IMPORT_PREFIX } from '@iexexchanger/iex-ui-schema';
+import { componentGuide } from './assistant-guides.js';
 import { runBlocks } from './blocks.js';
 import {
     runAdd,
@@ -9,7 +8,7 @@ import {
     type CliContext,
     type CommandOptions,
 } from './commands.js';
-import { assertRealPathInsideDirectory, readTextFile, resolveConfigPath } from './fs.js';
+import { resolveConfigPath } from './fs.js';
 import { requireJsonObject, requireNonEmptyString, requireStringArray } from './json.js';
 import {
     loadConfig,
@@ -242,17 +241,9 @@ function catalogText(context: CliContext, name: string, values: readonly string[
             })),
         );
     }
-    const item = loaded.itemByName.get(value);
-    if (item?.type !== 'registry:ui') throw new Error('Unknown component: ' + value);
-    const path = assertRealPathInsideDirectory(
-        context.rootDir,
-        join(context.rootDir, 'docs/components', item.name + '.md'),
-    );
-    if (!existsSync(path)) throw new Error('Component reference unavailable in this catalog.');
-    const prefix = config?.importPrefix ?? DEFAULT_IMPORT_PREFIX;
-    const guide = readTextFile(path).replaceAll('@ui/', prefix + '/');
+    const guide = componentGuide(loaded, value, config?.importPrefix);
     const example = guide.indexOf('\n## Example\n');
-    if (example < 0) throw new Error('Missing example for ' + item.name);
+    if (example < 0) throw new Error('Missing example for ' + value);
     if (name === 'get_examples') return guide.slice(example).trim();
     return guide.slice(0, example).trim();
 }

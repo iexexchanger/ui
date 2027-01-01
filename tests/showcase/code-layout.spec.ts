@@ -14,7 +14,7 @@ for (const width of [320, 1280]) {
         const copy = command.getByRole('button', { name: 'Copy code' });
         const panel = command.locator('pre');
         await expect(copy).toBeVisible();
-        await expect(panel).toContainText('pnpm run cli init');
+        await expect(panel).toContainText('pnpm exec iex-ui init');
         await panel.scrollIntoViewIfNeeded();
 
         const bounds = await panel.evaluate(
@@ -97,7 +97,7 @@ for (const width of [320, 1280]) {
         const source = await panel.textContent();
         if (!source) throw new Error('The initialization command is empty.');
         expect(source).toMatch(
-            /^pnpm run cli init --cwd \.\.\/my-angular-workspace --template angular-workspace --project web --dry-run$/,
+            /^pnpm exec iex-ui init --cwd \. --template angular-workspace --project web --dry-run$/,
         );
         await copy.click();
         await expect(panel).toHaveAttribute('data-copied-command', source);
@@ -157,4 +157,23 @@ test('CLI options keep the prefix before the name in RTL', async ({ page }) => {
         'ltr',
     );
     await expect(section.locator('pre')).toHaveCSS('direction', 'ltr');
+});
+
+/**
+ * Only the checkout setup depends on repository scripts. A consumer can copy commands
+ * from the guides without defining custom scripts in the application.
+ */
+test('installed project instructions use the bundled CLI', async ({ page }) => {
+    for (const [path, selector] of [
+        ['/docs/cli', '#discover, #install, #registry, #validate'],
+        ['/docs/installation', '#add-components, #import-prefix, #adaptive-controls, #mobile-host'],
+        ['/docs/ui-sdk', '#sdk-installation'],
+    ]) {
+        await page.goto(path);
+        const commands = page.locator(selector).locator('pre');
+        await expect(commands.first()).toBeVisible();
+        const text = (await commands.allTextContents()).join('\n');
+        expect(text).toContain('pnpm exec iex-ui');
+        expect(text).not.toContain('pnpm run cli');
+    }
 });

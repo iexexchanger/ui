@@ -2,17 +2,19 @@
 
 ## Use the local catalog
 
-New projects map `@iex-ui` to `./registry/items/{name}.json`. The CLI reads this catalog from its own checkout, even when `--cwd` points to a separate Angular project. Once the checkout and dependencies are in place, inspection and installation work offline.
+New projects map `@iex-ui` to `./registry/items/{name}.json`. The [CLI installed from npm](installation-and-contracts.md#install-from-npm) resolves this path inside its bundled catalog. The [source checkout](installation-and-contracts.md#install-your-first-components) uses its own catalog. The `--cwd` option selects the application directory in either case.
+
+Run these commands from your initialized Angular workspace. You can inspect the local catalog and copy sources offline. Your package manager may need network access to install new dependencies.
 
 ```sh
-pnpm run cli registry list @iex-ui --json
-pnpm run cli registry health @iex-ui
-pnpm run cli add @iex-ui/button --cwd ../my-app --dry-run
+pnpm exec iex-ui registry list @iex-ui --json
+pnpm exec iex-ui registry health @iex-ui
+pnpm exec iex-ui add @iex-ui/button --dry-run
 ```
 
 Use `--json` with `list` or `health` to see the registry version, revision, and file count. The revision changes when a source file changes and you rebuild the catalog, even if the package version stays the same.
 
-Running `init` again preserves your current sources. If your configuration still points to a remote repository, change just the `@iex-ui` value in `iex-ui.config.json` to `./registry/items/{name}.json` to use the checkout for named catalog checks. The local catalog needs no `fetch` step.
+Running `init` again preserves your current sources. If your configuration still points to a remote repository, change just the `@iex-ui` value in `iex-ui.config.json` to `./registry/items/{name}.json` to check the local catalog. The local catalog needs no `fetch` step.
 
 ## Configure a remote source
 
@@ -32,13 +34,13 @@ The URL must end in `/registry/items/{name}.json`. The CLI uses the path before 
 
 ## Inspect and fetch a snapshot
 
-Run these commands from the iEX UI repository. Replace `../my-app` with the application directory that contains the registry configuration.
+Run these commands in the workspace where you configured `@team`.
 
 ```sh
-pnpm run cli registry list @team --cwd ../my-app --json
-pnpm run cli registry health @team@1.2.3 --cwd ../my-app
-pnpm run cli registry fetch @team@1.2.3 --cwd ../my-app --dry-run
-pnpm run cli registry fetch @team@1.2.3 --cwd ../my-app
+pnpm exec iex-ui registry list @team --json
+pnpm exec iex-ui registry health @team@1.2.3
+pnpm exec iex-ui registry fetch @team@1.2.3 --dry-run
+pnpm exec iex-ui registry fetch @team@1.2.3
 ```
 
 | Command | What it does |
@@ -56,8 +58,8 @@ The version after the second `@` must match the manifest at the configured URL. 
 Pass short item names after the source selector. Omit all names to keep a complete offline catalog.
 
 ```sh
-pnpm run cli registry fetch @team@1.2.3 button select --cwd ../my-app --dry-run --json
-pnpm run cli registry fetch @team@1.2.3 button select --cwd ../my-app --json
+pnpm exec iex-ui registry fetch @team@1.2.3 button select --dry-run --json
+pnpm exec iex-ui registry fetch @team@1.2.3 button select --json
 ```
 
 The CLI checks the whole dependency graph before resolving the selection. It includes shared dependencies once, preserves the publisher's item order and follows your icon configuration for built-in control symbols. The snapshot keeps every original file of a selected item so its checksum remains verifiable. For example, disabling natural dates still omits the parser from the installed app.
@@ -67,7 +69,7 @@ Compare `names`, `verifiedItems` and `files` with your intended selection. The `
 Save the returned `directory` and `pin` separately from the snapshot. Set `SNAPSHOT` and `PIN` to the reviewed values. Preview a targeted update using the same selection.
 
 ```sh
-pnpm run cli update button select --cwd ../my-app --snapshot "$SNAPSHOT" --pin "$PIN" --dry-run
+pnpm exec iex-ui update button select --snapshot "$SNAPSHOT" --pin "$PIN" --dry-run
 ```
 
 An update without names checks every installed item. If a partial snapshot omits any of them, the CLI stops before changing files. Fetch a full catalog to review upstream removals, or name only the families you intend to update. Fetch again after changing the icon configuration if the new mode requires additional dependencies.

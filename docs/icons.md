@@ -13,16 +13,17 @@ After [initializing the application](installation-and-contracts.md), set the top
 | `"both"`             | Lucide                  | Provide Font Awesome definitions for selected controls.                |
 | `"none"`             | Built-in indicators     | No icon package or provider required.                                  |
 
-For example, set `"icons": "none"` before installing Pagination. From the iEX UI checkout, preview the dependency plan and then apply it.
+For example, set `"icons": "none"` before installing Pagination. Preview the dependency changes in your Angular workspace, then apply them.
 
 ```sh
-pnpm run cli add pagination --cwd ../my-app --dry-run
-pnpm run cli add pagination --cwd ../my-app
+pnpm exec iex-ui add pagination --dry-run
+pnpm exec iex-ui add pagination
+pnpm install
 ```
 
 The CLI rewrites the copied imports to use small local indicators when Lucide is disabled. Pagination still shows direction arrows and keeps accessible action names during server rendering. The CLI never installs a Font Awesome package. The difference between `"fontawesome"` and `"none"`, or between `"both"` and `"lucide"`, is the definitions you register in Angular. The renderer accepts both icon formats in every mode.
 
-To switch an existing application, change `icons`, preview `pnpm run cli update --cwd ../my-app --dry-run`, and update the full installation. Review local conflicts and any imports you added yourself. The CLI preserves existing package declarations. Once the application has no remaining imports from an unused package, remove it with your package manager. Calling `provideUiIcons()` alone changes the appearance at runtime and leaves the installed dependencies intact.
+To switch an existing application, change `icons`, preview `pnpm exec iex-ui update --dry-run`, and update the full installation. Review local conflicts and any imports you added yourself. The CLI preserves existing package declarations. Once the application has no remaining imports from an unused package, remove it with your package manager. Calling `provideUiIcons()` alone changes the appearance at runtime and leaves the installed dependencies intact.
 
 ## Close an adaptive panel
 

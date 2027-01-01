@@ -15,11 +15,12 @@ Make sure the document declares the device viewport. Browsers that use a wide vi
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 ```
 
-From the library repository, install Drawer and the controls used by the application. Review the plan first when updating an existing installation.
+In your [initialized Angular workspace](installation-and-contracts.md#install-from-npm), preview the changes before adding Drawer and the controls your application uses.
 
 ```sh
-pnpm run cli add drawer select combobox date-picker --cwd ../my-app --dry-run
-pnpm run cli add drawer select combobox date-picker --cwd ../my-app
+pnpm exec iex-ui add drawer select combobox date-picker --dry-run
+pnpm exec iex-ui add drawer select combobox date-picker
+pnpm install
 ```
 
 Add the provider to the application's existing Angular configuration. It also works in route providers or a component's providers.

@@ -1,6 +1,6 @@
 # Verify an installed CLI archive
 
-Use this check before sharing a private release. The verifier runs the actual installed `iex-ui` binary, initializes new Angular projects and builds the installed components. It needs Node.js 24, the [repository toolchain](installation-and-contracts.md), npm, pnpm, Git, Playwright Chromium and access to the dependency registry or a populated package cache. Use only trusted archives. The test executes the packaged CLI and application code.
+Use this check before distributing a CLI archive. The verifier runs the actual installed `iex-ui` binary, initializes new Angular projects and builds the installed components. It needs Node.js 24, the [repository toolchain](installation-and-contracts.md), npm, pnpm, Git, tar, Playwright Chromium and access to the dependency registry or a populated package cache. Use only trusted archives. The test executes the packaged CLI and application code.
 
 ## Check the current checkout
 
@@ -9,6 +9,20 @@ pnpm run archive:verify
 ```
 
 This builds the CLI, stages its private package in a temporary directory and creates an npm tarball. The verifier records the result on standard output. Both the package and the projects are removed on completion. Nothing is published.
+
+## Check the public npm packages
+
+Follow [the npm release steps](releasing.md#prepare-the-npm-packages) to stage both archives.
+Run `pnpm run npm:verify --directory dist/npm/2.0.0` to install them separately, exercise
+the CLI, check all local MCP tools and verify ESM, TypeScript and JSON Schema imports.
+With a staged `release.json`, the verifier checks the archive hashes and the full directory
+digest before installing either file. You can also check a fresh directory named after
+the version containing just the two tarballs downloaded from npm. Compare the reported
+hashes with the original release record.
+
+Use `--public --archive <cli.tgz>` for the Angular and browser checks below. Without
+`--public` the verifier expects a private CLI. For upgrades, `--previous` accepts either
+package name. Use a separate report for each run.
 
 ## Check a staged release
 

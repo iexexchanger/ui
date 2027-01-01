@@ -5535,7 +5535,7 @@
           "page-panel"
         ],
         "framework": "angular",
-        "contentHash": "fa073dbecba06ea898bdb286c869b83a955541994ee5bee2c0dd4601373ddd3e"
+        "contentHash": "14568c7bba539bf968b7229bdc7ad4ed186fe1b9b70ff6fbfdcd8ccb650a0e7b"
       }
     },
     {
@@ -6379,7 +6379,7 @@
           "layout"
         ],
         "framework": "angular",
-        "contentHash": "56422e4bc1053e0d2993b3852e825ed886f72b62d95775347dceb585556ccddb"
+        "contentHash": "1cdddf76d72ed5695d377ee5e97a3b266ad8fd7f3ff7a5d39500fb9002a52fd0"
       }
     },
     {
@@ -7254,7 +7254,7 @@
           "popover"
         ],
         "framework": "angular",
-        "contentHash": "8a1c20263548a62307ffb7c9bac726db9a139c652241f40d71260235b32b3fbd"
+        "contentHash": "01d532d5e5fe9d57c28bdff570d51d67dc0d9342537a54a079b3e240be2a9300"
       }
     },
     {

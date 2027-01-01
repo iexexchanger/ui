@@ -4,11 +4,12 @@ Use [adaptive controls](adaptive-controls.md) alone for ordinary web pages. Add 
 
 ## Install and scope the adapter
 
-From the iEX UI checkout, preview the files and dependencies before updating a consumer.
+In your [initialized Angular workspace](installation-and-contracts.md#install-from-npm), preview the files and dependencies before adding the adapter and Drawer.
 
 ```sh
-pnpm run cli add drawer mobile-host --cwd ../my-app --dry-run
-pnpm run cli add drawer mobile-host --cwd ../my-app
+pnpm exec iex-ui add drawer mobile-host --dry-run
+pnpm exec iex-ui add drawer mobile-host
+pnpm install
 ```
 
 Register one factory per application or route. Angular resolves it in the injector that owns the listeners. Keep SDK access inside the client callback so server rendering can use the same configuration.

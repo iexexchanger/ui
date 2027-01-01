@@ -4,9 +4,20 @@ The CLI copies Angular source files from the iEX UI registry into your project a
 
 ## Run the CLI
 
-With a [verified package](../../docs/installation-and-contracts.md#install-from-a-team-archive), run `pnpm exec iex-ui` in the consumer instead. Inspect [release staging](../../docs/releasing.md) to build your own archive.
+In your [Angular workspace](../../docs/installation-and-contracts.md#choose-a-package), install the CLI as a development dependency. The package includes the component registry, schema validators, templates and [local MCP server](../../docs/assistant.md).
 
-Use Node.js 24 and pnpm 12.21.0. Run these commands from the repository root. The first command creates a local lockfile for a fresh checkout. Replace `../client-app` with your application directory.
+```sh
+pnpm add -D -E @iexexchanger/ui-cli@2.0.0
+pnpm exec iex-ui init --preset graphite
+pnpm exec iex-ui add button dialog --save-base
+pnpm install
+```
+
+Pass `--dry-run` to `init` or `add` to preview changes. Omit `--preset graphite` to keep the current palette. See the [npm instructions](../../docs/installation-and-contracts.md#install-from-npm) or [install a verified archive](../../docs/installation-and-contracts.md#install-from-a-team-archive) for other installation options.
+
+## Run from a checkout
+
+Use Node.js 24.15 or later in the 24.x line and pnpm 12.21.0. Run these commands from the repository root. The first command creates a local lockfile for a fresh checkout. Replace `../client-app` with your application directory.
 
 ```bash
 pnpm install --lockfile-only --ignore-scripts
@@ -22,11 +33,11 @@ pnpm run cli add @iex-ui/button dialog --cwd ../client-app
 
 Review each preview before running the command without `--dry-run`. The `add` command needs the configuration that `init` writes to your application. Subsequent CLI runs reuse the existing build. TypeScript loads on demand for setup and installation.
 
-Use either `button` or `@iex-ui/button` for a component in the checkout. Blocks use the same namespace, for example `pnpm run cli blocks view @iex-ui/search-toolbar`. The CLI keeps short names in the lockfile, so you can switch between the two forms without reinstalling anything.
-
 ## Commands
 
-Run each command with `pnpm run cli` from the repository root.
+Use `pnpm exec iex-ui` or `npm exec -- iex-ui` in your application. From the iEX UI repository root, use `pnpm run cli` and add `--cwd ../client-app` for application commands.
+
+Use either `button` or `@iex-ui/button` for a component. Blocks use the same namespace, for example `pnpm exec iex-ui blocks view @iex-ui/search-toolbar`. The CLI keeps short names in the lockfile, so you can switch between the two forms without reinstalling anything.
 
 | Command | Purpose |
 | --- | --- |
@@ -47,7 +58,7 @@ Run each command with `pnpm run cli` from the repository root.
 | `codemod <files...>` | Preview supported application import and template migrations. |
 | `codemod <files.ts...> --from-prefix @ui` | Preview moving installed imports to the configured prefix. Use `--apply` to write the changes. |
 | `release` / `rollback` | Compare a recorded release or preview a saved inverse patch. |
-| `pack <new-directory>` | Stage a standalone private CLI with the verified catalog. |
+| `pack <new-directory>` | Stage a standalone [private CLI](../../docs/cli-upgrades.md#build-a-private-cli-archive) from a checkout. |
 | `init --preset <name>` | Apply a built-in palette in the Angular setup transaction. |
 | `recipe <file.json>` | Preview a [Create recipe](../../docs/recipes.md) or apply it with `--apply`. |
 | `registry connect <url-pattern>` | Preview the [external client namespace and paths](../../docs/audits/registry-client.md) before using `--apply`. |

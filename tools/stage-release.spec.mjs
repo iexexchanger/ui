@@ -72,7 +72,12 @@ function invoke(...args) {
     });
 }
 
-it('previews a candidate without files and refuses version reuse or channel regression', () => {
+/**
+ * Provide the source identity and package metadata shared by public and
+ * private release previews without building or installing any dependencies.
+ * @returns {void}
+ */
+function prepareRepository() {
     const env = Object.fromEntries(
         Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')),
     );
@@ -105,6 +110,10 @@ it('previews a candidate without files and refuses version reuse or channel regr
     writeFileSync(join(root, 'packages/schema/package.json'), '{"version":"0.1.0"}');
     writeFileSync(join(root, 'registry/registry.json'), '{"version":"0.1.0","items":[]}');
     writeFileSync(join(root, 'pnpm-lock.yaml'), 'lockfileVersion: 9\n');
+}
+
+it('previews a candidate without files and refuses version reuse or channel regression', () => {
+    prepareRepository();
     const version = '1.0.0-rc.1';
     const preview = invoke('--version', version, '--dry-run');
     expect(preview.status, preview.stderr).toBe(0);
@@ -127,6 +136,35 @@ it('previews a candidate without files and refuses version reuse or channel regr
     writeFileSync(pointer, JSON.stringify({ version, sha256: 'a'.repeat(64) }));
     expect(invoke('--version', '0.9.0', '--apply').stderr).toContain('earlier release');
     expect(existsSync(join(output, '.staging'))).toBe(false);
+});
+
+it('previews independent npm artifacts without writing to either private channel', () => {
+    prepareRepository();
+    const version = '1.0.0-rc.1';
+    const npm = invoke('--npm', '--version', version, '--dry-run');
+    expect(npm.status, npm.stderr).toBe(0);
+    expect(JSON.parse(npm.stdout)).toMatchObject({
+        version,
+        archive: 'iexexchanger-ui-cli-1.0.0-rc.1.tgz',
+        directory: 'dist/npm/1.0.0-rc.1',
+        channel: 'npm',
+        applied: false,
+    });
+    expect(invoke('--npm', '--promote', '--version', version).stderr).toContain('private');
+    expect(existsSync(join(root, 'dist'))).toBe(false);
+});
+
+it('allows private and public archives to share a version but refuses to replace either', () => {
+    prepareRepository();
+    const version = '1.0.0-rc.1';
+    mkdirSync(join(root, 'dist/releases', version), { recursive: true });
+    expect(invoke('--npm', '--version', version).status).toBe(0);
+    const npmOutput = join(root, 'dist/npm', version);
+    mkdirSync(npmOutput, { recursive: true });
+    expect(invoke('--npm', '--version', version, '--apply').stderr).toContain('already exists');
+    expect(existsSync(join(npmOutput, 'candidate.json'))).toBe(false);
+    expect(existsSync(join(root, 'dist/npm/candidate.json'))).toBe(false);
+    expect(existsSync(join(root, 'dist/releases/candidate.json'))).toBe(false);
 });
 
 it('rejects ambiguous package and filesystem versions before touching the output', () => {

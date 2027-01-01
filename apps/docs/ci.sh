@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ ${CF_PAGES:-} != 1 || ${CF_PAGES_BRANCH:-} != 1.x || ${CF_PAGES_COMMIT_SHA:-} != "$(git rev-parse HEAD)" ]]; then
-    echo "Only a Cloudflare production build of the checked-out 1.x commit can publish." >&2
+if [[ ${CF_PAGES:-} != 1 || ${CF_PAGES_BRANCH:-} != 2.x || ${CF_PAGES_COMMIT_SHA:-} != "$(git rev-parse HEAD)" ]]; then
+    echo "Only a Cloudflare production build of the checked-out 2.x commit can publish." >&2
     exit 1
 fi
 

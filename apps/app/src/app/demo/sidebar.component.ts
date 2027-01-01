@@ -8,12 +8,14 @@ import {
     signal,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive, type IsActiveMatchOptions } from '@angular/router';
-import { CATALOG_GROUPS, DOC_LINKS, MAIN_LINKS, NEW_FAMILIES } from './catalog';
+import { CATALOG_GROUPS, MAIN_LINKS, NEW_FAMILIES } from './catalog';
+import { DOC_GROUPS } from './navigation';
 
 /**
  * Lists guides and component families in the sidebar and menu. Native details elements let
  * keyboard users collapse groups. The catalog and sidebar share new-component badges. The
- * sidebar reveals the current link without scrolling the article.
+ * sidebar reveals the current link without scrolling the article. The mobile menu
+ * keeps guide categories while omitting links already in the primary navigation.
  */
 @Component({
     selector: 'iex-demo-sidebar',
@@ -21,22 +23,24 @@ import { CATALOG_GROUPS, DOC_LINKS, MAIN_LINKS, NEW_FAMILIES } from './catalog';
     host: { class: 'demo-sidebar-content' },
     template: `
         <nav class="docs-navigation" aria-label="Documentation and components">
-            <div class="docs-navigation__group">
-                <h2>Getting started</h2>
-                @for (link of links(); track link.path) {
-                    <a
-                        #guide
-                        [routerLink]="link.path"
-                        routerLinkActive="is-active"
-                        [routerLinkActiveOptions]="matchPage"
-                        ariaCurrentWhenActive="page"
-                        (isActiveChange)="updateActiveLink($event, guide)"
-                        (click)="navigate.emit()"
-                    >
-                        {{ link.title }}
-                    </a>
-                }
-            </div>
+            @for (section of sections(); track section.title) {
+                <div class="docs-navigation__group">
+                    <h2>{{ section.title }}</h2>
+                    @for (link of section.links; track link.path) {
+                        <a
+                            #guide
+                            [routerLink]="link.path"
+                            routerLinkActive="is-active"
+                            [routerLinkActiveOptions]="matchPage"
+                            ariaCurrentWhenActive="page"
+                            (isActiveChange)="updateActiveLink($event, guide)"
+                            (click)="navigate.emit()"
+                        >
+                            {{ link.title }}
+                        </a>
+                    }
+                </div>
+            }
             @for (group of groups; track group.path) {
                 <details class="docs-navigation__group" open>
                     <summary>{{ group.title }}</summary>
@@ -72,11 +76,12 @@ export class SidebarComponent {
      * and keep the guides in order.
      */
     readonly mobile = input(false);
-    protected readonly links = computed(() => {
-        if (!this.mobile()) {
-            return DOC_LINKS;
-        }
-        return DOC_LINKS.filter((link) => !MAIN_LINKS.some((main) => main.path === link.path));
+    protected readonly sections = computed(() => {
+        if (!this.mobile()) return DOC_GROUPS;
+        return DOC_GROUPS.map(({ title, links }) => ({
+            title,
+            links: links.filter((link) => !MAIN_LINKS.some((main) => main.path === link.path)),
+        }));
     });
     protected readonly newFamilies = NEW_FAMILIES;
     protected readonly groups = CATALOG_GROUPS;

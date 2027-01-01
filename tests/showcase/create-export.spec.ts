@@ -43,8 +43,21 @@ test('the export dialog shows package manager commands, validates the directory 
     await expect(text).toBeFocused();
     await dialog.getByRole('radio', { name: 'Existing Project' }).check();
     await expect(text).toHaveValue(
+        /^cd team-dashboard\nnpm install --save-dev --save-exact @iexexchanger\/ui-cli@2\.0\.0\n/,
+    );
+    await expect(text).toHaveValue(/npm exec -- iex-ui theme import iex-theme.json\nnpm install$/);
+    const checkout = dialog.getByRole('checkbox', { name: 'Use the iEX UI checkout' });
+    await checkout.check();
+    await expect(text).toHaveValue(
         /pnpm run cli theme import iex-theme.json --cwd ..\/team-dashboard/,
     );
+    await dialog.getByRole('radio', { name: 'Theme only' }).check();
+    await expect(text).toHaveValue(
+        'pnpm run cli theme import iex-theme.json --cwd ../team-dashboard',
+    );
+    await checkout.uncheck();
+    await dialog.getByRole('radio', { name: 'yarn', exact: true }).check();
+    await expect(text).toHaveValue('cd team-dashboard\nyarn iex-ui theme import iex-theme.json');
 });
 
 test('the 320 px layout copies extended CSS and preserves settings without horizontal scrolling', async ({

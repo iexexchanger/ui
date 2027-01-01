@@ -8,7 +8,7 @@
   <a href="https://ui.iexexchanger.com">Documentation</a> ·
   <a href="docs/components">Components</a> ·
   <a href="docs/installation-and-contracts.md">Installation</a> ·
-  <a href="docs/assistant.md">MCP setup</a>
+  <a href="docs/assistant.md">AI assistants</a>
 </p>
 
 <picture>
@@ -20,21 +20,22 @@
 
 The iEX UI CLI copies component source files into your Angular app. You can customize the templates and styles in place and track your changes in Git.
 
-[Install the CLI](docs/installation-and-contracts.md#install-from-a-team-archive), then run these commands from the root of your app.
+Run these commands from your Angular app's root directory. See the [installation guide](docs/installation-and-contracts.md#choose-a-package) for prerequisites and npm commands.
 
 ```sh
+pnpm add -D -E @iexexchanger/ui-cli@2.0.0
 pnpm exec iex-ui init --preset graphite
 pnpm exec iex-ui add button dialog select --save-base
 pnpm install
 ```
 
-The first command applies the Graphite color palette. The `--save-base` flag keeps the original component files so you can [compare updates](docs/cli-upgrades.md#review-a-merge-and-undo-an-update) with your local edits.
+Omit `--preset graphite` to keep your existing palette. The `--save-base` flag keeps the original component files so you can [compare updates](docs/cli-upgrades.md#review-a-merge-and-undo-an-update) with your local edits.
 
-If you cloned this repository, you can [run the CLI from source](docs/installation-and-contracts.md#install-your-first-components) or [start the gallery locally](CONTRIBUTING.md).
+If you cloned this repository, you can [run the CLI from source](docs/installation-and-contracts.md#install-your-first-components) or [start the gallery locally](CONTRIBUTING.md). For custom theme tools, see the [standalone schema API](docs/portable-themes.md#extend-one-brand).
 
 ## AI assistants
 
-[Connect your coding assistant via MCP](docs/assistant.md) to explore component APIs and examples, inspect project settings, and preview installations without changing any files.
+[Install the iEX UI skill](docs/assistant.md#install-the-iex-ui-skill) for Angular guidance or print it with `pnpm exec iex-ui skill`. [Connect MCP](docs/assistant.md#start-the-local-server) to search the [bundled registry](docs/assistant.md#use-the-bundled-registry) and preview changes in your project without writing files.
 
 ## License
 

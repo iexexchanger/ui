@@ -116,7 +116,7 @@ Open `/foundations` in the gallery to try this example. See the [Angular source]
                 <pre
                     tabindex="0"
                     aria-label="Command example"
-                ><code>pnpm run cli add typography</code></pre>
+                ><code>pnpm exec iex-ui add typography</code></pre>
                 <h5>Reading mode</h5>
                 <p>Choose Reading above to increase the type size and the space between lines.</p>
                 <h6>Editor’s note</h6>

@@ -27,16 +27,26 @@ Open **State contrast in both palettes** to check focus, selection, destructive 
 
 ## Apply a profile
 
-Initialize the [consumer](installation-and-contracts.md), put the file at `../my-app/themes/iex-profile.json` and run these commands from the iEX UI checkout.
+[Initialize your Angular application](installation-and-contracts.md#install-from-npm), save the profile as `themes/iex-profile.json` and run these commands from the application root.
 
 ```sh
-pnpm run cli theme import themes/iex-profile.json --cwd ../my-app --dry-run
-pnpm run cli theme import themes/iex-profile.json --cwd ../my-app
+pnpm exec iex-ui theme import themes/iex-profile.json --dry-run
+pnpm exec iex-ui theme import themes/iex-profile.json
 ```
+
+With npm, replace `pnpm exec iex-ui` with `npm exec -- iex-ui`. From a [source checkout](installation-and-contracts.md#install-your-first-components), use `pnpm run cli` and append `--cwd ../my-app`.
 
 The CLI resolves aliases and writes light and dark declarations inside the managed theme section. Keep the original JSON to retain the editor settings and alias graph. The stylesheet references font families. Supply any required font files in the application.
 
 ## Extend one brand
+
+For custom theme tools, install the standalone schema package in your tooling project. The [CLI](installation-and-contracts.md#choose-a-package) already includes the validators it uses to install components.
+
+```sh
+npm install --save-dev --save-exact @iexexchanger/ui-schema@2.0.0
+```
+
+With pnpm, use `pnpm add -D -E @iexexchanger/ui-schema@2.0.0`. If your team supplied a verified archive, replace the package name and version with the local path, such as `./iexexchanger-ui-schema-2.0.0.tgz`.
 
 The schema package accepts a version 1 palette as a starting point. Migration preserves its values, sets density to `default` and motion to `system`, and starts with an empty editor record. Version 2 requires `light`, `dark`, `density`, `motion` and `editor` alongside the schema version. The [validator](../packages/schema/src/profile.ts) checks the supported properties and units, rejects unknown or circular references, and freezes both palettes.
 
@@ -46,7 +56,7 @@ import {
     extendProfile,
     getTheme,
     serializeThemeSource,
-} from '@iexexchanger/iex-ui-schema';
+} from '@iexexchanger/ui-schema';
 
 const product = extendProfile(designProfile(getTheme('teal')), {
     light: {
@@ -76,7 +86,7 @@ A local check with Style Dictionary 5.8.1 and an empty transform list resolved a
 
 ```ts
 import StyleDictionary from 'style-dictionary';
-import { fromDesignTokens, toDesignTokens } from '@iexexchanger/iex-ui-schema';
+import { fromDesignTokens, toDesignTokens } from '@iexexchanger/ui-schema';
 
 const input = toDesignTokens(customer);
 const dictionary = new StyleDictionary({

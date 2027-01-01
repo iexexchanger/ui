@@ -1,0 +1,279 @@
+@switch (guide()) {
+    @case ('mcp') {
+        <section id="local-server" class="docs-section">
+            <h2>Local server</h2>
+            <p>
+                <a routerLink="/docs/installation" fragment="install-cli">Install the CLI</a>
+                in your Angular workspace. The Model Context Protocol (MCP) server runs on demand
+                over standard input and output. It reads your project settings and the bundled
+                catalog. You can use it offline after installation.
+            </p>
+            <iex-code-block code="pnpm exec iex-ui info --json" language="terminal" />
+            <p>
+                Check the project, aliases and icon settings. A new project can browse the catalog
+                before initialization. Run initialization before asking for an installation preview.
+            </p>
+        </section>
+        <section id="client-config" class="docs-section">
+            <h2>Configure a client</h2>
+            <p>
+                Open your Angular workspace in a trusted project. Choose your client and merge the
+                server entry into the file shown below. Keep any existing servers.
+            </p>
+            <ui-tabs defaultValue="Codex" compactLabel="MCP client" class="min-w-0 gap-3">
+                <ui-tabs-list aria-label="MCP client" activateOnFocus>
+                    @for (client of clients; track client.name) {
+                        <button uiTabsTrigger [value]="client.name">{{ client.name }}</button>
+                    }
+                </ui-tabs-list>
+                @for (client of clients; track client.name) {
+                    <ui-tabs-content [value]="client.name" keepMounted [tabIndex]="-1">
+                        <ng-template>
+                            <h3 class="sr-only">{{ client.name }} · {{ client.file }}</h3>
+                            <iex-code-block
+                                [code]="client.code"
+                                [language]="client.language"
+                                [label]="client.file"
+                            />
+                            @if (client.name === 'VS Code') {
+                                <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+                                    Use the Copilot harness with workspace configuration enabled.
+                                </p>
+                            }
+                        </ng-template>
+                    </ui-tabs-content>
+                }
+            </ui-tabs>
+            <p>
+                The client runs the installed CLI with npx in offline mode. Start it from the
+                directory containing your Angular configuration. For multiple applications, append
+                <code>"--project", "web"</code>
+                to the arguments and replace web with your application name.
+            </p>
+        </section>
+        <section id="tools-and-prompts" class="docs-section">
+            <h2>Tools, resources and prompts</h2>
+            <p>
+                Use the
+                <a
+                    href="https://github.com/iexexchanger/ui/blob/2.x/docs/assistant.md#check-the-connection"
+                >
+                    tool reference
+                </a>
+                to check arguments and results. The server reads the current project and the catalog
+                bundled with your CLI. It never installs components or changes project files.
+            </p>
+            <ul>
+                <li>
+                    <strong>Explore.</strong>
+                    Find components by selector, check dependencies or inspect a block before
+                    choosing a layout.
+                </li>
+                <li>
+                    <strong>Plan.</strong>
+                    Use the
+                    <code>plan_component</code>
+                    prompt with a component name such as button to preview files and dependencies.
+                </li>
+                <li>
+                    <strong>Review.</strong>
+                    Use the
+                    <code>review_updates</code>
+                    prompt to identify local edits to preserve before updating.
+                </li>
+            </ul>
+            <p>
+                If your client supports MCP resources, attach
+                <code>iex-ui://components/button</code>
+                for a single API and example or
+                <code>iex-ui://guides/skill</code>
+                for the complete skill. Other clients can use the tools directly.
+            </p>
+        </section>
+        <section id="check-tools" class="docs-section">
+            <h2>Check the connection</h2>
+            <p>Restart the client and ask the assistant to try this task.</p>
+            <p class="doc-notice">
+                Find Select, show a keyboard-accessible example and preview adding it with Dialog.
+                Leave the project unchanged.
+            </p>
+            <p>
+                Check the tool history for project details from
+                <code>get_project_info</code>
+                and examples from
+                <code>get_examples</code>
+                before the
+                <code>preview_install</code>
+                call. If you see the wrong application, check the working directory and restart the
+                server. For missing packages, install the CLI in that workspace first. See the
+                <a routerLink="/docs/skills">Skills</a>
+                guide for reusable instructions.
+            </p>
+        </section>
+    }
+    @case ('skills') {
+        <section id="install-skill" class="docs-section">
+            <h2>Install the skill</h2>
+            <p>
+                The
+                <a href="https://github.com/iexexchanger/ui/blob/2.x/skills/iex-ui/SKILL.md">
+                    iEX UI skill
+                </a>
+                teaches an assistant how to discover component APIs, respect your import aliases and
+                review changes to copied files. Read the instructions before installing them.
+            </p>
+            <iex-code-block code="npx skills add iexexchanger/ui" language="terminal" />
+            <p>
+                Run the command from your application and select a compatible client. Choose the
+                project scope to keep the instructions local. This installs the current GitHub
+                version. Add
+                <code>--list</code>
+                to inspect available skills before installing.
+            </p>
+        </section>
+        <section id="local-skill" class="docs-section">
+            <h2>Use the installed CLI</h2>
+            <p>
+                Use the
+                <a routerLink="/docs/installation" fragment="install-cli">local CLI</a>
+                to print the instructions that match your installed version.
+            </p>
+            <iex-code-block code="pnpm exec iex-ui skill" language="terminal" />
+            <p>
+                Save the Markdown as
+                <code>iex-ui/SKILL.md</code>
+                in your client's skills directory. Keep one copy per client and review local edits
+                before replacing it. The command only prints the file. It leaves client settings
+                unchanged.
+            </p>
+        </section>
+        <section id="try-skill" class="docs-section">
+            <h2>Try a request</h2>
+            <p>
+                Check what your assistant can discover about the Angular application. Compare the
+                reported import prefix, icon settings and installed items with the proposed plan.
+            </p>
+            <iex-code-block code="pnpm exec iex-ui info --json" language="terminal" />
+            <p class="doc-notice">
+                Use the iEX UI skill to plan a settings form. Check our import prefix and icons,
+                reuse existing controls and show the files needed for a new Select.
+            </p>
+            <p>
+                The skill works with CLI commands. Connect
+                <a routerLink="/docs/mcp">MCP</a>
+                if you want the assistant to look up examples and preview changes through read-only
+                tools.
+            </p>
+        </section>
+    }
+    @case ('registry') {
+        <section id="local-catalog" class="docs-section">
+            <h2>Local catalog</h2>
+            <p>
+                The
+                <a routerLink="/docs/installation" fragment="install-cli">CLI package</a>
+                includes the source catalog. Use
+                <code>&#64;iex-ui/button</code>
+                or
+                <code>button</code>
+                to select a family. Import Button from
+                <code>&#64;ui/components/button</code>
+                with the default alias. Run these commands from the root of an initialized Angular
+                workspace.
+            </p>
+            <iex-code-block [code]="inspect" language="terminal" />
+            <p>
+                The preview lists only the sources and dependencies needed for Button. The local
+                <a routerLink="/docs/mcp">MCP server</a>
+                uses this same catalog.
+            </p>
+        </section>
+        <section id="static-catalog" class="docs-section">
+            <h2>Static registry</h2>
+            <p>
+                Compatible clients can discover the catalog at
+                <a href="https://ui.iexexchanger.com/r/registry.json">/r/registry.json</a>
+                and open
+                <a href="https://ui.iexexchanger.com/r/button.json">/r/button.json</a>
+                to inspect the source for Button. Use the native CLI for custom paths, optional
+                dependencies and reviewed updates. Preserve the
+                <a href="https://ui.iexexchanger.com/THIRD_PARTY_NOTICES.md">third-party notices</a>
+                with the files you distribute.
+            </p>
+        </section>
+        <section id="connect-client" class="docs-section">
+            <h2>Connect a client</h2>
+            <p>
+                Keep the name placeholder in the public registry URL. The preview shows changes to
+                <code>components.json</code>
+                and TypeScript aliases without contacting the host.
+            </p>
+            <iex-code-block [code]="connect" language="terminal" />
+            <p>
+                Review the paths, then replace
+                <code>--dry-run</code>
+                with
+                <code>--apply</code>
+                to save the mapping. Native sources in
+                <code>iex-ui.config.json</code>
+                stay unchanged. See the
+                <a
+                    href="https://github.com/iexexchanger/ui/blob/2.x/docs/audits/registry-client.md"
+                >
+                    client compatibility guide
+                </a>
+                for shared workspaces and pinned Angular versions.
+            </p>
+            <p>
+                After applying the mapping, open
+                <a href="https://ui.iexexchanger.com/r/button.json">the Button entry</a>
+                in your registry client. Check its source paths before installing. If the preview
+                reports
+                <code>discoveryOnly</code>
+                as true, browse with the client and install through the iEX UI CLI.
+            </p>
+        </section>
+    }
+    @case ('llms') {
+        <section id="index" class="docs-section">
+            <h2>Find the right guide</h2>
+            <p>
+                Start with
+                <a href="https://ui.iexexchanger.com/llms.txt">/llms.txt</a>
+                to find guides and components by topic. An assistant can fetch just the pages needed
+                for a task.
+            </p>
+            <p>
+                Use
+                <a href="https://ui.iexexchanger.com/docs/installation.md">/docs/installation.md</a>
+                for setup and
+                <a href="https://ui.iexexchanger.com/docs/mcp.md">/docs/mcp.md</a>
+                for local tools.
+            </p>
+        </section>
+        <section id="component-reference" class="docs-section">
+            <h2>Read a component API</h2>
+            <p>
+                Give the assistant a component reference such as
+                <a href="https://ui.iexexchanger.com/components/button.md">/components/button.md</a>
+                and the relevant application template. Ask it to check the selectors, imports,
+                labels and disabled state against the files installed in your project.
+            </p>
+            <p>
+                Open
+                <a href="https://ui.iexexchanger.com/components.json">/components.json</a>
+                for a machine-readable list of families, selectors and aliases.
+            </p>
+        </section>
+        <section id="full-reference" class="docs-section">
+            <h2>Full reference</h2>
+            <p>
+                Download
+                <a href="https://ui.iexexchanger.com/llms-full.txt">/llms-full.txt</a>
+                for offline reference or cross-component work. It combines guides and component
+                documentation from the same build. Local customizations and application settings
+                stay in your workspace.
+            </p>
+        </section>
+    }
+}

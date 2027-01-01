@@ -95,7 +95,20 @@
                         hyphens.
                     </p>
                 }
-                @if (showSetup()) {
+                @if (target() === 'Existing Project') {
+                    <div class="blocks text-[13px]">
+                        <label>
+                            <input
+                                #local
+                                type="checkbox"
+                                [checked]="checkout()"
+                                (change)="checkout.set(local.checked)"
+                            />
+                            Use the iEX UI checkout
+                        </label>
+                    </div>
+                }
+                @if (showManager()) {
                     <div class="manager">
                         <span>Package manager</span>
                         <fieldset class="segments" aria-label="Package manager">

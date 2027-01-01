@@ -18,6 +18,45 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'ai-guides-and-project-skills',
+        date: '2027-01-01',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Find assistant tools and project instructions in the AI guides',
+        description:
+            'Connect the local MCP server, install the project skill or share a single component guide with your coding assistant.',
+        details: [
+            'Open the AI section in the documentation menu and choose MCP, Skills, Registry or llms.txt.',
+            'Choose your client to copy the configuration. Attach a component guide or use a prompt to plan an installation or review local edits.',
+            'Ask for a preview of adding Button. Check the proposed files and dependencies before using the CLI to apply the change.',
+        ],
+        components: ['button'],
+        links: [
+            { title: 'Connect MCP', path: '/docs/mcp' },
+            { title: 'Install the skill', path: '/docs/skills' },
+        ],
+    },
+    {
+        id: 'npm-cli-and-schema',
+        date: '2027-01-01',
+        status: 'unreleased',
+        category: 'feature',
+        title: 'Install the CLI and use the schema in your own tools',
+        description:
+            'The iEX UI CLI includes the component catalog and a local MCP server. A separate schema package lets you validate project settings without installing the CLI.',
+        details: [
+            'Run iex-ui --version to check the installed catalog. Preview iex-ui add button --dry-run before copying the source files into your Angular app.',
+            'Use @iexexchanger/ui-schema for TypeScript types, runtime validators and JSON Schemas.',
+            'When your application pins Angular to an exact version, the CLI matches missing Angular dependencies to that version to avoid peer conflicts.',
+            'In Create, select your package manager to copy commands for an existing Angular app. The checkout option keeps the source workflow available.',
+        ],
+        components: ['button'],
+        links: [
+            { title: 'Installation', path: '/docs/installation' },
+            { title: 'Button examples', path: '/components/button#examples' },
+        ],
+    },
+    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',

@@ -14,7 +14,9 @@ import {
 import {
     assertCompatibleDependency,
     assertProjectCompatibility,
+    CDK_FRAMEWORK_PEERS,
     isDependencyRange,
+    missingDependencyVersion,
     readDeclaredDependencies,
 } from './compatibility.js';
 import { assertRealPathInsideDirectory, formatRelativeImport, readJsonFile, relativePosix, type AtomicWrite } from './fs.js';
@@ -495,8 +497,8 @@ function configurePostcss(projectPath: ProjectPath): AtomicWrite {
 }
 
 /**
- * Checks every declaration of an installed package in place. For new packages, validate the range
- * in the publisher's manifest.
+ * Preserve every declared dependency. When the application pins Angular core, also plan the
+ * required CDK peers so the first package manager install can resolve the entire framework.
  * @param rootDir Local registry root.
  * @param projectPath Path resolver scoped to the application.
  * @returns Planned package.json write for the shared transaction.
@@ -507,11 +509,19 @@ function configureDependencies(rootDir: string, projectPath: ProjectPath): Atomi
     const repository = requireJsonObject(readJsonFile(join(rootDir, 'package.json')), 'registry package.json');
     const peers = requireJsonObject(repository['peerDependencies'], 'registry peerDependencies');
     const dev = requireJsonObject(repository['devDependencies'], 'registry devDependencies');
-    assertProjectCompatibility(packageJson, repository, true);
+    const angularVersion = assertProjectCompatibility(packageJson, repository, true);
     const declared = readDeclaredDependencies(packageJson);
-
-    for (const [name, section] of SETUP_DEPENDENCIES) {
-        const required = requireNonEmptyString(peers[name] ?? dev[name], `registry dependency ${name}`);
+    const packages = new Map<string, string>(SETUP_DEPENDENCIES);
+    if (angularVersion) {
+        for (const peer of CDK_FRAMEWORK_PEERS) {
+            packages.set(peer, 'dependencies');
+        }
+    }
+    for (const [name, section] of packages) {
+        const required = requireNonEmptyString(
+            peers[name] ?? dev[name],
+            `registry dependency ${name}`,
+        );
         if (!isDependencyRange(required)) {
             throw new Error(`Invalid registry dependency range for ${name}.`);
         }
@@ -521,8 +531,12 @@ function configureDependencies(rootDir: string, projectPath: ProjectPath): Atomi
                 assertCompatibleDependency(name, version, required);
             }
         } else {
-            const dependencies = requireJsonObject(packageJson[section] ?? {}, `package.json ${section}`);
-            packageJson[section] = { ...dependencies, [name]: required };
+            const dependencies = requireJsonObject(
+                packageJson[section] ?? {},
+                `package.json ${section}`,
+            );
+            const version = missingDependencyVersion(name, required, angularVersion);
+            packageJson[section] = { ...dependencies, [name]: version };
         }
     }
 

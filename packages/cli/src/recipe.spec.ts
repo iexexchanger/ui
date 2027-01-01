@@ -140,7 +140,10 @@ it('previews by default and atomically applies a pinned profile, block and its d
 });
 
 it.each([
-    [{ catalog: { ...sample.catalog, revision: '0'.repeat(64) } }, /revision/i],
+    [
+        { catalog: { ...sample.catalog, revision: '0'.repeat(64) } },
+        /revision.*CLI version or archive/i,
+    ],
     [{ blocks: { 'summary-card': '0'.repeat(64) } }, /block.*hash/i],
     [{ icons: 'none' }, /icons/i],
     [{ naturalDates: false }, /naturalDates/i],

@@ -6,12 +6,13 @@ All three use the same arrow navigation rules while each control owns its focus 
 
 ## Install the standalone directives
 
-Run these commands in the iEX UI checkout for an [initialized Angular app](installation-and-contracts.md).
-Replace `../my-app` with the project directory and install any dependencies the CLI adds.
+Run these commands in your [initialized Angular workspace](installation-and-contracts.md#install-from-npm).
+Review the preview before adding the directives and installing their dependencies.
 
 ```sh
-pnpm run cli add behavior-listbox --cwd ../my-app --dry-run
-pnpm run cli add behavior-listbox --cwd ../my-app
+pnpm exec iex-ui add behavior-listbox --dry-run
+pnpm exec iex-ui add behavior-listbox
+pnpm install
 ```
 
 The narrow import below works with the default alias. An app that already installs

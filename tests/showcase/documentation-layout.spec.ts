@@ -108,6 +108,30 @@ test('the mobile table of contents returns from source code to the live example'
 });
 
 /**
+ * A consumer project has the installed binary but no repository scripts.
+ * Each command must work from the project that owns the component sources.
+ */
+test('component commands use the installed CLI for every package manager', async ({ page }) => {
+    await page.goto('/components/button');
+    const setup = page.locator('#installation');
+    for (const [manager, prefix] of [
+        ['pnpm', 'pnpm exec iex-ui'],
+        ['npm', 'npm exec -- iex-ui'],
+        ['yarn', 'yarn iex-ui'],
+        ['bun', 'bun run iex-ui'],
+    ]) {
+        await setup.getByRole('button', { name: manager, exact: true }).click();
+        await expect(setup.locator('pre')).toHaveText(prefix + ' add button');
+    }
+    await setup.getByRole('button', { name: 'Manual' }).click();
+    await expect(setup).toContainText('bun run iex-ui add button --dry-run');
+    await setup.getByRole('link', { name: 'Setup guide' }).click();
+    await expect(page.locator('#install-cli pre')).toContainText('@iexexchanger/ui-cli@2.0.0');
+    await expect(page.locator('#archive pre')).toContainText('pnpm add -D ./iex-ui.tgz');
+    await expect(page.locator('#initialize pre')).toContainText('pnpm run cli init --cwd');
+});
+
+/**
  * Both rows of controls remain usable on a phone. The copy button sits beside the wrapping command
  * and must not cover it after a package manager change.
  */
@@ -120,7 +144,7 @@ test('the install command and example controls fit a phone screen', async ({ pag
     const installation = page.locator('#installation');
     await installation.getByRole('button', { name: 'npm', exact: true }).click();
     const command = installation.locator('pre');
-    await expect(command).toHaveText('npm run cli -- add responsive-overlay');
+    await expect(command).toHaveText('npm exec -- iex-ui add responsive-overlay');
     const copy = installation.getByRole('button', { name: 'Copy code' });
     const [action, code] = await measureRow(copy, command);
     expect(code.x + code.width).toBeLessThanOrEqual(action.x);

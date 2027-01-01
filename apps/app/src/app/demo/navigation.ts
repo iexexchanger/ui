@@ -29,7 +29,7 @@ export const DEMO_SECTIONS = [
     },
 ] as const;
 
-export const DOC_LINKS = [
+const START_LINKS = [
     { path: '/docs/introduction', title: 'Introduction' },
     { path: '/components', title: 'Components' },
     { path: '/docs/installation', title: 'Installation' },
@@ -42,6 +42,44 @@ export const DOC_LINKS = [
     { path: '/docs/ui-sdk', title: 'UI SDK' },
     { path: '/examples', title: 'All examples' },
 ] as const;
+
+/**
+ * Keep the AI sidebar, search results, page descriptions and text index in sync.
+ * Each guide also has a standalone Markdown export at its path with a .md suffix.
+ */
+export const AI_GUIDES = {
+    mcp: {
+        path: '/docs/mcp',
+        title: 'MCP',
+        description:
+            'Connect a coding assistant to the local component catalog and preview installations without changing project files.',
+    },
+    skills: {
+        path: '/docs/skills',
+        title: 'Skills',
+        description:
+            'Give a coding assistant project-specific instructions for installing, composing and updating Angular components.',
+    },
+    registry: {
+        path: '/docs/registry',
+        title: 'Registry',
+        description:
+            'Explore the bundled source catalog and connect compatible tools to a static registry.',
+    },
+    llms: {
+        path: '/docs/llms',
+        title: 'llms.txt',
+        description:
+            'Find individual guides, component APIs and the full documentation in plain text and Markdown.',
+    },
+} as const;
+
+const aiLinks = Object.values(AI_GUIDES);
+export const DOC_GROUPS = [
+    { title: 'Getting started', links: START_LINKS },
+    { title: 'AI', links: aiLinks },
+] as const;
+export const DOC_LINKS = [...START_LINKS, ...aiLinks] as const;
 
 /** Full-screen tools available through the header and site search. */
 export const DESIGN_LINKS = [

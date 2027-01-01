@@ -881,7 +881,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "layout": {
     "files": 8,
-    "bytes": 20602,
+    "bytes": 20690,
     "packages": [
       "@angular/common",
       "@angular/core"
@@ -1104,7 +1104,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "page-panel": {
     "files": 95,
-    "bytes": 496072,
+    "bytes": 496160,
     "packages": [
       "@angular/cdk",
       "@angular/common",
@@ -1340,7 +1340,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "responsive-overlay": {
     "files": 115,
-    "bytes": 599483,
+    "bytes": 599571,
     "packages": [
       "@angular/cdk",
       "@angular/common",

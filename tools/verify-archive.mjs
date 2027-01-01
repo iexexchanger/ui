@@ -12,6 +12,7 @@ import {
     rmSync,
     writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,7 +27,10 @@ import {
 } from './verify-consumers.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const cliPackage = '@iexexchanger/iex-ui-cli';
+/** @type {{valid: (version: string) => string | null}} */
+const semver = createRequire(join(root, 'packages/cli/package.json'))('semver');
+export const privateCliPackage = '@iexexchanger/iex-ui-cli';
+export const publicCliPackage = '@iexexchanger/ui-cli';
 const families = ['button', 'dialog', 'select'];
 
 /**
@@ -148,6 +152,70 @@ function pack(directory) {
 }
 
 /**
+ * Require the public name and executable when reviewing either a staged package or a
+ * downloaded tarball. Consumer installations must work outside the publisher workspace
+ * without running package scripts. Require the four runtime dependencies used by the
+ * CLI, each pinned to a registry version without aliases, local links or catalog entries.
+ * @param {Record<string, unknown>} manifest Top-level CLI package.json object.
+ * @returns {void}
+ */
+export function assertPublicCliManifest(manifest) {
+    assert.equal(manifest['name'], publicCliPackage);
+    assert.ok(
+        manifest['private'] === undefined || manifest['private'] === false,
+        'The public CLI cannot be private.',
+    );
+    const publish = requireObject(manifest['publishConfig'], 'publishConfig');
+    assert.equal(publish['access'], 'public', 'Expected public npm access.');
+    const repository = requireObject(manifest['repository'], 'repository');
+    assert.equal(repository['directory'], 'packages/cli', 'Expected the CLI repository directory.');
+    assert.deepEqual(manifest['bin'], { 'iex-ui': 'bin/iex-ui.js' });
+    assert.equal(manifest['scripts'], undefined, 'The public CLI must not run package scripts.');
+    const dependencies = requireObject(manifest['dependencies'], 'dependencies');
+    assert.deepEqual(
+        Object.keys(dependencies).sort(),
+        ['@angular/compiler', 'postcss', 'semver', 'typescript'],
+        'Expected only the four CLI runtime dependencies.',
+    );
+    for (const [dependency, version] of Object.entries(dependencies)) {
+        assert.ok(
+            typeof version === 'string' && semver.valid(version) === version,
+            'Expected a pinned external dependency in the public CLI: ' + dependency,
+        );
+    }
+    for (const field of ['devDependencies', 'optionalDependencies', 'peerDependencies']) {
+        assert.equal(manifest[field], undefined, 'Unexpected public CLI field: ' + field);
+    }
+}
+
+/**
+ * Check the package the consumer will install before resolving any dependencies. A previous
+ * release can come from either channel, but the candidate must match the requested channel.
+ * Read only the manifest without extracting the archive into the consumer.
+ * @param {string} path Trusted local npm tarball.
+ * @param {typeof privateCliPackage | typeof publicCliPackage} [expected] Candidate package name.
+ * @returns {{path: string, name: typeof privateCliPackage | typeof publicCliPackage}} Installation input.
+ */
+function cliArchive(path, expected) {
+    const filename = resolve(path);
+    const contents = run(dirname(filename), 'tar', [
+        '-xOf',
+        basename(filename),
+        'package/package.json',
+    ]);
+    const manifest = requireObject(JSON.parse(contents), 'CLI archive manifest');
+    const name = manifest['name'];
+    if (expected) assert.equal(name, expected, 'Expected a CLI archive named ' + expected);
+    if (name === publicCliPackage) {
+        assertPublicCliManifest(manifest);
+    } else {
+        assert.equal(name, privateCliPackage, 'Unrecognized CLI archive.');
+        assert.equal(manifest['private'], true, 'Expected a private CLI archive.');
+    }
+    return { path: filename, name };
+}
+
+/**
  * A generated project may gain additional fields as the Angular toolchain evolves.
  * Parse only the fields required by the verifier.
  * @param {string} path Local JSON document.
@@ -182,7 +250,7 @@ function install(directory, manager) {
  * Build a standalone app or two apps with different branding that share a single UI directory.
  * Keep the workspace's own TypeScript paths and production configuration overrides in the test.
  * @param {string} directory New consumer workspace.
- * @param {string} archive Exact candidate tarball.
+ * @param {ReturnType<typeof cliArchive>} archive Exact tarball and its validated package name.
  * @param {'single' | 'multi'} layout Angular project configuration.
  * @returns {ReturnType<typeof createConsumerWorkspace>} Generated layout and its aliases.
  */
@@ -195,13 +263,13 @@ function workspace(directory, archive, layout) {
         assert.ok(version, 'Missing locked version for ' + name);
         dependencies.dependencies[name] = version;
     }
-    dependencies.devDependencies[cliPackage] = 'file:./cli.tgz';
+    dependencies.devDependencies[archive.name] = 'file:./cli.tgz';
     const fixture = createConsumerWorkspace(directory, layout, dependencies);
     if (layout === 'single') {
         // Exercise the installer template rather than relying on a preconfigured project.
         rmSync(join(directory, 'iex-ui.config.json'));
     }
-    copyFileSync(archive, join(directory, 'cli.tgz'));
+    copyFileSync(archive.path, join(directory, 'cli.tgz'));
     return fixture;
 }
 
@@ -337,7 +405,7 @@ function invoke(owner, cwd, args) {
  * Confirm source provenance against the catalog from the installed package. Neither the
  * checkout CLI nor a symlink to its node_modules can satisfy the consumer's runtime imports.
  * @param {string} directory Temporary consumer.
- * @param {string} archive Candidate package path.
+ * @param {ReturnType<typeof cliArchive>} archive Verified package name and tarball path.
  * @param {'npm' | 'pnpm'} manager Used for real CLI and application installation.
  * @returns {Promise<{version: string, revision: string, apps: string[]}>} Tested archive identity.
  */
@@ -346,11 +414,11 @@ async function verifyConsumer(directory, archive, manager) {
     const apps = layout === 'single' ? ['consumer'] : ['consumer', 'sibling'];
     const { config } = workspace(directory, archive, layout);
     install(directory, manager);
-    const installed = join(directory, 'node_modules', cliPackage);
+    const installed = join(directory, 'node_modules', archive.name);
     const manifest = readObject(join(installed, 'package.json'));
     const version = manifest['version'];
     const revision = manifest['iexRegistryRevision'];
-    assert.equal(manifest['name'], cliPackage);
+    assert.equal(manifest['name'], archive.name);
     assert.ok(typeof version === 'string' && version.length > 0);
     assert.ok(typeof revision === 'string' && /^[\da-f]{64}$/u.test(revision));
     const summary = invoke(directory, directory, ['info', '--json', '--project', apps[0]]);
@@ -394,7 +462,7 @@ async function verifyConsumer(directory, archive, manager) {
  * survive. A local edit on the import line must instead abort the entire transaction.
  * @param {string} directory Disposable application under upgrade.
  * @param {string} candidate Application containing the installed candidate CLI.
- * @param {string} archive Candidate or previous archive used to seed the original app.
+ * @param {ReturnType<typeof cliArchive>} archive Candidate or previous CLI for the initial install.
  * @param {string} revision Expected candidate catalog revision.
  * @param {boolean} separate Install the original CLI separately for the cross-release case.
  * @returns {void}
@@ -454,21 +522,26 @@ async function verifyArchive(args) {
         args,
         options: {
             archive: { type: 'string' },
+            public: { type: 'boolean' },
             previous: { type: 'string' },
             report: { type: 'string' },
         },
     });
-    for (const value of Object.values(values)) {
-        assert.ok(value?.trim(), 'Pass a non-empty archive or report path.');
+    for (const value of [values.archive, values.previous, values.report]) {
+        if (value !== undefined)
+            assert.ok(value.trim(), 'Pass a non-empty archive or report path.');
     }
+    if (values.public && !values.archive) throw new Error('Pass --archive with --public.');
     if (values.report && existsSync(values.report)) {
         throw new Error('Choose a new report path to preserve existing verification evidence.');
     }
 
     const directory = mkdtempSync(join(tmpdir(), 'iex-archive-'));
     try {
-        const archive = values.archive ?? pack(directory);
-        const identity = archiveInputs(archive, values.previous);
+        const path = values.archive ?? pack(directory);
+        const identity = archiveInputs(path, values.previous);
+        const archive = cliArchive(path, values.public ? publicCliPackage : privateCliPackage);
+        const previous = values.previous ? cliArchive(values.previous) : archive;
         const npm = join(directory, 'npm');
         const sample = await verifyConsumer(npm, archive, 'npm');
         const independent = consumerSnapshot(npm);
@@ -478,13 +551,13 @@ async function verifyArchive(args) {
         verifyUpgrade(
             join(directory, 'upgrade'),
             npm,
-            values.previous ?? archive,
+            previous,
             sample.revision,
             values.previous !== undefined,
         );
         assert.deepEqual(consumerSnapshot(npm), independent, 'A separate consumer changed.');
         assert.deepEqual(
-            archiveInputs(archive, values.previous),
+            archiveInputs(path, values.previous),
             identity,
             'Archive changed during verification.',
         );

@@ -129,7 +129,7 @@ import type { UiTypographyPreset } from '@ui/components/typography';
                         <pre
                             tabindex="0"
                             aria-label="Command example"
-                        ><code>pnpm run cli add typography</code></pre>
+                        ><code>pnpm exec iex-ui add typography</code></pre>
                         <h5>Reading mode</h5>
                         <p>
                             Choose Reading above to increase the type size and the space between
