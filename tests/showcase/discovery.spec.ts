@@ -79,6 +79,33 @@ test('Russian queries work in the catalog and global search', async ({ page }) =
 });
 
 /**
+ * Dispatch both events in one browser task so Angular cannot render the replacement results
+ * between the edit and Enter. The previous selection must not determine the destination.
+ */
+test('Enter opens the latest search result before the list rerenders', async ({ page }) => {
+    await page.goto('/components');
+    await page.getByRole('button', { name: 'Search documentation' }).click();
+    const input = page.getByRole('combobox', { name: 'Search documentation' });
+    await expect(input).toBeFocused();
+    await input.fill('диапазон дат');
+    await expect(
+        page.getByRole('option', { name: 'Range Calendar', selected: true }),
+    ).toBeVisible();
+
+    await input.evaluate((field) => {
+        if (!(field instanceof HTMLInputElement)) {
+            throw new Error('Expected the documentation search input.');
+        }
+        field.value = 'автодополнение';
+        field.dispatchEvent(new InputEvent('input', { bubbles: true }));
+        field.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+        );
+    });
+    await expect(page).toHaveURL(/\/components\/combobox$/);
+});
+
+/**
  * Escape restores focus in a microtask. Pressing the shortcut again before the next frame must
  * reopen the dialog with its search field.
  */

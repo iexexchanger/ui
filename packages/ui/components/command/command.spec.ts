@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UiCommandComponent, UiCommandGroupComponent, UiCommandInputComponent, UiCommandItemComponent, UiCommandListComponent } from '@ui/components/command';
 
@@ -40,6 +40,116 @@ class CommandHost {
 class CommandGroupHost {
     readonly groupId = signal<string | null>('first');
 }
+
+/**
+ * Project rows from the parent's query, as in the documentation palette. No placeholder row
+ * remains registered when the query has no matches.
+ */
+@Component({
+    imports: [
+        UiCommandComponent,
+        UiCommandInputComponent,
+        UiCommandItemComponent,
+        UiCommandListComponent,
+    ],
+    template: `
+        <ui-command [(search)]="query" [shouldFilter]="false">
+            <ui-command-input />
+            <ui-command-list>
+                @for (value of results(); track value) {
+                    <ui-command-item [value]="value" (selected)="selected.push($event)">
+                        {{ value }}
+                    </ui-command-item>
+                }
+            </ui-command-list>
+        </ui-command>
+    `,
+})
+class ProjectedSearchHost {
+    readonly query = signal('first');
+    readonly results = computed(() =>
+        ['first', 'second', 'third'].filter((value) => value === this.query()),
+    );
+    readonly selected: string[] = [];
+}
+
+/**
+ * Dispatch both events before Angular can reconcile the projected list. A browser may deliver
+ * them in one frame when the user pastes a query and immediately presses Enter.
+ */
+function submitQuery(field: HTMLInputElement, value: string): void {
+    field.value = value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }),
+    );
+}
+
+describe('Command with externally filtered rows', () => {
+    it.each([
+        ['first', 'second', ['second']],
+        ['first', 'missing', []],
+        ['missing', 'second', ['second']],
+    ] as const)(
+        'resolves Enter against the new results for %s → %s',
+        async (before, after, expected) => {
+            const fixture = TestBed.createComponent(ProjectedSearchHost);
+            fixture.componentInstance.query.set(before);
+            await fixture.whenStable();
+            const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+            input.focus();
+            submitQuery(input, after);
+            await fixture.whenStable();
+            expect(fixture.componentInstance.selected).toEqual(expected);
+        },
+    );
+
+    it.each(['blur', 'edit', 'reset', 'destroy'])(
+        'cancels pending selection on %s',
+        async (action) => {
+            const fixture = TestBed.createComponent(ProjectedSearchHost);
+            await fixture.whenStable();
+            const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+            input.focus();
+            submitQuery(input, 'second');
+            if (action === 'blur') {
+                input.blur();
+                input.focus();
+            } else if (action === 'edit') {
+                input.value = 'first';
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            } else if (action === 'reset') {
+                fixture.componentInstance.query.set('third');
+            } else {
+                fixture.destroy();
+            }
+            await fixture.whenStable();
+            expect(fixture.componentInstance.selected).toEqual([]);
+        },
+    );
+
+    it('coalesces Enter on the same query and leaves an empty list alone', async () => {
+        const fixture = TestBed.createComponent(ProjectedSearchHost);
+        await fixture.whenStable();
+        const input: HTMLInputElement = fixture.nativeElement.querySelector('input');
+        input.focus();
+        submitQuery(input, 'second');
+        submitQuery(input, 'second');
+        await fixture.whenStable();
+        expect(fixture.componentInstance.selected).toEqual(['second']);
+        fixture.componentInstance.query.set('missing');
+        await fixture.whenStable();
+        const enter = new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            cancelable: true,
+        });
+        input.dispatchEvent(enter);
+        await fixture.whenStable();
+        expect(enter.defaultPrevented).toBe(false);
+        expect(fixture.componentInstance.selected).toEqual(['second']);
+    });
+});
 
 describe('Command input and keyboard order', () => {
     it('keeps commands visible when the group ID changes or resets', async () => {

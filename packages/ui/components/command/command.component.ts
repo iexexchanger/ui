@@ -11,6 +11,7 @@ import { UiProjectedListOrder } from '../../utils/virtual-order';
 import {
     ChangeDetectionStrategy,
     Component,
+    DestroyRef,
     ElementRef,
     afterRenderEffect,
     booleanAttribute,
@@ -84,6 +85,15 @@ interface UiRegisteredCommandItem {
 type UiLogicalCommandItem = UiRegisteredCommandItem | UiVirtualListEntry;
 
 /**
+ * Captures the field and query at keydown. A parent can replace the search model before
+ * Angular renders, even if the field never loses focus.
+ */
+interface PendingCommandEnter {
+    readonly field: HTMLInputElement;
+    readonly query: string;
+}
+
+/**
  * Supports command search and keyboard selection with or without a dialog. Filters by value and
  * keywords, highlights the first enabled item, and tracks group ID changes without recreating
  * items. With `virtualScroll`, navigation covers every filtered result regardless of viewport size.
@@ -100,16 +110,20 @@ type UiLogicalCommandItem = UiRegisteredCommandItem | UiVirtualListEntry;
     host: {
         'data-slot': 'command',
         '[class]': 'hostClass()',
+        '(focusout)': 'pendingEnter = null',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UiCommandComponent {
 
     private readonly hostElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    private readonly destroyRef = inject(DestroyRef);
     private readonly listId = `${inject(UiIdGenerator).getId('ui-command-')}-list`;
 
     /**
-     * Whether to filter the list.
+     * Filters rows locally by default. Set to false when the parent supplies the results.
+     * Enter then waits for projected rows from the current render. For remote searches,
+     * clear or disable outdated rows while the next request is pending.
      */
     readonly shouldFilter = input(true, {
         transform: booleanAttribute,
@@ -264,10 +278,31 @@ export class UiCommandComponent {
     private readonly keyboardNavigation = new UiVirtualNavigation(this.highlightedItemId);
 
     /**
-     * Scrolls projected content after the DOM reflects filtering. Virtual lists manage their own
-     * scrolling. The server performs no measurements.
+     * Tracks the query that produced the current projected rows, which can lag behind input.
+     */
+    private renderedSearch = '';
+    /**
+     * Losing focus cancels Enter even if a dialog immediately restores the same field.
+     */
+    protected pendingEnter: PendingCommandEnter | null = null;
+
+    /**
+     * Resolves pending keyboard selection after the parent has filtered projected rows. Scroll
+     * only when the highlight changes. Virtual lists manage their own scrolling.
      */
     public constructor() {
+        afterRenderEffect(() => {
+            if (this.virtualScroll() || this.shouldFilter()) {
+                this.pendingEnter = null;
+                return;
+            }
+            this.renderedSearch = this.search();
+            const pending = this.pendingEnter;
+            if (pending) {
+                // Registration runs in microtasks queued by each new row's ngAfterViewInit.
+                queueMicrotask(() => this.commitPendingEnter(pending));
+            }
+        });
         afterRenderEffect(() => {
             if (this.virtualScroll()) return;
             const highlightedId = this.highlightedItemId();
@@ -351,11 +386,15 @@ export class UiCommandComponent {
     }
 
     /**
-     * Sets the search text.
+     * Cancels pending selection on edits. A duplicate input after composition ends
+     * still represents the same query.
      *
      * @param value New query.
      */
     public setSearchValue(value: string): void {
+        if (value !== this.search()) {
+            this.pendingEnter = null;
+        }
         this.search.set(value);
     }
 
@@ -446,6 +485,16 @@ export class UiCommandComponent {
                 return;
 
             case 'Enter':
+                if (
+                    !this.shouldFilter() &&
+                    !this.virtualScroll() &&
+                    this.renderedSearch !== this.search() &&
+                    event.target instanceof HTMLInputElement
+                ) {
+                    event.preventDefault();
+                    this.pendingEnter = { field: event.target, query: this.search() };
+                    return;
+                }
                 if (!this.highlightedItemId()) {
                     return;
                 }
@@ -456,6 +505,21 @@ export class UiCommandComponent {
 
             default:
                 return;
+        }
+    }
+
+    /**
+     * Selects at most once for the committed query. An edit, blur or teardown in the same
+     * frame must not apply the original keystroke to a different set of commands.
+     */
+    private commitPendingEnter(pending: PendingCommandEnter): void {
+        if (this.destroyRef.destroyed || this.pendingEnter !== pending) {
+            return;
+        }
+        this.pendingEnter = null;
+        const { field, query } = pending;
+        if (this.search() === query && field.value === query && field.matches(':focus:enabled')) {
+            this.selectHighlightedItem();
         }
     }
 

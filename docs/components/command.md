@@ -21,7 +21,7 @@ Import from `@ui/components/command`.
 
 | Binding | Kind | Type | Description |
 | --- | --- | --- | --- |
-| shouldFilter | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether to filter the list. |
+| shouldFilter | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Filters rows locally by default. Set to false when the parent supplies the results. Enter then waits for projected rows from the current render. For remote searches, clear or disable outdated rows while the next request is pending. |
 | loop | input | import("@angular/core").InputSignalWithTransform&lt;boolean, unknown&gt; | Whether keyboard navigation wraps at the ends. |
 | filter | input | import("@angular/core").InputSignal&lt;UiCommandFilterFn \| null&gt; | Custom filter callback. |
 | search | model | import("@angular/core").ModelSignal&lt;string&gt; | Current search text. Supports `[(search)]`. |

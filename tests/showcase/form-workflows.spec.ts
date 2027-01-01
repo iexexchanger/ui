@@ -110,7 +110,9 @@ test('keeps the range action focused and waits for a separate confirmation', asy
     const review = range.getByRole('button', { name: 'Review range' });
     const confirm = range.getByRole('button', { name: 'Confirm range' });
     await range.getByRole('button', { name: '2026-11-01T06:30:00.000Z' }).click();
+    await expect(review).toBeEnabled();
     await review.focus();
+    await expect(review).toBeFocused();
     await page.keyboard.down('Enter');
     try {
         await expect(confirm).toBeFocused();

@@ -421,7 +421,7 @@ export const INSTALLATION: Readonly<Record<string, InstallationSummary>> = {
   },
   "command": {
     "files": 44,
-    "bytes": 154612,
+    "bytes": 157235,
     "packages": [
       "@angular/common",
       "@angular/core",
