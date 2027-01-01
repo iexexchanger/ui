@@ -1,8 +1,10 @@
 # Portable design profiles
 
-Use **Create → Create Project → Theme → Profile** to download `iex-profile.json`. The export panel lists the settings each format carries. In **Theme Builder**, paste the document and choose **Apply import**. Open **Design profile** to change control density or reduce motion. The preview stays local to the editor.
+Keep `iex-profile.json` as the editable source for both palettes, typography, density and motion. You can [apply a profile](#apply-a-profile) to an Angular app, [extend a brand](#extend-one-brand) in TypeScript or [exchange design tokens](#exchange-design-tokens) with other tools.
 
 ## Choose an export
+
+In **Create → Create Project → Theme**, select **Profile** to download the full document. The export panel shows what each format includes.
 
 | Format                                   | Included                                                                                       | How to use it                                                                          |
 | ---------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -12,7 +14,13 @@ Use **Create → Create Project → Theme → Profile** to download `iex-profile
 | Settings                                 | Create choices and the Create URL                                                              | Reopen the same controls. Custom CSS values and Typeset adjustments require a profile. |
 | Design tokens                            | Two typed DTCG groups and a vendor extension                                                   | Exchange colors, dimensions, durations and local aliases with compatible tools.        |
 
-Create, Theme Builder and Typeset share committed settings while you navigate within one Angular application. A valid Create URL with explicit choices starts a new recipe. **Reset project** clears inherited overrides even if the selectors already show the defaults. **Undo** restores the original profile. Changing one typography setting preserves other light and dark overrides. Starter ZIPs include the Geist families used by either palette. Apply the `dark` class to the document root. In generated CSS, light-only values stop matching that root in dark mode so they cannot replace a dark foundation value. Hover previews stay local. A reload clears the session. The separate [task showcase](design-profiles.md) uses sample data and its own logo preview.
+### Edit a saved profile
+
+Paste the document into **Theme Builder** and choose **Apply import**. Open **Design profile** to change control density or reduce motion. Changing one typography setting preserves the other light and dark overrides.
+
+Create, Theme Builder and Typeset share committed settings during navigation. Hover previews stay in the editor. Reloading clears the session. The [task showcase](design-profiles.md) uses sample data and its own logo preview.
+
+A valid Create URL with explicit choices starts a new recipe. **Reset project** clears inherited overrides even if the selectors show the defaults. **Undo** restores the original profile.
 
 ## Compare revisions
 
@@ -27,28 +35,32 @@ Open **State contrast in both palettes** to check focus, selection, destructive 
 
 ## Apply a profile
 
-[Initialize your Angular application](installation-and-contracts.md#install-from-npm), save the profile as `themes/iex-profile.json` and run these commands from the application root.
+[Install the CLI locally](installation-and-contracts.md#install-from-npm) and initialize your app once. Save the profile as `themes/iex-profile.json` and run these commands from the application root.
 
 ```sh
 pnpm exec iex-ui theme import themes/iex-profile.json --dry-run
 pnpm exec iex-ui theme import themes/iex-profile.json
 ```
 
-With npm, replace `pnpm exec iex-ui` with `npm exec -- iex-ui`. From a [source checkout](installation-and-contracts.md#install-your-first-components), use `pnpm run cli` and append `--cwd ../my-app`.
+With npm, replace `pnpm exec iex-ui` with `npm exec -- iex-ui`.
 
-The CLI resolves aliases and writes light and dark declarations inside the managed theme section. Keep the original JSON to retain the editor settings and alias graph. The stylesheet references font families. Supply any required font files in the application.
+The CLI resolves aliases and writes light and dark declarations inside the [managed theme section](themes-and-blocks.md#apply-a-theme). Keep the original JSON to retain the editor settings and alias graph.
+
+Apply the `dark` class to the document root for dark mode. The generated CSS excludes this root from light-only overrides, preserving dark foundation values. Starter ZIPs include the Geist families used by either palette. In an existing application, supply the font files referenced by the stylesheet.
 
 ## Extend one brand
 
 For custom theme tools, install the standalone schema package in your tooling project. The [CLI](installation-and-contracts.md#choose-a-package) already includes the validators it uses to install components.
 
 ```sh
-npm install --save-dev --save-exact @iexexchanger/ui-schema@2.0.0
+npm install --save-dev @iexexchanger/ui-schema
 ```
 
-With pnpm, use `pnpm add -D -E @iexexchanger/ui-schema@2.0.0`. If your team supplied a verified archive, replace the package name and version with the local path, such as `./iexexchanger-ui-schema-2.0.0.tgz`.
+With pnpm, use `pnpm add -D @iexexchanger/ui-schema`.
 
 The schema package accepts a version 1 palette as a starting point. Migration preserves its values, sets density to `default` and motion to `system`, and starts with an empty editor record. Version 2 requires `light`, `dark`, `density`, `motion` and `editor` alongside the schema version. The [validator](../packages/schema/src/profile.ts) checks the supported properties and units, rejects unknown or circular references, and freezes both palettes.
+
+This example extends Teal with a product color, then changes that color, density and motion for one customer.
 
 ```ts
 import {

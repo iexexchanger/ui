@@ -2,6 +2,17 @@
 
 Join adjacent buttons into a single group.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add button-group` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add button-group` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add button-group` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add button-group` | `bun install` |
+
 Import from `@ui/components/button-group`.
 
 ## Anatomy

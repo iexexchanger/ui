@@ -1,5 +1,15 @@
-import { Directive, ElementRef, Renderer2, afterRenderEffect, inject, input } from '@angular/core';
-import type { OnChanges, SimpleChanges } from '@angular/core';
+import { isPlatformServer } from '@angular/common';
+import {
+    Directive,
+    ElementRef,
+    PLATFORM_ID,
+    Renderer2,
+    afterRenderEffect,
+    effect,
+    inject,
+    input,
+} from '@angular/core';
+import type { OnChanges, Signal, SimpleChanges } from '@angular/core';
 
 /**
  * Binds a native control without losing input captured by Angular event replay.
@@ -64,5 +74,71 @@ export function bindUiDraftText(field: HTMLInputElement, display: () => string):
         const edited = initial && field.value !== field.defaultValue;
         initial = false;
         if (!edited && field.value !== value) field.value = value;
+    });
+}
+
+/**
+ * Share a temporary validation override across server rendering and hydration.
+ * When a field originally had no aria-invalid attribute, mark the server's write
+ * so the browser does not mistake it for a permanent attribute supplied by the app.
+ * A native binding that changes the attribute while the override is active wins
+ * when the directive releases control.
+ *
+ * @param invalid Whether to force the error state.
+ * @param ariaInvalid Explicit ARIA value, null to remove it or undefined for native control.
+ */
+export function bindUiAriaInvalid(
+    invalid: Signal<boolean>,
+    ariaInvalid: Signal<boolean | string | null | undefined>,
+): void {
+    const field =
+        inject<ElementRef<HTMLInputElement | HTMLTextAreaElement>>(ElementRef).nativeElement;
+    const renderer = inject(Renderer2);
+    const server = isPlatformServer(inject(PLATFORM_ID));
+    const marker = 'data-ui-ssr-invalid';
+    let managed = field.getAttribute(marker);
+    let original: string | null | undefined;
+    if (managed !== null) {
+        renderer.removeAttribute(field, marker);
+        if (field.getAttribute('aria-invalid') === managed) {
+            original = null;
+        }
+    }
+
+    /**
+     * Skip redundant attribute mutations on controls that already reflect the model.
+     * @param name Native ARIA attribute or its temporary hydration marker.
+     * @param value Serialized value or null to remove the attribute.
+     */
+    function write(name: string, value: string | null): void {
+        if (field.getAttribute(name) === value) return;
+        if (value === null) {
+            renderer.removeAttribute(field, name);
+        } else {
+            renderer.setAttribute(field, name, value);
+        }
+    }
+
+    effect(() => {
+        const explicit = ariaInvalid();
+        const value = invalid() ? true : explicit;
+        if (value === undefined) {
+            if (original === undefined) return;
+            if (field.getAttribute('aria-invalid') === managed) {
+                write('aria-invalid', original);
+            }
+            if (server) renderer.removeAttribute(field, marker);
+            original = undefined;
+            return;
+        }
+
+        if (original === undefined) {
+            original = field.getAttribute('aria-invalid');
+        }
+        managed = value === null ? null : String(value);
+        if (server && original === null) {
+            write(marker, managed);
+        }
+        write('aria-invalid', managed);
     });
 }

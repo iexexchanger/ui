@@ -238,22 +238,27 @@
                 <div class="installation-methods" role="group" aria-label="Installation method">
                     <button
                         type="button"
+                        [attr.aria-pressed]="installationMode() === 'once'"
+                        (click)="installationMode.set('once')"
+                    >
+                        Run once
+                    </button>
+                    <button
+                        type="button"
                         [attr.aria-pressed]="installationMode() === 'command'"
                         (click)="installationMode.set('command')"
                     >
-                        <ui-icon [icon]="commandIcon" aria-hidden="true" />
-                        Command
+                        Local CLI
                     </button>
                     <button
                         type="button"
                         [attr.aria-pressed]="installationMode() === 'manual'"
                         (click)="installationMode.set('manual')"
                     >
-                        <ui-icon [icon]="manualIcon" aria-hidden="true" />
                         Manual
                     </button>
                 </div>
-                @if (installationMode() === 'command') {
+                @if (installationMode() !== 'manual') {
                     <div class="installation-command">
                         <div class="package-manager-tabs" role="group" aria-label="Package manager">
                             @for (packageManager of managers; track packageManager) {

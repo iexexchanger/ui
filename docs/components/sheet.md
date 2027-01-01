@@ -2,6 +2,17 @@
 
 Present content in a panel along the edge of the screen.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add sheet` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add sheet` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add sheet` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add sheet` | `bun install` |
+
 Import from `@ui/components/sheet`.
 
 ## Anatomy

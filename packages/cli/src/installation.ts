@@ -10,10 +10,12 @@ import {
     type AtomicWrite,
 } from './fs.js';
 import { requireJsonObject, requireNonEmptyString, requireStringArray } from './json.js';
+import { installationItem } from './optional-assets.js';
 import {
     createInstallOperations,
     resolveRegistryItems,
     resolveRegistryTargetPaths,
+    resolveTargetPath,
     type InstallOperation,
     type LoadedRegistry,
 } from './registry.js';
@@ -203,10 +205,27 @@ export function planInstallation(
         const path = relativePosix(cwd, operation.targetPath);
         const incoming = hashContents(operation.contents);
         const current = operation.exists ? hashContents(readFileSync(operation.writePath)) : null;
-        const action = classifyFileChange(current, incoming, baselines.get(path)?.hash, mode);
+        const baseline = baselines.get(path);
+        const action = classifyFileChange(current, incoming, baseline?.hash, mode);
 
         if (action !== 'conflict' && action !== 'preserve-local') {
-            baselines.set(path, { item: operation.itemName, hash: incoming });
+            // A targeted update can visit another provider of the same file first. Reassigning
+            // an unchanged file would change inventory and replace a useful rollback journal.
+            const owner =
+                action === 'unchanged' &&
+                baseline?.hash === incoming &&
+                baseline.item !== operation.itemName
+                    ? loaded.itemByName.get(baseline.item)
+                    : undefined;
+            const stillProvided =
+                owner &&
+                installationItem(owner, config).files.some(
+                    (file) =>
+                        resolveTargetPath(cwd, config, file).targetPath === operation.targetPath,
+                );
+            if (!stillProvided) {
+                baselines.set(path, { item: operation.itemName, hash: incoming });
+            }
         }
 
         return { path, action, operation };

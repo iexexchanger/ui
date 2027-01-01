@@ -2,6 +2,17 @@
 
 Sort and filter records, then select rows to work with.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add data-table` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add data-table` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add data-table` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add data-table` | `bun install` |
+
 Import from `@ui/components/data-table`.
 
 ## Anatomy

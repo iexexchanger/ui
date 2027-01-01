@@ -1,22 +1,34 @@
 # Build a single-choice list with custom markup
 
-Install `behavior-listbox` for an inline choice of one string value. Use `select` or
-`combobox` when the field also needs a popup, forms integration or a virtual viewport.
-All three use the same arrow navigation rules while each control owns its focus behavior.
+Use `behavior-listbox` to let someone pick one item from a visible list. You supply the
+labels and styles. The directives manage focus, keyboard navigation and a selected string key.
+Choose `select` or `combobox` when the field also needs a popup, forms integration or a
+virtual viewport.
 
 ## Install the standalone directives
 
-Run these commands in your [initialized Angular workspace](installation-and-contracts.md#install-from-npm).
-Review the preview before adding the directives and installing their dependencies.
+Run these commands from the Angular workspace root. Skip the first if the
+[CLI is installed locally](installation-and-contracts.md#install-from-npm).
+Skip `init` if you already have `iex-ui.config.json`, including after a one-off setup.
 
 ```sh
-pnpm exec iex-ui add behavior-listbox --dry-run
-pnpm exec iex-ui add behavior-listbox
-pnpm install
+npm install --save-dev @iexexchanger/ui-cli
+npm exec -- iex-ui init
 ```
 
-The narrow import below works with the default alias. An app that already installs
-`behavior` can use the same directives from `@ui/core/behavior`.
+Preview the files, then add the directives and install their dependencies.
+
+```sh
+npm exec -- iex-ui add behavior-listbox --save-base --dry-run
+npm exec -- iex-ui add behavior-listbox --save-base
+npm install
+```
+
+## Connect the selection to a signal
+
+Create `city-choice.component.ts` next to the component that will display the list.
+The example uses the default `@ui` alias. If you installed the full `behavior` item,
+you can also import both directives from `@ui/core/behavior`.
 
 ```ts
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
@@ -38,6 +50,7 @@ import { UiListboxDirective, UiListboxOptionDirective } from '@ui/core/behavior/
                 </div>
             }
         </div>
+        <p>Selected city code: {{ city() }}</p>
     `,
     styles: `
         .cities {
@@ -73,13 +86,17 @@ export class CityChoiceComponent {
 }
 ```
 
+Import `CityChoiceComponent` in the parent, add it to the parent's `imports` array and
+place `<app-city-choice />` in its template. Run `npm start` and open that page.
+
 ## Verify the interaction
 
 1. Tab into the list. The focus outline stays on the container. Oslo is selected and highlighted.
-2. Press Arrow Up. The highlight skips Paris and moves to Lima. Oslo stays selected until you press
-   Enter, Space or click another enabled option.
+2. Press Arrow Up. The highlight skips Paris and moves to Lima. The selected code stays `OSL`.
 3. Press Arrow Up again. The default stops at Lima. To wrap to Oslo, add `loop` on the list.
-4. Filter out the selected row while the list has focus. The first enabled option becomes active.
+4. Press Enter on Lima. The selected code changes to `LIM`. Type `o` to highlight Oslo,
+   then press Space to select it. Clicking Paris should leave `OSL` selected.
+5. If you add filtering, hide the selected row while the list has focus. The first enabled option becomes active.
    The selected key survives a temporary absence. Restore the row to highlight it again if the
    user has made no other navigation choice.
 

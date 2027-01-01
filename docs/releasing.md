@@ -1,6 +1,6 @@
 # Prepare an iEX UI release
 
-Keep the workspace packages private. Start with a clean checkout, the [repository toolchain](installation-and-contracts.md)
+Keep the workspace packages private. Start with a clean checkout, the [repository toolchain](../CONTRIBUTING.md)
 and a frozen local lockfile. Choose either the public npm pair or the private CLI channel.
 Both staging commands only write local files.
 
@@ -39,6 +39,29 @@ The optional `server.json` describes the MCP launcher. The `site/` directory hol
 native and static catalogs with their notices. Listing the server or hosting the catalogs
 requires a separate publication. Neither is required for the [local MCP server](assistant.md).
 
+## Build a private CLI archive
+
+For a local check without advancing a release channel, run these commands from the
+[repository root](../CONTRIBUTING.md). Choose a new output directory.
+
+```sh
+pnpm run cli:build
+pnpm run cli pack dist/private-cli --dry-run
+pnpm run cli pack dist/private-cli
+cd dist/private-cli
+npm pack --ignore-scripts
+```
+
+If the directory appears during preparation, the CLI stops before writing the package. The checkout command verifies the source hashes and packages the compiled CLI, schema, templates and exact catalog. The staged manifest records the catalog revision in `iexRegistryRevision` and pins direct runtime dependency versions. The package stays private. No command publishes it.
+
+To label an individual test archive, add `--version 0.2.0-rc.1` to both `pack` commands. Use a canonical version without a leading v, range or build metadata. This sets the version on the staged CLI, its bundled registry and catalog package metadata. It leaves the source checkout alone. The archive also includes component Markdown for [local assistant tools](assistant.md).
+
+For a manual check, install the local package as a development dependency in an isolated
+Angular application. Preview `init --template angular-app` or
+`init --template angular-workspace` with `--dry-run` before applying it. Install dependencies,
+preview `add button --dry-run`, then run `add button` and install any new dependencies.
+Use [archive verification](archive-verification.md) for automated consumer checks.
+
 ## Stage a private iEX UI release
 
 A version identifies one CLI archive, its Angular sources and its static catalog. The
@@ -47,7 +70,7 @@ promotion. These commands leave the package private and never publish files.
 
 ## Choose a version
 
-Use the [repository toolchain](installation-and-contracts.md) and run the commands from
+Use the [repository toolchain](../CONTRIBUTING.md) and run the commands from
 the checkout root. Keep the resolved publisher lockfile with the build evidence outside
 Git. The release records its checksum. Preserve upstream notices and review the rights
 for the audience before distributing the package.

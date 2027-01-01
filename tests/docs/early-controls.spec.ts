@@ -2,6 +2,31 @@ import { expect, test } from '@playwright/test';
 import { openBeforeHydration } from './hydration';
 
 /**
+ * A developer can choose a client while the configuration examples are still static.
+ * The final click must reveal that client's instructions and leave keyboard navigation usable.
+ */
+test('MCP keeps the last client chosen before hydration', async ({ page }) => {
+    const resume = await openBeforeHydration(page, '/docs/mcp');
+    const cursor = page.getByRole('tab', { name: 'Cursor', exact: true });
+    const codex = page.getByRole('tab', { name: 'Codex', exact: true });
+    try {
+        await page.getByRole('tab', { name: 'VS Code', exact: true }).click();
+        await cursor.click();
+        await expect(codex).toHaveAttribute('aria-selected', 'true');
+    } finally {
+        resume();
+    }
+    await page.waitForLoadState('load');
+    await expect(page.locator('iex-root[ngh]')).toHaveCount(0);
+    await expect(cursor).toHaveAttribute('aria-selected', 'true');
+    await expect(cursor).toHaveAttribute('tabindex', '0');
+    await expect(page.getByRole('tabpanel', { name: 'Cursor' })).toContainText('.cursor/mcp.json');
+    await cursor.press('Home');
+    await expect(codex).toBeFocused();
+    await expect(codex).toHaveAttribute('aria-selected', 'true');
+});
+
+/**
  * Exercise native activation instead of changing element properties. Verify both the
  * current control and the public state displayed by its owner after Angular replays it.
  */

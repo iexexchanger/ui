@@ -2,6 +2,17 @@
 
 Display a profile photo with initials as a fallback.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add avatar` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add avatar` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add avatar` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add avatar` | `bun install` |
+
 Import from `@ui/components/avatar`.
 
 ## Anatomy

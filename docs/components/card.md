@@ -2,6 +2,17 @@
 
 Group a heading, content, and actions in a card.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add card` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add card` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add card` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add card` | `bun install` |
+
 Import from `@ui/components/card`.
 
 ## Anatomy

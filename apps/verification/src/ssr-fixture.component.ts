@@ -84,9 +84,38 @@ import {
             <h1 id="hydration-sentinel">SSR lifecycle fixture</h1>
             <section aria-label="SSR controls" class="verification-stack">
                 <label for="hydration-input">SSR input</label>
-                <input id="hydration-input" uiInput [value]="'Preserved server value'" />
-                <textarea id="hydration-textarea" uiTextarea [formField]="fields.note"
-                    aria-label="SSR Signal textarea"></textarea>
+                <input
+                    id="hydration-input"
+                    uiInput
+                    [value]="'Preserved server value'"
+                    [invalid]="!hydrated()"
+                />
+                <textarea
+                    id="hydration-textarea"
+                    uiTextarea
+                    [formField]="fields.note"
+                    aria-label="SSR Signal textarea"
+                ></textarea>
+                <textarea
+                    uiTextarea
+                    id="hydration-invalid-note"
+                    aria-label="Draft note"
+                    [invalid]="!hydrated()"
+                ></textarea>
+                <input
+                    uiInput
+                    id="hydration-grammar"
+                    aria-label="Proofread text"
+                    [attr.aria-invalid]="'grammar'"
+                    [invalid]="!hydrated()"
+                />
+                <textarea
+                    uiTextarea
+                    id="hydration-native-error"
+                    aria-label="Rejected draft"
+                    [attr.aria-invalid]="'true'"
+                    [invalid]="!hydrated()"
+                ></textarea>
                 <ui-checkbox aria-label="SSR consent" defaultChecked />
                 <ui-switch aria-label="SSR notifications" defaultChecked />
                 <button uiToggle defaultPressed>SSR native toggle</button>

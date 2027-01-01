@@ -66,6 +66,13 @@ describe('Syntax highlighting for examples', () => {
         expect(highlight(script, 'terminal')).toEqual([{ kind: 'plain', text: script }]);
     });
 
+    it('keeps flags intact in wrapped setup steps and preserves every line for copying', () => {
+        const script = 'npx @iexexchanger/ui-cli@latest add button --save-base\nnpm install';
+        const tokens = highlight(script, 'terminal', true);
+        expect(tokens).toContainEqual({ kind: 'argument', text: '--save-base' });
+        expect(tokens.map((token) => token.text).join('')).toBe(script);
+    });
+
     /**
      * Large pastes should limit the number of DOM nodes while keeping every character
      * accessible through the last line.

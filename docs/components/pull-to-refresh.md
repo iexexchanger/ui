@@ -2,6 +2,17 @@
 
 Request a refresh at the top of a scroll region or use the refresh button.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add pull-to-refresh` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add pull-to-refresh` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add pull-to-refresh` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add pull-to-refresh` | `bun install` |
+
 Import from `@ui/components/pull-to-refresh`.
 
 ## Anatomy

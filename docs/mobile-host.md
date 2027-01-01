@@ -1,10 +1,14 @@
 # Connect a mobile host
 
-Use [adaptive controls](adaptive-controls.md) alone for ordinary web pages. Add the optional host when a shell needs to pass Back, viewport measurements or platform actions to Angular. The application owns its native plugins and permissions. The adapter takes no dependency on a native SDK.
+[Documentation](README.md) · [Adaptive controls](adaptive-controls.md) · [Platform adapters](#choose-a-platform)
+
+For a responsive web page, start with [adaptive controls](adaptive-controls.md#install-and-enable). Add a host when your shell supplies a Back action, viewport measurements, sharing or feedback. The adapter has no native SDK dependency. Your application manages plugins and permissions.
 
 ## Install and scope the adapter
 
-In your [initialized Angular workspace](installation-and-contracts.md#install-from-npm), preview the files and dependencies before adding the adapter and Drawer.
+In your [initialized Angular app](installation-and-contracts.md), add Drawer and the adapter.
+
+These commands use the [local CLI](installation-and-contracts.md#install-from-npm). For a one-off install, replace `pnpm exec iex-ui` with `pnpm dlx @iexexchanger/ui-cli@latest`.
 
 ```sh
 pnpm exec iex-ui add drawer mobile-host --dry-run
@@ -12,7 +16,9 @@ pnpm exec iex-ui add drawer mobile-host
 pnpm install
 ```
 
-Register one factory per application or route. Angular resolves it in the injector that owns the listeners. Keep SDK access inside the client callback so server rendering can use the same configuration.
+### Register the host
+
+For a WebView, add the following provider to your existing application or route configuration. If you already use `provideUi()`, add `host` to that call. Keep native SDK access inside the client callback so the server can use the same configuration.
 
 ```ts
 import type { ApplicationConfig } from '@angular/core';
@@ -24,7 +30,9 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-Import `UiHostSurfaceDirective` from `@ui/integrations/mobile-host` in the component that owns the shell. Mount the directive once around the content that should follow the host. It reflects the theme, visibility, height, keyboard and physical insets. It leaves the user's stored theme preference intact.
+### Connect the shell
+
+Add `UiHostSurfaceDirective` from `@ui/integrations/mobile-host` to the shell component’s `imports`. Wrap the content once. The directive reflects the host theme, visibility, viewport height, keyboard and insets without changing saved preferences.
 
 ```html
 <main uiHostSurface #surface="uiHostSurface">
@@ -49,29 +57,34 @@ Import the selected factory from `@ui/integrations/mobile-host`. Each row shows 
 
 Telegram restores a previously hidden Back button after the last listener leaves. If the application already routes all Telegram Back events, connect that dispatcher through a driver to avoid competing handlers. Capacitor listener registration can resolve after a route has closed. The adapter releases a late handle when it arrives.
 
-Publish positive finite heights in CSS pixels. A missing or invalid host height falls back to the visible browser viewport. A keyboard overlap must be smaller than the window height. When the route closes, the adapter discards pending feedback and late measurements.
-
 ## Route Back exactly once
 
-A WebView may use a different event name as the second argument to `webViewHost`. By default the wrapper dispatches the following event on the document.
+Dispatch a cancelable event on the WebView document. To change the event name, pass it as the second argument to `webViewHost`.
 
 ```ts
 const request = new Event('ui-host-back', { cancelable: true });
 const shouldNavigate = document.dispatchEvent(request);
 ```
 
-Continue with host navigation only when `shouldNavigate` is true. Active listeners run from newest to oldest and stop at the first handled request. For example, dismiss an open picker before leaving a compact detail pane. A nested `provideUi()` inherits layout settings. A new host on that injector handles Back for its own subtree. An explicit local `adaptive.listenBack` takes precedence. Keep one owner for each native subscription.
+Navigate only when `shouldNavigate` is true. Listeners run from newest to oldest. An open picker consumes the first Back request, leaving its parent detail pane in place.
+
+A nested `provideUi()` inherits layout settings. A new host on that injector handles Back for its own subtree. An explicit local `adaptive.listenBack` takes precedence. Keep one owner for each native subscription.
 
 ## Publish measurements and actions
 
-A `UiHostDriver` can implement just the capabilities that the wrapper provides.
+Implement only the `UiHostDriver` methods your wrapper supports. Closing the route discards pending feedback and late measurements.
 
 - `connect(publish)` sends a complete snapshot whenever the host changes and returns a teardown callback. Include `visible`, `theme`, `height`, `keyboard` and `insets` where available. Omitted properties fall back to browser measurements.
-- Use CSS pixels. The four physical edges are `top`, `right`, `bottom` and `left`. Exclude the keyboard from safe area values. If the wrapper already shrinks the layout viewport, avoid subtracting the same keyboard a second time.
+- Supply a positive finite `height` in CSS pixels. Other values fall back to the visible browser viewport. Keep `keyboard` smaller than the window height.
+- The four physical edges are `top`, `right`, `bottom` and `left`. Exclude the keyboard from safe area values. If the wrapper already shrinks the layout viewport, avoid subtracting the same keyboard a second time.
 - `listenBack(consume)` registers a synchronous callback and returns a function that removes it. Call `consume()` before navigating.
 - `feedback()` sends optional selection feedback. Set `layout.haptics` to `'off'` to suppress it. A missing feedback implementation is safe.
 - `share(data)` handles an explicit share request. Call `surface.host.share(data)` from a user action. The host tries the supplied driver or the browser's sharing API. Handle a false result for unavailable sharing and catch a canceled or rejected operation in the application.
 
 ## Check the integration
 
-Open the [workspace fixture](../apps/verification/src/mobile-workspace.component.ts) at `/mobile-workspace`. Test an open picker over a detail pane, native Back, a second opening and destruction during a pending listener registration. Rotate with a field focused, hide and restore the app and check the footer against the physical keyboard and safe area. The [adapter tests](../packages/ui/integrations/mobile-host/mobile-host.spec.ts) use test doubles. Verify each shipping native shell separately.
+1. Open a picker over a detail pane. Press Back once to close the picker, then again to leave the pane. Reopen it and verify each press still triggers one action.
+2. Rotate with a field focused. Keep the footer above the keyboard and inside the safe area. Hide and restore the app.
+3. Leave the route during listener registration. Verify a late listener cannot consume Back on the next route.
+
+Run these checks in each shipping native shell. The [workspace example](../apps/verification/src/mobile-workspace.component.ts) and [adapter tests](../packages/ui/integrations/mobile-host/mobile-host.spec.ts) demonstrate the flow using simulated host events.

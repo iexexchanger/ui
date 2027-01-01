@@ -2,6 +2,17 @@
 
 Edit exact decimal text, constrain precision and choose an optional unit.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add decimal-field` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add decimal-field` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add decimal-field` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add decimal-field` | `bun install` |
+
 Import from `@ui/components/decimal-field`.
 
 ## Anatomy

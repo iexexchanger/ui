@@ -1,31 +1,34 @@
 # Use UI SDK with Angular
 
-The optional iEX UI adapter adds text matching, typeahead, paginated [Combobox](components/combobox.md) options, spatial navigation, and resizing. Angular still owns the markup, focus, form state, and overlay lifecycle. The base components work independently of UI SDK.
+[Documentation](README.md) · [Interactive examples](https://ui.iexexchanger.com/docs/ui-sdk)
+
+Choose the adapter for matching, typeahead, pagination, spatial navigation or resizing. Angular owns the markup, focus, forms and overlays. The base components work independently of UI SDK.
 
 ## Install the adapter
 
-In your [initialized Angular workspace](installation-and-contracts.md#install-from-npm), install `ui-sdk` with the components your page uses. This example uses Command, Combobox, and Select.
+Add `ui-sdk` in your [initialized Angular app](installation-and-contracts.md). Include only the components you use.
+
+These commands use the [local CLI](installation-and-contracts.md#install-from-npm). For a one-off install, replace `pnpm exec iex-ui` with `pnpm dlx @iexexchanger/ui-cli@latest`.
 
 ```sh
 pnpm exec iex-ui add ui-sdk command combobox select --dry-run
 pnpm exec iex-ui add ui-sdk command combobox select
+pnpm install
 ```
 
-Run your application’s usual install command to install the dependencies. The adapter pins `@ui-sdk/core@0.1.0-beta.6`. If only one screen uses the SDK, put the imports in a lazy-loaded route.
+The adapter pins `@ui-sdk/core@0.1.0-beta.6`. Use the feature imports below. For one screen, put the imports in a lazy-loaded route to keep the SDK out of the initial bundle.
 
 | Feature | Entry point under `@ui/integrations/ui-sdk/` | Exports |
 | --- | --- | --- |
-| Filtering and highlighting | `text` | `uiSdkCommandFilter`, `uiSdkComboboxFilter`, `UiSdkMatchPipe` |
-| Select typeahead | `typeahead` | `provideUiSdkTypeahead()` |
-| Paginated search | `async-options` | `createUiSdkAsyncOptions()` |
-| Arrow-key navigation between cells | `spatial` | `uiSdkSpatialTarget()` |
-| Moving and resizing | `resize` | `createUiSdkResize()` |
-
-To try the [demo](../README.md), run `pnpm run examples:serve` from the iEX UI checkout and open `/docs/ui-sdk`. Compare substring and fuzzy matching, load more results, and select an option by typing.
+| [Filtering and highlighting](#filter-and-highlight-text) | `text` | `uiSdkCommandFilter`, `uiSdkComboboxFilter`, `UiSdkMatchPipe` |
+| [Select typeahead](#select-an-option-by-typing) | `typeahead` | `provideUiSdkTypeahead()` |
+| [Paginated search](#load-combobox-options-from-a-server) | `async-options` | `createUiSdkAsyncOptions()` |
+| [Arrow keys](#navigate-and-resize-by-position) | `spatial` | `uiSdkSpatialTarget()` |
+| [Moving and resizing](#navigate-and-resize-by-position) | `resize` | `createUiSdkResize()` |
 
 ## Filter and highlight text
 
-Bind `uiSdkCommandFilter` to `[filter]` on [Command](components/command.md) or `uiSdkComboboxFilter` to `[filter]` on Combobox. Command checks item keywords as well as labels. Matching determines which items appear and preserves their original order.
+Bind `uiSdkCommandFilter` to `[filter]` on [Command](components/command.md) or `uiSdkComboboxFilter` to `[filter]` on [Combobox](components/combobox.md). Command checks item keywords as well as labels. Matching determines which items appear and preserves their original order.
 
 Add `UiSdkMatchPipe` from `@ui/integrations/ui-sdk/text` to your component’s `imports`. Here, `label` is the original text and `query` is a signal containing the search string.
 
@@ -57,7 +60,7 @@ The main entry point, `@ui/integrations/ui-sdk`, also exports `provideUiSdk()`. 
 
 ## Load Combobox options from a server
 
-In an Angular injection context, create `remote` with `createUiSdkAsyncOptions({ open, query, load })`. Bind the same `open` and `query` signals to `[(open)]` and `[(inputValue)]` on Combobox.
+For cursor pagination, use [Angular async options](angular-configuration.md#load-options-by-query-and-cursor). For page numbers, create `remote` in the component’s injection context with `createUiSdkAsyncOptions({ open, query, load })`. Bind the same `open` and `query` signals to `[(open)]` and `[(inputValue)]` on Combobox.
 
 1. Implement `load(query, { page, signal })`. Return a promise that resolves to an array of options or a page shaped like `{ items, hasMore }`. Pages start at zero. Pass `signal` to the network request. Each option’s `value` must be unique across all pages of the current query.
 2. Set `[items]="remote.items()"`, `[filter]="false"`, and `[canSelect]="remote.canSelect"` to preserve server order and prevent selection of stale results. Render options with `track item.value` and bind each option’s label and `disabled` state.
@@ -67,7 +70,11 @@ The loader stays idle during server rendering and while the panel is closed. Ope
 
 ## Navigate and resize by position
 
+### Move focus with arrow keys
+
 `uiSdkSpatialTarget(event, origin, items)` returns the key of the nearest enabled cell in the arrow’s direction, or `undefined` if no move applies. Use a single coordinate system. In RTL layouts, use the actual cell positions without reversing the axis again. The application moves focus and cancels the browser’s default action when it handles the key.
+
+### Resize a region
 
 Pass `createUiSdkResize({ box, label, change })` a signal containing `x`, `y`, `width`, and `height` and a function that returns an accessible label. Render the controller’s `box()` to show intermediate bounds during a drag. In `change`, store the accepted rectangle and return `true`, or return `false` to reject the change.
 

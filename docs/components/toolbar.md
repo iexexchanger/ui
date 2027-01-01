@@ -2,6 +2,17 @@
 
 Group tools and commands with keyboard navigation.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add toolbar` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add toolbar` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add toolbar` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add toolbar` | `bun install` |
+
 Import from `@ui/components/toolbar`.
 
 ## Anatomy

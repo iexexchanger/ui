@@ -2,6 +2,17 @@
 
 Mask a password and let users reveal it briefly.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add password-input` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add password-input` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add password-input` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add password-input` | `bun install` |
+
 Import from `@ui/components/password-input`.
 
 ## Anatomy

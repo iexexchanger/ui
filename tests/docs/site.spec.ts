@@ -80,7 +80,11 @@ test('Гидратация сохраняет заголовок, открыва
     expect(errors).toEqual([]);
 });
 
-test('Карта сайта, поисковые файлы и Markdown отражают текущий каталог', async ({ request }) => {
+/**
+ * Every component exposed to search must also have a matching command in the
+ * assistant export. An end-of-command delimiter distinguishes Panel from Panel Group.
+ */
+test('the sitemap and Markdown include installation commands for every component', async ({ request }) => {
     const sitemap = await request.get('/sitemap.xml');
     expect(sitemap.status()).toBe(200);
     const xml = await sitemap.text();
@@ -93,7 +97,14 @@ test('Карта сайта, поисковые файлы и Markdown отра�
         'Sitemap: https://ui.iexexchanger.com/sitemap.xml',
     );
     expect(await (await request.get('/components/button.md')).text()).toContain('## API');
-    expect(await (await request.get('/llms-full.txt')).text()).toContain('UiButtonComponent');
+    const reference = await (await request.get('/llms-full.txt')).text();
+    expect(reference).toContain('UiButtonComponent');
+    for (const item of COMPONENT_CATALOG) {
+        for (const launcher of ['npx', 'pnpm dlx', 'yarn dlx', 'bunx --bun']) {
+            const command = launcher + ' @iexexchanger/ui-cli@latest add ' + item.name + '`';
+            expect(reference.includes(command), command).toBe(true);
+        }
+    }
     const json = await (await request.get('/components.json')).json();
     expect(json).toHaveLength(COMPONENT_CATALOG.length);
     const page = await request.get('/docs/cli');
@@ -387,15 +398,54 @@ test('restores a changelog permalink on reload at phone width', async ({ page })
  * Crawlers and assistants consume the same setup steps as the server-rendered guide.
  * Keep executable commands independent of scripts defined in the source repository.
  */
-test('the server and exported guides show the published CLI setup', async ({ request }) => {
+test('the server and exported guides show the published CLI setup', async ({ page, request }) => {
     for (const path of ['/docs/installation', '/docs/installation.md', '/llms-full.txt']) {
         const response = await request.get(path);
         expect(response.status(), path).toBe(200);
-        const body = await response.text();
-        expect(body, path).toContain('@iexexchanger/ui-cli@2.0.0');
+        const source = await response.text();
+        const body = path === '/docs/installation'
+            ? await page.evaluate((html) => {
+                  const dom = new DOMParser().parseFromString(html, 'text/html');
+                  return dom.querySelector('.docs-article')?.textContent;
+              }, source)
+            : source;
+        expect(body, path).toContain('npx @iexexchanger/ui-cli@latest add alert');
+        expect(body, path).toContain('pnpm add -D @iexexchanger/ui-cli');
+        expect(body, path).not.toMatch(/@iexexchanger\/ui-(?:cli|schema)@\d|iex-ui\.tgz/);
         expect(body, path).toContain('pnpm exec iex-ui add button dialog select --save-base');
     }
     const guide = await (await request.get('/docs/cli.md')).text();
     expect(guide).toContain('pnpm exec iex-ui registry health @iex-ui');
     expect(guide).not.toContain('pnpm run cli');
+});
+
+
+/**
+ * Compare the visible frames instead of the wrappers. Touching borders make separate
+ * commands look like one control, especially when their toolbars wrap on phones.
+ */
+test('installation examples have separate frames and stay inside the article', async ({page}) => {
+    for (const width of [320, 768, 1280]) {
+        await page.setViewportSize({ width, height: 840 });
+        await page.goto('/docs/installation');
+        await page.evaluate(() => document.fonts.ready);
+        for (const [id, count] of [['adaptive-controls', 3], ['mobile-host', 2], ['plugins', 2]] as const) {
+            const frames = page.locator('#' + id + ' .code-block');
+            await expect(frames).toHaveCount(count);
+            const boxes = await frames.evaluateAll((elements) =>
+                elements.map((element) => {
+                    const {left, right, top, bottom} = element.getBoundingClientRect();
+                    return {left, right, top, bottom};
+                }),
+            );
+            for (const [index, box] of boxes.entries()) {
+                expect(box.left).toBeGreaterThanOrEqual(0);
+                expect(box.right).toBeLessThanOrEqual(width);
+                const previous = boxes[index - 1];
+                if (previous) {
+                    expect(box.top - previous.bottom, id).toBeGreaterThanOrEqual(12);
+                }
+            }
+        }
+    }
 });

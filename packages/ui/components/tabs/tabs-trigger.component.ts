@@ -1,4 +1,3 @@
-import { UiIdGenerator } from '../../utils/id-generator';
 import {
     ChangeDetectionStrategy,
     Component,
@@ -14,6 +13,8 @@ import {
 } from '@angular/core';
 import type { AfterViewInit, OnInit } from '@angular/core';
 import { cn } from '../../utils';
+import { isUiReplay } from '../../utils/activation';
+import { UiIdGenerator } from '../../utils/id-generator';
 import { UiTabsComponent } from './tabs.component';
 import { UiTabsListComponent } from './tabs-list.component';
 import { UI_TABS_TRIGGER } from './tabs.tokens';
@@ -23,9 +24,9 @@ import type { UiTabsNavigation, UiTabsTriggerAlign, UiTabsValue } from './tabs.t
 /**
  * Renders a tab directly on its host without nesting a button.
  *
- * A native button retains browser keyboard handling. Links use native navigation and support Space activation. Attributes such as `id`, `aria-label`, and `href` apply to the focusable
- * element itself, as in the Base UI render API. IME composition and system shortcuts preserve
- * focus and cancel a pending Space press.
+ * Native buttons retain browser keyboard handling. Links preserve navigation and support Space
+ * activation. Angular can replay clicks made before hydration without repeating a live action.
+ * IME composition and system shortcuts cancel a pending Space press.
  */
 @Component({
     selector: 'button[uiTabsTrigger], a[uiTabsTrigger]',
@@ -51,6 +52,7 @@ import type { UiTabsNavigation, UiTabsTriggerAlign, UiTabsValue } from './tabs.t
         '[attr.data-orientation]': 'tabs.orientation()',
         '[attr.data-activation-direction]': 'tabs.activationDirection()',
         '[class]': 'hostClass()',
+        '(click)': 'replayClick($event)',
     },
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -156,10 +158,8 @@ export class UiTabsTriggerComponent implements AfterViewInit, OnInit, UiTabsTrig
             );
         }
         this.destroyRef.onDestroy(
-            this.renderer.listen(this.element, 'click', (event: MouseEvent): void => {
-                if (!event.defaultPrevented && !this.isDisabled()) {
-                    this.tabs.select(this.value(), event);
-                }
+            this.renderer.listen(this.element, 'click', (event: Event): void => {
+                this.onClick(event);
             }),
         );
         this.destroyRef.onDestroy(
@@ -182,6 +182,25 @@ export class UiTabsTriggerComponent implements AfterViewInit, OnInit, UiTabsTrig
                 this.spacePressed = false;
             }),
         );
+    }
+
+    /**
+     * Angular replays only declarative listeners. Let the owner's synchronous handlers
+     * finish before accepting a queued click. Live clicks use the late native listener.
+     */
+    protected replayClick(event: Event): void {
+        if (isUiReplay(event) && !this.isDisabled()) {
+            queueMicrotask(() => this.onClick(event));
+        }
+    }
+
+    /**
+     * Recheck the trigger after application handlers can cancel, disable or remove it.
+     * Selecting a tab leaves a link's native navigation intact.
+     */
+    private onClick(event: Event): void {
+        if (this.destroyRef.destroyed || event.defaultPrevented || this.isDisabled()) return;
+        this.tabs.select(this.value(), event);
     }
 
     /**

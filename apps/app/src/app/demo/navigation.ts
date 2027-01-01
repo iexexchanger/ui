@@ -31,16 +31,22 @@ export const DEMO_SECTIONS = [
 
 const START_LINKS = [
     { path: '/docs/introduction', title: 'Introduction' },
-    { path: '/components', title: 'Components' },
     { path: '/docs/installation', title: 'Installation' },
-    { path: '/docs/providers', title: 'Providers & Configuration' },
+    { path: '/components', title: 'Components' },
+    { path: '/examples', title: 'All examples' },
     { path: '/docs/changelog', title: 'Changelog' },
+] as const;
+
+const GUIDE_LINKS = [
+    { path: '/docs/cli', title: 'CLI and Registry' },
+    { path: '/docs/providers', title: 'Providers & Configuration' },
+    { path: '/docs/ui-sdk', title: 'UI SDK' },
+] as const;
+
+const THEME_LINKS = [
     { path: '/docs/theming', title: 'Themes' },
     { path: '/docs/theme-builder', title: 'Theme Builder' },
     { path: '/design-showcase', title: 'Design showcase' },
-    { path: '/docs/cli', title: 'CLI and Registry' },
-    { path: '/docs/ui-sdk', title: 'UI SDK' },
-    { path: '/examples', title: 'All examples' },
 ] as const;
 
 /**
@@ -77,9 +83,11 @@ export const AI_GUIDES = {
 const aiLinks = Object.values(AI_GUIDES);
 export const DOC_GROUPS = [
     { title: 'Getting started', links: START_LINKS },
+    { title: 'Guides', links: GUIDE_LINKS },
+    { title: 'Design', links: THEME_LINKS },
     { title: 'AI', links: aiLinks },
 ] as const;
-export const DOC_LINKS = [...START_LINKS, ...aiLinks] as const;
+export const DOC_LINKS = [...START_LINKS, ...GUIDE_LINKS, ...THEME_LINKS, ...aiLinks] as const;
 
 /** Full-screen tools available through the header and site search. */
 export const DESIGN_LINKS = [

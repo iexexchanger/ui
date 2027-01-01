@@ -2,6 +2,17 @@
 
 Ask for confirmation in a modal before continuing.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add alert-dialog` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add alert-dialog` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add alert-dialog` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add alert-dialog` | `bun install` |
+
 Import from `@ui/components/alert-dialog`.
 
 ## Anatomy

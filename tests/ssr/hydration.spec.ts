@@ -33,6 +33,10 @@ async function fitsVisibleViewport(page: Page, selector: string): Promise<boolea
     });
 }
 
+/**
+ * Reuse server controls, release temporary validation errors without losing the
+ * caller's grammar warning and attach the dialog to a browser-only portal.
+ */
 test('hydration reuses server DOM and IDs and an open Dialog creates a browser portal', async ({
     page,
 }) => {
@@ -52,8 +56,15 @@ test('hydration reuses server DOM and IDs and an open Dialog creates a browser p
         const response = await page.goto('/ssr', { waitUntil: 'commit' });
         expect(response?.status()).toBe(200);
         await expect(page.locator('#ssr-fixture')).toHaveAttribute('data-hydrated', 'pending');
-        await expect(page.locator('#hydration-input')).toHaveValue('Preserved server value');
+        const input = page.locator('#hydration-input');
+        const note = page.locator('#hydration-invalid-note');
+        const grammar = page.locator('#hydration-grammar');
+        const nativeError = page.locator('#hydration-native-error');
+        await expect(input).toHaveValue('Preserved server value');
         await expect(page.locator('#hydration-textarea')).toHaveValue('Preserved textarea value');
+        for (const field of [input, note, grammar, nativeError]) {
+            await expect(field).toHaveAttribute('aria-invalid', 'true');
+        }
         await expect(
             page.getByRole('button', { name: 'SSR native toggle', exact: true }),
         ).toHaveAttribute('aria-pressed', 'true');
@@ -97,6 +108,11 @@ test('hydration reuses server DOM and IDs and an open Dialog creates a browser p
         releaseScripts();
         await expect(page.locator('#ssr-fixture')).toHaveAttribute('data-hydrated', 'ready');
         await expect(page.locator('#hydration-textarea')).toHaveValue('Preserved textarea value');
+        await expect(input).not.toHaveAttribute('aria-invalid');
+        await expect(note).not.toHaveAttribute('aria-invalid');
+        await expect(grammar).toHaveAttribute('aria-invalid', 'grammar');
+        await expect(nativeError).toHaveAttribute('aria-invalid', 'true');
+        await expect(page.locator('[data-ui-ssr-invalid]')).toHaveCount(0);
         const dialog = page.getByRole('dialog', { name: 'SSR initially open dialog', exact: true });
         await expect(dialog).toBeVisible();
         const replaced = await page.evaluate(() => {

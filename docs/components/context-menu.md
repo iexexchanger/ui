@@ -2,6 +2,17 @@
 
 Open a menu of actions for the selected item.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add context-menu` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add context-menu` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add context-menu` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add context-menu` | `bun install` |
+
 Import from `@ui/components/context-menu`.
 
 ## Anatomy

@@ -2,6 +2,17 @@
 
 Divide adjacent sections with a horizontal or vertical line.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add separator` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add separator` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add separator` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add separator` | `bun install` |
+
 Import from `@ui/components/separator`.
 
 ## Anatomy

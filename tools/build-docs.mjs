@@ -5,6 +5,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import { format } from 'prettier';
+import { UI_CLI_ONCE, UI_MANAGERS } from '../apps/app/src/app/demo/cli-package.ts';
 import { providerReference } from './provider-reference.mjs';
 import { discoveryFor } from './catalog-metadata.mjs';
 import { emitGeneratedFile } from './generation.mjs';
@@ -267,6 +268,7 @@ function tableCell(text) {
 
 /**
  * Builds the Markdown reference from the same declarations and live examples as the gallery.
+ * Use the gallery launchers so that downloaded references and MCP resources stay current.
  * Link every part to its source, including directives that expose no signal bindings.
  * @param {ComponentReference & { title: string }} doc Public component family and display title.
  * @param {string} example Formatted Angular template for the live example.
@@ -297,6 +299,17 @@ function renderMarkdown(doc, example) {
         `# ${doc.title}`,
         '',
         discoveryFor(doc.name).description,
+        '',
+        '## Installation',
+        '',
+        'In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.',
+        '',
+        '| Manager | Add the component | Install dependencies |',
+        '| --- | --- | --- |',
+        ...UI_MANAGERS.map(
+            (manager) =>
+                `| ${manager} | \`${UI_CLI_ONCE[manager]} add ${doc.name}\` | \`${manager} install\` |`,
+        ),
         '',
         `Import from \`@ui/components/${doc.name}\`.`,
         '',

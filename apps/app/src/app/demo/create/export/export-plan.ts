@@ -9,7 +9,7 @@ import {
 } from '@iexexchanger/iex-ui-schema';
 
 import { BLOCK_HASHES, RECIPE_CATALOG } from '../../../recipe-catalog.generated';
-import { UI_CLI_PACKAGE, UI_CLI_RUNNER } from '../../cli-package';
+import { UI_CLI_INSTALL, UI_CLI_RUNNER } from '../../cli-package';
 import type { CreateDesign } from '../create-design';
 import type { CreateTheme } from '../create-theme';
 
@@ -51,13 +51,6 @@ export interface ProjectFile {
 
 export type FileKind = 'css' | 'cli' | 'settings' | 'fonts' | 'profile' | 'recipe';
 export type CommandKind = 'start' | 'install' | 'theme' | 'recipe' | 'reuse';
-
-const installCli = {
-    npm: 'npm install --save-dev --save-exact',
-    pnpm: 'pnpm add -D -E',
-    yarn: 'yarn add -D -E',
-    bun: 'bun add --dev --exact',
-} as const;
 
 /**
  * Validates the name before using it in commands or as the ZIP root. Excludes relative paths,
@@ -220,6 +213,7 @@ export function projectFile(plan: ExportPlan, kind: FileKind): ProjectFile {
  * Runs the published CLI inside the app or points the checkout CLI at the same directory.
  * Both resolve theme and recipe files relative to the app. The starter runs independently
  * and offers a separate recipe preview for another initialized application.
+ * Run pnpm install after init so pnpm does not change the lockfile during the preview.
  *
  * @param plan Folder, package manager, and project structure settings.
  * @param kind Setup step for which to display commands.
@@ -244,7 +238,7 @@ export function projectCommands(plan: ExportPlan, kind: CommandKind): string {
         return fromCheckout ? theme : enter + '\n' + theme;
     }
 
-    const install = installCli[manager] + ' ' + UI_CLI_PACKAGE;
+    const install = UI_CLI_INSTALL[manager];
     const workspace = layout === 'workspace';
     const template = workspace ? 'angular-workspace' : 'angular-app';
     const project = workspace ? ' --project web' : '';
@@ -255,6 +249,9 @@ export function projectCommands(plan: ExportPlan, kind: CommandKind): string {
 
     const setup = fromCheckout ? [] : [enter, install];
     setup.push(cli + ' init' + cwd + ' --template ' + template + project);
+    if (!fromCheckout && manager === 'pnpm') {
+        setup.push('pnpm install');
+    }
     if (kind === 'recipe') {
         const { icons, naturalDates } = recipeOptions(plan);
         return [

@@ -17,7 +17,19 @@ import { ThemeService } from '@ui/core/theme';
 import { CATALOG, DOC_LINKS } from './catalog';
 import { AiGuideComponent } from './ai-guide.component';
 import { AI_GUIDES } from './navigation';
-import { UI_CLI_PACKAGE } from './cli-package';
+import {
+    UI_CLI_INSTALL,
+    UI_CLI_ONCE,
+    UI_CLI_RUNNER,
+    UI_MANAGERS,
+    type UiPackageManager,
+} from './cli-package';
+import {
+    UiTabsComponent,
+    UiTabsContentComponent,
+    UiTabsListComponent,
+    UiTabsTriggerComponent,
+} from '@ui/components/tabs';
 import { CodeBlockComponent } from './code-block.component';
 import { TableOfContentsComponent, type TableOfContentsEntry } from './table-of-contents.component';
 
@@ -27,7 +39,7 @@ const PAGES = {
         description:
             'Explore accessible Angular components, try the live examples and inspect the source behind each one.',
         toc: [
-            { id: 'open-code', title: 'Open Code' },
+            { id: 'open-code', title: 'How iEX UI works' },
             { id: 'composition', title: 'Composition' },
             { id: 'design-system', title: 'Design System' },
             { id: 'get-started', title: 'Get Started' },
@@ -39,10 +51,11 @@ const PAGES = {
             'Set up iEX UI in your Angular application and add only the components you need.',
         toc: [
             { id: 'requirements', title: 'Requirements' },
-            { id: 'install-cli', title: 'Install from npm' },
-            { id: 'archive', title: 'Install from an archive' },
-            { id: 'initialize', title: 'Initialize' },
-            { id: 'add-components', title: 'Add Components' },
+            { id: 'run-once', title: 'Run once' },
+            { id: 'install-cli', title: 'Install the CLI' },
+            { id: 'initialize', title: 'Use Button' },
+            { id: 'add-components', title: 'Add components' },
+            { id: 'plugins', title: 'Plugins and integrations' },
             { id: 'import-prefix', title: 'Import prefix' },
             { id: 'styles', title: 'Styles' },
             { id: 'hydration', title: 'Server rendering' },
@@ -127,23 +140,54 @@ function isPageName(value: string | null): value is PageName {
     return value !== null && Object.hasOwn(PAGES, value);
 }
 
-const PROJECT_SETUP = [
-    'pnpm exec iex-ui init --preset graphite --dry-run',
-    'pnpm exec iex-ui init --preset graphite',
-    'pnpm exec iex-ui add button dialog select --save-base',
-    'pnpm install',
-].join('\n');
+/**
+ * Pair each launcher with its own dependency install command. The CLI edits package.json
+ * and leaves the consuming application's lockfile to its package manager.
+ *
+ * @param manager Package manager used by the Angular workspace.
+ * @returns Commands for either a one-off request or a locally installed CLI.
+ */
+function setupCommands(manager: UiPackageManager): {
+    manager: UiPackageManager;
+    once: string;
+    local: string;
+} {
+    const cli = UI_CLI_RUNNER[manager];
+    const once = UI_CLI_ONCE[manager];
+    const install = manager + ' install';
+    return {
+        manager,
+        once: [
+            once + ' init --preset graphite',
+            once + ' add button dialog select --save-base',
+            install,
+        ].join('\n'),
+        local: [
+            UI_CLI_INSTALL[manager],
+            cli + ' init --preset graphite --dry-run',
+            cli + ' init --preset graphite',
+            install,
+            cli + ' add button dialog select --save-base --dry-run',
+            cli + ' add button dialog select --save-base',
+            install,
+        ].join('\n'),
+    };
+}
 
 /**
- * Displays installation, theming, CLI and AI guides with a route-specific outline. The npm and
- * archive examples run in the application. Checkout commands name their target explicitly.
- * The setup guide distinguishes installation steps from permission to use the sources.
+ * Displays installation, theming, CLI and AI guides with a route-specific outline.
+ * The public guides distinguish one-off commands from a project-local installation.
+ * Keep all package managers available in the server-rendered reference.
  */
 @Component({
     selector: 'iex-docs-page',
     imports: [
         RouterLink,
         AiGuideComponent,
+        UiTabsComponent,
+        UiTabsListComponent,
+        UiTabsTriggerComponent,
+        UiTabsContentComponent,
         CodeBlockComponent,
         TableOfContentsComponent,
         UiIconComponent,
@@ -197,9 +241,11 @@ export class DocsPageComponent {
         'muted',
         'border',
     ];
+    protected readonly setup = UI_MANAGERS.map(setupCommands);
     protected readonly commands = {
+        alert: UI_CLI_ONCE.npm + ' add alert',
         adaptiveInstall:
-            'pnpm exec iex-ui add drawer select combobox --dry-run\npnpm exec iex-ui add drawer select combobox',
+            'pnpm exec iex-ui add drawer select combobox --dry-run\npnpm exec iex-ui add drawer select combobox\npnpm install',
         adaptive: `import { provideUi } from '@ui/components/drawer';
 
 export const appConfig = {
@@ -229,7 +275,7 @@ const columns: readonly UiDataTableColumn<RecordRow>[] = [
     </ui-form-step>
     <button type="submit" uiFormActions>Save address</button>
 </form>`,
-        hostInstall: 'pnpm exec iex-ui add drawer mobile-host',
+        hostInstall: 'pnpm exec iex-ui add drawer mobile-host\npnpm install',
         mobileHost: `import { provideUi } from '@ui/components/drawer';
 import { webViewHost } from '@ui/integrations/mobile-host';
 
@@ -247,18 +293,38 @@ export const appConfig: ApplicationConfig = {
     ],
 };`,
         adaptiveViewport: '<meta name="viewport" content="width=device-width, initial-scale=1" />',
-        npmInstall: `npm install -D -E ${UI_CLI_PACKAGE}`,
-        npm: `pnpm add -D -E ${UI_CLI_PACKAGE}\n${PROJECT_SETUP}`,
-        archive: `pnpm add -D ./iex-ui.tgz\n${PROJECT_SETUP}`,
         projectRecipe:
             'pnpm exec iex-ui recipe iex-recipe.json\npnpm exec iex-ui recipe iex-recipe.json --apply\npnpm exec iex-ui blocks list',
         review: 'pnpm exec iex-ui outdated --json\npnpm exec iex-ui update --merge\npnpm exec iex-ui update --merge --backup --apply',
         assistant: 'pnpm exec iex-ui info --json\npnpm exec iex-ui skill',
-        install:
-            'pnpm install --lockfile-only --ignore-scripts\npnpm install --frozen-lockfile\npnpm run cli init --cwd ../my-angular-app --dry-run\npnpm run cli init --cwd ../my-angular-app',
-        add: 'pnpm exec iex-ui add button input card --dry-run\npnpm exec iex-ui add button input card',
+        button: `import { Component } from '@angular/core';
+import { UiButtonComponent } from '@ui/components/button';
+
+/**
+ * Renders a native button with iEX UI styles in a standalone Angular view.
+ */
+@Component({
+    selector: 'app-save',
+    imports: [UiButtonComponent],
+    template: '<button uiButton type="button">Save</button>',
+})
+export class SaveComponent {}`,
+        editor: [
+            'pnpm exec iex-ui add form-select-editor --dry-run',
+            'pnpm exec iex-ui add form-select-editor --save-base',
+            'pnpm install',
+        ].join('\n'),
+        editorProvider: [
+            "import type { ApplicationConfig } from '@angular/core';",
+            "import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';",
+            '',
+            'export const appConfig: ApplicationConfig = {',
+            '    providers: [provideUiSelectEditor()],',
+            '};',
+        ].join('\n'),
+        add: 'pnpm exec iex-ui add button input card --dry-run\npnpm exec iex-ui add button input card\npnpm install',
         importPrefix: '{\n  "importPrefix": "@iexui"\n}',
-        applyPrefix: 'pnpm exec iex-ui init --dry-run\npnpm exec iex-ui init',
+        applyPrefix: 'pnpm exec iex-ui init --dry-run\npnpm exec iex-ui init\npnpm install',
         customImport: "import { UiButtonComponent } from '@iexui/components/button';",
         moveImports: 'pnpm exec iex-ui codemod src/app/app.ts --from-prefix @ui --dry-run',
         styles: '@import "tailwindcss";\n@import "./ui/styles/foundation.css";\n\n@source "./ui";',

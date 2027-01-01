@@ -2,6 +2,17 @@
 
 Choose a date from a calendar attached to a field.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add date-picker` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add date-picker` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add date-picker` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add date-picker` | `bun install` |
+
 Import from `@ui/components/date-picker`.
 
 ## Anatomy

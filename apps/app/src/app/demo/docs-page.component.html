@@ -45,11 +45,11 @@
         @switch (name()) {
             @case ('introduction') {
                 <section id="open-code" class="docs-section">
-                    <h2>Open Code</h2>
+                    <h2>How iEX UI works</h2>
                     <p>
-                        The CLI copies Angular files into your application. Each component comes
-                        with its template, styles and behavior, so you can review changes in Git
-                        before updating.
+                        Choose a component and run the CLI from your Angular app. It copies the
+                        template, styles and behavior into your project. Edit the files directly and
+                        review future updates in Git.
                     </p>
                     <div class="doc-notice doc-notice--icon">
                         <ui-icon [icon]="icons.layers" aria-hidden="true" />
@@ -104,8 +104,14 @@
                 <section id="get-started" class="docs-section">
                     <h2>Get Started</h2>
                     <p>
-                        Initialize your application, add a component and build your first
-                        composition.
+                        Start with Button, Dialog and Select. Use
+                        <a routerLink="/docs/cli">CLI and Registry</a>
+                        to inspect dependencies and preview updates. Connect a coding assistant
+                        through
+                        <a routerLink="/docs/mcp">MCP</a>
+                        or install the
+                        <a routerLink="/docs/skills">iEX UI skill</a>
+                        for project guidance.
                     </p>
                     <a class="demo-button" routerLink="/docs/installation">
                         Installation
@@ -122,97 +128,148 @@
                         in the 24.x line. Before installing, check that you have permission to use
                         and modify the iEX UI source in your project.
                     </p>
-                    <aside class="doc-notice doc-notice--icon">
+                    <aside id="archive" class="doc-notice doc-notice--icon">
                         <ui-icon [icon]="icons.info" aria-hidden="true" />
                         <p>
-                            Choose one setup method. Install from npm or use a verified archive from
-                            your team. See
-                            <a routerLink="/docs/installation" fragment="initialize">Initialize</a>
-                            to run the CLI from a source checkout.
+                            Choose one setup method. Run the latest CLI once or install it locally
+                            for repeat use and
+                            <a routerLink="/docs/mcp">MCP</a>
+                            support. Both methods let you add
+                            <a routerLink="/docs/installation" fragment="plugins">
+                                optional integrations
+                            </a>
+                            as needed.
                         </p>
                     </aside>
                 </section>
-                <section id="install-cli" class="docs-section">
-                    <h2>Install from npm</h2>
-                    <p>
-                        Run these commands in the directory where
-                        <code>angular.json</code>
-                        defines your workspace. The CLI includes the catalog and a
-                        <a routerLink="/docs/mcp">local MCP server</a>
-                        for coding assistants. The CLI copies only the components you select and
-                        their dependencies into your app. Omit
-                        <code>--preset graphite</code>
-                        to keep your current theme.
-                    </p>
-                    <iex-code-block [code]="commands.npm" language="terminal" />
-                    <p>
-                        If you use npm, start with
-                        <code>{{ commands.npmInstall }}</code>
-                        to install the CLI. Use
-                        <code>npm exec -- iex-ui</code>
-                        in place of
-                        <code>pnpm exec iex-ui</code>
-                        for each command. Run
-                        <code>npm install</code>
-                        after adding components.
-                    </p>
-                </section>
-                <section id="archive" class="docs-section">
-                    <h2>Install from an archive</h2>
-                    <p>
-                        Save your team's verified CLI archive as
-                        <code>iex-ui.tgz</code>
-                        in the application directory. Run these commands there. Omit
-                        <code>--preset graphite</code>
-                        to keep your current theme.
-                    </p>
-                    <iex-code-block [code]="commands.archive" language="terminal" />
-                    <p>
-                        Import the controls from your configured paths. See
-                        <a routerLink="/docs/cli" fragment="review-updates">Review updates</a>
-                        before switching to another archive.
-                    </p>
-                </section>
+                @for (method of ['once', 'local']; track method) {
+                    <section
+                        [id]="method === 'once' ? 'run-once' : 'install-cli'"
+                        class="docs-section"
+                    >
+                        @if (method === 'once') {
+                            <h2>Run once</h2>
+                            <p>
+                                Run these commands from the directory containing
+                                <code>angular.json</code>
+                                to add Button, Dialog and Select. Skip initialization for a
+                                configured app. Omit
+                                <code>--preset graphite</code>
+                                to keep your current palette.
+                            </p>
+                        } @else {
+                            <h2>Install the CLI</h2>
+                            <p>
+                                Install the CLI as a development dependency to use the same catalog
+                                across your team. If you already ran the quick start, run only the
+                                first command. Commit your lockfile. Review each preview before
+                                applying changes and omit
+                                <code>--preset graphite</code>
+                                to keep your palette.
+                            </p>
+                        }
+                        <ui-tabs
+                            [defaultValue]="method === 'once' ? 'npm' : 'pnpm'"
+                            compactLabel="Package manager"
+                            class="min-w-0 gap-3"
+                        >
+                            <ui-tabs-list aria-label="Package manager" activateOnFocus>
+                                @for (item of setup; track item.manager) {
+                                    <button uiTabsTrigger [value]="item.manager">
+                                        {{ item.manager }}
+                                    </button>
+                                }
+                            </ui-tabs-list>
+                            @for (item of setup; track item.manager) {
+                                <ui-tabs-content [value]="item.manager" keepMounted [tabIndex]="-1">
+                                    <ng-template>
+                                        <h3 class="sr-only">{{ item.manager }}</h3>
+                                        <iex-code-block
+                                            [code]="method === 'once' ? item.once : item.local"
+                                            language="terminal"
+                                            [wrapCommands]="true"
+                                        />
+                                    </ng-template>
+                                </ui-tabs-content>
+                            }
+                        </ui-tabs>
+                        @if (method === 'once') {
+                            <p>
+                                Substitute any registry name. For example, run
+                                <code>{{ commands.alert }}</code>
+                                to add Alert in an npm project.
+                            </p>
+                        } @else {
+                            <p>
+                                Use the local runner shown above for the remaining examples. See
+                                <a routerLink="/docs/cli" fragment="review-updates">
+                                    Review updates
+                                </a>
+                                before replacing customized files.
+                            </p>
+                        }
+                    </section>
+                }
                 <section id="initialize" class="docs-section">
-                    <h2>Initialize</h2>
+                    <h2>Use Button</h2>
                     <p>
-                        For a source checkout, create a local lockfile before installing the
-                        workspace dependencies. If you installed the CLI in your application, skip
-                        this step. Use
-                        <code>--dry-run</code>
-                        to preview the changes before initializing your target application.
+                        Import the component from your application. With the default
+                        <code>&#64;ui</code>
+                        prefix, this standalone example renders a native button.
                     </p>
-                    <iex-code-block [code]="commands.install" language="terminal" />
+                    <iex-code-block
+                        [code]="commands.button"
+                        language="typescript"
+                        label="save.component.ts"
+                    />
                     <p>
-                        Replace
-                        <code>../my-angular-app</code>
-                        with the path to your application. Initialization creates the UI
-                        configuration and import aliases. The remaining examples use the installed
-                        CLI. From a checkout, replace
-                        <code>pnpm exec iex-ui</code>
-                        with
-                        <code>pnpm run cli</code>
-                        and append
-                        <code>--cwd ../my-angular-app</code>
-                        to target your application.
+                        Import
+                        <code>SaveComponent</code>
+                        in a parent and place
+                        <code>&lt;app-save /&gt;</code>
+                        in its template. Start the app and press Tab to check that the Save button
+                        has a visible focus ring. Explore
+                        <a routerLink="/components/button">Button</a>
+                        for sizes and variants.
                     </p>
                 </section>
                 <section id="add-components" class="docs-section">
-                    <h2>Add Components</h2>
+                    <h2>Add components</h2>
                     <p>
-                        Add the components you need. The CLI resolves registry dependencies and
-                        copies the source into the target application.
+                        The next examples use the local CLI with pnpm. You can also use the
+                        <a routerLink="/docs/installation" fragment="run-once">Run once</a>
+                        commands with your package manager. With a local npm installation, use
+                        <code>npm exec -- iex-ui</code>
+                        instead of
+                        <code>pnpm exec iex-ui</code>
+                        and finish with
+                        <code>npm install</code>
+                        in the application directory.
                     </p>
-                    <iex-code-block [code]="commands.add" language="terminal" />
+                    <iex-code-block
+                        [code]="commands.add"
+                        language="terminal"
+                        [wrapCommands]="true"
+                    />
                     <p>
-                        Install the dependencies listed in your application's
-                        <code>package.json</code>
-                        and import each component from its own entry point. Use
-                        <code>&#64;ui/components/...</code>
-                        with the default import prefix.
+                        On any component page, choose
+                        <strong>Run once</strong>
+                        or
+                        <strong>Local CLI</strong>
+                        and select your package manager. Try
+                        <a routerLink="/components/attachment" fragment="installation">
+                            Attachment
+                        </a>
+                        for a single component.
                     </p>
+                    <h3>Package manager checks</h3>
                     <p>
-                        Run
+                        With pnpm 12, run
+                        <code>pnpm install</code>
+                        after initialization. Otherwise pnpm may update the lockfile before the next
+                        command, even when you use
+                        <code>--dry-run</code>
+                        as a preview. Run
                         <code>pnpm ignored-builds</code>
                         in your application workspace if you see the
                         <code>ERR_PNPM_IGNORED_BUILDS</code>
@@ -221,6 +278,53 @@
                         and rerun
                         <code>pnpm install --frozen-lockfile</code>
                         with the updated lockfile.
+                    </p>
+                    <p>
+                        If Yarn reports that a new release is quarantined, wait for the configured
+                        minimum age and retry. Keep your workspace policy in place.
+                    </p>
+                </section>
+                <section id="plugins" class="docs-section">
+                    <h2>Plugins and integrations</h2>
+                    <p>
+                        Add optional integrations by registry name. For example, to use a Select
+                        editor in a generated form, add just that editor and its dependencies.
+                    </p>
+                    <iex-code-block
+                        [code]="commands.editor"
+                        language="terminal"
+                        [wrapCommands]="true"
+                    />
+                    <p>
+                        Add the provider to your existing application or route providers. Keep your
+                        other providers and adjust the import if you use a custom prefix.
+                    </p>
+                    <iex-code-block [code]="commands.editorProvider" language="typescript" />
+                    <p>
+                        Use
+                        <code>form-combobox-editor</code>
+                        or
+                        <code>form-date-editor</code>
+                        for a single alternative. For all three, install
+                        <code>form-editors</code>
+                        and register
+                        <code>provideUiFormEditors()</code>
+                        once. See
+                        <a routerLink="/docs/providers">Providers &amp; Configuration</a>
+                        for lazy editors and development tools.
+                    </p>
+                    <p>
+                        Follow the
+                        <a routerLink="/docs/ui-sdk">UI SDK</a>
+                        guide for behavior adapters or connect a native bridge for
+                        <a routerLink="/docs/installation" fragment="mobile-host">
+                            embedded browsers
+                        </a>
+                        in a mobile app. Configure
+                        <a routerLink="/docs/mcp">MCP</a>
+                        and
+                        <a routerLink="/docs/skills">Skills</a>
+                        in your coding assistant.
                     </p>
                 </section>
                 <section id="import-prefix" class="docs-section">
@@ -238,7 +342,11 @@
                         <code dir="ltr">--project web</code>
                         using your application name.
                     </p>
-                    <iex-code-block [code]="commands.applyPrefix" language="terminal" />
+                    <iex-code-block
+                        [code]="commands.applyPrefix"
+                        language="terminal"
+                        [wrapCommands]="true"
+                    />
                     <p>
                         The CLI sets the TypeScript paths for the selected build and its variants.
                         The registry name stays
@@ -254,7 +362,11 @@
                         <code dir="ltr">--apply</code>
                         after reviewing the diff.
                     </p>
-                    <iex-code-block [code]="commands.moveImports" language="terminal" />
+                    <iex-code-block
+                        [code]="commands.moveImports"
+                        language="terminal"
+                        [wrapCommands]="true"
+                    />
                 </section>
                 <section id="styles" class="docs-section">
                     <h2>Styles</h2>
@@ -293,60 +405,89 @@
                         Without i18n hydration, Angular can replace a field inside a translated
                         block even in a single-language app. To check your build, type in a form
                         before the browser script loads. After the page becomes interactive, check
-                        the caret and submit the form to verify the value.
+                        the caret and submit the form to verify the value. For text fields with
+                        Signal Forms, use
+                        <code>ui-text-input</code>
+                        to preserve early edits. A native input bound to
+                        <code>[formField]</code>
+                        can reset to its initial model value during hydration.
                     </p>
                 </section>
                 <section id="adaptive-controls" class="docs-section">
                     <h2>Adaptive controls</h2>
                     <p>
-                        Install Drawer with your pickers. Keep the same form, options and validation
-                        in every layout. Include the device viewport in your application's HTML
-                        head.
+                        Use one form on every screen. On smaller screens, pickers can open in a
+                        drawer. On larger screens, the panel stays next to its field.
                     </p>
-                    <iex-code-block [code]="commands.adaptiveViewport" language="html" />
-                    <iex-code-block [code]="commands.adaptiveInstall" language="terminal" />
+                    <h3>Check the viewport</h3>
+                    <p>
+                        Keep one viewport declaration in the document head. Skip this step if your
+                        Angular app already has it.
+                    </p>
+                    <iex-code-block
+                        [code]="commands.adaptiveViewport"
+                        language="html"
+                        label="index.html"
+                    />
+                    <h3>Install the controls</h3>
+                    <p>
+                        Add Drawer alongside the pickers you use. Preview the files and dependencies
+                        before running the second command.
+                    </p>
+                    <iex-code-block
+                        [code]="commands.adaptiveInstall"
+                        language="terminal"
+                        [wrapCommands]="true"
+                    />
+                    <h3>Enable adaptive layouts</h3>
                     <p>
                         Add
                         <code>provideUi()</code>
-                        to your application or route providers. The defaults below work without
-                        configuration. Existing installations retain their connected panels until
-                        you enable the provider.
+                        to your application or route providers. The example shows the default
+                        breakpoints. Existing projects keep their anchored panels until you enable
+                        the provider.
                     </p>
-                    <iex-code-block [code]="commands.adaptive" language="typescript" />
-                    <p>
-                        Open
-                        <a routerLink="/docs/providers">Providers &amp; Configuration</a>
-                        to compare desktop, mobile, tablet and WebView settings.
-                    </p>
-                    <p>
-                        Open
-                        <a routerLink="/components/select">Select</a>
-                        on a phone. The list rises from the bottom. With nine or more options, drag
-                        the handle or tap Expand to change height. At 100 options, a modal Select
-                        offers search. Set
-                        <code>searchThreshold</code>
-                        to zero under
-                        <code>adaptive</code>
-                        to disable automatic search. The X icon dismisses a single-choice list. Use
-                        <code>closeLabel</code>
-                        to localize the accessible name. Multiple selection is immediate unless you
-                        enable
-                        <code>staged</code>
-                        for Apply and Cancel.
-                    </p>
-                    <p>
-                        <a routerLink="/components/combobox">Combobox</a>
-                        can fill the visible screen for editing. A
-                        <a routerLink="/components/date-picker">Date Picker</a>
-                        shows one month in a drawer. When there is room on a tablet or desktop,
-                        connected panels stay near the field. Set
-                        <code>widthSource</code>
-                        to
-                        <code>container</code>
-                        under
-                        <code>adaptive</code>
-                        for narrow desktop columns.
-                    </p>
+                    <iex-code-block
+                        [code]="commands.adaptive"
+                        language="typescript"
+                        label="app.config.ts"
+                    />
+                    <h3>Check the result</h3>
+                    <ul>
+                        <li>
+                            Open
+                            <a routerLink="/components/select">Select</a>
+                            on a phone. With nine or more options, drag the handle or tap Expand to
+                            change the drawer height. A list of 100 or more options offers search.
+                            Set
+                            <code>adaptive.searchThreshold</code>
+                            to zero to disable automatic search.
+                        </li>
+                        <li>
+                            Use
+                            <code>closeLabel</code>
+                            for the accessible name of the close button. For multiple selection,
+                            enable
+                            <code>staged</code>
+                            to show Apply and Cancel. By default, selections take effect
+                            immediately.
+                        </li>
+                        <li>
+                            <a routerLink="/components/combobox">Combobox</a>
+                            can fill the visible screen while editing.
+                            <a routerLink="/components/date-picker">Date Picker</a>
+                            shows one month in a drawer.
+                        </li>
+                        <li>
+                            For a narrow desktop column, set
+                            <code>adaptive.widthSource</code>
+                            to
+                            <code>container</code>
+                            to adapt to the available space. Compare the
+                            <a routerLink="/docs/providers">layout presets</a>
+                            for other devices.
+                        </li>
+                    </ul>
                 </section>
                 <section id="responsive-layout" class="docs-section">
                     <h2>Responsive layout</h2>
@@ -358,6 +499,7 @@
                         <a routerLink="/components/master-detail">Master Detail</a>
                         preserves both panes when the list becomes a single-screen editor.
                     </p>
+                    <h3>Prioritize table columns</h3>
                     <p>
                         Give
                         <a routerLink="/components/data-table">Data Table</a>
@@ -368,6 +510,7 @@
                         keeps secondary fields available. Virtual rows keep their fixed height.
                     </p>
                     <iex-code-block [code]="commands.adaptiveColumns" language="typescript" />
+                    <h3>Group form fields</h3>
                     <p>
                         Import
                         <code>UiAdaptiveFormComponent</code>
@@ -384,6 +527,7 @@
                         form. Attach your own submit handler.
                     </p>
                     <iex-code-block [code]="commands.adaptiveForm" language="html" />
+                    <h3>Adapt navigation and gestures</h3>
                     <p>
                         Horizontal
                         <a routerLink="/components/tabs">Tabs</a>
@@ -435,8 +579,21 @@
                         <code>capacitorHost</code>
                         for Capacitor.
                     </p>
-                    <iex-code-block [code]="commands.hostInstall" language="terminal" />
-                    <iex-code-block [code]="commands.mobileHost" language="typescript" />
+                    <iex-code-block
+                        [code]="commands.hostInstall"
+                        language="terminal"
+                        [wrapCommands]="true"
+                    />
+                    <h3>Connect the host</h3>
+                    <p>
+                        Register the adapter in your existing providers. This example uses a
+                        WebView.
+                    </p>
+                    <iex-code-block
+                        [code]="commands.mobileHost"
+                        language="typescript"
+                        label="app.config.ts"
+                    />
                     <p>
                         Import
                         <code>UiHostSurfaceDirective</code>

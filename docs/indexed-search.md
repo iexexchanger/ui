@@ -1,26 +1,61 @@
 # Indexed search
 
+Use the built-in filter when the options already belong to [Command](components/command.md)
+or [Combobox](components/combobox.md). For a list owned by your application,
+[create a search session](#reuse-a-dataset-across-requests) to reuse the index across
+keystrokes and optionally move large searches to a worker.
+
 Command and Combobox automatically reuse built-in substring matches while a query grows. After typing `del`, entering `delt` visits only the rows that matched `del`. Deleting characters, replacing the query or changing searchable data starts a fresh scan. The built-in filters still trim and lowercase the query. Command can match across keywords, while Combobox checks each field separately.
 
 Use immutable option arrays and stable values for virtual rows. Changes to projected labels or keywords refresh the corresponding index when those fields participate in matching. Custom filters always run against the complete list. Command gives the callback its normalized query, including an empty query. Combobox skips filtering on a blank query and otherwise passes the original text.
 
 ## Reuse a dataset across requests
 
-For application-owned searches, run `pnpm exec iex-ui add local-search` in your [initialized Angular workspace](installation-and-contracts.md#install-from-npm). The CLI copies the [search module](../packages/ui/utils/local-search.ts) and its [optional worker](../packages/ui/utils/local-search.worker.ts). Command and Combobox do not require this item.
+Run these commands from the Angular workspace root. Skip the first if the
+[CLI is installed locally](installation-and-contracts.md#install-from-npm).
+Skip `init` if you already have `iex-ui.config.json`, including after a one-off setup.
+
+```sh
+npm install --save-dev @iexexchanger/ui-cli
+npm exec -- iex-ui init
+```
+
+Add the [search module](../packages/ui/utils/local-search.ts) and its
+[optional worker](../packages/ui/utils/local-search.worker.ts) by registry name.
+Command and Combobox work without this item.
+
+```sh
+npm exec -- iex-ui add local-search --save-base
+npm install
+```
+
+Import the factory in your application. This example runs three queries on the
+same list, changing the second label before the last query.
 
 ```ts
 import { createUiSearchSession } from '@ui/utils/local-search';
 
-const search = createUiSearchSession(['Éclair', 'Tea', 'École']);
-try {
-    const broad = await search.search('éc'); // [0, 2]
-    const narrow = await search.search('écl'); // [0]
-    search.update(1, 'Éclair');
-    const edited = await search.search('écla'); // [0, 1]
-} finally {
-    search.dispose();
+/**
+ * Show how narrowing a query and editing one label affect the matching positions.
+ * @returns Three result sets in the order the queries ran.
+ */
+export async function checkSearch(): Promise<readonly (readonly number[])[]> {
+    const search = createUiSearchSession(['Éclair', 'Tea', 'École']);
+    try {
+        const broad = await search.search('éc');
+        const narrow = await search.search('écl');
+        search.update(1, 'Éclair');
+        const edited = await search.search('écla');
+        return [broad, narrow, edited];
+    } finally {
+        search.dispose();
+    }
 }
 ```
+
+Call `await checkSearch()` from an async test. Expect `[[0, 2], [0], [0, 1]]`.
+The final result includes both copies of Éclair. Use each position to retrieve
+the corresponding record from your application.
 
 The session copies a dense array of strings. It normalizes labels with Unicode NFKC and lowercase conversion, and trims outer query whitespace. Each result is a frozen array of zero-based positions in source order. A blank query returns all positions. Duplicate labels keep their individual positions.
 
@@ -32,18 +67,22 @@ If the application already supplies matching rows to a virtual list, use `[shoul
 
 ## Choose a worker from measurements
 
-Local search is the default and works during SSR. A worker requires a browser factory and either a positive `workerThreshold` or measured timings. Resolve the worker path relative to the module that creates it. Supply the factory only in the browser.
+Local search is the default and works during SSR. A worker requires a browser factory and either a positive `workerThreshold` or measured timings. Call the following factory in `afterNextRender`. The relative URL assumes the factory is in `src/search.ts` and the worker is in `src/ui/utils`. Adjust the path if you move either file.
 
 ```ts
-import { createUiSearchSession, type UiSearchMeasurement } from '@ui/utils/local-search';
+import {
+    createUiSearchSession,
+    type UiSearchMeasurement,
+    type UiSearchSession,
+} from '@ui/utils/local-search';
 
 /**
  * Create a session after browser rendering and keep it until the owning list is destroyed.
  */
-function createBrowserSearch(
+export function createBrowserSearch(
     labels: readonly string[],
     measurements: readonly UiSearchMeasurement[],
-) {
+): UiSearchSession {
     return createUiSearchSession(labels, {
         measurements,
         createWorker: () =>

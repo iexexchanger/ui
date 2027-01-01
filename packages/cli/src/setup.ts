@@ -30,6 +30,7 @@ const require = createRequire(import.meta.url);
 const CONFIG_SCHEMA_PATH = '.iex-ui/config.schema.json';
 const LOCALIZE_PACKAGE = '@angular/localize';
 const POSTCSS_PLUGIN = '@tailwindcss/postcss';
+const CDK_OVERLAY_STYLE = '@angular/cdk/overlay-prebuilt.css';
 const EXECUTABLE_POSTCSS_CONFIGS = [
     '.postcssrc', '.postcssrc.js', '.postcssrc.cjs', '.postcssrc.mjs',
     'postcss.config.js', 'postcss.config.cjs', 'postcss.config.mjs',
@@ -423,7 +424,9 @@ function configureStylesheet(
 /**
  * Adds UI styles and localization to base options or explicit overrides. Angular replaces whole
  * arrays, so extend each override separately. Leave omitted fields inherited when configurations
- * combine. Preserve inject and bundleName on object entries.
+ * combine. Let Angular resolve CDK through the package manager, including Yarn Plug'n'Play.
+ * Migrate the old node_modules path only for PnP. Keep the position, injection setting
+ * and bundle name of any existing overlay entry.
  * @param options Options to edit on the app or a named build.
  * @param config Validated UI installation paths.
  * @param scope Base options need both fields. Overrides need only the fields they declare.
@@ -441,15 +444,29 @@ function configureBuildOptions(
             throw new Error('Angular build styles must be an array.');
         }
 
-        const styles: unknown[] = [...currentStyles];
-        const inputs = new Set(currentStyles.map((entry: unknown) => {
-            const input = typeof entry === 'string'
-                ? entry
-                : requireNonEmptyString(requireJsonObject(entry, 'Angular style')['input'], 'Angular style input');
-            return resolve(workspaceRoot, input);
-        }));
+        const legacyOverlay = resolve(workspaceRoot, 'node_modules', CDK_OVERLAY_STYLE);
+        const overlay = resolve(workspaceRoot, CDK_OVERLAY_STYLE);
+        const inputs = new Set<string>();
+        const styles: unknown[] = [];
+        for (const entry of currentStyles) {
+            const style = typeof entry === 'string' ? entry : requireJsonObject(entry, 'Angular style');
+            const input = typeof style === 'string' ? style : requireNonEmptyString(style['input'], 'Angular style input');
+            const path = resolve(workspaceRoot, input);
+            if (path !== legacyOverlay) {
+                inputs.add(path);
+                styles.push(style);
+                continue;
+            }
+
+            inputs.add(overlay);
+            if (process.versions['pnp'] || existsSync(join(workspaceRoot, '.pnp.cjs'))) {
+                styles.push(typeof style === 'string' ? CDK_OVERLAY_STYLE : { ...style, input: CDK_OVERLAY_STYLE });
+            } else {
+                styles.push(style);
+            }
+        }
         const requiredStyles = [
-            'node_modules/@angular/cdk/overlay-prebuilt.css',
+            CDK_OVERLAY_STYLE,
             `${config.aliases.styles}/index.scss`,
             config.tailwind.css,
         ];

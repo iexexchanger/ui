@@ -2,6 +2,17 @@
 
 Adjust a numeric value by moving a handle along a scale.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add slider` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add slider` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add slider` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add slider` | `bun install` |
+
 Import from `@ui/components/slider`.
 
 ## Anatomy

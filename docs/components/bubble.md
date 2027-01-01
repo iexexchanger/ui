@@ -2,6 +2,17 @@
 
 Style an individual message in a conversation.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add bubble` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add bubble` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add bubble` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add bubble` | `bun install` |
+
 Import from `@ui/components/bubble`.
 
 ## Anatomy

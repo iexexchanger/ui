@@ -2,6 +2,17 @@
 
 Select and crop a region of an image.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add image-cropper` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add image-cropper` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add image-cropper` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add image-cropper` | `bun install` |
+
 Import from `@ui/components/image-cropper`.
 
 ## Anatomy

@@ -18,6 +18,43 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'install-with-yarn-and-preserve-updates',
+        date: '2027-01-01',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Install with Yarn Plug’n’Play and keep your last rollback',
+        description:
+            'Run init again after switching to Yarn Plug’n’Play to update the CDK stylesheet path. Updating a shared file that has not changed now preserves the previous backup.',
+        details: [
+            'Choose Run once or Local CLI on any component page. Switch between npm, pnpm, Yarn and Bun and copy the command for your project.',
+            'Follow the installation guide to register one form editor and check adaptive layouts on a phone.',
+            'The MCP guide includes Yarn and Bun launch commands. Retry a rejected list request without its invalid cursor.',
+        ],
+        components: ['form', 'select'],
+        links: [
+            { title: 'Installation', path: '/docs/installation' },
+            { title: 'MCP', path: '/docs/mcp' },
+        ],
+    },
+    {
+        id: 'hydrate-tab-selection-and-validation',
+        date: '2027-01-01',
+        status: 'unreleased',
+        category: 'fix',
+        title: 'Keep early tab choices and clear resolved field errors',
+        description:
+            'Choose an MCP client while the page loads. The selected tab stays active when Angular takes over.',
+        details: [
+            'On a server-rendered form, correct an invalid input or textarea. Its error styling and ARIA state now clear together.',
+            'A validation attribute supplied by the application remains under its control.',
+        ],
+        components: ['tabs', 'input', 'textarea'],
+        links: [
+            { title: 'MCP clients', path: '/docs/mcp#client-config' },
+            { title: 'Server rendering', path: '/docs/installation#hydration' },
+        ],
+    },
+    {
         id: 'server-rendered-documentation',
         date: '2026-12-12',
         status: 'unreleased',
@@ -202,15 +239,15 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         category: 'fix',
         title: 'Find the Angular source for a packaged example',
         description:
-            'The CLI archive identifies the file in the matching iEX UI checkout instead of linking to a missing gallery folder.',
+            'The CLI identifies the file in the matching iEX UI checkout instead of linking to a missing gallery folder.',
         details: [
             'Request an example with get_examples. The template is available offline and the guide names the file that defines its inputs and handlers.',
-            'Links to component definitions still open the source files included in the archive.',
+            'Links to component definitions still open the source files included in the package.',
         ],
         components: [],
         links: [
             { title: 'Assistant tools', path: '/docs/cli#assistant' },
-            { title: 'Install from an archive', path: '/docs/installation#archive' },
+            { title: 'Install the CLI', path: '/docs/installation#install-cli' },
         ],
     },
     {
@@ -698,7 +735,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         ],
         components: ['button', 'dialog', 'select'],
         links: [
-            { title: 'Install from an archive', path: '/docs/installation#archive' },
+            { title: 'Install the CLI', path: '/docs/installation#install-cli' },
             { title: 'Review updates', path: '/docs/cli#review-updates' },
             { title: 'Assistant tools', path: '/docs/cli#assistant' },
         ],

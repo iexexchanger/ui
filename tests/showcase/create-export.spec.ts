@@ -43,7 +43,7 @@ test('the export dialog shows package manager commands, validates the directory 
     await expect(text).toBeFocused();
     await dialog.getByRole('radio', { name: 'Existing Project' }).check();
     await expect(text).toHaveValue(
-        /^cd team-dashboard\nnpm install --save-dev --save-exact @iexexchanger\/ui-cli@2\.0\.0\n/,
+        /^cd team-dashboard\nnpm install --save-dev @iexexchanger\/ui-cli\n/,
     );
     await expect(text).toHaveValue(/npm exec -- iex-ui theme import iex-theme.json\nnpm install$/);
     const checkout = dialog.getByRole('checkbox', { name: 'Use the iEX UI checkout' });

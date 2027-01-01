@@ -1,10 +1,31 @@
-import { RECIPE_CATALOG } from '../recipe-catalog.generated';
+/**
+ * Keep published package names independent of Create's catalog revision.
+ * A recipe still records its exact source hashes and checks them on import.
+ */
+export const UI_CLI_PACKAGE = '@iexexchanger/ui-cli';
+export const UI_MANAGERS = ['pnpm', 'npm', 'yarn', 'bun'] as const;
+export type UiPackageManager = (typeof UI_MANAGERS)[number];
 
 /**
- * Pin setup instructions to the CLI that ships the catalog used by Create.
- * Recipe revisions can differ between versions of the same component family.
+ * Install the CLI in the consuming workspace. Its lockfile records the resolved version.
  */
-export const UI_CLI_PACKAGE = `@iexexchanger/ui-cli@${RECIPE_CATALOG.version}`;
+export const UI_CLI_INSTALL = {
+    pnpm: `pnpm add -D ${UI_CLI_PACKAGE}`,
+    npm: `npm install --save-dev ${UI_CLI_PACKAGE}`,
+    yarn: `yarn add -D ${UI_CLI_PACKAGE}`,
+    bun: `bun add --dev ${UI_CLI_PACKAGE}`,
+} as const;
+
+/**
+ * Request the current public release without saving a CLI dependency.
+ * Use the package's executable name when the runner requires it explicitly.
+ */
+export const UI_CLI_ONCE = {
+    pnpm: `pnpm dlx ${UI_CLI_PACKAGE}@latest`,
+    npm: `npx ${UI_CLI_PACKAGE}@latest`,
+    yarn: `yarn dlx ${UI_CLI_PACKAGE}@latest`,
+    bun: `bunx --bun ${UI_CLI_PACKAGE}@latest`,
+} as const;
 
 /**
  * Run the local binary with the application's package manager. Consumers do not

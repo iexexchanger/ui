@@ -1,6 +1,6 @@
 // @ts-check
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { assertPublicCliManifest, privateCliPackage, publicCliPackage } from './verify-archive.mjs';
 
@@ -109,17 +109,15 @@ function prepareSchema(staging, destination, version) {
 }
 
 /**
- * Build an npm archive with lifecycle scripts disabled and verify npm's
- * output name before releasing the staging directory.
+ * Copy the consumer guide unchanged and keep the release version in the manifest.
+ * Disable lifecycle scripts and verify the archive name before releasing the staging directory.
  * @param {string} directory Disposable package root one level below the release.
  * @param {'cli' | 'schema'} kind Source of the consumer README.
  * @param {{ name: string, version: string }} manifest Public package metadata.
  * @returns {string} Exact archive filename.
  */
 function pack(directory, kind, manifest) {
-    const readme = join('packages', kind, 'README.npm.md');
-    const instructions = readFileSync(readme, 'utf8').replaceAll('{{version}}', manifest.version);
-    writeFileSync(join(directory, 'README.md'), instructions);
+    copyFileSync(join('packages', kind, 'README.npm.md'), join(directory, 'README.md'));
     writeFileSync(join(directory, 'package.json'), JSON.stringify(manifest, null, 2) + '\n');
     const filename = archiveName(manifest.name, manifest.version);
     const actual = execFileSync(

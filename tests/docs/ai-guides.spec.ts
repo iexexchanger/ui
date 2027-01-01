@@ -53,3 +53,76 @@ test('AI guides are discoverable in HTML, Markdown, the sitemap and the text ind
         expect(full).toContain(guide);
     }
 });
+
+/**
+ * Public setup examples must use the registry without a local checkout. Keep all launchers,
+ * optional adapters and the Yarn PnP launcher in the exported guides as well as HTML.
+ */
+test('public guides cover package managers, optional plugins and Plug’n’Play', async ({
+    request,
+}) => {
+    const installation = await (await request.get('/docs/installation.md')).text();
+    expect(installation).not.toMatch(/ [.,](?:\s|$)/);
+    expect(installation).not.toMatch(/git clone|pnpm run cli|\.tgz|@iexexchanger\/ui-cli@\d/);
+    for (const [manager, runner] of [
+        ['npm', 'npx'],
+        ['pnpm', 'pnpm dlx'],
+        ['yarn', 'yarn dlx'],
+        ['bun', 'bunx --bun'],
+    ]) {
+        const cli = runner + ' @iexexchanger/ui-cli@latest';
+        expect(installation).toContain(
+            cli +
+                ' init --preset graphite\n' +
+                cli +
+                ' add button dialog select --save-base\n' +
+                manager +
+                ' install',
+        );
+    }
+    expect(installation).toContain('pnpm exec iex-ui add form-select-editor --dry-run');
+    expect(installation).toContain("from '@ui/integrations/form-editors/select'");
+    expect(installation).toContain('provideUiSelectEditor()');
+    const page = await (await request.get('/docs/installation')).text();
+    expect(page).toContain('id="plugins"');
+    expect(page).toContain('href="https://ui.iexexchanger.com/docs/installation#plugins"');
+    const mcp = await (await request.get('/docs/mcp.md')).text();
+    expect(mcp).toContain('Yarn Plug');
+    expect(mcp).toContain('["iex-ui", "mcp"]');
+    expect(mcp).toContain('cursor-agent mcp list-tools iex-ui');
+    const skills = await (await request.get('/docs/skills.md')).text();
+    expect(skills).toContain('npx skills add iexexchanger/ui --list');
+});
+
+/**
+ * The public navigation and text index share the same reading order. At phone
+ * width both setup methods should show the action at the end of each command.
+ */
+test('guide groups and setup commands stay readable on a phone', async ({ page, request }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto('/docs/installation');
+    await page.evaluate(() => document.fonts.ready);
+    for (const id of ['run-once', 'install-cli']) {
+        const panel = page.locator('#' + id).getByRole('tabpanel');
+        const code = panel.locator('pre');
+        await expect(code).toBeVisible();
+        await expect(
+            code
+                .locator('.code-argument')
+                .filter({ hasText: /^--save-base$/ })
+                .first(),
+        ).toBeVisible();
+        expect(
+            await code.evaluate((element) => element.scrollWidth - element.clientWidth),
+            id,
+        ).toBeLessThanOrEqual(1);
+    }
+    const index = await (await request.get('/llms.txt')).text();
+    expect(index.match(/^## .+$/gm)).toEqual([
+        '## Getting started',
+        '## Guides',
+        '## Design',
+        '## AI',
+        '## Components',
+    ]);
+});

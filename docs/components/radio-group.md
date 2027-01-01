@@ -2,6 +2,17 @@
 
 Choose one option from a set of visible choices.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add radio-group` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add radio-group` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add radio-group` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add radio-group` | `bun install` |
+
 Import from `@ui/components/radio-group`.
 
 ## Anatomy

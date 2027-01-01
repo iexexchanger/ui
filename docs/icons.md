@@ -1,10 +1,12 @@
 # Icons
 
-iEX UI uses [Lucide](https://lucide.dev/icons/) by default. You can also use your own Font Awesome definitions, combine both sets, or install controls without an icon package.
+[Documentation](README.md) · [Button](components/button.md) · [Adaptive controls](adaptive-controls.md)
+
+[Lucide](https://lucide.dev/icons/) is the default. To use it, [add an icon to a button](#add-an-icon-to-a-button). To omit Lucide or use [Font Awesome](#use-font-awesome-pro), choose the installed icons before adding components.
 
 ## Choose the installed icons
 
-After [initializing the application](installation-and-contracts.md), set the top-level `icons` field in the existing `iex-ui.config.json`. Keep the other project settings.
+After [initialization](installation-and-contracts.md), set `icons` at the top level of `iex-ui.config.json`. Keep the other settings.
 
 | `icons`              | Default control artwork | What the application supplies                                          |
 | -------------------- | ----------------------- | ---------------------------------------------------------------------- |
@@ -15,35 +17,37 @@ After [initializing the application](installation-and-contracts.md), set the top
 
 For example, set `"icons": "none"` before installing Pagination. Preview the dependency changes in your Angular workspace, then apply them.
 
+These commands use the [local CLI](installation-and-contracts.md#install-from-npm). For a one-off install, replace `pnpm exec iex-ui` with `pnpm dlx @iexexchanger/ui-cli@latest`.
+
 ```sh
 pnpm exec iex-ui add pagination --dry-run
 pnpm exec iex-ui add pagination
 pnpm install
 ```
 
-The CLI rewrites the copied imports to use small local indicators when Lucide is disabled. Pagination still shows direction arrows and keeps accessible action names during server rendering. The CLI never installs a Font Awesome package. The difference between `"fontawesome"` and `"none"`, or between `"both"` and `"lucide"`, is the definitions you register in Angular. The renderer accepts both icon formats in every mode.
+Without Lucide, the CLI rewrites imports to use local indicators. Pagination still renders its arrows and accessible action names on the server. The renderer accepts both icon formats in every mode. Your app supplies any Font Awesome definitions.
 
-To switch an existing application, change `icons`, preview `pnpm exec iex-ui update --dry-run`, and update the full installation. Review local conflicts and any imports you added yourself. The CLI preserves existing package declarations. Once the application has no remaining imports from an unused package, remove it with your package manager. Calling `provideUiIcons()` alone changes the appearance at runtime and leaves the installed dependencies intact.
+### Change an existing project
 
-## Close an adaptive panel
-
-The [adaptive drawer](adaptive-controls.md#use-a-short-list-or-a-searchable-drawer) uses the shared `uiControlGlyph` renderer for its X icon. The button keeps a minimum 44 × 44 CSS pixel target. Localize the button's accessible name through `provideUi({ adaptive: { closeLabel: 'Close' } })`. The name remains available to assistive technology even when the button has no visible text. The glyph is decorative. Back and Done keep their visible labels because they perform distinct actions.
+1. Set `icons` and run `pnpm exec iex-ui update --dry-run` for the full installation.
+2. [Review local changes](cli-upgrades.md#review-a-merge-and-undo-an-update), apply the update and run `pnpm install`.
+3. Check your own imports before removing an unused icon package. The CLI preserves existing dependency declarations. `provideUiIcons()` changes the rendered artwork only.
 
 ## Add an icon to a button
-
-For decorative control icons, `uiControlGlyph` reserves a one-em square while a deferred
-view binds its first icon. Explicit SVG dimensions take precedence. Once the viewBox is
-available, the control or your own CSS sets the size.
 
 With `@lucide/icons` installed, add `UiIconComponent` to the Angular component’s `imports` and expose the icon as a field for the template.
 
 ```ts
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Download } from '@lucide/icons';
 import { UiIconComponent } from '@ui/utils';
 
+/**
+ * Keep the action name available even when the decorative icon is hidden.
+ */
 @Component({
     selector: 'app-export',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [UiIconComponent],
     template: `
         <button type="button">
@@ -53,7 +57,7 @@ import { UiIconComponent } from '@ui/utils';
     `,
 })
 export class ExportButton {
-    readonly download = Download;
+    protected readonly download = Download;
 }
 ```
 
@@ -82,6 +86,16 @@ Add the provider to the existing `providers` array for your application or a sin
 
 Use the Lucide name as the key. Both `ChevronDown` and `chevron-down` work. You can also bind a Font Awesome definition directly to `[icon]`. Both approaches use the built-in renderer and work without a separate Angular package or CDN.
 
-## Verify a checkout
+## Close an adaptive panel
 
-Run `pnpm run cli:build` and `pnpm run icons:verify` against a current registry. The check installs all families with direct icon imports into four isolated applications, compiles the installed sources, inspects production bundle inputs and checks prerendered Pagination controls. It reuses local packages through individual links and supplies a test definition in the Font Awesome format. It requires no licensed artwork or private registry access.
+The [adaptive drawer](adaptive-controls.md#use-a-short-list-or-a-searchable-drawer) uses the shared `uiControlGlyph` renderer for its X icon. The button keeps a minimum 44 × 44 CSS pixel target. Localize the button's accessible name through `provideUi({ adaptive: { closeLabel: 'Close' } })`. The name remains available to assistive technology even when the button has no visible text. The glyph is decorative. Back and Done keep their visible labels because they perform distinct actions.
+
+`uiControlGlyph` reserves a one-em square until a deferred view binds its first icon. Explicit SVG dimensions take precedence. Once the viewBox is available, the control or your CSS sets the size.
+
+<a id="verify-a-checkout"></a>
+
+## Verify your installation
+
+Build the application and check Pagination before and after hydration. Verify arrow direction, accessible names and keyboard focus. For `"none"` or `"fontawesome"`, check the production bundle for remaining Lucide imports. For a scoped override, compare the same control inside and outside the provider.
+
+Library contributors can run `pnpm run cli:build` and `pnpm run icons:verify` with a current registry. This check compiles four isolated installations, inspects bundle inputs and checks prerendered Pagination. It uses local package links and a test definition in the Font Awesome format. See [Contributing](../CONTRIBUTING.md).

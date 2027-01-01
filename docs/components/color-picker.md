@@ -2,6 +2,17 @@
 
 Choose a color from a palette, enter HEX, RGB, or HSL values, or open the system picker.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add color-picker` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add color-picker` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add color-picker` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add color-picker` | `bun install` |
+
 Import from `@ui/components/color-picker`.
 
 ## Anatomy

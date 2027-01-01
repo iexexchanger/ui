@@ -1,27 +1,36 @@
 # Upgrade to the current iEX UI contracts
 
-Update the installed sources and their consumers together. Review the CLI dry run and keep local edits when resolving conflicts. Build with strict Angular templates and check static attributes as well. Angular can leave a removed attribute on the DOM without reporting a template error.
+Update the copied source files and the code that uses them together. Start with the [2.x changes](#upgrade-to-iex-ui-2x), then [preview the update](#upgrading-an-existing-cli-installation). For older installations, use the tables below to find the APIs your application still uses.
 
 ## Upgrade to iEX UI 2.x
 
-Install the [2.x CLI](installation-and-contracts.md#install-from-npm) and use its bundled catalog. If you previously installed the private archive as `@iexexchanger/iex-ui-cli`, remove that development dependency before installing `@iexexchanger/ui-cli`. Both provide the `iex-ui` binary. Keep your configuration, installation lock, saved bases and customized components. If you maintain a copy of the components, preview the update against your existing installation before replacing any files. Component imports and Angular bindings stay the same.
+If your project still lists `@iexexchanger/iex-ui-cli`, remove that development dependency before [installing `@iexexchanger/ui-cli` from npm](installation-and-contracts.md#install-from-npm). Both provide the `iex-ui` binary.
+
+Keep `iex-ui.config.json`, `iex-ui.lock.json`, saved bases and customized components. Switching the CLI package preserves component imports and Angular bindings. Use the bundled catalog to review changes to the installed files.
+
+### Check custom Command Empty subclasses
 
 `UiCommandEmptyComponent` now uses Angular content projection for its fallback. If you subclass it, remove calls to `super.ngAfterViewInit()` and `super.ngOnDestroy()` and drop `override` on those two hooks. The component no longer exposes `hasProjectedContent`. Project a custom message into `<ui-command-empty>` or leave the element empty and set its `text` input.
 
-The sections below also cover migrations from older snapshots. Apply only the changes that match your installed sources.
-
 ## Upgrading an existing CLI installation
 
-1. From the application root, preview the update with `pnpm exec iex-ui update --dry-run`. Inspect changes with `pnpm exec iex-ui diff` and [review any conflicts](cli-upgrades.md#review-a-merge-and-undo-an-update) before applying the update.
-2. Run `pnpm exec iex-ui update`. The CLI preserves files marked `removed-upstream`. Review any local changes and migrate the imports before moving those files out of the source tree.
+Run these commands in your application. With npm, replace `pnpm exec iex-ui` with `npm exec -- iex-ui`.
+
+```sh
+pnpm exec iex-ui update --dry-run
+pnpm exec iex-ui diff
+```
+
+1. [Resolve conflicts](cli-upgrades.md#review-a-merge-and-undo-an-update) and preserve local edits before running `pnpm exec iex-ui update`. If dependencies changed, run your package manager's install command.
+2. Review files marked `removed-upstream`. The CLI leaves them in place. Migrate the imports and save any local changes before moving the files out of the source tree.
 3. Check the following paths relative to the configured components directory. TypeScript can still compile these files through a broad `include` pattern after they disappear from the public exports. For example, the retired Tooltip wrapper calls methods removed from the directive.
    - `calendar/range-calendar.component.ts`
    - `input/input-overlay-label.directive.ts`
    - `input-group/input-group-overlay-label.directive.ts`
    - `tooltip/tooltip-trigger.component.ts`
-4. Rebuild the application and run the preview again. The CLI keeps a record of retired files. A `local=missing` entry means there is no file left to move.
+4. Rebuild with strict Angular templates and review static attributes. Angular can leave a removed attribute in the DOM without reporting a template error. Repeat the preview. The CLI keeps a record of retired files, so `local=missing` means there is no file left to move.
 
-Projects that import this checkout directly already use the updated file tree.
+Projects that import the current library sources directly already use the updated file tree. For supported template and import changes, see the [codemod examples](cli-upgrades.md#migrate-application-code).
 
 ## Selection and data
 

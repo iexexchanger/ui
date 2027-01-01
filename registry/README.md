@@ -1,6 +1,8 @@
 # iEX UI registry
 
-The registry maps Angular component source files to installation paths and lists each item’s dependencies. The [`@iexexchanger/ui-cli` npm package](../docs/installation-and-contracts.md#install-from-npm) includes the full catalog. The `add` command copies only the items you select and their dependencies into your Angular application. No separate registry package is required.
+The [iEX UI CLI](../packages/cli/README.md) includes a catalog of Angular components, shared styles and utilities. Each item lists its files, installation paths and dependencies. When you run `iex-ui add`, the CLI copies only the items you select and the files they need.
+
+[Browse the component reference](../docs/components/) · [Install the CLI from npm](../docs/installation-and-contracts.md#install-from-npm) · [Inspect the public catalog](https://ui.iexexchanger.com/r/registry.json)
 
 ## Browse the catalog
 
@@ -22,15 +24,15 @@ In the [Button manifest](items/button.json), `files[].path` identifies a file in
 
 To compare several items, run `pnpm exec iex-ui analyze button input --json`. The `size` command reports the source size and the sum of the individually compressed file sizes. Your application’s final bundle size also depends on imports and build optimizations. The `duplicates` command distinguishes identical files from shared dependencies.
 
-## Registry files
+## Read a registry manifest
 
-| File | Contents |
-| --- | --- |
-| [registry.json](registry.json) | Name, version, framework, and full catalog |
-| [index.json](index.json) | Flat array of catalog items |
-| [items/](items/) | Individual JSON files for components, foundation layers, and integrations |
-| [Registry schema](schema/iex-registry.schema.json) | Manifest structure |
-| [Project schema](schema/iex-ui-config.schema.json) | Supported fields in `iex-ui.config.json` |
+| File                                               | Contents                                                                  |
+| -------------------------------------------------- | ------------------------------------------------------------------------- |
+| [registry.json](registry.json)                     | Name, version, framework, and full catalog                                |
+| [index.json](index.json)                           | Flat array of catalog items                                               |
+| [items/](items/)                                   | Individual JSON files for components, foundation layers, and integrations |
+| [Registry schema](schema/iex-registry.schema.json) | Manifest structure                                                        |
+| [Project schema](schema/iex-ui-config.schema.json) | Supported fields in `iex-ui.config.json`                                  |
 
 ## Install shared layers
 
@@ -38,45 +40,28 @@ You can install `styles`, `utils`, `overlay`, `theme`, `viewport` and `behavior`
 
 The CLI adds `utils-native-forms` and `utils-virtual-list` only for families that import those helpers. Button keeps the public `@ui/utils` entry point without installing Angular Forms or virtual lists. The helper files keep their existing paths when another family needs them.
 
-Catalog manifests describe the default installation. Set [`icons`](../docs/icons.md) in `iex-ui.config.json` to use the local `control-symbols` item in place of Lucide. Set `"naturalDates": false` to omit Date Picker’s natural-language parser, its public export and `chrono-node`. Use `add --dry-run` to inspect the configured plan. For an existing installation, review `update --dry-run` and any files marked `removed-upstream` before removing obsolete sources or packages.
+Catalog manifests describe the default installation. To use the local `control-symbols` item in place of Lucide, set [`icons`](../docs/icons.md) to `"none"` or `"fontawesome"` in `iex-ui.config.json`. Set `"naturalDates": false` to omit Date Picker’s natural-language parser, its public export and `chrono-node`. Use `add --dry-run` to inspect the configured plan. For an existing installation, review `update --dry-run` and any files marked `removed-upstream` before removing obsolete sources or packages.
 
-## Rebuild the registry
+## Browse the catalog with an external client
 
-Run the build, check and export scripts below from the root of the [iEX UI checkout](../docs/installation-and-contracts.md#install-your-first-components). After changing source files, regenerate the catalog and run both checks. The generator owns the catalog JSON files in this directory.
+Clients that understand the static catalog format can read the [public index](https://ui.iexexchanger.com/r/registry.json) and individual items such as [Button](https://ui.iexexchanger.com/r/button.json). To browse the catalog, add this mapping to the client’s `components.json`.
 
-```sh
-pnpm run registry:build
-pnpm run registry:check
-pnpm run registry:validate
+```json
+{
+    "registries": {
+        "@iex-ui": "https://ui.iexexchanger.com/r/{name}.json"
+    }
+}
 ```
 
-The `registry:check` script compares the expected output with the files on disk without writing changes. The `registry:validate` script checks configuration, indexes, and source files. It also verifies that each item can resolve its imports from its own files and declared dependencies.
+To install components, the client also needs your project’s paths, aliases and stylesheet settings. Follow the [external client guide](../docs/audits/registry-client.md) to preview these settings with `iex-ui registry connect`.
+
+Keep the bundled catalog in `iex-ui.config.json` for Angular setup and installation. [Named CLI sources](../docs/registry-sources.md) use a separate format. The `registry fetch` command expects the original `registry/registry.json` manifest, a `package.json` file and the `packages/ui/` source tree.
 
 ## Export a static catalog
 
-For a versioned export, [stage a release](../docs/releasing.md). To configure a client with `iex-ui registry connect <url-pattern>`, see the [external client comparison](../docs/audits/registry-client.md). For a smaller offline snapshot, [fetch individual families](../docs/registry-sources.md).
-
-Choose a separate output directory to publish the catalog and source files on a static host.
-
-```sh
-pnpm run registry:export --output dist/registry-export
-pnpm run registry:export --output dist/registry-export --check
-```
+To host a copy of the public catalog, follow the [export instructions for contributors](../CONTRIBUTING.md#export-a-static-catalog).
 
 The export writes `registry.json`, `r/registry.json`, and one `r/<name>.json` per item. Each item file embeds source text for its component, example, or [block](../docs/themes-and-blocks.md). The indexes contain only metadata and paths. The catalog name is `iex-ui`. Items refer to each other by their full names, such as `@iex-ui/button`.
 
 Each item’s `meta.contentHash` covers the files you receive, including rewritten imports and embedded assets. To verify it, take each file’s `path` and `content` in manifest order, join all values with a single null byte, and compute the SHA-256 digest of the UTF-8 bytes. For items from the source registry, `meta.sourceContentHash` preserves the original checksum. The exporter rejects dependency cycles before writing any files.
-
-The export stays on your machine until you choose to host it. To read a hosted copy, map `@iex-ui` to the item URL in a client that supports the static catalog format. Replace the example host with your own.
-
-```json
-{
-  "registries": {
-    "@iex-ui": "https://catalog.example.org/r/{name}.json"
-  }
-}
-```
-
-Add this mapping to the external client’s `components.json`. The URL is enough to browse the catalog. To install components, the client also needs your project’s paths, aliases, and stylesheet settings. Keep the local source in `iex-ui.config.json` for Angular project setup and installation.
-
-[Named CLI sources](../docs/registry-sources.md) use a separate format. The `registry fetch` command expects the original `registry/registry.json` manifest, a `package.json` file, and the `packages/ui/` source tree.

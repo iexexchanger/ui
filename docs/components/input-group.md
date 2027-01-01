@@ -2,6 +2,17 @@
 
 Align a field with prefixes, units, and inline actions.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add input-group` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add input-group` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add input-group` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add input-group` | `bun install` |
+
 Import from `@ui/components/input-group`.
 
 ## Anatomy

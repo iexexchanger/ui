@@ -2,7 +2,29 @@
 
 Use an application or route provider to choose defaults for optional motion, avatar preloading and eligible data tables. Omitting `performance` in [provideUi](providers.md) keeps the inherited policy. Existing applications retain their component defaults.
 
+## Install the rendering policy
+
+Run these commands from the Angular workspace root. Skip the first if the
+[CLI is installed locally](installation-and-contracts.md#install-from-npm).
+Skip `init` if you already have `iex-ui.config.json`, including after a one-off setup.
+
+```sh
+npm install --save-dev @iexexchanger/ui-cli
+npm exec -- iex-ui init
+```
+
+If you already call `provideUi`, configure its `performance` option directly.
+Otherwise, install just the rendering provider.
+
+```sh
+npm exec -- iex-ui add behavior-performance --save-base
+npm install
+```
+
 ## Choose a policy
+
+For an application that uses the `drawer` registry item, merge these settings into the
+existing `provideUi` call in `app.config.ts`. Keep the other providers in place.
 
 ```ts
 import { provideUi } from '@ui/components/drawer';
@@ -17,7 +39,10 @@ export const providers = provideUi({
 });
 ```
 
-For a feature that only needs rendering defaults, install `@iex-ui/behavior-performance` and import `provideUiPerformance` from `@ui/core/behavior/performance`. It returns an array of Angular providers. A child injector inherits omitted settings. This route keeps the application mode and table policy while disabling image preloading.
+With `behavior-performance` alone, use `provideUiPerformance`. It returns an array of
+Angular providers. Add `...provideUiPerformance({ preloading: false })` to the
+application or route's `providers` array. A child route inherits omitted settings, so
+this disables image preloading while keeping the parent mode and table policy.
 
 ```ts
 import { provideUiPerformance } from '@ui/core/behavior/performance';
@@ -41,7 +66,26 @@ Automatic mode starts with balanced settings and defers speculative image reques
 
 ## Apply the defaults
 
-Import `UiPreferencesDirective` from `@ui/core/behavior/preferences` with `@iex-ui/behavior-profile` installed. Put `uiPreferences` on the shell to reflect the motion policy in the theme's `data-ui-motion` attribute. Connected panels also read the policy directly. Reduced panels skip their entry animation and release the portal immediately on close.
+Add the components you want to test. The following example uses all three items.
+
+```sh
+npm exec -- iex-ui add behavior-profile avatar data-table --save-base
+npm install
+```
+
+Add `UiPreferencesDirective`, `UiAvatarComponent`, `UiAvatarImageComponent` and
+`UiDataTableComponent` to the standalone component's `imports`. Use a local profile
+image URL for `photoUrl` and supply the table with stable row keys.
+
+```ts
+import { UiPreferencesDirective } from '@ui/core/behavior/preferences';
+import { UiAvatarComponent, UiAvatarImageComponent } from '@ui/components/avatar';
+import { UiDataTableComponent } from '@ui/components/data-table';
+```
+
+Put `uiPreferences` on the shell to reflect the motion policy in the theme's
+`data-ui-motion` attribute. Connected panels also read the policy directly.
+Reduced panels skip their entry animation and release the portal immediately on close.
 
 ```html
 <main uiPreferences>
@@ -54,6 +98,17 @@ Import `UiPreferencesDirective` from `@ui/core/behavior/preferences` with `@iex-
         [query]="{ pageSize: 0 }"
     />
 </main>
+```
+
+For a quick comparison, define these members in the component class. The page size
+of zero in the template turns off client pagination, so the policy sees all 200 rows.
+
+```ts
+protected readonly rows = Array.from({ length: 200 }, (_, index) => index + 1);
+protected readonly columns = [
+    { id: 'number', header: 'Record number', value: (row: number): number => row },
+];
+protected readonly rowKey = (row: number): number => row;
 ```
 
 Avatar reads the default once at creation. Existing requests and loaded images stay intact when network preferences change. Set `loading="eager"` for an important image or `loading="lazy"` to let the browser load it in place.
@@ -80,6 +135,11 @@ export class RenderPolicyComponent {
     protected readonly performance = injectUiPerformance();
 }
 ```
+
+Render `<app-render-policy />` inside the configured route. In `auto` mode the output
+shows `balanced` or `performance` after startup. To verify reduced motion, inspect
+`performance().animations` as well. A system preference can turn motion off without
+changing the mode.
 
 ## Verify connected panel updates
 

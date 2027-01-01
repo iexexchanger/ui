@@ -30,7 +30,7 @@ const LANGUAGE_NAMES: ReadonlyMap<string, string> = new Map([
  * Shows highlighted code with a copy toolbar that stays in view while the source scrolls. File
  * labels take precedence over language names. Switching tabs clears pending copy feedback. The
  * editor overlays a native text field on the highlighted code and exposes a single copy to
- * screen readers.
+ * screen readers. Setup guides can wrap long commands at argument boundaries.
  */
 @Component({
     selector: 'iex-code-block',
@@ -62,7 +62,7 @@ const LANGUAGE_NAMES: ReadonlyMap<string, string> = new Map([
                     #display
                     [attr.tabindex]="editing() ? null : 0"
                     [attr.aria-hidden]="editing() ? 'true' : null"
-                    [class.code-block__single-command]="singleCommand()"
+                    [class.code-block__wrapped-command]="wrappedCommand()"
                     [attr.aria-label]="label() || 'Code example'"
                 ><code>@for (token of tokens(); track $index) {<span [class]="'code-' + token.kind">{{ token.text }}</span>}</code></pre>
                 @if (editing()) {
@@ -103,6 +103,11 @@ const LANGUAGE_NAMES: ReadonlyMap<string, string> = new Map([
 export class CodeBlockComponent {
     readonly code = input.required<string>();
     readonly language = input('html');
+    /**
+     * Wraps each terminal step between arguments. Off by default for multiline scripts
+     * to preserve alignment. Clipboard content always retains the original line breaks.
+     */
+    readonly wrapCommands = input(false);
     readonly label = input('');
     readonly editing = input(false);
     readonly edited = output<string>();
@@ -121,18 +126,20 @@ export class CodeBlockComponent {
     );
 
     /**
-     * Allows a single command to wrap visually without changing the copied text. Multiline
-     * examples retain command boundaries and indentation.
+     * Single commands wrap automatically. Multiline terminal steps opt in when each line
+     * is a separate command that can break at whitespace.
      */
-    protected readonly singleCommand = computed(
-        () => this.language() === 'terminal' && !/[\r\n]/.test(this.code().trim()),
+    protected readonly wrappedCommand = computed(
+        () =>
+            this.language() === 'terminal' &&
+            (this.wrapCommands() || !/[\r\n]/.test(this.code().trim())),
     );
     /**
      * Recomputes tokens when the source or language changes. Their text always matches the code
      * the user can copy, even while editing.
      */
     protected readonly tokens = computed<readonly CodeToken[]>(() =>
-        highlight(this.code(), this.language()),
+        highlight(this.code(), this.language(), this.wrapCommands()),
     );
     protected readonly copied = signal(false);
     protected readonly copyFailed = signal(false);

@@ -2,6 +2,17 @@
 
 Choose a value from a dropdown with optional virtualization for long lists.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add select` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add select` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add select` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add select` | `bun install` |
+
 Import from `@ui/components/select`.
 
 ## Anatomy

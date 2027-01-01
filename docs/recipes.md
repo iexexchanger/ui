@@ -1,11 +1,18 @@
 # Reproduce a Create design in an Angular application
 
-Open **Create → Create Project → Existing Project → Recipe**. Choose the project layout and
-package manager. Expand **Optional blocks** to include application templates and match your
-icon and date settings. Save `iex-recipe.json` in the application root. Run the generated
-commands from the application's parent directory. They open the application folder, install
-the [CLI from npm](installation-and-contracts.md#install-from-npm), initialize the project and
-preview the recipe. Skip the installation step if you already use a matching CLI archive.
+Use a recipe to apply a design profile, selected components and optional blocks together.
+For a palette alone, use `init --preset graphite` during setup or [import a theme](themes-and-blocks.md#apply-a-theme) later.
+
+## Export a recipe
+
+1. Open **Create → Create Project → Existing Project → Recipe**.
+2. Choose the project layout and package manager. Match the application's icon and date settings. Expand **Optional blocks** to include templates.
+3. Save `iex-recipe.json` in the application root.
+
+Run the generated npm or pnpm commands from the application's parent directory. They enter the
+application folder, install the [CLI from npm](installation-and-contracts.md#install-from-npm),
+initialize the project and preview the recipe. If you already have a working configuration,
+use the manual steps below and skip initialization.
 
 The [starter ZIP](portable-themes.md) includes a recipe for Button and the complete profile.
 A starter uses its own local font files, HTML direction and initial color scheme. When applying
@@ -14,22 +21,28 @@ Use the `dark` class on the root element for dark mode.
 
 ## Preview and apply
 
-To run each step manually, start in the application root with the CLI installed. For npm,
-replace `pnpm exec iex-ui` with `npm exec -- iex-ui` and finish with `npm install`.
+Start in the application root with the CLI installed. With npm, replace `pnpm exec iex-ui`
+with `npm exec -- iex-ui` and `pnpm install` with `npm install`.
 
-In a new Angular project, initialize once. Skip this step if the project already has a working
-iEX UI configuration. For an Angular workspace, use `--template angular-workspace --project web`
+### Initialize a new application
+
+For a multi-app workspace, use `--template angular-workspace --project web`
 and replace `web` with the actual project name.
 
 ```sh
 pnpm exec iex-ui init --template angular-app --dry-run
 pnpm exec iex-ui init --template angular-app
+pnpm install
 ```
 
-After initialization, check the two settings printed in the command preview. For example,
+### Match the project settings
+
+Check the two settings printed in the command preview. For example,
 if you chose **No icons** and turned off **Natural language dates**, set `"icons": "none"`
 and `"naturalDates": false` in the new project's `iex-ui.config.json`. For an existing app,
 choose the matching settings in Create and download the recipe again.
+
+### Review the proposed files
 
 Review the component and dependency plan before applying it. The default operation is a preview.
 In a workspace, pass the same `--project` to both commands. If more than one application is
@@ -42,12 +55,10 @@ pnpm exec iex-ui recipe iex-recipe.json --apply
 pnpm install
 ```
 
-The [checkout-based CLI](installation-and-contracts.md#install-your-first-components) also supports these commands. Replace
-`pnpm exec iex-ui` with `pnpm run cli` from the checkout and add `--cwd ../my-app`. The recipe path
-is relative to that application.
-
-Use `init --preset graphite` for a built-in palette when you only need a starting color scheme.
-To change an existing palette separately, use [theme import](themes-and-blocks.md).
+**If the catalog revision differs**, the CLI stops before writing files, even when the
+package versions match. Export the recipe again from a Create build that uses the same
+catalog as your installed CLI. Keep the original recipe, compare the two files and preview
+the new plan before applying it.
 
 ## What the recipe preserves
 

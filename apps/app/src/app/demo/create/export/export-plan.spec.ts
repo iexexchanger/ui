@@ -28,10 +28,11 @@ describe('Angular project export', () => {
         for (const icons of ['none', 'lucide', 'both', 'fontawesome'] as const) {
             const selected: ExportPlan = { ...plan, icons, naturalDates: false };
             const steps = projectCommands(selected, 'recipe').split('\n');
-            expect(steps[3]).toBe(
+            expect(steps[3]).toBe('pnpm install');
+            expect(steps[4]).toBe(
                 `# Check iex-ui.config.json for "icons": "${icons}", "naturalDates": false`,
             );
-            expect(steps[4]).toContain('recipe iex-recipe.json --dry-run');
+            expect(steps[5]).toContain('recipe iex-recipe.json --dry-run');
             const recipe: unknown = JSON.parse(projectFile(selected, 'recipe').content);
             expect(recipe).toMatchObject({
                 icons,
@@ -60,19 +61,20 @@ describe('Angular project export', () => {
         expect(() => projectFile({ ...plan, blocks: ['unknown'] }, 'recipe')).toThrow();
     });
 
-    it('runs the pinned CLI in the receiving project with the selected package manager', () => {
+    it('installs the public CLI by name and runs it locally in the receiving project with the selected package manager', () => {
         for (const [manager, install, cli] of [
-            ['npm', 'npm install --save-dev --save-exact', 'npm exec -- iex-ui'],
-            ['pnpm', 'pnpm add -D -E', 'pnpm exec iex-ui'],
-            ['yarn', 'yarn add -D -E', 'yarn iex-ui'],
-            ['bun', 'bun add --dev --exact', 'bun run iex-ui'],
+            ['npm', 'npm install --save-dev', 'npm exec -- iex-ui'],
+            ['pnpm', 'pnpm add -D', 'pnpm exec iex-ui'],
+            ['yarn', 'yarn add -D', 'yarn iex-ui'],
+            ['bun', 'bun add --dev', 'bun run iex-ui'],
         ] as const) {
             const selected = { ...plan, manager };
-            const setup = ['cd demo-app', install + ' @iexexchanger/ui-cli@2.0.0'];
+            const setup = ['cd demo-app', install + ' @iexexchanger/ui-cli'];
             const theme = cli + ' theme import iex-theme.json';
             expect(projectCommands(selected, 'install').split('\n')).toEqual([
                 ...setup,
                 cli + ' init --template angular-app',
+                ...(manager === 'pnpm' ? ['pnpm install'] : []),
                 cli + ' add button',
                 theme,
                 manager + ' install',

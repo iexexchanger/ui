@@ -1,83 +1,107 @@
-# Install and update iEX UI
+# Install iEX UI in Angular
 
-The CLI copies Angular component source files into your application and compares local changes with later versions of the library. Before installing, check that you have permission to use and modify the code in your project. See the [repository terms](../README.md#license) and [third-party notices](../THIRD_PARTY_NOTICES.md).
+Start in the directory containing `angular.json` and `package.json`. Choose **one** of the two workflows below. Both copy editable Angular source into your project.
 
-See [Providers & Configuration](providers.md) for provider imports, defaults and example profiles.
+| I want to… | Start here |
+| --- | --- |
+| Try a component with the current CLI | [Run once](#install-your-first-components) |
+| Use the same catalog in a team or connect an assistant | [Install the CLI](#install-from-npm) |
+| Import a component into Angular | [Use Button](#use-the-installed-components) |
+| Add an editor, SDK adapter or native bridge | [Plugins and integrations](#plugins-and-integrations) |
+| Review an existing installation | [Update safely](#update-without-losing-local-changes) |
 
 ## Choose a package
 
-Most applications need only **`@iexexchanger/ui-cli`** as a development dependency. It includes the `iex-ui` command, component catalog, validators, examples and [local MCP server](assistant.md). Installing the CLI downloads the catalog. Running `iex-ui add button` copies Button and the shared files it needs into your application. You can add more families later.
+- **`@iexexchanger/ui-cli`** includes the component catalog, examples, validators and [local MCP server](assistant.md). Install only the component families you use.
+- **`@iexexchanger/ui-schema`** is for [standalone tools](portable-themes.md#extend-one-brand) that read or validate UI configuration. The CLI already includes its validators.
 
-**`@iexexchanger/ui-schema`** is optional. Install it separately when building tools that validate configuration, read a registry or [work with design profiles](portable-themes.md#extend-one-brand).
+Use Node.js 24.15 or later in the 24.x line, standalone Angular (`^22.2.6`), CDK (`^22.2.2`), TypeScript (`~6.0.3`) and Tailwind CSS 4. Check the [supported ranges](../package.json), [source terms](../README.md#license) and [third-party notices](../THIRD_PARTY_NOTICES.md) before copying code.
 
-Use Node.js 24.15 or later in the 24.x line. Check that your application supports Angular `^22.2.6`, CDK `^22.2.2` and TypeScript `~6.0.3`. See [package.json](../package.json) for the full version ranges. Start in the Angular workspace containing `angular.json` and `package.json`.
+## Install your first components
 
-## Install from npm
+Run the CLI with `@latest` to use the current npm release without adding a CLI dependency. Skip `init` in an initialized app. Omit `--preset graphite` to keep an existing palette. In a workspace with several apps, append `--project web` to each CLI command, replacing `web` with your project name.
 
-Pin the CLI version to keep the same catalog across machines. With pnpm, run `pnpm add -D -E @iexexchanger/ui-cli@2.0.0`, use `pnpm exec iex-ui` for the CLI commands and finish with `pnpm install`. If you use npm, follow the steps below.
+### npm
 
 ```sh
-npm install --save-dev --save-exact @iexexchanger/ui-cli@2.0.0
-npm exec -- iex-ui info --json
-npm exec -- iex-ui init --preset graphite --dry-run
-npm exec -- iex-ui init --preset graphite
-npm exec -- iex-ui add button --save-base --dry-run
-npm exec -- iex-ui add button --save-base
+npx @iexexchanger/ui-cli@latest init --preset graphite
+npx @iexexchanger/ui-cli@latest add button dialog select --save-base
 npm install
 ```
 
-For a one-time preview without adding the CLI to your development dependencies, run `npx --package=@iexexchanger/ui-cli@2.0.0 iex-ui init --dry-run` in the application directory.
-
-Review each preview before running the command that writes files. For an application with an existing palette, omit `--preset graphite`. Add `--project web` to `init` and `add` in a multi-application workspace, replacing `web` with the Angular project name. Use the same package manager throughout.
-
-Use the registry address `@iex-ui/button` or the short name `button` with `iex-ui add`. In Angular, [import Button](#use-the-installed-components) from `@ui/components/button` with the default configuration. Upgrading the CLI changes the available catalog. Use the [update workflow](cli-upgrades.md#review-a-merge-and-undo-an-update) to review changes to files you have already copied.
-
-You can also install a [verified archive](#install-from-a-team-archive) or [run the CLI from a checkout](#install-your-first-components). Choose one CLI installation per application so only one package provides the `iex-ui` command.
-
-## Install from a team archive
-
-If you received a [verified CLI archive](archive-verification.md), you can start in the Angular application without a library checkout. Save the archive at a stable project-relative path and replace the sample filename below with the file you received, such as `./iexexchanger-ui-cli-2.0.0.tgz`. Keep that file available wherever the application installs its dependencies.
+### pnpm
 
 ```sh
-pnpm add -D ./iex-ui.tgz
-pnpm exec iex-ui info --json
+pnpm dlx @iexexchanger/ui-cli@latest init --preset graphite
+pnpm dlx @iexexchanger/ui-cli@latest add button dialog select --save-base
+pnpm install
+```
+
+### Yarn
+
+```sh
+yarn dlx @iexexchanger/ui-cli@latest init --preset graphite
+yarn dlx @iexexchanger/ui-cli@latest add button dialog select --save-base
+yarn install
+```
+
+### Bun
+
+```sh
+bunx --bun @iexexchanger/ui-cli@latest init --preset graphite
+bunx --bun @iexexchanger/ui-cli@latest add button dialog select --save-base
+bun install
+```
+
+Check for `iex-ui.config.json`, `iex-ui.lock.json` and the new folders in `src/ui/components`. To add another family, replace the names after `add` with a [component name](components), for example `npx @iexexchanger/ui-cli@latest add attachment`. Run your package manager's install command after adding dependencies.
+
+## Install from npm
+
+For repeat use, install the CLI as a development dependency. If you used the quick start above, run just the install command for the CLI. Your existing configuration and components are ready to use. Commit the package manager's lockfile to share the resolved version. Use the local executable for [MCP](assistant.md#start-the-local-server) and for previews against that exact catalog.
+
+### npm project
+
+```sh
+npm install --save-dev @iexexchanger/ui-cli
+npm exec -- iex-ui init --preset graphite --dry-run
+npm exec -- iex-ui init --preset graphite
+npm install
+npm exec -- iex-ui add button dialog select --save-base --dry-run
+npm exec -- iex-ui add button dialog select --save-base
+npm install
+```
+
+### pnpm project
+
+```sh
+pnpm add -D @iexexchanger/ui-cli
 pnpm exec iex-ui init --preset graphite --dry-run
 pnpm exec iex-ui init --preset graphite
+pnpm install
 pnpm exec iex-ui add button dialog select --save-base --dry-run
 pnpm exec iex-ui add button dialog select --save-base
 pnpm install
 ```
 
-For npm, use `npm install -D ./iex-ui.tgz`, run the installed binary with `npm exec -- iex-ui` and finish with `npm install`. The archive includes the catalog and component reference.
+### Other package managers
 
-## Install your first components
+| Manager | Install the CLI | Check the project | Install dependencies |
+| --- | --- | --- | --- |
+| Yarn | `yarn add -D @iexexchanger/ui-cli` | `yarn iex-ui info --json` | `yarn install` |
+| Bun | `bun add --dev @iexexchanger/ui-cli` | `bun run iex-ui info --json` | `bun install` |
 
-**From a source checkout.** Use pnpm 12.21.0 in the iEX UI repository. If you installed the CLI in your application, skip to [using your components](#use-the-installed-components).
+The rest of this guide uses `pnpm exec iex-ui`. Replace that prefix with `npm exec -- iex-ui`, `yarn iex-ui` or `bun run iex-ui` for your project. With a one-off runner, keep using the launcher from [your first installation](#install-your-first-components).
 
-The repository keeps `pnpm-lock.yaml` local. On a fresh checkout, generate it once with `--lockfile-only`, then install the resolved versions with `--frozen-lockfile`. Separate checkouts can resolve different versions within the ranges in `package.json`.
+### Package manager checks
 
-On an existing checkout, a local lockfile created before a change to the CLI requirements or workspace overrides can fail the frozen install. Refresh the local resolution with `pnpm install --lockfile-only --ignore-scripts`, review the changed versions and rerun `pnpm install --frozen-lockfile`. Run `pnpm audit --prod` for the installed CLI dependencies and `pnpm audit` to include the build and test tools. Workspace overrides apply only to this repository. The CLI does not copy them into your application.
-
-Replace `../my-app` with the directory containing your application’s `angular.json` and `package.json`. Run all `pnpm run cli` commands from the root of the iEX UI repository. Use `--dry-run` to review the proposed changes before writing files.
-
-```sh
-git clone --branch 2.x https://github.com/iexexchanger/ui.git
-cd ui
-pnpm install --lockfile-only --ignore-scripts
-pnpm install --frozen-lockfile
-pnpm run cli init --cwd ../my-app --dry-run
-pnpm run cli init --cwd ../my-app
-pnpm run cli add button dialog select --cwd ../my-app --save-base --dry-run
-pnpm run cli add button dialog select --cwd ../my-app --save-base
-```
-
-The CLI adds missing dependencies to `package.json`. In your application directory, run your usual install command (`npm install`, `pnpm install`, `yarn install`, or `bun install`) to install the packages and update your lockfile.
-
-If pnpm stops with `ERR_PNPM_IGNORED_BUILDS`, run `pnpm ignored-builds` in the application workspace. Review the listed packages, use [`pnpm approve-builds`](https://pnpm.io/cli/approve-builds) for the build scripts you trust, then run `pnpm install --frozen-lockfile` with the updated lockfile. The CLI leaves these permissions to the application.
+- **pnpm auto-install.** Run `pnpm install` after a local `init` and after adding components. Otherwise pnpm can update its lockfile before a CLI command, even with `--dry-run`.
+- **Blocked build scripts.** If pnpm reports `ERR_PNPM_IGNORED_BUILDS`, run `pnpm ignored-builds`. Review the listed dependencies, use [`pnpm approve-builds`](https://pnpm.io/cli/approve-builds) for scripts you trust and rerun `pnpm install --frozen-lockfile` with the updated lockfile.
+- **New releases.** If Yarn reports `YN0016` and says the release is quarantined, check `yarn config get npmMinimalAgeGate`. Retry after the configured waiting period.
+- **Yarn Plug'n'Play.** After switching an existing app to PnP, review `yarn iex-ui init --dry-run`, then run `yarn iex-ui init`. This migrates the old CDK stylesheet path to `@angular/cdk/overlay-prebuilt.css` without changing bundle names or injection settings.
 
 ## Use the installed components
 
-The remaining commands run in your Angular workspace. With npm, replace `pnpm exec iex-ui` with `npm exec -- iex-ui`. From a source checkout, use `pnpm run cli` and append `--cwd ../my-app`.
+Use the short name `button` or the registry address `@iex-ui/button` in the CLI. In Angular, use the configured import prefix, which defaults to `@ui`.
 
 Choose a palette with `init --preset` or omit it to preserve the existing theme. The preset and Angular setup share one transaction. A changed managed palette stops the operation for review. To reproduce a complete design profile and a set of blocks, [apply a Create recipe](recipes.md) after initialization.
 
@@ -101,7 +125,7 @@ import { UiButtonComponent } from '@ui/components/button';
 export class SaveComponent {}
 ```
 
-For SSR, [configure event replay and i18n hydration](angular-configuration.md#preserve-form-edits-during-hydration) in the application’s shared providers. This keeps edits made before Angular starts, including in blocks with translated text. The CLI does not edit your bootstrap configuration.
+For SSR, [configure event replay and i18n hydration](angular-configuration.md#preserve-form-edits-during-hydration) in the application’s shared providers. For Signal Forms that need to preserve text typed before hydration, use `ui-text-input`. A native `input[uiInput]` bound to `[formField]` can be reset to the model value by Angular. The CLI does not edit your bootstrap configuration.
 
 Build your application in production mode and try a direct page load. If the built Angular Node SSR server rejects the local hostname, set `NG_ALLOWED_HOSTS=127.0.0.1,localhost` for that local process. Use the [hostnames configured for your deployment](https://angular.dev/best-practices/security) in production.
 
@@ -110,9 +134,41 @@ For automatic compact layouts, install Drawer and register [`provideUi()`](adapt
 ```sh
 pnpm exec iex-ui add drawer select app-shell master-detail form data-table --dry-run
 pnpm exec iex-ui add drawer select app-shell master-detail form data-table
+pnpm install
 ```
 
 [Mobile host integration](mobile-host.md) is a separate `mobile-host` registry item. Applications supply their own bridge and any platform plugins they use. Review the [responsive layout options](angular-configuration.md#scope-layout-and-touch-settings) before customizing individual controls.
+
+## Plugins and integrations
+
+Use the registry name with `add`. The CLI copies the chosen adapter and its dependencies. Register only the providers you need, either in your application or on the relevant route. For example, add the Select editor to an existing generated form.
+
+```sh
+pnpm exec iex-ui add form-select-editor --dry-run
+pnpm exec iex-ui add form-select-editor --save-base
+pnpm install
+```
+
+Merge the provider into your existing configuration. Keep the other providers and adjust the import for your configured prefix.
+
+```ts
+import type { ApplicationConfig } from '@angular/core';
+import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';
+
+export const appConfig: ApplicationConfig = {
+    providers: [provideUiSelectEditor()],
+};
+```
+
+| Registry item | When to use it |
+| --- | --- |
+| `form-select-editor`, `form-combobox-editor`, `form-date-editor` | Pick one editor. Register [Select](providers.md#provideuiselecteditor), [Combobox](providers.md#provideuicomboboxeditor) or [Date](providers.md#provideuidateeditor). |
+| `form-editors` | Use [provideUiFormEditors()](providers.md#provideuiformeditors) once for all three editors. |
+| `ui-sdk` | Follow the [UI SDK setup](ui-sdk.md) for the specific behavior you need. |
+| `mobile-host` | Connect a [native bridge](mobile-host.md). Your application installs any platform plugins. |
+| `devtools` | Register [provideUiDevtools()](providers.md#provideuidevtools) at development bootstrap. |
+
+Build the app, open a form that uses the editor and verify selection and keyboard navigation. For editor integrations with coding assistants, follow [MCP and Skills](assistant.md).
 
 ## Choose optional dependencies
 
@@ -155,8 +211,10 @@ Run these commands in your application to apply the setting and check which pref
 ```sh
 pnpm exec iex-ui init --dry-run
 pnpm exec iex-ui init
+pnpm install
 pnpm exec iex-ui info
 pnpm exec iex-ui add @iex-ui/button
+pnpm install
 ```
 
 ```ts
@@ -194,7 +252,7 @@ Use `search` to find components by name or selector, `compare` to identify share
 
 Track the installed sources, `iex-ui.config.json`, `iex-ui.lock.json` and your package manager's lockfile in Git. The iEX UI lockfile records the registry revision and checksums of installed files.
 
-To compare against another npm release, repeat the [CLI installation](#install-from-npm) with the desired version. Replacing the CLI leaves the copied sources intact. For a source checkout, switch to the desired revision and run `pnpm install --frozen-lockfile` before comparing versions.
+To compare your installation with the latest catalog, update the CLI dependency with your package manager. For example, run `npm install --save-dev @iexexchanger/ui-cli@latest` or `pnpm add -D @iexexchanger/ui-cli@latest`. Replacing the CLI leaves the copied sources intact.
 
 ```sh
 pnpm exec iex-ui status

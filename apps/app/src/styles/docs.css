@@ -306,6 +306,10 @@
         max-width: 100%;
     }
 
+    .docs-section > .code-block-host + .code-block-host {
+        margin-block-start: 0.875rem;
+    }
+
     .code-block {
         --syntax-tag: #075db1;
         --syntax-attribute: #8d3d0a;
@@ -408,12 +412,12 @@
         margin-block: 0.9375rem;
     }
 
-    .code-block__single-command {
+    .code-block__wrapped-command {
         white-space: pre-wrap;
         overflow-wrap: anywhere;
     }
 
-    .code-block__single-command .code-argument {
+    .code-block__wrapped-command .code-argument {
         display: inline-block;
         max-width: 100%;
         vertical-align: top;
@@ -492,13 +496,13 @@
     }
 
     .installation-methods {
-        padding-inline-start: 0.25rem;
+        gap: clamp(0.125rem, 1vw, 0.875rem);
         margin-block-end: 1rem;
     }
 
     .installation-methods button {
         min-height: 2.75rem;
-        padding-inline: 0.875rem;
+        padding-inline: clamp(0.5rem, 1vw, 0.875rem);
         font-size: 0.9375rem;
     }
 

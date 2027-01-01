@@ -2,6 +2,17 @@
 
 Submit a query and optionally keep recent searches in memory.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add search-bar` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add search-bar` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add search-bar` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add search-bar` | `bun install` |
+
 Import from `@ui/components/search-bar`.
 
 ## Anatomy

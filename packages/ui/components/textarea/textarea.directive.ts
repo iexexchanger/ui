@@ -6,7 +6,6 @@ import {
     Injector,
     PendingTasks,
     PLATFORM_ID,
-    Renderer2,
     afterNextRender,
     afterRenderEffect,
     booleanAttribute,
@@ -21,6 +20,7 @@ import { NgControl } from '@angular/forms';
 import type { ControlValueAccessor } from '@angular/forms';
 
 import { cn } from '../../utils';
+import { bindUiAriaInvalid } from '../../utils/draft-value.directive';
 
 /**
  * Base classes for the iEX UI textarea.
@@ -111,14 +111,6 @@ export class UiTextareaDirective implements AfterViewInit, DoCheck, OnDestroy {
      * Native multiline input element.
      */
     private readonly hostElement = inject(ElementRef<HTMLTextAreaElement>).nativeElement;
-
-    /**
-     * Updates the managed ARIA attribute consistently in the browser and during SSR.
-     */
-    private readonly renderer = inject(Renderer2);
-    private ownsAriaInvalid = false;
-    private originalAriaInvalid: string | null = null;
-    private managedAriaInvalid: string | null = null;
 
     /**
      * Injector for `afterNextRender`.
@@ -290,22 +282,7 @@ export class UiTextareaDirective implements AfterViewInit, DoCheck, OnDestroy {
      * preserving native caller attributes and `uiFormControl` state by default.
      */
     public constructor() {
-        effect(() => {
-            const invalid = this.invalid();
-            const ariaInvalid = this.ariaInvalid();
-            if (!invalid && ariaInvalid === undefined) {
-                this.releaseAriaInvalid();
-                return;
-            }
-
-            if (!this.ownsAriaInvalid) {
-                this.originalAriaInvalid = this.hostElement.getAttribute('aria-invalid');
-                this.ownsAriaInvalid = true;
-            }
-            const value = invalid ? 'true' : ariaInvalid;
-            this.managedAriaInvalid = value === null ? null : String(value);
-            this.writeAriaInvalid(this.managedAriaInvalid);
-        });
+        bindUiAriaInvalid(this.invalid, this.ariaInvalid);
         afterRenderEffect({
             mixedReadWrite: () => {
                 if (!this.autosize()) {
@@ -339,38 +316,6 @@ export class UiTextareaDirective implements AfterViewInit, DoCheck, OnDestroy {
             this.connectResizeObserver();
             this.scheduleResize('layout');
         });
-    }
-
-    /**
-     * Removes an override while preserving subsequent external DOM changes. Restore the
-     * original attribute only if the directive's last write is still present. A different value
-     * or a removal belongs to the caller. This comparison requires no observers and works
-     * during SSR.
-     */
-    private releaseAriaInvalid(): void {
-        if (!this.ownsAriaInvalid) {
-            return;
-        }
-        if (this.hostElement.getAttribute('aria-invalid') === this.managedAriaInvalid) {
-            this.writeAriaInvalid(this.originalAriaInvalid);
-        }
-        this.ownsAriaInvalid = false;
-    }
-
-    /**
-     * Updates only explicitly managed ARIA state and skips duplicate writes.
-     *
-     * @param value Error state, or `null` to remove the attribute.
-     */
-    private writeAriaInvalid(value: string | null): void {
-        if (this.hostElement.getAttribute('aria-invalid') === value) {
-            return;
-        }
-        if (value === null) {
-            this.renderer.removeAttribute(this.hostElement, 'aria-invalid');
-        } else {
-            this.renderer.setAttribute(this.hostElement, 'aria-invalid', value);
-        }
     }
 
     /**

@@ -13,7 +13,7 @@ import { createProjectSetup } from './setup';
 const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const temporaryDirectories: string[] = [];
 const requiredStyles = [
-    'node_modules/@angular/cdk/overlay-prebuilt.css',
+    '@angular/cdk/overlay-prebuilt.css',
     'src/ui/styles/index.scss',
     'src/tailwind.css',
 ];
@@ -110,7 +110,14 @@ function createAngularWorkspace(): string {
  * to confirm initialization left them untouched.
  */
 function readBuild(cwd: string): JsonObject {
-    const workspace = readObject(join(cwd, 'angular.json'));
+    return appBuild(readObject(join(cwd, 'angular.json')));
+}
+
+/**
+ * Locates the application build target so a fixture can change one style without
+ * replacing unrelated workspace settings or the sibling application.
+ */
+function appBuild(workspace: JsonObject): JsonObject {
     const projects = requireJsonObject(workspace['projects'], 'projects');
     const project = requireJsonObject(projects['app'], 'app');
     const targets = requireJsonObject(project['architect'], 'architect');
@@ -435,9 +442,54 @@ describe('init and Angular build configuration overrides', () => {
                 : requireJsonObject(requireJsonObject(result['configurations'], 'configurations')['production'], 'production');
             expect(configured['styles']).toEqual([
                 './src/tailwind.css',
-                'node_modules/@angular/cdk/overlay-prebuilt.css',
+                '@angular/cdk/overlay-prebuilt.css',
                 'src/ui/styles/index.scss',
             ]);
+        },
+    );
+
+    it('migrates legacy overlay paths in base and production styles when switching to Yarn PnP', () => {
+        const cwd = createAngularWorkspace();
+        writeFileSync(join(cwd, '.pnp.cjs'), '');
+        const workspace = readObject(join(cwd, 'angular.json'));
+        const build = appBuild(workspace);
+        const configurations = requireJsonObject(build['configurations'], 'configurations');
+        const legacy = 'node_modules/@angular/cdk/overlay-prebuilt.css';
+        requireJsonObject(build['options'], 'options')['styles'] = [legacy];
+        requireJsonObject(configurations['production'], 'production')['styles'] = [
+            { input: `./${legacy}`, bundleName: 'overlay', inject: false },
+        ];
+        writeJson(join(cwd, 'angular.json'), workspace);
+
+        writeFilesAtomically(createProjectSetup(rootDir, cwd, templateConfig(), 'app'));
+        writeFilesAtomically(createProjectSetup(rootDir, cwd, templateConfig(), 'app'));
+
+        const result = readBuild(cwd);
+        expect(requireJsonObject(result['options'], 'options')['styles']).toEqual(requiredStyles);
+        const overrides = requireJsonObject(result['configurations'], 'configurations');
+        expect(requireJsonObject(overrides['production'], 'production')['styles']).toEqual([
+            { input: '@angular/cdk/overlay-prebuilt.css', bundleName: 'overlay', inject: false },
+            'src/ui/styles/index.scss',
+            'src/tailwind.css',
+        ]);
+    });
+
+    it.each(['@angular/cdk/overlay-prebuilt.css', './node_modules/@angular/cdk/overlay-prebuilt.css'])(
+        'preserves the existing overlay style %s and its bundle settings across repeated setup',
+        (input) => {
+            const cwd = createAngularWorkspace();
+            const workspace = readObject(join(cwd, 'angular.json'));
+            const build = appBuild(workspace);
+            const options = requireJsonObject(build['options'], 'options');
+            const overlay = { input, inject: false, bundleName: 'overlay' };
+            options['styles'] = [overlay];
+            writeJson(join(cwd, 'angular.json'), workspace);
+
+            writeFilesAtomically(createProjectSetup(rootDir, cwd, templateConfig(), 'app'));
+            writeFilesAtomically(createProjectSetup(rootDir, cwd, templateConfig(), 'app'));
+
+            const configured = requireJsonObject(readBuild(cwd)['options'], 'options');
+            expect(configured['styles']).toEqual([overlay, 'src/ui/styles/index.scss', 'src/tailwind.css']);
         },
     );
 
@@ -460,7 +512,7 @@ describe('init and Angular build configuration overrides', () => {
         const configured = requireJsonObject(readBuild(cwd)['options'], 'options');
         expect(configured['styles']).toEqual([
             manualStyle,
-            'node_modules/@angular/cdk/overlay-prebuilt.css',
+            '@angular/cdk/overlay-prebuilt.css',
             'src/ui/styles/index.scss',
         ]);
     });

@@ -34,7 +34,7 @@ it('only projects the matching private CLI into a public npm package', () => {
     expect(() => publicManifest(manifest, version)).toThrow(/matching private CLI/);
 });
 
-it('pins the installation examples and the MCP launcher to the same release', () => {
+it('keeps release versions in package metadata and out of installation commands', () => {
     const root = mkdtempSync(join(tmpdir(), 'iex-npm-readme-'));
     try {
         const schemas = join(root, 'package/catalog/registry/schema');
@@ -57,16 +57,37 @@ it('pins the installation examples and the MCP launcher to the same release', ()
                 },
             ],
         });
-        for (const pkg of [packages, packages.schema]) {
-            const readme = execFileSync(
-                'tar',
-                ['-xOf', join(root, pkg.archive), 'package/README.md'],
-                {
-                    encoding: 'utf8',
-                },
-            );
-            expect(readme).toContain(pkg.name + '@' + version);
-            expect(readme).toContain('./' + pkg.archive);
+        for (const { kind, pkg } of [
+            { kind: 'cli', pkg: packages },
+            { kind: 'schema', pkg: packages.schema },
+        ]) {
+            const archive = join(root, pkg.archive);
+            const manifest = execFileSync('tar', ['-xOf', archive, 'package/package.json'], {
+                encoding: 'utf8',
+            });
+            expect(JSON.parse(manifest)).toMatchObject({ name: pkg.name, version });
+            const readme = execFileSync('tar', ['-xOf', archive, 'package/README.md'], {
+                encoding: 'utf8',
+            });
+            const directory = join('packages', kind);
+            const source = readFileSync(join(directory, 'README.md'), 'utf8');
+            for (const guide of [source, readme]) {
+                const commands = guide.split(/[\n`]/);
+                expect(commands).toContain('npm install --save-dev ' + pkg.name);
+                expect(commands).toContain('pnpm add -D ' + pkg.name);
+                expect(guide).not.toContain(version);
+                expect(guide).not.toContain('{{version}}');
+                expect(guide).not.toMatch(/@iexexchanger\/ui-(?:cli|schema)@[~^]?v?\d/);
+                expect(guide).not.toMatch(/\.tgz|\barchives?\b|--(?:save-)?exact|\s-E\b/i);
+                if (kind === 'cli') {
+                    expect(commands).toContain('npx @iexexchanger/ui-cli@latest init');
+                    expect(commands).toContain('npx @iexexchanger/ui-cli@latest add alert');
+                    expect(guide).toContain(
+                        'pnpm exec iex-ui init --preset graphite\npnpm install\npnpm exec iex-ui add ',
+                    );
+                }
+            }
+            expect(readme).toBe(readFileSync(join(directory, 'README.npm.md'), 'utf8'));
         }
     } finally {
         rmSync(root, { recursive: true, force: true });

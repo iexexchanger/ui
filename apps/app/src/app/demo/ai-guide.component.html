@@ -4,9 +4,9 @@
             <h2>Local server</h2>
             <p>
                 <a routerLink="/docs/installation" fragment="install-cli">Install the CLI</a>
-                in your Angular workspace. The Model Context Protocol (MCP) server runs on demand
-                over standard input and output. It reads your project settings and the bundled
-                catalog. You can use it offline after installation.
+                as a development dependency in your Angular workspace. The Model Context Protocol
+                (MCP) server runs on demand over standard input and output. It reads your project
+                settings and the bundled catalog. You can use it offline after installation.
             </p>
             <iex-code-block code="pnpm exec iex-ui info --json" language="terminal" />
             <p>
@@ -37,7 +37,8 @@
                             />
                             @if (client.name === 'VS Code') {
                                 <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
-                                    Use the Copilot harness with workspace configuration enabled.
+                                    Use the Copilot harness. Enable workspace-root configuration for
+                                    guided setup.
                                 </p>
                             }
                         </ng-template>
@@ -49,6 +50,21 @@
                 directory containing your Angular configuration. For multiple applications, append
                 <code>"--project", "web"</code>
                 to the arguments and replace web with your application name.
+            </p>
+            <p>
+                For Yarn Plug'n'Play, set
+                <code>command</code>
+                to
+                <code>"yarn"</code>
+                and
+                <code>args</code>
+                to
+                <code>["iex-ui", "mcp"]</code>
+                when starting the installed CLI. For Bun, use
+                <code>"bun"</code>
+                with
+                <code>["run", "iex-ui", "mcp"]</code>
+                in the same directory.
             </p>
         </section>
         <section id="tools-and-prompts" class="docs-section">
@@ -92,7 +108,18 @@
         </section>
         <section id="check-tools" class="docs-section">
             <h2>Check the connection</h2>
-            <p>Restart the client and ask the assistant to try this task.</p>
+            <p>
+                Restart the client and approve the project server if prompted. Check the
+                configuration with
+                <code>codex mcp get iex-ui</code>
+                or
+                <code>claude mcp get iex-ui</code>
+                in the project root. In Cursor, run
+                <code>cursor-agent mcp list-tools iex-ui</code>
+                to discover the available tools. In VS Code, open
+                <strong>MCP: List Servers</strong>
+                from the Command Palette. Then ask the assistant to try this task.
+            </p>
             <p class="doc-notice">
                 Find Select, show a keyboard-accessible example and preview adding it with Dialog.
                 Leave the project unchanged.
@@ -120,15 +147,17 @@
                     iEX UI skill
                 </a>
                 teaches an assistant how to discover component APIs, respect your import aliases and
-                review changes to copied files. Read the instructions before installing them.
+                review changes to copied files. Read the instructions and run
+                <code>npx skills add iexexchanger/ui --list</code>
+                to inspect available skills.
             </p>
             <iex-code-block code="npx skills add iexexchanger/ui" language="terminal" />
             <p>
                 Run the command from your application and select a compatible client. Choose the
                 project scope to keep the instructions local. This installs the current GitHub
-                version. Add
-                <code>--list</code>
-                to inspect available skills before installing.
+                version. Restart your assistant and check that it lists
+                <code>iex-ui</code>
+                as a project skill.
             </p>
         </section>
         <section id="local-skill" class="docs-section">

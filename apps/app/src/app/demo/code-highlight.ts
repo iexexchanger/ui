@@ -96,14 +96,15 @@ function codeKind(source: string, word: string, end: number): CodeToken['kind'] 
 }
 
 /**
- * Keeps CLI arguments intact when wrapping a command. Multiline terminal examples preserve
- * their original lines and scroll horizontally.
+ * Keeps CLI arguments intact when wrapping a command. Multiline examples scroll by default
+ * so line breaks and indentation stay visible in scripts.
  *
  * @param source A command or several lines of terminal input.
+ * @param wrapCommands Split each command into arguments for responsive setup guides.
  * @returns Arguments with their original separators, or a single token.
  */
-function commandTokens(source: string): readonly CodeToken[] {
-    if (/[\r\n]/.test(source.trim())) {
+function commandTokens(source: string, wrapCommands: boolean): readonly CodeToken[] {
+    if (!wrapCommands && /[\r\n]/.test(source.trim())) {
         return [{ text: source, kind: 'plain' }];
     }
     const tokens: CodeToken[] = [];
@@ -124,12 +125,17 @@ function commandTokens(source: string): readonly CodeToken[] {
  *
  * @param source Text the user sees, edits, and copies.
  * @param language Example language, such as html, typescript, or terminal.
+ * @param wrapCommands Allow terminal steps to wrap between arguments on narrow screens.
  * @returns Tokens in source order. Once the highlighting limit is reached, the remaining text
  *   becomes one plain token.
  */
-export function highlight(source: string, language: string): readonly CodeToken[] {
+export function highlight(
+    source: string,
+    language: string,
+    wrapCommands: boolean = false,
+): readonly CodeToken[] {
     if (language === 'terminal') {
-        return commandTokens(source);
+        return commandTokens(source, wrapCommands);
     }
 
     // Keep lastIndex local to each invocation, including server requests.

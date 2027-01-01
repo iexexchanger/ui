@@ -1,18 +1,99 @@
 # Forms and precise input
 
-Use the standalone components from the installed `@ui/components/decimal-field`, `@ui/components/form`, `@ui/components/input` and `@ui/components/date-picker` families. Each can be installed separately. The Decimal Field, Form and Date Picker pages in the showcase include interactive examples.
+Use [Dynamic Form](#build-a-form-from-a-schema) for fields described by data.
+For a hand-written template, start with [Form](#lay-out-a-form-and-review-steps).
+You can add [exact amounts](#preserve-an-exact-amount), [server errors](#route-errors-to-the-right-submission)
+or [date ranges](#review-dates-across-clock-changes) independently.
+
+## Install the form controls
+
+Run these commands from the Angular workspace root. Skip the first if the
+[CLI is installed locally](installation-and-contracts.md#install-from-npm).
+Skip `init` if you already have `iex-ui.config.json`, including after a one-off setup.
+
+```sh
+npm install --save-dev @iexexchanger/ui-cli
+npm exec -- iex-ui init
+```
+
+Choose the registry items for your example. The CLI copies their shared dependencies
+automatically. The Angular imports below use the default `@ui` alias.
+
+| Example | Items for `iex-ui add` | Angular entry point |
+| --- | --- | --- |
+| Schema and conditional fields | `dynamic-form` | [`@ui/components/dynamic-form`](components/dynamic-form.md) |
+| Steps and draft recovery | `form` | [`@ui/components/form`](components/form.md) |
+| Masks, repeated rows and field errors | `form input` | `@ui/components/form`, [`@ui/components/input`](components/input.md) |
+| Decimal and amount fields | `decimal-field` | [`@ui/components/decimal-field`](components/decimal-field.md) |
+| Dates and time zones | `date-picker` | [`@ui/components/date-picker`](components/date-picker.md) |
+
+For example, preview the schema editor, review the files and install it.
+Replace `dynamic-form` with the items from another row if you prefer that example.
+
+```sh
+npm exec -- iex-ui add dynamic-form --save-base --dry-run
+npm exec -- iex-ui add dynamic-form --save-base
+npm install
+```
 
 ## Build a form from a schema
 
-Install `dynamic-form` and import `UiDynamicFormComponent`. A field definition contains
-plain data. Use `parseUiFields(payload)` to check unknown JSON before presenting the form.
-Reject invalid payloads at the application boundary and provide a retry action.
+Start with a local schema in a standalone component. The editor validates the email
+and emits the submitted fields. The example displays the result locally.
 
 ```ts
-import { signal } from '@angular/core';
-import type { UiDynamicField, UiDynamicValidator, UiDynamicValue } from '@ui/components/dynamic-form';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import {
+    UiDynamicFormComponent,
+    type UiDynamicField,
+    type UiDynamicValue,
+} from '@ui/components/dynamic-form';
 
-readonly draft = signal<UiDynamicValue>({});
+/**
+ * Keep the editable draft separate from the last successfully validated address.
+ */
+@Component({
+    selector: 'app-contact-editor',
+    imports: [UiDynamicFormComponent],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    template: `
+        <form novalidate>
+            <ui-dynamic-form
+                [fields]="fields"
+                [(value)]="draft"
+                (submitted)="accepted.set($event)"
+            />
+        </form>
+        @if (accepted(); as contact) {
+            <p>Last validated address: {{ contact['email'] }}</p>
+        }
+    `,
+})
+export class ContactEditorComponent {
+    protected readonly fields: readonly UiDynamicField[] = [
+        { type: 'email', name: 'email', label: 'Contact email', required: true },
+    ];
+    protected readonly draft = signal<UiDynamicValue>({});
+    protected readonly accepted = signal<UiDynamicValue | null>(null);
+}
+```
+
+Import `ContactEditorComponent` in the parent and render `<app-contact-editor />`.
+Run `npm start`. Submit an empty address and check the field error. Submit
+`person@example.org` and check the displayed address. Editing the draft should leave
+the last validated address unchanged until the next successful submission.
+
+### Add steps and conditional fields
+
+For a larger form, keep `draft` and replace the previous template and other members
+with the following example.
+Import the `UiDynamicValidator` type from `@ui/components/dynamic-form`. Supply your
+own `checkAvailability` method, `errors` signal and `save` handler for the server calls.
+For unknown JSON, import `parseUiFields` from the same entry point and call
+`parseUiFields(payload)` before rendering. Catch invalid payloads at the application
+boundary and provide a retry action.
+
+```ts
 readonly fields: readonly UiDynamicField[] = [
     { type: 'text', name: 'name', label: 'Name', required: true, validator: 'available' },
     { type: 'select', name: 'kind', label: 'Kind', options: [
@@ -63,7 +144,8 @@ Clear obsolete server errors in the owner. Validators return an error message or
 may return a promise. Forward the abort signal when making a request. A later edit invalidates
 the earlier result. Check authorization and submitted values again on the server.
 
-For a custom editor use `{ type: 'custom', name: 'code', label: 'Code', template: 'code' }`
+For a custom editor using `uiInput`, add `input` and import `UiInputDirective` from
+`@ui/components/input`. Use `{ type: 'custom', name: 'code', label: 'Code', template: 'code' }`
 and supply `[templates]="{ code: codeEditor }"`. Templates and validator functions come
 only from trusted application code. Honor the supplied name, ID, disabled state and error ID.
 
@@ -113,6 +195,11 @@ Append `/lazy` to the individual import path for deferred loading. For example, 
 `form-select-editor` and `form-date-editor` to render Select immediately, defer Date Picker
 and leave Combobox native in a subtree without inherited registrations.
 
+```sh
+npm exec -- iex-ui add form-select-editor form-date-editor --save-base
+npm install
+```
+
 ```ts
 import { provideUiSelectEditor } from '@ui/integrations/form-editors/select';
 import { provideUiLazyDateEditor } from '@ui/integrations/form-editors/date/lazy';
@@ -140,6 +227,9 @@ registrations in trusted application code. Never construct import paths from sch
 
 ### Load dependent choices
 
+Import the `UiFieldSource` and `UiDynamicField` types from `@ui/components/dynamic-form`.
+Provide a `listCities` method that returns the options for a country.
+
 ```ts
 readonly delivery: readonly UiDynamicField[] = [
     { type: 'select', name: 'country', label: 'Country', options: [
@@ -150,7 +240,7 @@ readonly delivery: readonly UiDynamicField[] = [
       dependsOn: ['country'], requiredWhen: { field: 'country', equals: 'pt' } },
 ];
 readonly sources: Record<string, UiFieldSource> = {
-    cities: (inputs, signal) => this.listCities(inputs['country'], signal),
+    cities: (inputs, signal) => this.listCities(inputs['country'] ?? '', signal),
 };
 ```
 
@@ -176,10 +266,15 @@ covers field errors, stale results and independent layout storage.
 
 ## Protect an editor
 
-Set `forms: { protectUnsavedChanges: true }` in `provideUi` to register dirty schema forms
+For a standalone guard, add `behavior-changes` and import the helpers from
+`@ui/core/behavior/changes`. Installing `dialog` includes that item. The full
+`behavior` item also exports them from `@ui/core/behavior`.
+
+If the application uses [`provideUi`](providers.md#provideui) from `@ui/components/drawer`,
+set `forms: { protectUnsavedChanges: true }` to register dirty schema forms
 with their nearest dialog, drawer, sheet or page. An individual form can override the setting.
 For an existing Angular control or group create `readonly watch = trackUiForm(this.form)`
-from `@ui/core/behavior` in the owning component. For a nested section use
+in the owning component. For a nested section use
 `UiUnsavedChangesDirective` with `[uiUnsavedChanges]="watch.unsavedChanges()"`
 and the same revision binding. Use a single registration per editor.
 
@@ -212,7 +307,7 @@ owner if a model outlives its view.
 
 For route navigation, provide `UiChanges` on the page component, expose
 `readonly changes = inject(UiChanges)` and add `canDeactivate: [uiCanDeactivate]` to its
-route. Import both symbols from `@ui/core/behavior`. A dirty scope also requests the native
+route. Import both symbols from `@ui/core/behavior/changes`. A dirty scope also requests the native
 browser warning on unload. Browser policy controls whether this warning appears. Applications
 inside a native shell should connect their [Back adapter](mobile-host.md).
 
@@ -251,6 +346,11 @@ The form keeps field nodes mounted while the user moves between steps. Navigatio
 
 Decimal Field edits a string of ASCII digits with an optional minus sign and decimal point. Use Number Field for applications that already exchange JavaScript numbers. Keep the original string throughout the request and storage layers when precision matters.
 
+Import `UiAmountFieldComponent` and `UiDecimalFieldComponent` from
+`@ui/components/decimal-field` into the standalone component. Use `signal` from
+`@angular/core` to define `readonly draft = signal('')` and `readonly unit = signal('g')`
+in the component class.
+
 To use the same Select as the Dynamic Form account picker, install `form-select-editor` and register
 `provideUiSelectEditor()` from `@ui/integrations/form-editors/select` in the enclosing component
 or route. The combined `provideUiFormEditors()` also includes it. With [adaptive controls](adaptive-controls.md),
@@ -283,6 +383,9 @@ Dynamic Form rows only and leaves the unit selector unchanged.
     Changing the unit keeps your entry. Confirm a conversion separately.
 </ui-amount-field>
 ```
+
+Enter `001.25` and change the unit from g to kg. The draft should still read `001.25`.
+Enter a negative number and verify that `mass.result().kind` is `'minimum'`.
 
 - Precision defaults to 38, including 18 places reserved for the fraction. An entry may use fewer places. Bounds are inclusive decimal strings checked after rounding.
 - Excess digits are rejected by default. Choose `truncate` to discard them, `half-up` for ties away from zero or `half-even` for ties to the nearest even digit.
@@ -346,7 +449,7 @@ The optional mask directive accepts text or telephone inputs. Its slots accept A
 
 ## Recover approved fields
 
-Create `UiFormDraft` after rendering, only when the user and application allow storage. Use an account-specific key, an explicit field list and an expiration in milliseconds. Exclude passwords, verification codes and private data.
+Import `UiFormDraft` from `@ui/components/form` and create it after rendering, only when the user and application allow storage. Use an account-specific key, an explicit field list and an expiration in milliseconds. Exclude passwords, verification codes and private data.
 
 ```ts
 const draft = new UiFormDraft(
@@ -366,6 +469,10 @@ replace the last saved draft.
 Offer `recovery.values` for review before applying them. The adapter leaves values edited since the initial snapshot untouched and returns their keys in `recovery.conflicts`. Recover before scheduling the first `draft.save(currentValues)`. Call `draft.discard()` after successful submission or explicit discard. Expired, corrupt and incompatible drafts are removed. Removing a saved field from the approved list invalidates that snapshot, even when the schema version is unchanged. Handle storage access and quota errors in the application or supply an in-memory `UiDraftStore`.
 
 ## Keep repeated and conditional groups predictable
+
+Add `UiFormRepeatComponent`, `UiRepeatRowDirective` and `UiConditionalSectionDirective`
+from `@ui/components/form` to the component's `imports`, along with `UiInputDirective` from
+`@ui/components/input` and `ReactiveFormsModule` from `@angular/forms`.
 
 ```html
 <ui-form-repeat [(rows)]="rows" [create]="createRow" [labels]="actions">
@@ -402,6 +509,9 @@ Supply a unique stable key and the row's control group in each `UiRepeatRow`. Th
 Inactive sections hide and disable the fieldset by default. Their contents remain available for reactivation. Use `hideInactive`, `disableInactive`, `excludeInactive` and `validateInactive` to choose visibility, native availability, naming and required constraints independently. HTML always omits disabled controls from validation and FormData. Keep the section enabled to submit hidden controls. The optional clear event fires only on an active-to-inactive transition. Keep the Angular form model's disabled state and validators consistent with the same policy when sending Angular model data.
 
 ## Review dates across clock changes
+
+Import `UiDateTimeRangeComponent`, `resolveRangeEndpoint` and the `UiDateTimeRangeLabels`
+type from `@ui/components/date-picker`. Import `CalendarDate` from `@internationalized/date`.
 
 Use `UiDateTimeRangeComponent` with a named IANA `timeZone`, localized `UiDateTimeRangeLabels`, two `CalendarDate` models and local `HH:mm` strings. A skipped time requires correction. A repeated time presents both UTC instants. Editing a reviewed value requires review again. Persist only the `confirmed` event. A completed native reset restores the initial clocks and clears offset choices and any pending review.
 

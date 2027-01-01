@@ -2,6 +2,17 @@
 
 Keep scrolling inside a region with custom scrollbars.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add scroll-area` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add scroll-area` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add scroll-area` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add scroll-area` | `bun install` |
+
 Import from `@ui/components/scroll-area`.
 
 ## Anatomy

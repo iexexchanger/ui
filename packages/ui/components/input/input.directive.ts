@@ -1,17 +1,15 @@
-import { inspectSetting } from '../../utils/inspection';
 import {
     Directive,
-    ElementRef,
     InjectionToken,
-    Renderer2,
     booleanAttribute,
     computed,
-    effect,
     inject,
     input,
     type Provider,
 } from '@angular/core';
 
+import { bindUiAriaInvalid } from '../../utils/draft-value.directive';
+import { inspectSetting } from '../../utils/inspection';
 import { provideFamilyDefaults } from '../../utils/family-defaults';
 import type { UiInputAriaInvalid, UiInputSize } from './input.types';
 import { inputVariants } from './input.variants';
@@ -61,12 +59,6 @@ export function provideUiInputDefaults(defaults: UiInputDefaults, origin?: strin
     },
 })
 export class UiInputDirective {
-    private readonly element = inject<ElementRef<HTMLInputElement>>(ElementRef).nativeElement;
-    private readonly renderer = inject(Renderer2);
-    private ownsAriaInvalid = false;
-    private originalAriaInvalid: string | null = null;
-    private managedAriaInvalid: string | null = null;
-
     /**
      * Custom utility classes for the native field. Override the default size and padding
      * without adding a wrapper.
@@ -98,61 +90,12 @@ export class UiInputDirective {
     readonly ariaInvalid = input<UiInputAriaInvalid | null | undefined>(undefined, { alias: 'aria-invalid' });
 
     /**
-     * Manages ARIA only when the caller explicitly enables the directive's API.
-     *
-     * A permanent host binding set to `null` would erase the caller's initial
-     * `[attr.aria-invalid]` binding. Leave native attributes intact and use `Renderer2` only
-     * for explicitly requested changes. Angular disposes of the effect automatically. It also
-     * runs during SSR.
+     * Report the effective size and manage only ARIA overrides requested by the caller.
+     * An unbound native attribute remains under the application's control.
      */
     constructor() {
         inspectSetting(UI_INPUT_DEFAULTS, 'uiSize', 'default', this.uiSize);
-        effect(() => {
-            const invalid = this.invalid();
-            const ariaInvalid = this.ariaInvalid();
-            if (!invalid && ariaInvalid === undefined) {
-                this.releaseAriaInvalid();
-                return;
-            }
-
-            if (!this.ownsAriaInvalid) {
-                this.originalAriaInvalid = this.element.getAttribute('aria-invalid');
-                this.ownsAriaInvalid = true;
-            }
-            this.managedAriaInvalid = invalid ? 'true' : ariaInvalid === null ? null : String(ariaInvalid);
-            this.writeAriaInvalid(this.managedAriaInvalid);
-        });
-    }
-
-    /**
-     * Removes the temporary override without replacing subsequent native changes by the caller.
-     * Restore the original attribute only while the DOM still holds the directive's last value.
-     * This avoids observing browser mutations during SSR.
-     */
-    private releaseAriaInvalid(): void {
-        if (!this.ownsAriaInvalid) {
-            return;
-        }
-        if (this.element.getAttribute('aria-invalid') === this.managedAriaInvalid) {
-            this.writeAriaInvalid(this.originalAriaInvalid);
-        }
-        this.ownsAriaInvalid = false;
-    }
-
-    /**
-     * Updates only the managed ARIA attribute and skips redundant writes.
-     *
-     * @param value Error state as a string, or `null` to remove the attribute.
-     */
-    private writeAriaInvalid(value: string | null): void {
-        if (this.element.getAttribute('aria-invalid') === value) {
-            return;
-        }
-        if (value === null) {
-            this.renderer.removeAttribute(this.element, 'aria-invalid');
-        } else {
-            this.renderer.setAttribute(this.element, 'aria-invalid', value);
-        }
+        bindUiAriaInvalid(this.invalid, this.ariaInvalid);
     }
 
     /**

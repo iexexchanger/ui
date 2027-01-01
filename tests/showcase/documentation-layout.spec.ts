@@ -86,7 +86,9 @@ test('Preview and Code share one area without resetting the form', async ({ page
  * Following an example link from code restores the live view. On narrow screens the table of
  * contents must support keyboard navigation and preserve URL parameters.
  */
-test('the mobile table of contents returns from source code to the live example', async ({ page }) => {
+test('the mobile table of contents returns from source code to the live example', async ({
+    page,
+}) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto('/components/time-input?from=guide');
     const start = page.getByLabel('Start time');
@@ -108,12 +110,25 @@ test('the mobile table of contents returns from source code to the live example'
 });
 
 /**
- * A consumer project has the installed binary but no repository scripts.
+ * Offer a one-off command alongside each package manager's local binary.
  * Each command must work from the project that owns the component sources.
  */
 test('component commands use the installed CLI for every package manager', async ({ page }) => {
     await page.goto('/components/button');
     const setup = page.locator('#installation');
+    await expect(setup.locator('pre')).toHaveText('npx @iexexchanger/ui-cli@latest add button');
+    for (const [manager, prefix] of [
+        ['npm', 'npx'],
+        ['pnpm', 'pnpm dlx'],
+        ['yarn', 'yarn dlx'],
+        ['bun', 'bunx --bun'],
+    ]) {
+        await setup.getByRole('button', { name: manager, exact: true }).click();
+        await expect(setup.locator('pre')).toHaveText(
+            prefix + ' @iexexchanger/ui-cli@latest add button',
+        );
+    }
+    await setup.getByRole('button', { name: 'Local CLI', exact: true }).click();
     for (const [manager, prefix] of [
         ['pnpm', 'pnpm exec iex-ui'],
         ['npm', 'npm exec -- iex-ui'],
@@ -126,9 +141,21 @@ test('component commands use the installed CLI for every package manager', async
     await setup.getByRole('button', { name: 'Manual' }).click();
     await expect(setup).toContainText('bun run iex-ui add button --dry-run');
     await setup.getByRole('link', { name: 'Setup guide' }).click();
-    await expect(page.locator('#install-cli pre')).toContainText('@iexexchanger/ui-cli@2.0.0');
-    await expect(page.locator('#archive pre')).toContainText('pnpm add -D ./iex-ui.tgz');
-    await expect(page.locator('#initialize pre')).toContainText('pnpm run cli init --cwd');
+    const local = page.locator('#install-cli');
+    for (const [manager, command] of [
+        ['pnpm', 'pnpm add -D'],
+        ['npm', 'npm install --save-dev'],
+        ['yarn', 'yarn add -D'],
+        ['bun', 'bun add --dev'],
+    ]) {
+        await local.getByRole('tab', { name: manager, exact: true }).click();
+        const code = local.getByRole('tabpanel', { name: manager, exact: true }).locator('pre');
+        await expect(code).toContainText(command + ' @iexexchanger/ui-cli');
+        await expect(code).not.toContainText('@iexexchanger/ui-cli@');
+    }
+    await expect(page.locator('.docs-article')).not.toContainText('.tgz');
+    await expect(page.locator('#initialize pre')).toContainText("from '@ui/components/button'");
+    await expect(page.locator('.docs-article')).not.toContainText('git clone');
 });
 
 /**
@@ -142,6 +169,7 @@ test('the install command and example controls fit a phone screen', async ({ pag
     await expect(path.getByRole('link', { name: 'Overlays' })).toHaveAttribute('href', '/overlays');
     const preview = page.getByRole('region', { name: 'Interactive preview' });
     const installation = page.locator('#installation');
+    await installation.getByRole('button', { name: 'Local CLI', exact: true }).click();
     await installation.getByRole('button', { name: 'npm', exact: true }).click();
     const command = installation.locator('pre');
     await expect(command).toHaveText('npm exec -- iex-ui add responsive-overlay');
@@ -176,7 +204,7 @@ test('guide navigation and the table of contents follow the selected article', a
     await expect(styles).toHaveAttribute('aria-current', 'location');
     await pager.getByRole('link', { name: 'Previous: Introduction' }).click();
     await expect(page).toHaveURL(/docs\/introduction$/);
-    await expect(outline.getByRole('link', { name: 'Open Code' })).toHaveAttribute(
+    await expect(outline.getByRole('link', { name: 'How iEX UI works' })).toHaveAttribute(
         'aria-current',
         'location',
     );

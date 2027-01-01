@@ -36,7 +36,8 @@ describe('Downloadable application source', () => {
         const files = starterFiles({ ...plan, layout: 'workspace' }, sources);
         expect(files['package.json']).not.toContain('@iexexchanger/');
         expect(files['README.md']).toContain('cd demo-app\nbun install\nbun run start');
-        expect(files['README.md']).toContain('bun add --dev --exact @iexexchanger/ui-cli@2.0.0');
+        expect(files['README.md']).toContain('bun add --dev @iexexchanger/ui-cli\n');
+        expect(files['README.md']).not.toContain('.tgz');
         expect(files['README.md']).toContain(
             'bun run iex-ui recipe iex-recipe.json --project web --dry-run',
         );

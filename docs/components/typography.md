@@ -2,6 +2,17 @@
 
 Set a consistent hierarchy for headings, paragraphs, and lists.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add typography` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add typography` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add typography` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add typography` | `bun install` |
+
 Import from `@ui/components/typography`.
 
 ## Anatomy

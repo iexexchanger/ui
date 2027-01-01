@@ -2,6 +2,17 @@
 
 Plot numeric data in an accessible SVG chart.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add chart` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add chart` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add chart` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add chart` | `bun install` |
+
 Import from `@ui/components/chart`.
 
 ## Anatomy

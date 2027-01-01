@@ -1,25 +1,31 @@
 # Adaptive controls
 
-Use the available space around a control to decide how much to show. Keep drafts in the
-application so a change of layout can recreate a view without losing the user's work.
+[Documentation](README.md) · [Provider options](providers.md#provideuiadaptivecontrols) · [Device profiles](providers.md#profiles)
 
-Register one provider to let controls choose a presentation when they open. Use the same form, options, validation, labels and selection model at every width. The showcase and the SSR site register this provider in their shared application configuration.
+A Select can open next to its trigger on a desktop and in a drawer on a phone. Both presentations share the same options, validation and form binding. Keep drafts in the parent so they survive a change of view.
 
-See the [provider reference](providers.md#provideuiadaptivecontrols) for all options and [example profiles](providers.md#profiles) for desktop, mobile, tablet and WebView.
+| Task | Guide |
+| --- | --- |
+| Choose a picker | [Presentation rules](#choose-the-presentation) · [Search](#use-a-short-list-or-a-searchable-drawer) · [Apply or cancel](#commit-a-selection) |
+| Adapt a page | [Record summaries](#offer-a-record-summary) · [Navigation](#adapt-navigation-and-content-together) · [Toolbar overflow](#prioritize-commands-in-a-toolbar) |
+| Fit a narrow screen | [Overlays](#open-an-overlay-in-a-narrow-column) · [Mobile forms](#mobile-forms-and-fixed-controls) · [Touch controls](#choose-a-touch-interaction) · [WebViews](mobile-host.md) |
+| Support keyboard users | [Focus and reading order](#protect-focus-and-reading-order) · [Announcements](#announce-a-result-once) · [Alternatives to dragging](#edit-without-dragging) · [Verification](#verify-the-integration) |
 
 ## Install and enable
 
-Make sure the document declares the device viewport. Browsers that use a wide virtual layout viewport on phones can otherwise select the desktop presentation. The CLI leaves the application document under the host's control.
+Check the viewport in `index.html`. Without it, a phone can report a desktop layout width. The CLI leaves this file under your control.
 
 ```html
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 ```
 
-In your [initialized Angular workspace](installation-and-contracts.md#install-from-npm), preview the changes before adding Drawer and the controls your application uses.
+Add Drawer and [Select](components/select.md) in your [initialized Angular app](installation-and-contracts.md). Include `combobox` or `date-picker` in both commands if your page uses them.
+
+These commands use the [local CLI](installation-and-contracts.md#install-from-npm). For a one-off install, replace `pnpm exec iex-ui` with `pnpm dlx @iexexchanger/ui-cli@latest`.
 
 ```sh
-pnpm exec iex-ui add drawer select combobox date-picker --dry-run
-pnpm exec iex-ui add drawer select combobox date-picker
+pnpm exec iex-ui add drawer select --dry-run
+pnpm exec iex-ui add drawer select
 pnpm install
 ```
 
@@ -34,32 +40,21 @@ export const appConfig: ApplicationConfig = {
 };
 ```
 
-The default profile works without device detection. A picker measures the space around its trigger. A shell, table or form can adapt to a narrow panel on a wide screen. The application still owns navigation, translations, pagination requests and persistence.
+Open Select at 390 and 1024 CSS pixels. The picker measures available space when it opens. You can keep navigation, translations, pagination and persistence in the application.
 
-To customize one policy, pass only the options you need. This example keeps pickers inside the size constraints of their column and uses the same thresholds as the default shell.
+### Adapt to a column
+
+For a picker in a sidebar, measure the container. Other settings keep their defaults.
 
 ```ts
-provideUi({
-    adaptive: {
-        widthSource: 'container',
-        breakpoint: 768,
-        searchThreshold: 100,
-        closeLabel: 'Close',
-    },
-    layout: {
-        mobile: 640,
-        desktop: 1024,
-        navigation: 'auto',
-        table: 'auto',
-        tabs: 'auto',
-    },
-    preferences: { motion: 'system', direction: 'ltr' },
-});
+provideUi({ adaptive: { widthSource: 'container' } });
 ```
 
-Import `UiPreferencesDirective` from `@ui/core/behavior` and put `uiPreferences` on the application shell to apply the [preference scope](angular-configuration.md#change-preferences-while-a-panel-is-open). Use `provideUi({ adaptive: false })` on a route to opt out of inherited picker adaptation. A layout-only application can register `provideUiLayout` from `@ui/core/behavior`. To enable just the overlay policy, import `provideUiAdaptiveControls` from `@ui/components/drawer` and pass the contents of `adaptive` directly.
+- For [shared preferences](angular-configuration.md#change-preferences-while-a-panel-is-open), import `UiPreferencesDirective` from `@ui/core/behavior/preferences` and put `uiPreferences` on the shell.
+- For layout alone, import `provideUiLayout` from `@ui/core/behavior/layout`. For panels alone, import `provideUiAdaptiveControls` from `@ui/components/drawer` and pass the `adaptive` options directly.
+- To disable inherited picker adaptation for one route, use `provideUi({ adaptive: false })`.
 
-A consumer can still install a connected Select without Drawer. Without the provider, an explicit drawer or fullscreen request on a connected picker falls back to its anchored panel and logs a development warning. Remove the provider to return to the original defaults. Keep any independently requested dialog geometry or Cascade Select options in mind when rolling back.
+Select also works without Drawer. A connected picker without an adaptive provider falls back to its anchored panel for explicit drawer or fullscreen requests and logs a development warning. Removing the provider restores the original defaults. Explicit dialog geometry and Cascade Select options still apply.
 
 ## Choose the presentation
 
@@ -201,7 +196,9 @@ The adaptive panel respects explicit density and task attributes. For a larger c
 
 The Drawer follows the visible viewport when the software keyboard resizes it. A native wrapper may provide safe area lengths through `--ui-drawer-safe-top`, `--ui-drawer-safe-right`, `--ui-drawer-safe-bottom` and `--ui-drawer-safe-left`. Set them on a scope inherited by the portal. Supply physical insets once, excluding the keyboard.
 
-For a PWA, Telegram Mini App, Capacitor application or native wrapper, see the [optional mobile host integration](mobile-host.md). For a host with its own Back action, connect `listenBack` to its event source. Register only while a panel is open. Dispatch to the most recent subscriber first and stop at the first true result. If no layer handles the request, let the application navigate normally. The provider adds no browser history entries. For a cancelable DOM event emitted by the host, one possible adapter is shown below.
+For a PWA, Telegram Mini App, Capacitor application or WebView, use the [mobile host adapter](mobile-host.md). It routes Back to the newest listener first, stops at the first handled request and adds no browser history entries.
+
+For a custom host with a single active panel, register `listenBack` only while the panel is open. This example accepts the host’s cancelable `host-back` event. For nested panels, use [one dispatcher](mobile-host.md#route-back-exactly-once) so the child always gets the first opportunity to close.
 
 ```ts
 /**
@@ -213,7 +210,7 @@ function listenBack(consume: () => boolean): () => void {
      * Lets the host navigate only if no active layer has handled the request.
      */
     const handle = (event: Event): void => {
-        if (!event.defaultPrevented && consume()) event.preventDefault();
+        if (event.cancelable && !event.defaultPrevented && consume()) event.preventDefault();
     };
     document.addEventListener('host-back', handle);
     return () => document.removeEventListener('host-back', handle);
@@ -222,21 +219,9 @@ function listenBack(consume: () => boolean): () => void {
 provideUiAdaptiveControls({ listenBack });
 ```
 
-## Verify the integration
-
-On a component page choose **Devices** to open its live example in an isolated frame. Fit keeps the initial phone within the available space. Choose a preset for an exact size or enter a custom width. Scroll inside the preview to explore larger screens. Rotate the frame while editing a value. Compare the desktop example, then try RTL, dark mode, enlarged text, touch spacing, a shorter viewport and safe areas. These controls simulate layout constraints. Use the [browser checks](quality.md#adaptive-layout-and-touch) and real devices for interaction testing.
-
-1. Open the same list at 390 and 1024 px. Check its accessible name, result count, one active panel, Escape and focus return.
-2. Resize an open staged list inside a column across the breakpoint. Verify the draft, then dismiss from the host and check that the form still contains its original value.
-3. Filter the virtual list, select a text range and rotate. Verify the caret, selection and visible result. Repeat with an IME and a hardware keyboard.
-4. Open a nested menu in RTL. Close the child, verify focus on its parent item, then close the parent. Reopen after navigation.
-5. Test keyboard appearance, safe areas, native file handoff and host Back in the target WebView. Verify screen reader announcements on the target OS.
-
-See the [touch scenarios](../tests/e2e/controls-touch.spec.ts), [container tests](../tests/e2e/adaptive-controls.spec.ts) and [catalog reflow checks](../tests/showcase/mobile-layout.spec.ts).
-
 ## Open an overlay in a narrow column
 
-Import the three parts from `@ui/components/responsive-overlay`. The default `widthSource`
+Install [Responsive Overlay](components/responsive-overlay.md) and import `UiResponsiveOverlayComponent`, `UiResponsiveOverlayTriggerDirective` and `UiResponsiveOverlayContentDirective` from `@ui/components/responsive-overlay`. The default `widthSource`
 is `viewport`, with a breakpoint of 768 CSS pixels. In `container` mode the smaller of the viewport
 and the parent's content box determines the layout. Give that parent a real box with a width
 independent of the trigger. At the breakpoint the Popover opens. Below it the modal Drawer opens.
@@ -252,7 +237,7 @@ the component remeasures on opening and viewport width changes.
         [(open)]="open"
     >
         <button type="button" uiResponsiveOverlayTrigger>Filter</button>
-        <ng-template uiResponsiveOverlayContent let-mode>
+        <ng-template uiResponsiveOverlayContent>
             <label>
                 Query
                 <input
@@ -275,13 +260,13 @@ If `widthSource` changes while a panel is open, the original view remains mounte
 component can measure the new boundary and transfer focus. A normal close clears the pending
 transfer and disconnects the container observer.
 
-| Interaction                    | Close and focus behavior                                                                                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Escape in a nested Date Picker | The picker closes first and focuses its button. A second Escape can reach the outer panel.                                                                                        |
-| Outside click                  | One dismissible layer handles the interaction. Clicking inside a child portal counts as an interaction inside its parent.                                                         |
-| Cancel                         | Use a non-submit button and set the outer open model to false. A normal close returns focus to the live trigger. Decide explicitly whether cancellation should discard the draft. |
-| Submit                         | Validate before closing. Focus the first invalid field and associate the error using `aria-describedby`. Close only after a successful submission.                                |
-| Navigation                     | Destruction releases portals and scroll locks. When the original trigger goes away, route-level focus belongs to the destination. Move focus to its heading or main content.      |
+| Interaction | Close and focus behavior |
+| --- | --- |
+| Escape in a nested Date Picker | The picker closes first and focuses its button. A second Escape can reach the outer panel. |
+| Outside click | One dismissible layer handles the interaction. Clicking inside a child portal counts as an interaction inside its parent. |
+| Cancel | Use a non-submit button and set the outer open model to false. A normal close returns focus to the live trigger. Decide explicitly whether cancellation should discard the draft. |
+| Submit | Validate before closing. Focus the first invalid field and associate the error using `aria-describedby`. Close only after a successful submission. |
+| Navigation | Destruction releases portals and scroll locks. When the original trigger goes away, route-level focus belongs to the destination. Move focus to its heading or main content. |
 
 ### Mobile forms and fixed controls
 
@@ -289,9 +274,7 @@ Inside a Drawer, put long content in `ui-drawer-scrollable` and place `ui-drawer
 it so the action stays reachable. If they share a form, make the form a flex column with
 `min-block-size: 0`. The Drawer caps a vertical panel's maximum height at the visual viewport,
 including its outer margins. Inset and flush variants account for the device's safe area.
-Embedded views can supply CSS lengths through `--ui-drawer-safe-top`, `--ui-drawer-safe-right`,
-`--ui-drawer-safe-bottom` and `--ui-drawer-safe-left` on the panel. These replace the corresponding
-physical device insets. Exclude keyboard height from these values.
+For native wrappers, [supply physical insets](#touch-keyboard-and-embedded-browsers) once, excluding keyboard height.
 
 ## Prioritize commands in a toolbar
 
@@ -380,7 +363,16 @@ immediate action. Avoid sending the same message through a second live region.
   committed local edit. Canceling a later drag preserves that edit for undo. An external model
   replacement takes precedence. Native field editing retains its own keyboard shortcuts.
 
-The verification fixture at `/adaptive-controls` exercises the same controls with an independent
-340 px column, a nested Date Picker and mixed-direction table content. The browser tests simulate
-a reduced visual viewport in portrait and landscape. Check real keyboards, cutouts and assistive
-technology separately on target devices.
+## Verify the integration
+
+On the [Select page](https://ui.iexexchanger.com/components/select), choose **Devices** to open the example in a separate frame. Choose **Fit**, a preset or a custom width. Rotate the frame while editing. Compare RTL, dark mode, enlarged text, touch spacing and safe areas. Follow up with [browser checks](quality.md#adaptive-layout-and-touch) and real devices.
+
+1. Open the same list at 390 and 1024 px. Check its accessible name, result count, one active panel, Escape and focus return.
+2. Resize an open staged list inside a column across the breakpoint. Verify the draft, then dismiss from the host and check that the form still contains its original value.
+3. Filter the virtual list, select a text range and rotate. Verify the caret, selection and visible result. Repeat with an IME and a hardware keyboard.
+4. Open a nested menu in RTL. Close the child, verify focus on its parent item, then close the parent. Reopen after navigation.
+5. Test keyboard appearance, safe areas, native file handoff and host Back in the target WebView. Verify screen reader announcements on the target OS.
+
+Repeat with a 340 px column, a nested Date Picker and mixed-direction table content. Browser tests simulate a reduced visual viewport in portrait and landscape. Check real keyboards, cutouts and assistive technology on target devices.
+
+See the [touch scenarios](../tests/e2e/controls-touch.spec.ts), [container tests](../tests/e2e/adaptive-controls.spec.ts) and [catalog reflow checks](../tests/showcase/mobile-layout.spec.ts).

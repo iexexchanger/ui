@@ -152,6 +152,35 @@ describe('iEX UI assistant commands', () => {
         expect(replies[3]).toEqual({ jsonrpc: '2.0', id: 2, result: {} });
     });
 
+    it.each([
+        ['tools/list', 'tools'],
+        ['resources/list', 'resources'],
+        ['resources/templates/list', 'resourceTemplates'],
+        ['prompts/list', 'prompts'],
+    ])('rejects invalid cursors and accepts a fresh %s request', (method, field) => {
+        const cursors = ['stale-token', '', null, false, 0];
+        const replies = exchange(
+            initialize,
+            ready,
+            ...cursors.map((cursor, index) => ({
+                jsonrpc: '2.0',
+                id: index + 1,
+                method,
+                params: { cursor },
+            })),
+            { jsonrpc: '2.0', id: 'retry', method, params: { _meta: { progressToken: 0 } } },
+        );
+        expect(replies).toHaveLength(cursors.length + 2);
+        for (const index of cursors.keys()) {
+            expect(replies[index + 1]).toMatchObject({ id: index + 1, error: { code: -32602 } });
+        }
+        expect(replies.at(-1)).toEqual({
+            jsonrpc: '2.0',
+            id: 'retry',
+            result: { [field]: expect.any(Array) },
+        });
+    });
+
     it('resolves real Angular references and project-specific dependency previews without writing', () => {
         const names = readdirSync(project);
         const replies = exchange(

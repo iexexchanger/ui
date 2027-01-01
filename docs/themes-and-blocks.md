@@ -1,6 +1,8 @@
 # Themes and blocks
 
-Run the CLI in the Angular workspace where you [installed `@iexexchanger/ui-cli`](installation-and-contracts.md#install-from-npm). You can browse themes immediately. Run `pnpm exec iex-ui init` before applying a theme or installing blocks.
+[Apply a preset](#apply-a-theme) to change the palette, [adjust density](#adjust-control-density) for a group of controls or [install a block](#install-blocks) for a common workflow. To combine a profile and blocks in one plan, [export a recipe](recipes.md).
+
+Run the examples in the Angular workspace where you [installed the CLI](installation-and-contracts.md#install-from-npm). You can browse themes immediately. Before applying a theme or adding blocks, initialize the project once with `pnpm exec iex-ui init` and run `pnpm install`. With npm, use `npm exec -- iex-ui` and `npm install`.
 
 ## Apply a theme
 
@@ -18,6 +20,8 @@ The `apply` command accepts a preset name or a file path. The `import` command a
 If you edited the marked section by hand, review the differences first. Use `--force` only when you intend to overwrite that section or an existing export file.
 
 ## Share palettes
+
+Save the Teal preset as JSON, export it to CSS and SCSS, then preview the JSON import in your application.
 
 ```sh
 pnpm exec iex-ui theme export teal json themes/team.json
@@ -63,14 +67,17 @@ Use a [task profile](design-profiles.md) to coordinate spacing, control rows, an
 
 ## Install blocks
 
-A block combines several iEX UI controls in a ready-to-use Angular component. Inspect a block with `view`, then install one or more blocks in a single command.
+A block combines several iEX UI controls in an editable Angular component. Inspect the search toolbar, then preview it alongside an empty state before installing both.
 
 ```sh
 pnpm exec iex-ui blocks list --json
 pnpm exec iex-ui blocks view search-toolbar
 pnpm exec iex-ui blocks add search-toolbar empty-state --dry-run
 pnpm exec iex-ui blocks add search-toolbar empty-state
+pnpm install
 ```
+
+### Choose a block
 
 | Block | Inputs, outputs, and behavior |
 | --- | --- |
@@ -90,7 +97,9 @@ pnpm exec iex-ui blocks add search-toolbar empty-state
 | `activity-feed` | Displays `[entries]` and emits `(requested)` for a next page or a retry. Keep previously loaded entries during requests. |
 | `date-range-filter` | Emits an inclusive `{ start, end }` date interval through `(applied)`. Clearing the filter emits `null`. |
 
-The CLI writes files to `<aliases.components>/blocks/`, which defaults to `src/ui/components/blocks/`. If `package.json` changed, install the new dependencies with your application’s package manager. Add `SearchToolbarComponent` and `EmptyStateComponent` from the blocks directory to your page’s `imports`, then connect them to your search logic.
+### Connect the toolbar and empty state
+
+The CLI writes files to `<aliases.components>/blocks/`, which defaults to `src/ui/components/blocks/`. If `package.json` changed, the last command installs the new dependencies. Add `SearchToolbarComponent` and `EmptyStateComponent` from that directory to your page’s `imports`, then connect them to your search logic.
 
 ```html
 <iex-search-toolbar [(query)]="query" (requested)="search($event)" />
@@ -103,11 +112,12 @@ The CLI tracks block dependencies in `iex-ui.lock.json` and includes them in `st
 
 ## Try three workflows
 
-Review the paths in the preview, then repeat the command without `--dry-run`. Install any new dependencies in the application.
+Preview a records table, an amount form and an account editor. Check the destination paths before installing them together.
 
 ```sh
 pnpm exec iex-ui blocks add records-workspace amount-form account-settings --dry-run
 pnpm exec iex-ui blocks add records-workspace amount-form account-settings
+pnpm install
 ```
 
 Add `RecordsWorkspaceComponent`, `AmountFormComponent` and `AccountSettingsComponent` from your installed `blocks` directory to the page's Angular imports. Use a writable signal for `displayName`. The [standalone consumer](../tests/blocks/consumer.ts) demonstrates the bindings for every block.
@@ -124,4 +134,6 @@ Add `RecordsWorkspaceComponent`, `AmountFormComponent` and `AccountSettingsCompo
 
 The host owns verification, user permissions, file validation, persistence and network requests. Each block runs without a product API.
 
-Run `pnpm run blocks:verify` from the iEX UI checkout to install every template in an isolated Angular project, compile the production build and exercise the workflows in Chromium at 1280 px and 320 px. The narrow run also uses the dark palette and right-to-left text direction.
+### Verify changes to block templates
+
+[Contributors](../CONTRIBUTING.md) can run `pnpm run blocks:verify` from the repository root to install every template in an isolated Angular project, compile the production build and exercise the workflows in Chromium at 1280 px and 320 px. The narrow run also uses the dark palette and right-to-left text direction.

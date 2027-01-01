@@ -18,8 +18,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runCli, runCliAsync } from './index';
 import * as fileSystem from './fs';
 import { readJsonFile } from './fs';
+import { readInstallManifest } from './installation';
 import { requireJsonObject } from './json';
-import type { IexUiRegistry } from '@iexexchanger/iex-ui-schema';
+import {
+    asIexUiRegistry,
+    type IexUiRegistry,
+    type IexUiRegistryItem,
+} from '@iexexchanger/iex-ui-schema';
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const temporaryDirectories: string[] = [];
@@ -644,21 +649,91 @@ describe('iEX UI CLI', () => {
         ).toBe(1);
     });
 
-    it('keeps a shared file when another installed item still requires it', () => {
+    /**
+     * Install two items that publish the same file. The initial order assigns ownership to Demo,
+     * so updating Shared alone must distinguish a real transfer from a different traversal order.
+     */
+    function sharedInstallationFixture(): ReturnType<typeof installationFixture> & {
+        registryPath: string;
+        registry: IexUiRegistry;
+        item: IexUiRegistryItem;
+        run: (...args: string[]) => readonly string[];
+    } {
         const fixture = installationFixture();
         const registryPath = join(fixture.registryRoot, 'registry/registry.json');
-        const registry = JSON.parse(readFileSync(registryPath, 'utf8')) as IexUiRegistry;
+        const registry = asIexUiRegistry(readJsonFile(registryPath));
         const item = registry.items[0];
         if (!item) {
             throw new Error('Missing lifecycle fixture item.');
         }
         writeJson(registryPath, { ...registry, items: [item, { ...item, name: 'shared' }] });
-        expect(
-            runCliWithCapturedOutput(
-                ['add', 'demo', 'shared', '--cwd', fixture.cwd],
+
+        /**
+         * Keep every step in the same consumer and surface failures before checking its files.
+         */
+        function run(...args: string[]): readonly string[] {
+            const result = runCliWithCapturedOutput(
+                [...args, '--cwd', fixture.cwd],
                 fixture.registryRoot,
-            ).code,
-        ).toBe(0);
+            );
+            expect(result.code, result.stderr.join('\n')).toBe(0);
+            return result.stdout;
+        }
+
+        run('add', 'demo', 'shared');
+        return { ...fixture, registryPath, registry, item, run };
+    }
+
+    it('preserves the previous rollback and inventory when a shared file is unchanged', () => {
+        const { cwd, run, source, target } = sharedInstallationFixture();
+        writeFileSync(
+            join(cwd, 'src/app.ts'),
+            "import { version } from './ui/components/demo/demo';",
+        );
+        writeFileSync(source, 'export const version = 2;\n');
+        run('update', 'demo', '--backup');
+        const lock = join(cwd, 'iex-ui.lock.json');
+        const journal = join(cwd, '.iex-ui/rollback.json');
+        const manifest = readFileSync(lock, 'utf8');
+        const backup = readFileSync(journal, 'utf8');
+        const inventory = run('inventory', '--json');
+        expect(run('diff', 'shared')).toEqual(['Installed files match the registry.']);
+        expect(run('update', 'shared', '--dry-run')).toEqual([
+            'unchanged src/ui/components/demo/demo.ts (shared)',
+        ]);
+        run('update', 'shared', '--backup');
+        expect(readFileSync(journal, 'utf8')).toBe(backup);
+        run('add', 'shared');
+        run('migrate', 'shared');
+        expect(readFileSync(lock, 'utf8')).toBe(manifest);
+        expect(run('inventory', '--json')).toEqual(inventory);
+        run('rollback', '--apply');
+        expect(readFileSync(target, 'utf8')).toBe('export const version = 1;\n');
+    });
+
+    it.each(['removed', 'moved'])(
+        'transfers the baseline when the original shared target is %s',
+        (change) => {
+            const { cwd, registryPath, registry, item, run } = sharedInstallationFixture();
+            const moved = {
+                ...item,
+                registryDependencies: ['shared'],
+                files: item.files.map((file) => ({ ...file, target: 'components/demo/new.ts' })),
+            };
+            const shared = { ...item, name: 'shared' };
+            writeJson(registryPath, {
+                ...registry,
+                items: change === 'removed' ? [shared] : [moved, shared],
+            });
+            run('update', 'shared');
+            const files = readInstallManifest(cwd)?.files;
+            expect(files?.['src/ui/components/demo/demo.ts']?.item).toBe('shared');
+        },
+    );
+
+    it('keeps a shared file when another installed item still requires it', () => {
+        const fixture = sharedInstallationFixture();
+        const { registryPath, registry, item } = fixture;
         writeJson(registryPath, {
             ...registry,
             items: [

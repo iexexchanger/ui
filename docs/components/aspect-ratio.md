@@ -2,6 +2,17 @@
 
 Reserve space for content at a fixed width-to-height ratio.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add aspect-ratio` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add aspect-ratio` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add aspect-ratio` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add aspect-ratio` | `bun install` |
+
 Import from `@ui/components/aspect-ratio`.
 
 ## Anatomy

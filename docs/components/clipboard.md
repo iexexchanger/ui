@@ -2,6 +2,17 @@
 
 Copy text to the system clipboard.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add clipboard` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add clipboard` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add clipboard` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add clipboard` | `bun install` |
+
 Import from `@ui/components/clipboard`.
 
 ## Anatomy

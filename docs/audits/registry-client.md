@@ -8,8 +8,8 @@ Use the [static registry export](../../registry/README.md#export-a-static-catalo
 Angular components through the [shadcn CLI](https://ui.shadcn.com/docs/cli) or its
 [MCP server](https://ui.shadcn.com/docs/registry/mcp). The iEX CLI prepares the Angular
 workspace, installs foundation styles and tracks files for updates. These steps use
-the installed `iex-ui` binary in the consumer project. From a library checkout, use
-`pnpm run cli` with `--cwd ../my-app` for each iEX command.
+the installed `iex-ui` binary in the Angular project. With npm, replace
+`pnpm exec iex-ui` with `npm exec -- iex-ui` and use `npm install` for dependencies.
 
 ## Configure the workspace
 

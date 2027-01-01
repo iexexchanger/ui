@@ -7,10 +7,10 @@ Validate project settings and registry manifests, build design profiles and exch
 For tooling and build scripts, install the package as a development dependency.
 
 ```sh
-npm install --save-dev --save-exact @iexexchanger/ui-schema@{{version}}
+npm install --save-dev @iexexchanger/ui-schema
 ```
 
-For a verified local archive, use `npm install --save-dev ./iexexchanger-ui-schema-{{version}}.tgz` instead.
+With pnpm, run `pnpm add -D @iexexchanger/ui-schema`.
 
 ## Validate project settings
 

@@ -1,48 +1,49 @@
 ---
 name: iex-ui
-description: Build and customize Angular interfaces with iEX UI. Use when adding components or blocks, working with iex-ui.config.json, or updating copied iEX UI sources while preserving local changes.
+description: Build and customize Angular interfaces with iEX UI. Use when adding components or blocks, configuring iex-ui.config.json, or updating copied sources while preserving local changes.
 ---
 
 # Work with iEX UI
 
-The CLI copies editable Angular sources into the application. Check the installed code for local changes before adapting examples from the bundled catalog.
+iEX UI copies editable Angular sources into the application. Treat the installed files as the source of truth for local behavior. Use the bundled catalog to find components and compare revisions.
 
 ## Inspect the application
 
-Run commands from the directory containing `angular.json` and `package.json`. Use the project's installed `iex-ui` binary. The examples use pnpm. With npm, replace `pnpm exec iex-ui` with `npm exec -- iex-ui`. For a new installation, follow the [CLI setup guide](https://github.com/iexexchanger/ui/blob/2.x/docs/installation-and-contracts.md#install-from-npm) for `@iexexchanger/ui-cli`.
+Start in the directory containing `angular.json` and `package.json`. Use the project's package manager and installed `iex-ui` command. If the task includes setup, [install the CLI](https://ui.iexexchanger.com/docs/installation#install-cli) with `npm install --save-dev @iexexchanger/ui-cli` or `pnpm add -D @iexexchanger/ui-cli`. For a review, inspect the existing project without installing anything.
 
-```sh
-pnpm exec iex-ui info --json
-pnpm exec iex-ui search uiButton --json
-pnpm exec iex-ui view button --json
-```
+| Task | npm | pnpm |
+| --- | --- | --- |
+| Inspect the project | `npm exec -- iex-ui info --json` | `pnpm exec iex-ui info --json` |
+| Find a selector | `npm exec -- iex-ui search uiButton --json` | `pnpm exec iex-ui search uiButton --json` |
+| Read an item | `npm exec -- iex-ui view button --json` | `pnpm exec iex-ui view button --json` |
 
-Start with `info`. Check `installed.items` and `installed.revision` when present. Confirm the import prefix, aliases, stylesheet, icon mode and optional date parser against `iex-ui.config.json` and `iex-ui.lock.json`. In a multi-application workspace, pass the target name, for example `--project web`, to `info`, `init` and `add`.
+Check the project, `installed.items` and `installed.revision` when present. Compare the import prefix, aliases, stylesheet, icon mode and date parser with `iex-ui.config.json` and `iex-ui.lock.json`. In a multi-app workspace, use the same `--project web` for `info`, `init` and `add`, replacing `web` with the target application.
 
-If the local `iex-ui mcp` server is connected, use `get_project_info`, `search_components`, `get_component`, `get_examples` and `get_dependencies` for the selected application. The tools are read-only. Use `preview_install` or `preview_blocks` to inspect changes without writing files.
+With [MCP](https://ui.iexexchanger.com/docs/mcp), start with `get_project_info`. Use `list_components` or `search_components` to find a family, then inspect `get_component`, `get_examples` and `get_dependencies`. The server uses the installed CLI offline. Its tools are read-only. Confirm the project before using `preview_install` or `preview_blocks`.
 
 ## Add only what the application needs
 
-For a new project, preview `pnpm exec iex-ui init --dry-run`. Omit `--preset` to keep an existing palette. Review the proposed setup before running `init` without `--dry-run`.
+The examples use npm. With pnpm, replace `npm exec -- iex-ui` with `pnpm exec iex-ui`. Use `yarn iex-ui` for Yarn Plug'n'Play or `bun run iex-ui` for Bun.
 
-```sh
-pnpm exec iex-ui add @iex-ui/button --save-base --dry-run
-```
+1. For a new setup, preview `npm exec -- iex-ui init --dry-run`. Omit `--preset` to keep the existing palette. Review the plan before running `init`.
+2. Check compatibility with `npm exec -- iex-ui doctor button --json`. Preview the smallest useful set of components with `npm exec -- iex-ui add @iex-ui/button --save-base --dry-run`.
+3. Review dependencies, file paths and conflicts. For a requested installation, repeat `add` without `--dry-run`. Keep `--save-base` for three-way merges.
 
-Review the files, dependencies and conflicts. Use `pnpm exec iex-ui doctor button --json` to check package compatibility. For a requested installation, repeat `add` without `--dry-run`. Keep `--save-base` for future three-way merges. Run the application's package manager when dependencies change.
+Run the project's install command after each step that changes `package.json`. With pnpm, run `pnpm install` after initialization and again after adding components so the lockfile stays in sync.
 
 ## Compose the interface
 
-- **Imports.** `@iex-ui/button` is a registry address. Import `UiButtonComponent` from `@ui/components/button` using the configured prefix. Add it to the standalone component's `imports`. Verify public selectors, inputs and outputs before binding them.
-- **Forms.** Inside `ui-field`, associate `<label uiFieldLabel>` with `<input uiInput>` via matching `for` and `id`. Connect the control to visible hints and errors. Keep the application's Angular form bindings. Use `<button uiButton type="button">Cancel</button>` for a non-submit action.
-- **Dialogs.** Put the `uiDialogTrigger` button and `ui-dialog-content` under the same `ui-dialog`. Give the panel a `ui-dialog-title`. Check Escape and focus return after closing a nested overlay.
-- **Themes and icons.** Inspect `pnpm exec iex-ui explain button --json` for semantic tokens. Reuse the application's Tailwind CSS utilities and scoped providers. Preview palette changes with `pnpm exec iex-ui theme apply teal --dry-run`. Respect the configured icon mode and give icon-only buttons an accessible name.
-- **Blocks.** Inspect `pnpm exec iex-ui blocks list --json` or use `list_blocks` and `get_block`. Connect the copied block to application data, forms and navigation. Leave gallery imports and mock data out.
+- **Imports** — Select Button with the registry address `@iex-ui/button`. Import `UiButtonComponent` from `@ui/components/button` using the configured prefix. Add it to the standalone component's `imports`. Check public selectors, inputs and outputs before binding them.
+- **Forms** — Inside `ui-field`, connect `<label uiFieldLabel>` and `<input uiInput>` with matching `for` and `id`. Associate hints and errors with the control. Preserve Angular form bindings. Use `<button uiButton type="button">Cancel</button>` for a non-submit action.
+- **Early input during SSR** — For Signal Forms text fields that accept edits before hydration, use `<ui-text-input id="address" [formField]="fields.address" />`. Import `UiTextInputComponent` from the same `input` item and `FormField` from `@angular/forms/signals`. Enable [event replay and i18n hydration](https://github.com/iexexchanger/ui/blob/2.x/docs/angular-configuration.md#preserve-form-edits-during-hydration). Verify that text entered before startup reaches the submitted form.
+- **Dialogs** — Place the `uiDialogTrigger` button and `ui-dialog-content` under the same `ui-dialog`. Give the panel a `ui-dialog-title`. Check Escape and focus return after closing a nested overlay.
+- **Themes and icons** — Inspect semantic tokens with `npm exec -- iex-ui explain button --json`. Reuse Tailwind CSS utilities and scoped providers. Preview palette changes with `npm exec -- iex-ui theme apply teal --dry-run`. Respect the icon mode and give icon-only buttons accessible names.
+- **Blocks** — Run `npm exec -- iex-ui blocks list --json` or use `list_blocks` and `get_block`. Connect copied blocks to application data, forms and navigation. Leave out gallery imports and mock data.
 
 ## Preserve edits during upgrades
 
-Use the target CLI version. Review `pnpm exec iex-ui outdated --json` or `check_updates`, then inspect `pnpm exec iex-ui diff button`. For existing untracked sources, use `migrate button --save-base` only when the files match the selected catalog.
+Use the target CLI version. Review `npm exec -- iex-ui outdated --json` or `check_updates`, then inspect `npm exec -- iex-ui diff button`. For untracked sources, use `migrate button --save-base` only when the files match the selected catalog.
 
-With saved bases, `pnpm exec iex-ui update button --merge` previews the merge. Resolve conflicts before applying a reviewed update with `--merge --apply --backup`. Plain `update` writes immediately unless given `--dry-run`. Preserve local changes and avoid `--force`.
+With saved bases, `npm exec -- iex-ui update button --merge` previews a merge. Resolve conflicts before applying a reviewed update with `--merge --apply --backup`. Plain `update` writes immediately unless given `--dry-run`. Preserve local edits and avoid `--force`.
 
-Review the resulting diff and lockfiles. Run the application's build and relevant tests. Exercise the changed interaction with a keyboard, at narrow widths and in both themes. For SSR applications, check the initial HTML and hydration.
+Review the diff and lockfiles. Run the application's build and relevant tests. Exercise the changed interaction with a keyboard, at narrow widths and in both themes. For SSR applications, check the initial HTML and hydration.

@@ -2,6 +2,17 @@
 
 Show browser connectivity changes and offer a manual retry when offline.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add connectivity` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add connectivity` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add connectivity` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add connectivity` | `bun install` |
+
 Import from `@ui/components/connectivity`.
 
 ## Anatomy

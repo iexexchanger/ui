@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { EventPhase } from '@angular/core/primitives/event-dispatch';
 import { TestBed } from '@angular/core/testing';
 import type { ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -344,6 +345,24 @@ describe('Tabs selection, keyboard, and lifecycle', () => {
         tabs(fixture).select('Первая');
         key(custom, 'Enter');
         expect(tabs(fixture).selectedValue()).toBe('custom');
+    });
+
+    /**
+     * Angular replays a captured click through its registered handlers without dispatching
+     * another native click. The owner's cancellation must take effect before selection.
+     */
+    it.each([false, true])('respects click cancellation (%s) during replay', async (cancel) => {
+        const fixture = TestBed.createComponent(TabsTestHost);
+        fixture.componentInstance.custom.set(true);
+        fixture.componentInstance.cancelClick.set(cancel);
+        await fixture.whenStable();
+        const custom = fixture.debugElement.query(By.css('[data-test="custom"]'));
+        const click = new MouseEvent('click', { bubbles: true, cancelable: true });
+        Object.defineProperty(click, 'eventPhase', { value: EventPhase.REPLAY });
+        custom.triggerEventHandler('click', click);
+        await fixture.whenStable();
+        expect(click.defaultPrevented).toBe(cancel);
+        expect(fixture.componentInstance.changes).toEqual(cancel ? [] : ['custom']);
     });
 
     it('honors preventDefault and disables custom tabs when the root is disabled', async () => {

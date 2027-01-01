@@ -2,6 +2,17 @@
 
 Find commands by name and run them from the keyboard.
 
+## Installation
+
+In an [initialized Angular app](https://ui.iexexchanger.com/docs/installation), run the command for your package manager.
+
+| Manager | Add the component | Install dependencies |
+| --- | --- | --- |
+| pnpm | `pnpm dlx @iexexchanger/ui-cli@latest add command` | `pnpm install` |
+| npm | `npx @iexexchanger/ui-cli@latest add command` | `npm install` |
+| yarn | `yarn dlx @iexexchanger/ui-cli@latest add command` | `yarn install` |
+| bun | `bunx --bun @iexexchanger/ui-cli@latest add command` | `bun install` |
+
 Import from `@ui/components/command`.
 
 ## Anatomy

@@ -13,6 +13,12 @@ import { loadRegistry } from './registry.js';
 type RequestId = number | string;
 const protocol = '2025-11-25';
 const supported = [protocol, '2025-06-18', '2025-03-26', '2024-11-05'];
+const listMethods = new Set([
+    'tools/list',
+    'resources/list',
+    'resources/templates/list',
+    'prompts/list',
+]);
 
 /**
  * Only object-valued parameters can describe an MCP method. Keep arrays and null out of
@@ -32,7 +38,8 @@ function failure(id: RequestId | null, code: number, message: string): object {
 
 /**
  * Create one handshake and catalog index for this session. Tools and resources read current
- * project settings without letting clients choose another directory. Prompts only return text.
+ * project settings without letting clients choose another directory. Each list fits in one
+ * response, so the server never issues a cursor that a client could use for a second page.
  * @returns A synchronous handler returning no response for notifications.
  */
 function session(
@@ -45,7 +52,8 @@ function session(
 
     /**
      * Decode a single request before selecting any operation. Malformed input affects this
-     * frame only. Unknown notifications and responses never generate protocol traffic.
+     * frame only. A client can retry a list request without its rejected cursor on the same
+     * connection. Unknown notifications and responses never generate protocol traffic.
      */
     return function dispatch(frame: string): object | undefined {
         let request: unknown;
@@ -97,6 +105,9 @@ function session(
             };
         }
         if (phase !== 'ready') return failure(id, -32600, 'Complete MCP initialization first');
+        if (params['cursor'] !== undefined && listMethods.has(method)) {
+            return failure(id, -32602, 'Invalid cursor. Retry without a cursor.');
+        }
         if (method === 'resources/list') {
             return { jsonrpc: '2.0', id, result: { resources: assistantResources(loaded) } };
         }

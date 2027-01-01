@@ -425,7 +425,7 @@ export function createPackageJsonUpdate(
  * @param file Registry file.
  * @returns The absolute destination and its canonical write path after resolving symlinks.
  */
-function resolveTargetPath(
+export function resolveTargetPath(
     cwd: string,
     config: IexUiConfig,
     file: IexUiRegistryFile,
