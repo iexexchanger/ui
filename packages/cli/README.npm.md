@@ -1,70 +1,112 @@
-# iEX UI CLI
+# @iexexchanger/ui-cli
 
-Install editable Angular components styled with Tailwind CSS v4. The CLI includes the catalog, shared styles, templates, examples and a local MCP server. You choose which components to copy into your application.
+Add editable [iEX UI components](https://ui.iexexchanger.com/components) to an Angular application. The CLI copies the source files into your project, configures Tailwind CSS v4 and records what it installed. You can style the components and review future updates in Git.
 
-## Quick start
+The CLI includes the component catalog, configuration checks and a local MCP server. No separate schema package is required.
 
-Use Node.js 24.15 or later in the 24.x line and a [compatible Angular workspace](https://github.com/iexexchanger/ui/blob/2.x/docs/installation-and-contracts.md). Check that you have permission to copy and modify the code. Run the commands from the directory containing `angular.json`.
+## Add your first component
 
-Choose your package manager. Review each preview before applying it. Omit `--preset graphite` to keep an existing palette.
+Use Node.js 24.15 or later in the 24.x line and a [compatible Angular workspace](https://ui.iexexchanger.com/docs/installation). Open the directory containing `angular.json` and choose one package manager. Skip `init` if you already have `iex-ui.config.json`.
 
-### npm
-
-```sh
-npm install --save-dev @iexexchanger/ui-cli
-npm exec -- iex-ui init --preset graphite --dry-run
-npm exec -- iex-ui init --preset graphite
-npm install
-npm exec -- iex-ui add button dialog select --save-base --dry-run
-npm exec -- iex-ui add button dialog select --save-base
-npm install
-```
-
-### pnpm
-
-```sh
-pnpm add -D @iexexchanger/ui-cli
-pnpm exec iex-ui init --preset graphite --dry-run
-pnpm exec iex-ui init --preset graphite
-pnpm install
-pnpm exec iex-ui add button dialog select --save-base --dry-run
-pnpm exec iex-ui add button dialog select --save-base
-pnpm install
-```
-
-## Use Button
-
-Import the component from the source files in your app. With the default import prefix, use the following entry point.
-
-```ts
-import { UiButtonComponent } from '@ui/components/button';
-```
-
-Add `UiButtonComponent` to your component's `imports` and use `<button uiButton type="button">Save</button>` in the template.
-
-## Run once with npx
-
-To add Alert without saving the CLI as a development dependency, run these commands in an npm project. Skip the first two commands if you already initialized iEX UI.
+**npm**
 
 ```sh
 npx @iexexchanger/ui-cli@latest init
-npm install
 npx @iexexchanger/ui-cli@latest add alert
 npm install
 ```
 
-## Add components and review updates
+**pnpm**
 
-Run `npm exec -- iex-ui add attachment --save-base` to add more controls, then run `npm install`. For pnpm, replace `npm exec -- iex-ui` with `pnpm exec iex-ui` and finish with `pnpm install`.
+```sh
+pnpm dlx @iexexchanger/ui-cli@latest init
+pnpm dlx @iexexchanger/ui-cli@latest add alert
+pnpm install
+```
 
-The CLI includes shared dependencies once. The `--save-base` flag keeps the original sources for [reviewing updates](https://github.com/iexexchanger/ui/blob/2.x/docs/cli-upgrades.md#review-a-merge-and-undo-an-update).
+`init` sets up styles and import paths. `add alert` copies [Alert](https://ui.iexexchanger.com/components/alert) and its dependencies. The last command installs the packages added to `package.json`.
 
-Upgrading the CLI changes the catalog. Preview changes to your installed components with `npm exec -- iex-ui update --dry-run`.
+If pnpm reports `ERR_PNPM_IGNORED_BUILDS`, review the scripts with `pnpm ignored-builds`. Use [`pnpm approve-builds`](https://pnpm.io/cli/approve-builds) for packages you trust, then run `pnpm install` again.
+
+## Use Alert in Angular
+
+With the default configuration, the files are in `src/ui/components/alert`. Import them from your application using the `@ui` alias.
+
+```ts
+import { Component } from '@angular/core';
+import { UiAlertComponent, UiAlertTitleComponent } from '@ui/components/alert';
+
+@Component({
+    selector: 'app-save-status',
+    imports: [UiAlertComponent, UiAlertTitleComponent],
+    template: `
+        <ui-alert role="status">
+            <ui-alert-title>Changes saved</ui-alert-title>
+        </ui-alert>
+    `,
+})
+export class SaveStatusComponent {}
+```
+
+Import `SaveStatusComponent` into the page that displays the confirmation and place `<app-save-status />` in its template. You should see **Changes saved**.
+
+## Commands
+
+Run any command with `npx @iexexchanger/ui-cli@latest`. For example, preview the files and dependencies for a dialog before adding it.
+
+```sh
+npx @iexexchanger/ui-cli@latest add dialog --dry-run
+```
+
+| Command                  | When to use it                                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| `init`                   | Configure an Angular project. In a multi-app workspace, pass `--project web` to both `init` and `add`, using your app's name. |
+| `search dialog`          | Find components in the bundled catalog.                                                                                       |
+| `view dialog`            | Inspect the source files and dependencies for Dialog.                                                                         |
+| `add dialog --save-base` | Install Dialog and keep the original files for future merges. Run your package manager's install command afterwards.          |
+| `status`                 | Check which installed files you have edited.                                                                                  |
+| `update --dry-run`       | Review proposed updates without writing files.                                                                                |
+
+## Install the CLI locally
+
+For a team or a coding assistant, add the CLI as a development dependency and commit your lockfile. If you followed the quick start, run only the first line. For an existing Angular app without iEX UI, the full example adds the Graphite palette, Button, Dialog and Select.
+
+**npm**
+
+```sh
+npm install --save-dev @iexexchanger/ui-cli
+npm exec -- iex-ui init --preset graphite
+npm install
+npm exec -- iex-ui add button dialog select --save-base
+npm install
+```
+
+**pnpm**
+
+```sh
+pnpm add -D @iexexchanger/ui-cli
+pnpm exec iex-ui init --preset graphite
+pnpm install
+pnpm exec iex-ui add button dialog select --save-base
+pnpm install
+```
+
+Use `npm exec -- iex-ui` or `pnpm exec iex-ui` for subsequent commands. Omit `--preset graphite` to keep your palette. The `--save-base` flag saves the original files so the CLI can compare your edits with future releases.
 
 ## Coding assistants
 
-[Configure MCP](https://github.com/iexexchanger/ui/blob/2.x/docs/assistant.md) to search the local catalog, inspect your project and preview installations without writing files. Run `npm exec -- iex-ui skill` to print the optional Markdown instructions.
+With the CLI installed locally, run the following command from your application to link the bundled Angular skill to your assistant. Review the list first. The command also discovers skills from other dependencies.
+
+```sh
+npx skills sync
+```
+
+Restart your assistant and check that it lists `iex-ui`. To inspect the instructions without installing them, run `npm exec -- iex-ui skill` or `pnpm exec iex-ui skill`.
+
+[Connect the MCP server](https://ui.iexexchanger.com/docs/mcp) to let an assistant search the catalog, read component APIs and preview installations without changing your project. If you use a one-off launcher, [install the skill from GitHub](https://ui.iexexchanger.com/docs/skills) instead.
+
+[All commands](https://ui.iexexchanger.com/docs/cli) · [Yarn and Bun](https://ui.iexexchanger.com/docs/installation#run-once) · [Review updates](https://github.com/iexexchanger/ui/blob/2.x/docs/cli-upgrades.md) · [Schema for tooling](https://www.npmjs.com/package/@iexexchanger/ui-schema)
 
 ## License
 
-© 2027 [iEXExchanger](https://iexexchanger.com/). All rights reserved. [Terms](https://github.com/iexexchanger/ui#license) · [Third-party notices](https://github.com/iexexchanger/ui/blob/2.x/THIRD_PARTY_NOTICES.md).
+© 2027 [iEXExchanger](https://iexexchanger.com/). All rights reserved. Check the [source terms](https://github.com/iexexchanger/ui#license) before copying, modifying or distributing code. [Third-party notices](https://github.com/iexexchanger/ui/blob/2.x/THIRD_PARTY_NOTICES.md).

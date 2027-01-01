@@ -7,6 +7,7 @@ import { assertPublicCliManifest, privateCliPackage, publicCliPackage } from './
 export const schemaPackage = '@iexexchanger/ui-schema';
 const serverName = 'io.github.iexexchanger/ui';
 const repository = 'https://github.com/iexexchanger/ui';
+const skillPath = 'skills/iex-ui/SKILL.md';
 
 /**
  * Use the npm tarball name for scoped releases so the verifier can install
@@ -44,7 +45,8 @@ function metadata(kind, version) {
 
 /**
  * Project only the runtime fields of the verified private CLI into the public
- * manifest. The embedded schema resolves locally even without network access.
+ * manifest. Expose just the project skill to dependency scanners and keep the
+ * embedded validators available offline.
  * @param {Record<string, unknown>} cli Manifest produced by the checkout pack command.
  * @param {string} version Validated version shared with the registry.
  */
@@ -66,7 +68,15 @@ export function publicManifest(cli, version) {
         dependencies: cli['dependencies'],
         iexRegistryRevision: cli['iexRegistryRevision'],
         mcpName: serverName,
-        files: ['bin', 'cli', 'schema', 'catalog', 'apps/app/public', 'THIRD_PARTY_NOTICES.md'],
+        files: [
+            'bin',
+            'cli',
+            'schema',
+            'catalog',
+            skillPath,
+            'apps/app/public',
+            'THIRD_PARTY_NOTICES.md',
+        ],
     };
     assertPublicCliManifest(manifest);
     return manifest;
@@ -134,7 +144,8 @@ function pack(directory, kind, manifest) {
 
 /**
  * Produce both archives and optional MCP directory metadata locally. The
- * launcher accepts the mcp subcommand on stdio and keeps its bundled catalog.
+ * launcher accepts the mcp subcommand on stdio. Skills clients scan the package
+ * root, while the CLI reads the bundled catalog. Both use the same source.
  * @param {string} directory Temporary release root.
  * @param {Record<string, unknown>} cli Already verified CLI metadata.
  * @param {string} version Exact public package version.
@@ -146,6 +157,8 @@ export function packNpmPackages(directory, cli, version) {
     const schema = prepareSchema(staging, schemaRoot, version);
     const schemaArchive = pack(schemaRoot, 'schema', schema);
     rmSync(schemaRoot, { recursive: true });
+    mkdirSync(join(staging, 'skills/iex-ui'), { recursive: true });
+    copyFileSync(join(staging, 'catalog', skillPath), join(staging, skillPath));
     const archive = pack(staging, 'cli', manifest);
     const server = {
         $schema: 'https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json',

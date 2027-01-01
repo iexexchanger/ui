@@ -1,12 +1,58 @@
-# iEX UI CLI
+# @iexexchanger/ui-cli
 
-Install editable Angular components and Tailwind CSS v4 styles in your application. The CLI includes the component [registry](../../registry/README.md), validators, templates and a [local MCP server](../../docs/assistant.md). Check the [repository terms](../../README.md#license) before copying or modifying the code.
+Add editable [iEX UI components](https://ui.iexexchanger.com/components) to an Angular application. The CLI copies the source files into your project, configures Tailwind CSS v4 and records what it installed. You can style the components and review future updates in Git.
+
+The CLI includes the component catalog, configuration checks and a local MCP server. No separate schema package is required.
 
 ## Install and add components
 
-Use Node.js 24.15 or later in the 24.x line and a [compatible Angular workspace](../../docs/installation-and-contracts.md). Run one of the following sequences in the directory containing `angular.json`. Skip `init` if the project already has an iEX UI configuration.
+Use Node.js 24.15 or later in the 24.x line and a [compatible Angular workspace](https://ui.iexexchanger.com/docs/installation). Open the directory containing `angular.json` and choose one package manager. Skip `init` if you already have `iex-ui.config.json`.
 
-To preview a change, append `--dry-run` to `init` or `add`. Omit `--preset graphite` to keep your current palette. In a workspace with multiple applications, add `--project web` to both commands, replacing `web` with your application name.
+### Run once with npx
+
+```sh
+npx @iexexchanger/ui-cli@latest init
+npx @iexexchanger/ui-cli@latest add alert
+npm install
+```
+
+### Run once with pnpm
+
+```sh
+pnpm dlx @iexexchanger/ui-cli@latest init
+pnpm dlx @iexexchanger/ui-cli@latest add alert
+pnpm install
+```
+
+`init` sets up styles and import paths. `add alert` copies [Alert](../../docs/components/alert.md) and its dependencies. The last command installs the packages added to `package.json`.
+
+If pnpm reports `ERR_PNPM_IGNORED_BUILDS`, review the scripts with `pnpm ignored-builds`. Use [`pnpm approve-builds`](https://pnpm.io/cli/approve-builds) for packages you trust, then run `pnpm install` again.
+
+## Use the components
+
+With the default configuration, the files are in `src/ui/components/alert`. Import them from your application using the `@ui` alias.
+
+```ts
+import { Component } from '@angular/core';
+import { UiAlertComponent, UiAlertTitleComponent } from '@ui/components/alert';
+
+@Component({
+    selector: 'app-save-status',
+    imports: [UiAlertComponent, UiAlertTitleComponent],
+    template: `
+        <ui-alert role="status">
+            <ui-alert-title>Changes saved</ui-alert-title>
+        </ui-alert>
+    `,
+})
+export class SaveStatusComponent {}
+```
+
+Import `SaveStatusComponent` into the page that displays the confirmation and place `<app-save-status />` in its template. You should see **Changes saved**.
+
+## Install the CLI locally
+
+For a team or a coding assistant, add the CLI as a development dependency and commit your lockfile. If you followed the quick start, run only the first line. For an existing Angular app without iEX UI, the full example adds the Graphite palette, Button, Dialog and Select.
 
 ### npm
 
@@ -28,30 +74,15 @@ pnpm exec iex-ui add button dialog select --save-base
 pnpm install
 ```
 
-The CLI updates `package.json` when it needs new dependencies. Run your package manager after each step to install them. The `--save-base` flag saves the original files so you can [compare and merge updates](../../docs/cli-upgrades.md) after editing your copy.
-
-## Use the components
-
-Import each component from its own entry point. With the default settings, import [Button](../../docs/components/button.md) from the following path.
-
-```ts
-import { UiButtonComponent } from '@ui/components/button';
-```
-
-Add `UiButtonComponent` to the Angular component’s `imports` and use `<button uiButton type="button">Save</button>` in its template. See the [Dialog](../../docs/components/dialog.md) and [Select](../../docs/components/select.md) examples for the parts each control needs.
-
-## Run once with npx
-
-To add [Alert](../../docs/components/alert.md) without saving the CLI as a development dependency, run these commands in an npm project. Skip the first two commands if you already initialized iEX UI.
-
-```sh
-npx @iexexchanger/ui-cli@latest init
-npm install
-npx @iexexchanger/ui-cli@latest add alert
-npm install
-```
+Use `npm exec -- iex-ui` or `pnpm exec iex-ui` for subsequent commands. Omit `--preset graphite` to keep your palette. The `--save-base` flag saves the original files so the CLI can compare your edits with future releases.
 
 ## Commands
+
+To preview a change without installing the CLI locally, use the same launcher as in the quick start.
+
+```sh
+npx @iexexchanger/ui-cli@latest add dialog --dry-run
+```
 
 Use `pnpm exec iex-ui` or `npm exec -- iex-ui` in your application. Run `iex-ui --help` through the same runner for the full command list.
 
@@ -99,4 +130,20 @@ The `migrate` command records only files that already exist and match the regist
 
 Both `status` and `diff` report `removed-upstream` when an item drops a file. The local copy stays in place. The report distinguishes unchanged, modified, and missing local files. A shared file still used by another installed item stays current.
 
-[Documentation](../../docs/README.md) · [Contribute to the CLI](../../CONTRIBUTING.md#test-the-local-cli)
+## Coding assistants
+
+With the CLI installed locally, run the following command from your application to link the bundled Angular skill to your assistant. Review the list first. The command also discovers skills from other dependencies.
+
+```sh
+npx skills sync
+```
+
+Restart your assistant and check that it lists `iex-ui`. To inspect the instructions without installing them, run `npm exec -- iex-ui skill` or `pnpm exec iex-ui skill`.
+
+[Connect the MCP server](https://ui.iexexchanger.com/docs/mcp) to let an assistant search the catalog, read component APIs and preview installations without changing your project. If you use a one-off launcher, [install the skill from GitHub](https://ui.iexexchanger.com/docs/skills) instead.
+
+[All commands](https://ui.iexexchanger.com/docs/cli) · [Yarn and Bun](https://ui.iexexchanger.com/docs/installation#run-once) · [Review updates](../../docs/cli-upgrades.md) · [Schema for tooling](../schema/README.md) · [Contributing](../../CONTRIBUTING.md#test-the-local-cli)
+
+## License
+
+© 2027 [iEXExchanger](https://iexexchanger.com/). All rights reserved. Check the [source terms](../../README.md#license) before copying, modifying or distributing code. [Third-party notices](../../THIRD_PARTY_NOTICES.md).

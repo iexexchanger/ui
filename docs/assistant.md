@@ -91,7 +91,23 @@ A prompt returns instructions. Your client decides which tools to call. If it su
 
 ## Install the iEX UI skill
 
-Review the [skill](../skills/iex-ui/SKILL.md) and list the available skills before installing. Run the [Skills CLI](https://github.com/vercel-labs/skills) from your application directory.
+Choose one source for the [skill](../skills/iex-ui/SKILL.md). Use the installed CLI for instructions that match your project, or GitHub for the latest guidance.
+
+### From the installed npm package
+
+If you installed `@iexexchanger/ui-cli` in your application, run the [Skills CLI](https://github.com/vercel-labs/skills) from that directory.
+
+```sh
+npx skills sync
+```
+
+Review the proposed skills and target clients. This command scans other project dependencies too. It links the installed instructions so they follow package updates. Restart your assistant and verify that it lists `iex-ui`. If your package manager does not create a `node_modules` directory, use GitHub or [print the skill](#generate-an-optional-skill).
+
+If an older CLI has no discoverable skill, update the CLI or print the instructions manually. Sync skips an existing GitHub installation. Keep one source per project to avoid conflicting instructions. For CI, review and commit the generated `skills-lock.json` after a local sync.
+
+### From GitHub
+
+For a project using a one-off launcher, list the available skills before installing.
 
 ```sh
 npx skills add iexexchanger/ui --list

@@ -1,47 +1,98 @@
-# iEX UI Schema
+# @iexexchanger/ui-schema
 
-Validate project settings and registry manifests, build design profiles and exchange design tokens. This ESM package includes TypeScript declarations and JSON Schemas. The [iEX UI CLI](https://github.com/iexexchanger/ui/blob/2.x/docs/installation-and-contracts.md#choose-a-package) already includes its own validators.
+Validate iEX UI configuration files and registry manifests in a build script, editor or custom tool. The package provides runtime validators, TypeScript types and JSON Schemas. It uses ES modules and has no runtime dependencies.
 
-## Install
+**Adding components to an Angular app?** Use [@iexexchanger/ui-cli](https://www.npmjs.com/package/@iexexchanger/ui-cli). The CLI already includes these validators.
 
-For tooling and build scripts, install the package as a development dependency.
+## Installation
+
+Use one of these commands to add the package to your development dependencies. If your application imports it at runtime, omit `--save-dev` or `-D`.
+
+**npm**
 
 ```sh
 npm install --save-dev @iexexchanger/ui-schema
 ```
 
-With pnpm, run `pnpm add -D @iexexchanger/ui-schema`.
+**pnpm**
 
-## Validate project settings
+```sh
+pnpm add -D @iexexchanger/ui-schema
+```
 
-Run this example from the directory containing `iex-ui.config.json`.
+## Check a project configuration
 
-```ts
+Save this example as `check-ui.mjs` next to the `iex-ui.config.json` created by [iEX UI setup](https://ui.iexexchanger.com/docs/installation).
+
+```js
 import { readFileSync } from 'node:fs';
 import { validateIexUiConfig } from '@iexexchanger/ui-schema';
 
-const config: unknown = JSON.parse(readFileSync('iex-ui.config.json', 'utf8'));
+const file = new URL('./iex-ui.config.json', import.meta.url);
+const config = JSON.parse(readFileSync(file, 'utf8'));
 const result = validateIexUiConfig(config);
-if (!result.ok) {
-    throw new Error(result.errors.join('\n'));
+
+if (result.ok) {
+    console.log('Valid iEX UI configuration');
+} else {
+    console.error(result.errors.join('\n'));
+    process.exitCode = 1;
 }
 ```
 
-Use `validateIexUiRegistry` for a native registry manifest. If you need a typed value, use `asIexUiConfig` or `asIexUiRegistry`. Both throw on invalid input.
+```sh
+node check-ui.mjs
+```
 
-## Editor schemas
+A valid configuration prints `Valid iEX UI configuration`. If a setting is invalid, the script prints each error and exits with code 1 so a CI job can stop. For example, `"icons": "custom"` produces the following message.
 
-Resolve the JSON files from the installed package using these public paths.
+```text
+config.icons must be lucide, fontawesome, both or none
+```
 
-| File | Package path |
-| --- | --- |
-| `iex-ui.config.json` | `@iexexchanger/ui-schema/config.schema.json` |
-| Native `registry/registry.json` | `@iexexchanger/ui-schema/registry.schema.json` |
+## API
 
-The CLI writes a local schema reference during initialization. Keep that reference in applications managed by the CLI. Use the runtime validators for additional checks when reading external data.
+Pass parsed JSON to these functions. The validators return all issues together. The typed helpers throw an error if validation fails.
 
-See [portable design profiles](https://github.com/iexexchanger/ui/blob/2.x/docs/portable-themes.md) for theme inheritance, CSS export and token conversion.
+| Export                  | Input                           | Result                    |
+| ----------------------- | ------------------------------- | ------------------------- |
+| `validateIexUiConfig`   | Parsed `iex-ui.config.json`     | `{ ok, errors }`          |
+| `asIexUiConfig`         | Parsed project settings         | `IexUiConfig` or throws   |
+| `validateIexUiRegistry` | Parsed native registry manifest | `{ ok, errors }`          |
+| `asIexUiRegistry`       | Parsed native registry manifest | `IexUiRegistry` or throws |
+
+The registry functions accept the [native manifest](https://github.com/iexexchanger/ui/blob/2.x/registry/registry.json). The [static catalog](https://ui.iexexchanger.com/r/registry.json) uses a different format for external registry clients.
+
+## Use a typed configuration
+
+Place this TypeScript module next to your configuration file.
+
+```ts
+import { readFileSync } from 'node:fs';
+import { asIexUiConfig } from '@iexexchanger/ui-schema';
+
+const file = new URL('./iex-ui.config.json', import.meta.url);
+const input: unknown = JSON.parse(readFileSync(file, 'utf8'));
+const config = asIexUiConfig(input);
+
+console.log(config.aliases.components);
+```
+
+With the default layout, this prints `src/ui/components`. Both `asIexUiConfig` and `asIexUiRegistry` throw if validation fails.
+
+## JSON Schemas for editors
+
+The CLI sets a local `$schema` reference during initialization. Keep it in CLI-managed projects. For custom tools, resolve these files from the installed package.
+
+| Document                 | Package export                                 |
+| ------------------------ | ---------------------------------------------- |
+| Project configuration    | `@iexexchanger/ui-schema/config.schema.json`   |
+| Native registry manifest | `@iexexchanger/ui-schema/registry.schema.json` |
+
+The [design profiles and tokens guide](https://github.com/iexexchanger/ui/blob/2.x/docs/portable-themes.md) covers `designProfile`, `toDesignTokens` and `fromDesignTokens`.
+
+[Registry guide](https://ui.iexexchanger.com/docs/registry) · [Angular setup](https://ui.iexexchanger.com/docs/installation) · [Source](https://github.com/iexexchanger/ui)
 
 ## License
 
-© 2027 [iEXExchanger](https://iexexchanger.com/). All rights reserved. Check the [repository terms](https://github.com/iexexchanger/ui#license) before copying, modifying or distributing this code.
+© 2027 [iEXExchanger](https://iexexchanger.com/). All rights reserved. Check the [source terms](https://github.com/iexexchanger/ui#license) before copying, modifying or distributing code.

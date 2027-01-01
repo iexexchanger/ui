@@ -45,6 +45,7 @@ test('AI guides are discoverable in HTML, Markdown, the sitemap and the text ind
         }
         if (path === 'skills') {
             expect(guide).toContain('npx skills add iexexchanger/ui\n');
+            expect(guide).toContain('npx skills sync\n');
         }
         if (path === 'registry') {
             expect(guide).toContain('https://ui.iexexchanger.com/r/{name}.json');

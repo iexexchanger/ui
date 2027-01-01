@@ -163,9 +163,18 @@
         <section id="local-skill" class="docs-section">
             <h2>Use the installed CLI</h2>
             <p>
-                Use the
+                If you installed the
                 <a routerLink="/docs/installation" fragment="install-cli">local CLI</a>
-                to print the instructions that match your installed version.
+                in your application, you can link the bundled skill instead of installing it from
+                GitHub. Run this command in your project and review the proposed skills and clients.
+                It also scans your other dependencies.
+            </p>
+            <iex-code-block code="npx skills sync" language="terminal" />
+            <p>
+                Restart your assistant and check that it lists
+                <code>iex-ui</code>
+                once. For Yarn Plug’n’Play or a manual installation, print the instructions that
+                match your CLI version.
             </p>
             <iex-code-block code="pnpm exec iex-ui skill" language="terminal" />
             <p>

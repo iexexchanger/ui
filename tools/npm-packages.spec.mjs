@@ -34,7 +34,11 @@ it('only projects the matching private CLI into a public npm package', () => {
     expect(() => publicManifest(manifest, version)).toThrow(/matching private CLI/);
 });
 
-it('keeps release versions in package metadata and out of installation commands', () => {
+/**
+ * Verify the files consumers receive. The CLI and Skills read from different paths,
+ * and both package guides should keep working across version changes.
+ */
+it('ships the project skill at both discovery paths and keeps install commands version independent', () => {
     const root = mkdtempSync(join(tmpdir(), 'iex-npm-readme-'));
     try {
         const schemas = join(root, 'package/catalog/registry/schema');
@@ -43,6 +47,10 @@ it('keeps release versions in package metadata and out of installation commands'
         for (const file of ['iex-ui-config.schema.json', 'iex-registry.schema.json']) {
             writeFileSync(join(schemas, file), '{}');
         }
+        const skill = 'skills/iex-ui/SKILL.md';
+        const instructions = readFileSync(skill, 'utf8');
+        mkdirSync(join(root, 'package/catalog/skills/iex-ui'), { recursive: true });
+        writeFileSync(join(root, 'package/catalog', skill), instructions);
         const packages = packNpmPackages(root, cli, version);
         const server = JSON.parse(readFileSync(join(root, 'server.json'), 'utf8'));
         expect(server).toMatchObject({
@@ -69,6 +77,18 @@ it('keeps release versions in package metadata and out of installation commands'
             const readme = execFileSync('tar', ['-xOf', archive, 'package/README.md'], {
                 encoding: 'utf8',
             });
+            const members = execFileSync('tar', ['-tf', archive], { encoding: 'utf8' }).split('\n');
+            if (kind === 'cli') {
+                for (const path of ['package/' + skill, 'package/catalog/' + skill]) {
+                    expect(members).toContain(path);
+                    const installed = execFileSync('tar', ['-xOf', archive, path], {
+                        encoding: 'utf8',
+                    });
+                    expect(installed).toBe(instructions);
+                }
+            } else {
+                expect(members).not.toContain('package/' + skill);
+            }
             const directory = join('packages', kind);
             const source = readFileSync(join(directory, 'README.md'), 'utf8');
             for (const guide of [source, readme]) {

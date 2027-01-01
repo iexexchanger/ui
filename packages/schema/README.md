@@ -1,10 +1,12 @@
-# iEX UI schemas
+# @iexexchanger/ui-schema
 
-Use `@iexexchanger/ui-schema` to validate application settings and registry manifests in editors, build scripts and other tools. The package includes an ESM entry point, TypeScript declarations and JSON Schemas. To install components, use the [iEX UI CLI](../cli/README.md). It already includes the validators.
+Validate iEX UI configuration files and registry manifests in a build script, editor or custom tool. The package provides runtime validators, TypeScript types and JSON Schemas. It uses ES modules and has no runtime dependencies.
+
+**Adding components to an Angular app?** Use [@iexexchanger/ui-cli](../cli/README.md). The CLI already includes these validators.
 
 ## Install from npm
 
-Add the package to your development dependencies with the package manager your project uses.
+Use one of these commands to add the package to your development dependencies. If your application imports it at runtime, omit `--save-dev` or `-D`.
 
 ### npm
 
@@ -20,29 +22,77 @@ pnpm add -D @iexexchanger/ui-schema
 
 ## Validate application settings
 
-Run this TypeScript example in the directory containing `iex-ui.config.json`. The validator reports all configuration errors together.
+Save this example as `check-ui.mjs` next to the `iex-ui.config.json` created by [iEX UI setup](https://ui.iexexchanger.com/docs/installation).
 
-```ts
+```js
 import { readFileSync } from 'node:fs';
 import { validateIexUiConfig } from '@iexexchanger/ui-schema';
 
-const config: unknown = JSON.parse(readFileSync('iex-ui.config.json', 'utf8'));
+const file = new URL('./iex-ui.config.json', import.meta.url);
+const config = JSON.parse(readFileSync(file, 'utf8'));
 const result = validateIexUiConfig(config);
 
-if (!result.ok) {
-    throw new Error(result.errors.join('\n'));
+if (result.ok) {
+    console.log('Valid iEX UI configuration');
+} else {
+    console.error(result.errors.join('\n'));
+    process.exitCode = 1;
 }
 ```
 
-For a [native registry manifest](../../registry/registry.json), use `validateIexUiRegistry(value)`. Both validators return `{ ok, errors }`. To read a typed value directly, use `asIexUiConfig(value)` or `asIexUiRegistry(value)`. Each throws an error with the validation messages if the input is invalid.
+```sh
+node check-ui.mjs
+```
+
+A valid configuration prints `Valid iEX UI configuration`. If a setting is invalid, the script prints each error and exits with code 1 so a CI job can stop. For example, `"icons": "custom"` produces the following message.
+
+```text
+config.icons must be lucide, fontawesome, both or none
+```
+
+## API
+
+Pass parsed JSON to these functions. The validators return all issues together. The typed helpers throw an error if validation fails.
+
+| Export                  | Input                           | Result                    |
+| ----------------------- | ------------------------------- | ------------------------- |
+| `validateIexUiConfig`   | Parsed `iex-ui.config.json`     | `{ ok, errors }`          |
+| `asIexUiConfig`         | Parsed project settings         | `IexUiConfig` or throws   |
+| `validateIexUiRegistry` | Parsed native registry manifest | `{ ok, errors }`          |
+| `asIexUiRegistry`       | Parsed native registry manifest | `IexUiRegistry` or throws |
+
+The registry functions accept the [native manifest](../../registry/registry.json). The [static catalog](https://ui.iexexchanger.com/r/registry.json) uses a different format for external registry clients.
+
+## Use a typed configuration
+
+Place this TypeScript module next to your configuration file.
+
+```ts
+import { readFileSync } from 'node:fs';
+import { asIexUiConfig } from '@iexexchanger/ui-schema';
+
+const file = new URL('./iex-ui.config.json', import.meta.url);
+const input: unknown = JSON.parse(readFileSync(file, 'utf8'));
+const config = asIexUiConfig(input);
+
+console.log(config.aliases.components);
+```
+
+With the default layout, this prints `src/ui/components`. Both `asIexUiConfig` and `asIexUiRegistry` throw if validation fails.
 
 ## Configure an editor
 
-The CLI writes a local schema reference when you initialize an application. Keep that reference for CLI-managed projects. Other tools can resolve the following paths from the installed package.
+The CLI sets a local `$schema` reference during initialization. Keep it in CLI-managed projects. For custom tools, resolve these files from the installed package.
 
-| Document                                                                     | Package path                                   |
-| ---------------------------------------------------------------------------- | ---------------------------------------------- |
-| [Application configuration](../../registry/schema/iex-ui-config.schema.json) | `@iexexchanger/ui-schema/config.schema.json`   |
-| [Registry manifest](../../registry/schema/iex-registry.schema.json)          | `@iexexchanger/ui-schema/registry.schema.json` |
+| Document                 | Package export                                 |
+| ------------------------ | ---------------------------------------------- |
+| Project configuration    | `@iexexchanger/ui-schema/config.schema.json`   |
+| Native registry manifest | `@iexexchanger/ui-schema/registry.schema.json` |
 
-[Portable design profiles and tokens](../../docs/portable-themes.md) · [Documentation](../../docs/README.md) · [Contribute to the schemas](../../CONTRIBUTING.md)
+The [design profiles and tokens guide](../../docs/portable-themes.md) covers `designProfile`, `toDesignTokens` and `fromDesignTokens`.
+
+[Registry guide](https://ui.iexexchanger.com/docs/registry) · [Angular setup](https://ui.iexexchanger.com/docs/installation) · [Contributing](../../CONTRIBUTING.md)
+
+## License
+
+© 2027 [iEXExchanger](https://iexexchanger.com/). All rights reserved. Check the [source terms](../../README.md#license) before copying, modifying or distributing code.
