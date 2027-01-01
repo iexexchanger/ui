@@ -18,9 +18,27 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
     {
+        id: 'server-rendered-documentation',
+        date: '2026-12-12',
+        status: 'unreleased',
+        category: 'improvement',
+        title: 'Read component guides before JavaScript loads',
+        description:
+            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
+        details: [
+            'Each component page has its own title, description and permanent link.',
+            'Component pages use permanent links under /components/. Missing pages return a 404.',
+        ],
+        components: ['button'],
+        links: [
+            { title: 'Button API', path: '/components/button#api-reference' },
+            { title: 'Installation', path: '/docs/installation' },
+        ],
+    },
+    {
         id: 'ai-guides-and-project-skills',
         date: '2027-01-01',
-        status: 'unreleased',
+        status: 'published',
         category: 'feature',
         title: 'Find assistant tools and project instructions in the AI guides',
         description:
@@ -39,7 +57,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     {
         id: 'npm-cli-and-schema',
         date: '2027-01-01',
-        status: 'unreleased',
+        status: 'published',
         category: 'feature',
         title: 'Install the CLI and use the schema in your own tools',
         description:
@@ -54,24 +72,6 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
         links: [
             { title: 'Installation', path: '/docs/installation' },
             { title: 'Button examples', path: '/components/button#examples' },
-        ],
-    },
-    {
-        id: 'server-rendered-documentation',
-        date: '2026-12-12',
-        status: 'unreleased',
-        category: 'improvement',
-        title: 'Read component guides before JavaScript loads',
-        description:
-            'Open a component link to read its installation steps and API straight away. The live examples become interactive as the page loads.',
-        details: [
-            'Each component page has its own title, description and permanent link.',
-            'Component pages use permanent links under /components/. Missing pages return a 404.',
-        ],
-        components: ['button'],
-        links: [
-            { title: 'Button API', path: '/components/button#api-reference' },
-            { title: 'Installation', path: '/docs/installation' },
         ],
     },
     {
